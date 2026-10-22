@@ -21,7 +21,7 @@ examples, follow [RPS Dual CLI Workflows](/docs/strategies/openehr/rps-dual/cli-
 
 For local development:
 
-- `./startKehrnel` serves the runtime on `http://localhost:8080`
+- `./startKehrnel` serves the runtime on `http://localhost:8080` (on Windows, run `.\startKehrnel.ps1` from PowerShell — it delegates to the same script through Git Bash)
 - `kehrnel-api` serves on `http://localhost:8000` unless you override `KEHRNEL_API_PORT`
 
 ## 1) Configure CLI Context

@@ -15,6 +15,14 @@ python -m pip install -r requirements.txt
 # Site:    http://localhost:8080/guide
 ```
 
+On Windows, launch it from PowerShell with the wrapper instead:
+
+```powershell
+.\startKehrnel.ps1
+```
+
+`startKehrnel` is a bash script, so PowerShell cannot run it directly. `startKehrnel.ps1` finds a real Git Bash and delegates, forwarding every flag unchanged (`.\startKehrnel.ps1 --skip-sync` works like `./startKehrnel --skip-sync`) and propagating the exit code. It needs [Git for Windows](https://git-scm.com/download/win) installed — the `bash` on `PATH` is usually the WSL launcher stub, which cannot run the script. Set `$env:KEHRNEL_BASH` to override which `bash.exe` is used, or run `.\startKehrnel.ps1 -PrintBashOnly` to see which one it picked.
+
 If dependencies are already installed in `.venv`, use `./startKehrnel --skip-sync`. Do not use `pip install --user` inside an active virtualenv; install into the virtualenv with `python -m pip install ...`.
 
 If startup logs `Installing uv via python3 -m pip`, the checkout is stale. Pull `fix/normalize-bson-uuid-results` again; current scripts print `Using startKehrnel 2026-07-01.2 from <branch>@<commit>` before bootstrapping.
