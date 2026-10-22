@@ -31,6 +31,16 @@ cd kehrnel
 ./startKehrnel
 ```
 
+On Windows, use the PowerShell wrapper (requires [Git for Windows](https://git-scm.com/download/win)):
+
+```powershell
+git clone <repo>
+cd kehrnel
+.\startKehrnel.ps1
+```
+
+`.\startKehrnel.ps1` resolves a real Git Bash and delegates to `./startKehrnel`, forwarding all flags unchanged.
+
 `./startKehrnel` bootstraps `uv` if needed, installs Python 3.12 locally, creates `.venv`, syncs `.[all]`, builds the docs site if `docs/website/build` is missing, and starts the API with dev-friendly defaults:
 - `KEHRNEL_AUTH_ENABLED=false`
 - `KEHRNEL_INIT_INGESTION_RUNTIME=false`
