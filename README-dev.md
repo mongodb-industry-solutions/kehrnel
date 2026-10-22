@@ -21,7 +21,7 @@ On Windows, launch it from PowerShell with the wrapper instead:
 .\startKehrnel.ps1
 ```
 
-`startKehrnel` is a bash script, so PowerShell cannot run it directly. `startKehrnel.ps1` finds a real Git Bash and delegates, forwarding every flag unchanged (`.\startKehrnel.ps1 --skip-sync` works like `./startKehrnel --skip-sync`) and propagating the exit code. It needs [Git for Windows](https://git-scm.com/download/win) installed — the `bash` on `PATH` is usually the WSL launcher stub, which cannot run the script. Set `$env:KEHRNEL_BASH` to override which `bash.exe` is used, or run `.\startKehrnel.ps1 -PrintBashOnly` to see which one it picked.
+`startKehrnel` is a bash script, so PowerShell cannot run it directly. `startKehrnel.ps1` finds a real Git Bash and delegates, forwarding every flag unchanged (`.\startKehrnel.ps1 --skip-sync` works like `./startKehrnel --skip-sync`) and propagating the exit code. It needs [Git for Windows](https://git-scm.com/download/win) installed — the `bash` on `PATH` is usually the WSL launcher stub, which cannot run the script. Set `$env:KEHRNEL_BASH` to override which `bash.exe` is used, or run `.\startKehrnel.ps1 --print-bash-only` to see which one it picked without starting the server.
 
 If dependencies are already installed in `.venv`, use `./startKehrnel --skip-sync`. Do not use `pip install --user` inside an active virtualenv; install into the virtualenv with `python -m pip install ...`.
 

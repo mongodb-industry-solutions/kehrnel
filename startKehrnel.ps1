@@ -4,15 +4,20 @@
 #
 # Usage: .\startKehrnel.ps1 [options] [-- <extra uvicorn args>]
 #        .\startKehrnel.ps1 --skip-sync
-#        .\startKehrnel.ps1 -PrintBashOnly      # print the resolved bash and exit
+#        .\startKehrnel.ps1 -- --timeout-keep-alive 10
+#        .\startKehrnel.ps1 --print-bash-only     # print the resolved bash and exit
 #
 # Options are those of ./startKehrnel (--host, --port, --reload, --no-reload,
 # --build-docs, --skip-docs, --skip-sync, --force-sync, -h/--help) and are passed
-# through unchanged. Set $env:KEHRNEL_BASH to override bash resolution.
-
-param(
-    [switch]$PrintBashOnly
-)
+# through unchanged, including everything after a `--` separator. Set
+# $env:KEHRNEL_BASH to override bash resolution.
+#
+# NOTE: this script deliberately declares NO param() block. PowerShell matches
+# parameter names by prefix, so a bare `--` separator binds to any declared
+# parameter as an abbreviation -- swallowing the separator, or failing with
+# "the parameter name '' is ambiguous". Reading $args directly is the only way
+# to forward `--` to the bash script untouched, so the wrapper's own flag uses
+# the same `--flag` style as the script it wraps.
 
 $ErrorActionPreference = "Stop"
 
@@ -61,9 +66,25 @@ function Resolve-Bash {
     Write-Error "No usable bash found. startKehrnel is a bash script; install Git for Windows (https://git-scm.com/download/win) so that 'C:\Program Files\Git\bin\bash.exe' exists, or set `$env:KEHRNEL_BASH to a bash.exe. Note that the 'bash' shipped via WindowsApps is the WSL launcher stub and cannot run this script."
 }
 
+# Consume the wrapper's own flag, but only before a `--` separator -- everything
+# from `--` onward belongs to the bash script and is forwarded untouched.
+$printBashOnly = $false
+$forwarded = @()
+$seenSeparator = $false
+foreach ($arg in $args) {
+    if (-not $seenSeparator -and $arg -eq '--print-bash-only') {
+        $printBashOnly = $true
+        continue
+    }
+    if ($arg -eq '--') {
+        $seenSeparator = $true
+    }
+    $forwarded += $arg
+}
+
 $bash = Resolve-Bash
 
-if ($PrintBashOnly) {
+if ($printBashOnly) {
     Write-Output $bash
     exit 0
 }
@@ -73,5 +94,9 @@ if (-not (Test-Path -LiteralPath $script -PathType Leaf)) {
     Write-Error "Cannot find the startKehrnel script next to this wrapper (expected at '$script')."
 }
 
-& $bash $script @args
+if ($forwarded.Count -gt 0) {
+    & $bash $script @forwarded
+} else {
+    & $bash $script
+}
 exit $LASTEXITCODE
