@@ -25,6 +25,8 @@ On Windows, launch it from PowerShell with the wrapper instead:
 
 If dependencies are already installed in `.venv`, use `./startKehrnel --skip-sync`. Do not use `pip install --user` inside an active virtualenv; install into the virtualenv with `python -m pip install ...`.
 
+To run with a specific env file, pass `--env-file` (it forwards through `startKehrnel.ps1` unchanged): `./startKehrnel --env-file` loads `.env.local` by default, or `./startKehrnel --env-file path/to/file` loads that file. The file's `KEY=VALUE` pairs are exported into the environment *before* the server launches, so its values — including `KEHRNEL_AUTH_ENABLED` and `KEHRNEL_INIT_INGESTION_RUNTIME` — take effect instead of the script's `false` defaults. Comment (`#`) and blank lines are ignored; a missing file is a hard error.
+
 If startup logs `Installing uv via python3 -m pip`, the checkout is stale. Pull `fix/normalize-bson-uuid-results` again; current scripts print `Using startKehrnel 2026-07-01.2 from <branch>@<commit>` before bootstrapping.
 
 `./startKehrnel` always binds to `8080`. If you launch the runtime directly with `kehrnel-api` or `uvicorn kehrnel.api.app:app`, the API server instead uses `KEHRNEL_API_PORT` and defaults to `8000`.
