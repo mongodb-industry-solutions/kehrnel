@@ -270,6 +270,65 @@
       "x-ui": {
         "hidden": true
       }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "num_partitions": {
+          "enum": [
+            1,
+            2,
+            4
+          ],
+          "default": 1
+        },
+        "max_variables": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "default": 256
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "description": "Atlas Search business_facts index from approved clinical variables. Raw values remain inspectable but need typed bindings for Search."
+    },
+    "query_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "QUERY_MAX_CANDIDATES": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "QUERY_TEMPORAL_MAX_CANDIDATES": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "QUERY_PREFLIGHT_MS": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "QUERY_MAX_TIME_MS": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        }
+      }
     }
   },
   "title": "openEHR analytics configuration",

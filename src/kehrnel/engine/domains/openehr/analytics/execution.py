@@ -52,6 +52,9 @@ def process_documents(config, documents, *, accepted_at, store=None):
     if not config.get('rules'):
         raise ValueError('Approve and apply at least one template rule before processing')
     converter = converter_for(config)
+    if config["source"]["format"] == "canonical":
+        from .canonical_input import composition_envelopes
+        documents = composition_envelopes(documents, converter.fields)
     return _process(converter, documents, accepted_at, store)
 
 
@@ -78,7 +81,9 @@ def source_sample(config, bindings, *, template, limit, accepted_at, store=None)
         converter = converter_for(config, source)
         if template not in converter.rules.by_template:
             raise ValueError('Select an exact template with an applied rule')
-        documents = source.find({converter.fields.template: template}).sort(converter.fields.composition_id, 1).limit(limit).max_time_ms(10000)
+        from .source_access import source_index
+        hint = source_index(source, converter.fields)
+        documents = source.find({converter.fields.template: template}).hint(hint).collation({"locale": "simple"}).sort(converter.fields.composition_id, 1).limit(limit).max_time_ms(10000)
         return _process(converter, documents, accepted_at, store)
 
 

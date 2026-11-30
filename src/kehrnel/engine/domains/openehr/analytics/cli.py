@@ -8,6 +8,8 @@ from bson import json_util
 from .connections import read_environment, connect, create_converter
 from .setup import worker_environment
 from .jobs import Backfill, run_backfill
+from .store import MongoProjectionStore
+from .search import search_plan
 from .projection import utc
 
 
@@ -121,6 +123,8 @@ def main(argv=None):
             if args.command == "plan":
                 result = {
                     "rule_set_revision": converter.rules.revision,
+                    "indexes": MongoProjectionStore(None, source_namespace=cfg["source_namespace"], prefix=cfg["collection_prefix"]).plan(),
+                    "search_indexes": search_plan(cfg),
                     "rules": {
                         t: [r.revision for r in rs]
                         for t, rs in converter.rules.by_template.items()
@@ -158,13 +162,19 @@ def main(argv=None):
                 result = {
                     "collections": store.prepare(converter.rules.by_revision.values())
                 }
+                from .search import prepare_search
+                result["search"] = prepare_search(store.db, cfg)
             elif args.command == "one":
-                p = converter.convert(
-                    json_util.loads(Path(args.document).read_text()),
-                    accepted_at=utc(args.accepted_at),
-                    deleted=args.deleted,
-                )
-                result = store.write(p) if args.write else p.documents()
+                document = json_util.loads(Path(args.document).read_text())
+                if not args.deleted and cfg["source"]["format"] == "canonical":
+                    from .canonical_input import composition_envelopes
+                    documents = composition_envelopes(document, converter.fields)
+                else:
+                    documents = [document]
+                projections = [converter.convert(d, accepted_at=utc(args.accepted_at),
+                                                  deleted=args.deleted) for d in documents]
+                outputs = [store.write(p) if args.write else p.documents() for p in projections]
+                result = outputs[0] if len(outputs) == 1 else outputs
             else:
                 spec = json_util.loads(Path(args.job).read_text())
                 spec["accepted_at"] = utc(spec["accepted_at"])
