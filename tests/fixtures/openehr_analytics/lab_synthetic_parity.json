@@ -1,0 +1,4070 @@
+{
+  "source": "openehr-analytics-lab/config/business-catalog.json + samples.generate(per_template=1)",
+  "synthetic_only": true,
+  "cases": [
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+              "family": "maternity",
+              "phase": "labour",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:c41bdc3e722b000d5824676721baa77a196375de2eec0567003b07080b36eb18",
+              "native_catalog_digest": "sha256:2bca7b1dc0b298fcad577daa0e7c8a07cadf2eae6b8c60ed99b989096738f9ac",
+              "groups": [
+                {
+                  "kind": "delivery",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "delivery.occurred_at",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0002]",
+                      "field_id": "openehr-field:sha256:f4dea63bcb2ae5bbc695eeabd624f74363a3ab143c90923191ee0cf27fea66f0",
+                      "native_label": "Data del part",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "delivery.mode",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0006]",
+                      "field_id": "openehr-field:sha256:0a5e32e8505be5ace95fa980b8436252d618fdd9feacc97198b39c11cbee7a76",
+                      "native_label": "Tipus de part",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "delivery.place",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0005]",
+                      "field_id": "openehr-field:sha256:2ac3bacd9e84c5aec9edfc070208a60389f6db82ffd3ef87d775cbb2ad053249",
+                      "native_label": "Lloc del part",
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "delivery.occurred_at",
+              "label": "Delivery \u00b7 Date",
+              "type": "date",
+              "rm_types": [
+                "DV_DATE_TIME"
+              ],
+              "required": false
+            },
+            {
+              "key": "delivery.mode",
+              "label": "Delivery \u00b7 Mode",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "delivery.place",
+              "label": "Delivery \u00b7 Place",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "ad99be92-950d-5a2e-b4fd-d16130483e45",
+        "ehr_id": "6c40df73-17d3-58a2-a5e7-f8fb8f85cdba",
+        "template_id": "08b9b573-2c47-5a42-b98a-62d5cc425faf",
+        "template_name": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-01T00:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-01T00:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0002",
+                              "value": {
+                                "_type": "DV_DATE_TIME",
+                                "value": "2026-07-01T00:00:00+00:00"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0006",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Vaginal",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "vaginal"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Yes",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "yes"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital A",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "ad99be92-950d-5a2e-b4fd-d16130483e45",
+            "patient_id": "6c40df73-17d3-58a2-a5e7-f8fb8f85cdba",
+            "provider_id": "Hospital A",
+            "provider_role": "source_header",
+            "template_name": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+            "family": "maternity",
+            "phase": "labour",
+            "event_at": {
+              "$date": "2026-07-01T00:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "6c40df73-17d3-58a2-a5e7-f8fb8f85cdba",
+            "subject_type": "patient",
+            "kind": "delivery"
+          },
+          "clinical": {
+            "delivery": {
+              "occurred_at": {
+                "$date": "2026-07-01T00:00:00Z"
+              },
+              "mode": {
+                "system": "synthetic-demo",
+                "code": "vaginal",
+                "label": "Vaginal"
+              },
+              "place": {
+                "system": "synthetic-demo",
+                "code": "yes",
+                "label": "Yes"
+              }
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+              "family": "maternity",
+              "phase": "birth",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:bd20d4e0be2275c63bfbd4973345b508220b8684d5969b54cdbfc920c1dc3c9d",
+              "native_catalog_digest": "sha256:2b22fb4ce4b118527e7835e32cf1763f982adde96cab08868ea6d3e39dc5b556",
+              "groups": [
+                {
+                  "kind": "newborn_birth",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn.v0]",
+                  "subject": "newborn",
+                  "fields": [
+                    {
+                      "key": "newborn.birth_weight",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn.v0]/items[at0004]/items[at0013]",
+                      "field_id": "openehr-field:sha256:dae5bcc6dbb78e4e43c95a232794fdd7ae96db9d4af51bd683f0c5e519bcf696",
+                      "native_label": "Pes al n\u00e8ixer (gr)",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "newborn.apgar_1",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn.v0]/items[at0005]/items[at0019]",
+                      "field_id": "openehr-field:sha256:c141aff08cee132310a091599925d21ecdfdf3357c82913438fffad47a725af6",
+                      "native_label": "Apgar 1 min",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "newborn.apgar_5",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn.v0]/items[at0005]/items[at0022]",
+                      "field_id": "openehr-field:sha256:c56b668f31f9498260dbf6f25a5ba83e6fdcafee1b89e4736a30714296e09d86",
+                      "native_label": "Apgar 5 min",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "newborn.subject_id",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn.v0]/items[at0091]",
+                      "field_id": "openehr-field:sha256:ab0334b604160517c1f6d1ecf17bdf1af44a3079badc86c0013d108d2ff27165",
+                      "native_label": "ID fetus/nad\u00f3",
+                      "subject_identity": true,
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "newborn",
+                    "subject_mode": "bound_identity",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [
+                      "newborn.subject_id"
+                    ],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "newborn.birth_weight",
+              "label": "Newborn \u00b7 Birth weight",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "g",
+              "unit_conversions": {
+                "kg": 1000
+              }
+            },
+            {
+              "key": "newborn.apgar_1",
+              "label": "Newborn \u00b7 Apgar at 1 minute",
+              "type": "number",
+              "rm_types": [
+                "DV_COUNT"
+              ],
+              "required": false
+            },
+            {
+              "key": "newborn.apgar_5",
+              "label": "Newborn \u00b7 Apgar at 5 minutes",
+              "type": "number",
+              "rm_types": [
+                "DV_COUNT"
+              ],
+              "required": false
+            },
+            {
+              "key": "newborn.subject_id",
+              "label": "Newborn \u00b7 Subject identity",
+              "type": "text",
+              "rm_types": [
+                "DV_TEXT"
+              ],
+              "required": true
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "94e3305d-2416-5456-a83f-a2efc2761e39",
+        "ehr_id": "91a544ea-d6f1-51b7-a63f-372cc2e5c679",
+        "template_id": "b5bdbe08-8c61-567d-aaf9-a2ba0713d37b",
+        "template_name": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-02T01:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-02T01:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.newborn.v0",
+                          "items": [
+                            {
+                              "_type": "CLUSTER",
+                              "archetype_node_id": "at0004",
+                              "items": [
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0013",
+                                  "value": {
+                                    "_type": "DV_QUANTITY",
+                                    "magnitude": 2117,
+                                    "units": "g"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "CLUSTER",
+                              "archetype_node_id": "at0005",
+                              "items": [
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0019",
+                                  "value": {
+                                    "_type": "DV_COUNT",
+                                    "magnitude": 6
+                                  }
+                                },
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0022",
+                                  "value": {
+                                    "_type": "DV_COUNT",
+                                    "magnitude": 6
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0091",
+                              "value": {
+                                "_type": "DV_TEXT",
+                                "value": "newborn-001-0"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.newborn.v0",
+                          "items": [
+                            {
+                              "_type": "CLUSTER",
+                              "archetype_node_id": "at0004",
+                              "items": [
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0013",
+                                  "value": {
+                                    "_type": "DV_QUANTITY",
+                                    "magnitude": 2140,
+                                    "units": "g"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "CLUSTER",
+                              "archetype_node_id": "at0005",
+                              "items": [
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0019",
+                                  "value": {
+                                    "_type": "DV_COUNT",
+                                    "magnitude": 7
+                                  }
+                                },
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0022",
+                                  "value": {
+                                    "_type": "DV_COUNT",
+                                    "magnitude": 7
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0091",
+                              "value": {
+                                "_type": "DV_TEXT",
+                                "value": "newborn-001-1"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital B",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "94e3305d-2416-5456-a83f-a2efc2761e39",
+            "patient_id": "91a544ea-d6f1-51b7-a63f-372cc2e5c679",
+            "provider_id": "Hospital B",
+            "provider_role": "source_header",
+            "template_name": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+            "family": "maternity",
+            "phase": "birth",
+            "event_at": {
+              "$date": "2026-07-02T01:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "newborn-001-0",
+            "subject_type": "newborn",
+            "kind": "newborn_birth"
+          },
+          "clinical": {
+            "newborn": {
+              "birth_weight": 2117,
+              "apgar_1": 6,
+              "apgar_5": 6,
+              "subject_id": "newborn-001-0"
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "94e3305d-2416-5456-a83f-a2efc2761e39",
+            "patient_id": "91a544ea-d6f1-51b7-a63f-372cc2e5c679",
+            "provider_id": "Hospital B",
+            "provider_role": "source_header",
+            "template_name": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+            "family": "maternity",
+            "phase": "birth",
+            "event_at": {
+              "$date": "2026-07-02T01:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "newborn-001-1",
+            "subject_type": "newborn",
+            "kind": "newborn_birth"
+          },
+          "clinical": {
+            "newborn": {
+              "birth_weight": 2140,
+              "apgar_1": 7,
+              "apgar_5": 7,
+              "subject_id": "newborn-001-1"
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+              "family": "maternity",
+              "phase": "antenatal",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:a204e6a29ba24db063ddaa8f085713e465e6251df47282415bf5d9bb368b3069",
+              "native_catalog_digest": "sha256:385048f72bf8bac72b55ca2b54bdd6b47a23aa6a3f9c30a04a33f4074a62bdec",
+              "groups": [
+                {
+                  "kind": "fetal_assessment",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]",
+                  "subject": "newborn",
+                  "fields": [
+                    {
+                      "key": "fetus.heart_rate",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0002]",
+                      "field_id": "openehr-field:sha256:5cf4c302ce24d93ddd29fd894157f8be24418f590a2c1addbb09d2e8958b1d35",
+                      "native_label": "Nombre de batecs fetals",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "fetus.presentation",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0004]",
+                      "field_id": "openehr-field:sha256:ac7023a6b09bc5be216deff3034a8f5673d30aa8fd34850aac9ba53d19795625",
+                      "native_label": "Presentaci\u00f3 fetal",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "newborn.subject_id",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0034]",
+                      "field_id": "openehr-field:sha256:df28c91fafd1e8f90554546a3e0de9822559a9cb29c4093e7ef443feaf14bd2a",
+                      "native_label": "ID fetus/nad\u00f3",
+                      "subject_identity": true,
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "newborn",
+                    "subject_mode": "bound_identity",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [
+                      "newborn.subject_id"
+                    ],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "newborn.subject_id",
+              "label": "Newborn \u00b7 Subject identity",
+              "type": "text",
+              "rm_types": [
+                "DV_TEXT"
+              ],
+              "required": true
+            },
+            {
+              "key": "fetus.heart_rate",
+              "label": "Fetus \u00b7 Heart rate",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "/min"
+            },
+            {
+              "key": "fetus.presentation",
+              "label": "Fetus \u00b7 Presentation",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "fb98623e-5697-545c-bcc2-271ac87c00a0",
+        "ehr_id": "522c9b80-0386-59a5-9f7a-8215d9972e29",
+        "template_id": "745d35d5-c7a0-55cd-ada3-9f432a201a7d",
+        "template_name": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-03T02:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-03T02:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.seguiment_nado.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0002",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 144,
+                                "units": "/min"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Yes",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "yes"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0034",
+                              "value": {
+                                "_type": "DV_TEXT",
+                                "value": "newborn-002-0"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.seguiment_nado.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0002",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 167,
+                                "units": "/min"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "No",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "no"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0034",
+                              "value": {
+                                "_type": "DV_TEXT",
+                                "value": "newborn-002-1"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital C",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "fb98623e-5697-545c-bcc2-271ac87c00a0",
+            "patient_id": "522c9b80-0386-59a5-9f7a-8215d9972e29",
+            "provider_id": "Hospital C",
+            "provider_role": "source_header",
+            "template_name": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+            "family": "maternity",
+            "phase": "antenatal",
+            "event_at": {
+              "$date": "2026-07-03T02:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "newborn-002-0",
+            "subject_type": "newborn",
+            "kind": "fetal_assessment"
+          },
+          "clinical": {
+            "fetus": {
+              "heart_rate": 144,
+              "presentation": {
+                "system": "synthetic-demo",
+                "code": "yes",
+                "label": "Yes"
+              }
+            },
+            "newborn": {
+              "subject_id": "newborn-002-0"
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fb98623e-5697-545c-bcc2-271ac87c00a0",
+            "patient_id": "522c9b80-0386-59a5-9f7a-8215d9972e29",
+            "provider_id": "Hospital C",
+            "provider_role": "source_header",
+            "template_name": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+            "family": "maternity",
+            "phase": "antenatal",
+            "event_at": {
+              "$date": "2026-07-03T02:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "newborn-002-1",
+            "subject_type": "newborn",
+            "kind": "fetal_assessment"
+          },
+          "clinical": {
+            "fetus": {
+              "heart_rate": 167,
+              "presentation": {
+                "system": "synthetic-demo",
+                "code": "no",
+                "label": "No"
+              }
+            },
+            "newborn": {
+              "subject_id": "newborn-002-1"
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+              "family": "maternity",
+              "phase": "postpartum",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:d1575ab2a291b44fc1769ddfad9adc17ace42a9fdff4f614f783d9d3a6672071",
+              "native_catalog_digest": "sha256:447cc3a537c098b6c26d6f19062fc43c9ba3eb4243697faec469c9e26a705e1e",
+              "groups": [
+                {
+                  "kind": "blood_pressure",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.signes_vitals.v0]",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "blood_pressure.systolic",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.signes_vitals.v0]/items[at0001]",
+                      "field_id": "openehr-field:sha256:c38273b4bb12ebc88e3ea715190c6e729863f5b1b60aae10878ca5d20cb68ed5",
+                      "native_label": "TAS",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "blood_pressure.diastolic",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.signes_vitals.v0]/items[at0002]",
+                      "field_id": "openehr-field:sha256:d53eb75d21c0e23602e07d8e3139f0a8c5928738d27ea7cc9f46e0aecc158405",
+                      "native_label": "TAD",
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "blood_pressure.systolic",
+              "label": "Blood pressure \u00b7 Systolic",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "mm[Hg]"
+            },
+            {
+              "key": "blood_pressure.diastolic",
+              "label": "Blood pressure \u00b7 Diastolic",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "mm[Hg]"
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "0695c490-80b6-5bec-8fbb-53ca4c47b586",
+        "ehr_id": "21d52361-75dc-5766-b0dd-ffe67c315746",
+        "template_id": "ea81caf8-7ba9-561d-994a-9fb10c1637d1",
+        "template_name": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-04T03:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Mothers_Puerperium_v0.21_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Mothers_Puerperium_v0.21_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-04T03:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.signes_vitals.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0001",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 156,
+                                "units": "mm[Hg]"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0002",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 61,
+                                "units": "mm[Hg]"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.signes_vitals.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0001",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 109,
+                                "units": "mm[Hg]"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0002",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 84,
+                                "units": "mm[Hg]"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital D",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "0695c490-80b6-5bec-8fbb-53ca4c47b586",
+            "patient_id": "21d52361-75dc-5766-b0dd-ffe67c315746",
+            "provider_id": "Hospital D",
+            "provider_role": "source_header",
+            "template_name": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+            "family": "maternity",
+            "phase": "postpartum",
+            "event_at": {
+              "$date": "2026-07-04T03:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "21d52361-75dc-5766-b0dd-ffe67c315746",
+            "subject_type": "patient",
+            "kind": "blood_pressure"
+          },
+          "clinical": {
+            "blood_pressure": {
+              "systolic": 156,
+              "diastolic": 61
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "0695c490-80b6-5bec-8fbb-53ca4c47b586",
+            "patient_id": "21d52361-75dc-5766-b0dd-ffe67c315746",
+            "provider_id": "Hospital D",
+            "provider_role": "source_header",
+            "template_name": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+            "family": "maternity",
+            "phase": "postpartum",
+            "event_at": {
+              "$date": "2026-07-04T03:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "21d52361-75dc-5766-b0dd-ffe67c315746",
+            "subject_type": "patient",
+            "kind": "blood_pressure"
+          },
+          "clinical": {
+            "blood_pressure": {
+              "systolic": 109,
+              "diastolic": 84
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+              "family": "maternity",
+              "phase": "antenatal",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:0dccfa79a13e21b035ade7f5e8a1e9380f0db2dfb2114b4b375b7c339bb39e7a",
+              "native_catalog_digest": "sha256:25e132e2ae06c5dddc28fe1be4ecaa880f3b06aaf01abdcd01a263facbe7f020",
+              "groups": [
+                {
+                  "kind": "blood_pressure",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.mothers_pregnancy_follow_up_general_data.v0]",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "blood_pressure.systolic",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.mothers_pregnancy_follow_up_general_data.v0]/items[at0079]",
+                      "field_id": "openehr-field:sha256:5f82b29081ba94f449193ea192775167ec4e38e6174cd42eae6f0dd3eaef18cd",
+                      "native_label": "TAS",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "blood_pressure.diastolic",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.mothers_pregnancy_follow_up_general_data.v0]/items[at0080]",
+                      "field_id": "openehr-field:sha256:41c05d670f18adec2787e82234e6f2099489483782b682b1719229d36e434204",
+                      "native_label": "TAD",
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "blood_pressure.systolic",
+              "label": "Blood pressure \u00b7 Systolic",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "mm[Hg]"
+            },
+            {
+              "key": "blood_pressure.diastolic",
+              "label": "Blood pressure \u00b7 Diastolic",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "mm[Hg]"
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "a1974981-8d66-5aa1-b4d2-474cf30d1e0d",
+        "ehr_id": "62e2fd35-3030-5ca1-a03d-722d5d715de8",
+        "template_id": "9aea9141-4071-587f-a3e0-a5a5a769757c",
+        "template_name": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-05T04:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-05T04:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.mothers_pregnancy_follow_up_general_data.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0079",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 173,
+                                "units": "mm[Hg]"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0080",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 78,
+                                "units": "mm[Hg]"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.mothers_pregnancy_follow_up_general_data.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0079",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 126,
+                                "units": "mm[Hg]"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0080",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 101,
+                                "units": "mm[Hg]"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital E",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "a1974981-8d66-5aa1-b4d2-474cf30d1e0d",
+            "patient_id": "62e2fd35-3030-5ca1-a03d-722d5d715de8",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+            "family": "maternity",
+            "phase": "antenatal",
+            "event_at": {
+              "$date": "2026-07-05T04:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "62e2fd35-3030-5ca1-a03d-722d5d715de8",
+            "subject_type": "patient",
+            "kind": "blood_pressure"
+          },
+          "clinical": {
+            "blood_pressure": {
+              "systolic": 173,
+              "diastolic": 78
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "a1974981-8d66-5aa1-b4d2-474cf30d1e0d",
+            "patient_id": "62e2fd35-3030-5ca1-a03d-722d5d715de8",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+            "family": "maternity",
+            "phase": "antenatal",
+            "event_at": {
+              "$date": "2026-07-05T04:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "62e2fd35-3030-5ca1-a03d-722d5d715de8",
+            "subject_type": "patient",
+            "kind": "blood_pressure"
+          },
+          "clinical": {
+            "blood_pressure": {
+              "systolic": 126,
+              "diastolic": 101
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+              "family": "maternity",
+              "phase": "postpartum",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:2a56201605722d3e0820fc65540c3aaced90a3d32b436d6d2748156c7c480091",
+              "native_catalog_digest": "sha256:b3a630329736e3ac8af0cb3141185d533813b4f812264f15df0feb7660647715",
+              "groups": [
+                {
+                  "kind": "newborn_assessment",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]",
+                  "subject": "newborn",
+                  "fields": [
+                    {
+                      "key": "newborn.weight",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0002]",
+                      "field_id": "openehr-field:sha256:e16a83a31b313f586734a9e074a65d42436471c4ec61ddf444fe700a88c776a5",
+                      "native_label": "Pes",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "newborn.length",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0003]",
+                      "field_id": "openehr-field:sha256:4280dd66ea3ce3618c9c6379e9e2e2fe8c5047fc3d98dfb4030d4a4ec99f171d",
+                      "native_label": "Talla",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "newborn.vitamin_k",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0012]",
+                      "field_id": "openehr-field:sha256:600c3f94969f6a6033c3381fe3561bf283a265a458a38e1b47cb1831e32e0284",
+                      "native_label": "Vitamina K",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "newborn.subject_id",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0099]",
+                      "field_id": "openehr-field:sha256:30c3738e047220ce8b482428f94e17c8bd86baa660fc18ab8c85641127d25f2e",
+                      "native_label": "ID fetus/nad\u00f3",
+                      "subject_identity": true,
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "newborn",
+                    "subject_mode": "bound_identity",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [
+                      "newborn.subject_id"
+                    ],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "newborn.subject_id",
+              "label": "Newborn \u00b7 Subject identity",
+              "type": "text",
+              "rm_types": [
+                "DV_TEXT"
+              ],
+              "required": true
+            },
+            {
+              "key": "newborn.weight",
+              "label": "Newborn \u00b7 Weight",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "g"
+            },
+            {
+              "key": "newborn.length",
+              "label": "Newborn \u00b7 Length",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "cm"
+            },
+            {
+              "key": "newborn.vitamin_k",
+              "label": "Newborn \u00b7 Vitamin K",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "c0124cca-366f-515c-82ac-a31da48d636a",
+        "ehr_id": "cc51d4e0-87de-5bfb-ae89-bb9a27c6fd45",
+        "template_id": "35d67a76-4029-577c-92c2-40248db2bef5",
+        "template_name": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-06T05:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Newborn_Puerperium_v0.23_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Newborn_Puerperium_v0.23_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-06T05:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.newborn_puerperium.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0002",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 2285,
+                                "units": "g"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0003",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 50,
+                                "units": "cm"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0012",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "No",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "no"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0099",
+                              "value": {
+                                "_type": "DV_TEXT",
+                                "value": "newborn-005-0"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.newborn_puerperium.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0002",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 2308,
+                                "units": "g"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0003",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 53,
+                                "units": "cm"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0012",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Yes",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "yes"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0099",
+                              "value": {
+                                "_type": "DV_TEXT",
+                                "value": "newborn-005-1"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital F",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "c0124cca-366f-515c-82ac-a31da48d636a",
+            "patient_id": "cc51d4e0-87de-5bfb-ae89-bb9a27c6fd45",
+            "provider_id": "Hospital F",
+            "provider_role": "source_header",
+            "template_name": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+            "family": "maternity",
+            "phase": "postpartum",
+            "event_at": {
+              "$date": "2026-07-06T05:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "newborn-005-0",
+            "subject_type": "newborn",
+            "kind": "newborn_assessment"
+          },
+          "clinical": {
+            "newborn": {
+              "weight": 2285,
+              "length": 50,
+              "vitamin_k": {
+                "system": "synthetic-demo",
+                "code": "no",
+                "label": "No"
+              },
+              "subject_id": "newborn-005-0"
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "c0124cca-366f-515c-82ac-a31da48d636a",
+            "patient_id": "cc51d4e0-87de-5bfb-ae89-bb9a27c6fd45",
+            "provider_id": "Hospital F",
+            "provider_role": "source_header",
+            "template_name": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+            "family": "maternity",
+            "phase": "postpartum",
+            "event_at": {
+              "$date": "2026-07-06T05:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "newborn-005-1",
+            "subject_type": "newborn",
+            "kind": "newborn_assessment"
+          },
+          "clinical": {
+            "newborn": {
+              "weight": 2308,
+              "length": 53,
+              "vitamin_k": {
+                "system": "synthetic-demo",
+                "code": "yes",
+                "label": "Yes"
+              },
+              "subject_id": "newborn-005-1"
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Obstetric_process_v0.8_FORMULARIS",
+              "family": "maternity",
+              "phase": "process",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:02db1f39f5d760907d559eb149993f054fcf6fe4dc783e136cb8907d5e4e62cb",
+              "native_catalog_digest": "sha256:ce6d09b3bbba743e526f8aa28887acf5743a8a386a605e86c7982b7f21422706",
+              "groups": [
+                {
+                  "kind": "obstetric_process",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread.v0]",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "pregnancy.process_id",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0003]",
+                      "field_id": "openehr-field:sha256:8e4a95857f79dfcfa264c91ce49bc3fa78c3d0785b1583f986b0359af4bbcec0",
+                      "native_label": "ID proc\u00e9s",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "pregnancy.started_at",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0004]",
+                      "field_id": "openehr-field:sha256:14443ba36cbd9383bacfdf9fc85090ec9f7a93dacd452b8c1c89bb0c40194e7a",
+                      "native_label": "Data d'inici",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "pregnancy.ended_at",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0005]",
+                      "field_id": "openehr-field:sha256:374f271832740b82a05b8a3c5b75aaab6d3052218e6a760582c19380f4c945f2",
+                      "native_label": "Data de final",
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "pregnancy.process_id",
+              "label": "Pregnancy \u00b7 Process identity",
+              "type": "text",
+              "rm_types": [
+                "DV_IDENTIFIER",
+                "DV_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "pregnancy.started_at",
+              "label": "Pregnancy \u00b7 Started",
+              "type": "date",
+              "rm_types": [
+                "DV_DATE_TIME"
+              ],
+              "required": false
+            },
+            {
+              "key": "pregnancy.ended_at",
+              "label": "Pregnancy \u00b7 Ended",
+              "type": "date",
+              "rm_types": [
+                "DV_DATE_TIME"
+              ],
+              "required": false
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "cf100a0c-d7da-59a4-b4d3-488ce20799a6",
+        "ehr_id": "ab9229a7-77bd-5562-904c-194562ce08cb",
+        "template_id": "ddbc9bec-8f27-5e29-b9ea-18c0397a3f02",
+        "template_name": "PO_Obstetric_process_v0.8_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-07T06:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Obstetric_process_v0.8_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Obstetric_process_v0.8_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-07T06:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.health_thread.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0003",
+                              "value": {
+                                "_type": "DV_IDENTIFIER",
+                                "id": "process-006"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_DATE_TIME",
+                                "value": "2026-07-07T06:00:00+00:00"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_DATE_TIME",
+                                "value": "2026-07-07T06:00:00+00:00"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital A",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "cf100a0c-d7da-59a4-b4d3-488ce20799a6",
+            "patient_id": "ab9229a7-77bd-5562-904c-194562ce08cb",
+            "provider_id": "Hospital A",
+            "provider_role": "source_header",
+            "template_name": "PO_Obstetric_process_v0.8_FORMULARIS",
+            "family": "maternity",
+            "phase": "process",
+            "event_at": {
+              "$date": "2026-07-07T06:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "ab9229a7-77bd-5562-904c-194562ce08cb",
+            "subject_type": "patient",
+            "kind": "obstetric_process"
+          },
+          "clinical": {
+            "pregnancy": {
+              "process_id": "process-006",
+              "started_at": {
+                "$date": "2026-07-07T06:00:00Z"
+              },
+              "ended_at": {
+                "$date": "2026-07-07T06:00:00Z"
+              }
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "PO_Pregnancy_End_v0.10_FORMULARIS",
+              "family": "maternity",
+              "phase": "closure",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:fa71d5e436f6464b7df2f5fd93871f59e9ff8fb56971921f22c130e53dc8b9e9",
+              "native_catalog_digest": "sha256:2c8c9fdc3c7e814732c6a97a2fd22e0320d3352ef36ef57fcebfb598830f38f8",
+              "groups": [
+                {
+                  "kind": "pregnancy_end",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "pregnancy.outcome",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0001]",
+                      "field_id": "openehr-field:sha256:b475355c97862573ee06dd664b2b53b9fad9e7b18c0454f2baf9315582570f78",
+                      "native_label": "Causa de tancament",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "pregnancy.gestational_weeks",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0003]",
+                      "field_id": "openehr-field:sha256:93d4bda5ef6306a541549f3ecd117adc048b1884f068ba945b16e8ad23537c02",
+                      "native_label": "Durada en setmanes",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "pregnancy.ended_at",
+                      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0004]",
+                      "field_id": "openehr-field:sha256:a5ee6908d2568b119239383d3f3c18382fc6f497dfe4e67e0e2b38eedaadd3c3",
+                      "native_label": "Data de fi",
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "pregnancy.ended_at",
+              "label": "Pregnancy \u00b7 Ended",
+              "type": "date",
+              "rm_types": [
+                "DV_DATE_TIME"
+              ],
+              "required": false
+            },
+            {
+              "key": "pregnancy.outcome",
+              "label": "Pregnancy \u00b7 Closure reason",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "pregnancy.gestational_weeks",
+              "label": "Pregnancy \u00b7 Gestational weeks",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "required": false,
+              "unit": "wk"
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "fa2cfe78-b5c6-51fe-a97b-8befea59b256",
+        "ehr_id": "2981b4f5-ddfa-5b39-882e-51cafc341f56",
+        "template_id": "94298511-03b6-55ce-b6d6-5c2f41483418",
+        "template_name": "PO_Pregnancy_End_v0.10_FORMULARIS",
+        "composition_date": {
+          "$date": "2026-07-08T07:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "PO_Pregnancy_End_v0.10_FORMULARIS"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "PO_Pregnancy_End_v0.10_FORMULARIS"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-08T07:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.resum_de_l_embaras.v0",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0001",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Pregnancy loss",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "loss"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0003",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 41,
+                                "units": "wk"
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_DATE_TIME",
+                                "value": "2026-07-08T07:00:00+00:00"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital B",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "fa2cfe78-b5c6-51fe-a97b-8befea59b256",
+            "patient_id": "2981b4f5-ddfa-5b39-882e-51cafc341f56",
+            "provider_id": "Hospital B",
+            "provider_role": "source_header",
+            "template_name": "PO_Pregnancy_End_v0.10_FORMULARIS",
+            "family": "maternity",
+            "phase": "closure",
+            "event_at": {
+              "$date": "2026-07-08T07:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "2981b4f5-ddfa-5b39-882e-51cafc341f56",
+            "subject_type": "patient",
+            "kind": "pregnancy_end"
+          },
+          "clinical": {
+            "pregnancy": {
+              "outcome": {
+                "system": "synthetic-demo",
+                "code": "loss",
+                "label": "Pregnancy loss"
+              },
+              "gestational_weeks": 41,
+              "ended_at": {
+                "$date": "2026-07-08T07:00:00Z"
+              }
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "air_adverse_reaction_record_v1",
+              "family": "allergy",
+              "phase": "record",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:7f2d16a1550f91808b954258f2ac169d050f9caf809a48556ccddc643d977435",
+              "native_catalog_digest": "sha256:97d460bf0f750709b10a02a69be6936ad278c157088ba0858d2927992ff1a75d",
+              "groups": [
+                {
+                  "kind": "allergy_risk",
+                  "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "allergy.substance",
+                      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0002]",
+                      "field_id": "openehr-field:sha256:69027e0d4526e0afc6526b3e604a1bad8cd7b33e9135ad218ea1e0229b10b0f2",
+                      "native_label": "Substance",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "allergy.criticality",
+                      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0101]",
+                      "field_id": "openehr-field:sha256:a3cd972753192589aaf28935ad2e4675d2c02156c583925de3a349077c969c42",
+                      "native_label": "Criticality",
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "EVALUATION",
+                    "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                },
+                {
+                  "kind": "reaction_manifestation",
+                  "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0006]",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "reaction.manifestation",
+                      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0006]",
+                      "field_id": "openehr-field:sha256:09fed5e19f43fb52f15fe2e861f7a313c9b257734792206c55691b205489b8f6",
+                      "native_label": "Manifestation",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "reaction.substance",
+                      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0001]",
+                      "field_id": "openehr-field:sha256:b5b3536a9473811590aed99accd4c7d41f0307614d99c042f53997eb95e397cf",
+                      "native_label": "Specific substance",
+                      "inherit": "ancestor",
+                      "scope": "same_entry"
+                    },
+                    {
+                      "key": "reaction.severity",
+                      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0010]",
+                      "field_id": "openehr-field:sha256:111c2444821e6f8c5bf0a10a2256f3d0c53c3c9ddbf10ba204aad8b0639dcebe",
+                      "native_label": "Severity of reaction",
+                      "inherit": "ancestor",
+                      "scope": "same_entry"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "EVALUATION",
+                    "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "allergy.substance",
+              "label": "Allergy \u00b7 Substance",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "allergy.criticality",
+              "label": "Allergy \u00b7 Criticality",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "reaction.manifestation",
+              "label": "Reaction \u00b7 Manifestation",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "reaction.substance",
+              "label": "Reaction \u00b7 Specific substance",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "reaction.severity",
+              "label": "Reaction \u00b7 Severity",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "5f84d6da-a6a0-5689-9794-3c894f32070a",
+        "ehr_id": "5a2e2bc3-ec36-510e-9573-bf303c82479e",
+        "template_id": "f12d791a-eeaa-5c5a-962d-9a70733829c0",
+        "template_name": "air_adverse_reaction_record_v1",
+        "composition_date": {
+          "$date": "2026-07-09T08:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "air_adverse_reaction_record_v1"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "air_adverse_reaction_record_v1"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-09T08:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "SECTION",
+              "archetype_node_id": "openEHR-EHR-SECTION.adverse_reaction_list.v0",
+              "items": [
+                {
+                  "_type": "EVALUATION",
+                  "archetype_node_id": "openEHR-EHR-EVALUATION.adverse_reaction_risk.v2",
+                  "data": {
+                    "_type": "ITEM_TREE",
+                    "archetype_node_id": "at0001",
+                    "items": [
+                      {
+                        "_type": "ELEMENT",
+                        "archetype_node_id": "at0002",
+                        "value": {
+                          "_type": "DV_CODED_TEXT",
+                          "value": "Peanut",
+                          "defining_code": {
+                            "terminology_id": {
+                              "value": "synthetic-demo"
+                            },
+                            "code_string": "peanut"
+                          }
+                        }
+                      },
+                      {
+                        "_type": "ELEMENT",
+                        "archetype_node_id": "at0101",
+                        "value": {
+                          "_type": "DV_CODED_TEXT",
+                          "value": "Yes",
+                          "defining_code": {
+                            "terminology_id": {
+                              "value": "synthetic-demo"
+                            },
+                            "code_string": "yes"
+                          }
+                        }
+                      },
+                      {
+                        "_type": "CLUSTER",
+                        "archetype_node_id": "openEHR-EHR-CLUSTER.adverse_reaction_event.v1",
+                        "items": [
+                          {
+                            "_type": "ELEMENT",
+                            "archetype_node_id": "at0006",
+                            "value": {
+                              "_type": "DV_CODED_TEXT",
+                              "value": "Rash",
+                              "defining_code": {
+                                "terminology_id": {
+                                  "value": "synthetic-demo"
+                                },
+                                "code_string": "rash"
+                              }
+                            }
+                          },
+                          {
+                            "_type": "ELEMENT",
+                            "archetype_node_id": "at0001",
+                            "value": {
+                              "_type": "DV_CODED_TEXT",
+                              "value": "Latex",
+                              "defining_code": {
+                                "terminology_id": {
+                                  "value": "synthetic-demo"
+                                },
+                                "code_string": "latex"
+                              }
+                            }
+                          },
+                          {
+                            "_type": "ELEMENT",
+                            "archetype_node_id": "at0010",
+                            "value": {
+                              "_type": "DV_CODED_TEXT",
+                              "value": "Severe",
+                              "defining_code": {
+                                "terminology_id": {
+                                  "value": "synthetic-demo"
+                                },
+                                "code_string": "severe"
+                              }
+                            }
+                          },
+                          {
+                            "_type": "ELEMENT",
+                            "archetype_node_id": "at0006",
+                            "value": {
+                              "_type": "DV_CODED_TEXT",
+                              "value": "Wheeze",
+                              "defining_code": {
+                                "terminology_id": {
+                                  "value": "synthetic-demo"
+                                },
+                                "code_string": "wheeze"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "provider_id": "Hospital C",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "5f84d6da-a6a0-5689-9794-3c894f32070a",
+            "patient_id": "5a2e2bc3-ec36-510e-9573-bf303c82479e",
+            "provider_id": "Hospital C",
+            "provider_role": "source_header",
+            "template_name": "air_adverse_reaction_record_v1",
+            "family": "allergy",
+            "phase": "record",
+            "event_at": {
+              "$date": "2026-07-09T08:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "5a2e2bc3-ec36-510e-9573-bf303c82479e",
+            "subject_type": "patient",
+            "kind": "allergy_risk"
+          },
+          "clinical": {
+            "allergy": {
+              "substance": {
+                "system": "synthetic-demo",
+                "code": "peanut",
+                "label": "Peanut"
+              },
+              "criticality": {
+                "system": "synthetic-demo",
+                "code": "yes",
+                "label": "Yes"
+              }
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "5f84d6da-a6a0-5689-9794-3c894f32070a",
+            "patient_id": "5a2e2bc3-ec36-510e-9573-bf303c82479e",
+            "provider_id": "Hospital C",
+            "provider_role": "source_header",
+            "template_name": "air_adverse_reaction_record_v1",
+            "family": "allergy",
+            "phase": "record",
+            "event_at": {
+              "$date": "2026-07-09T08:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "5a2e2bc3-ec36-510e-9573-bf303c82479e",
+            "subject_type": "patient",
+            "kind": "reaction_manifestation"
+          },
+          "clinical": {
+            "reaction": {
+              "manifestation": {
+                "system": "synthetic-demo",
+                "code": "rash",
+                "label": "Rash"
+              },
+              "substance": {
+                "system": "synthetic-demo",
+                "code": "latex",
+                "label": "Latex"
+              },
+              "severity": {
+                "system": "synthetic-demo",
+                "code": "severe",
+                "label": "Severe"
+              }
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "5f84d6da-a6a0-5689-9794-3c894f32070a",
+            "patient_id": "5a2e2bc3-ec36-510e-9573-bf303c82479e",
+            "provider_id": "Hospital C",
+            "provider_role": "source_header",
+            "template_name": "air_adverse_reaction_record_v1",
+            "family": "allergy",
+            "phase": "record",
+            "event_at": {
+              "$date": "2026-07-09T08:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "5a2e2bc3-ec36-510e-9573-bf303c82479e",
+            "subject_type": "patient",
+            "kind": "reaction_manifestation"
+          },
+          "clinical": {
+            "reaction": {
+              "manifestation": {
+                "system": "synthetic-demo",
+                "code": "wheeze",
+                "label": "Wheeze"
+              },
+              "substance": {
+                "system": "synthetic-demo",
+                "code": "latex",
+                "label": "Latex"
+              },
+              "severity": {
+                "system": "synthetic-demo",
+                "code": "severe",
+                "label": "Severe"
+              }
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": true
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "air_known_allergies_v1",
+              "family": "allergy",
+              "phase": "review",
+              "source": "CatSalut OPT catalog",
+              "source_digest": "sha256:9d6a810ff4718a8d4275c7ccc25afd3ca62d7f9c7344d6c286f0f246ff635fbd",
+              "native_catalog_digest": "sha256:7a4352190032a88db48ee0838f8dd7ee94b1a801ae55bfc7bcce143086c6c907",
+              "groups": [
+                {
+                  "kind": "allergy_statement",
+                  "anchor": "",
+                  "subject": "patient",
+                  "fields": [
+                    {
+                      "key": "allergy.review_status",
+                      "path": "/content[openEHR-EHR-OBSERVATION.adverse_reaction_screening.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+                      "field_id": "openehr-field:sha256:6112ec66d9b20409a873a60a7019b9696d7fe925212df1a3f72b3c343d1ef276",
+                      "native_label": "Any adverse reactions?",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "allergy.absence_statement",
+                      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.absence.v2]/data[at0001]/items[at0002]",
+                      "field_id": "openehr-field:sha256:8cd4dd629f31a42b170c242b9dbe396ce63edcf5af68c238cb30ed6e6c0bffc4",
+                      "native_label": "Absence statement",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "allergy.exclusion_statement",
+                      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.exclusion_global.v1]/data[at0001]/items[at0002]",
+                      "field_id": "openehr-field:sha256:45eba3e86a144d130766c7f200a91cf016e8234b0d2087f9ce44ce4bbaa32abb",
+                      "native_label": "Global exclusion statement",
+                      "scope": "block"
+                    }
+                  ],
+                  "definition": {
+                    "entry_type": "COMPOSITION",
+                    "entry_path": "",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "allergy.review_status",
+              "label": "Allergy \u00b7 Review status",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "allergy.absence_statement",
+              "label": "Allergy \u00b7 Absence statement",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            },
+            {
+              "key": "allergy.exclusion_statement",
+              "label": "Allergy \u00b7 Global exclusion statement",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ],
+              "required": false
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "4330eca7-4aba-531e-bc1a-61ea188cf3d3",
+        "ehr_id": "a9714505-36a6-598c-9822-c82e3af445ea",
+        "template_id": "35a1434e-1bb1-505e-8307-615048ec65f7",
+        "template_name": "air_known_allergies_v1",
+        "composition_date": {
+          "$date": "2026-07-10T09:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "air_known_allergies_v1"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "air_known_allergies_v1"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-10T09:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.adverse_reaction_screening.v0",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "ELEMENT",
+                          "archetype_node_id": "at0028",
+                          "value": {
+                            "_type": "DV_CODED_TEXT",
+                            "value": "Recorded allergy",
+                            "defining_code": {
+                              "terminology_id": {
+                                "value": "synthetic-demo"
+                              },
+                              "code_string": "present"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "_type": "SECTION",
+              "archetype_node_id": "openEHR-EHR-SECTION.adverse_reaction_list.v0",
+              "items": [
+                {
+                  "_type": "EVALUATION",
+                  "archetype_node_id": "openEHR-EHR-EVALUATION.absence.v2",
+                  "data": {
+                    "_type": "ITEM_TREE",
+                    "archetype_node_id": "at0001",
+                    "items": [
+                      {
+                        "_type": "ELEMENT",
+                        "archetype_node_id": "at0002",
+                        "value": {
+                          "_type": "DV_CODED_TEXT",
+                          "value": "No",
+                          "defining_code": {
+                            "terminology_id": {
+                              "value": "synthetic-demo"
+                            },
+                            "code_string": "no"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "_type": "EVALUATION",
+                  "archetype_node_id": "openEHR-EHR-EVALUATION.exclusion_global.v1",
+                  "data": {
+                    "_type": "ITEM_TREE",
+                    "archetype_node_id": "at0001",
+                    "items": [
+                      {
+                        "_type": "ELEMENT",
+                        "archetype_node_id": "at0002",
+                        "value": {
+                          "_type": "DV_CODED_TEXT",
+                          "value": "No",
+                          "defining_code": {
+                            "terminology_id": {
+                              "value": "synthetic-demo"
+                            },
+                            "code_string": "no"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "provider_id": "Hospital D",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "4330eca7-4aba-531e-bc1a-61ea188cf3d3",
+            "patient_id": "a9714505-36a6-598c-9822-c82e3af445ea",
+            "provider_id": "Hospital D",
+            "provider_role": "source_header",
+            "template_name": "air_known_allergies_v1",
+            "family": "allergy",
+            "phase": "review",
+            "event_at": {
+              "$date": "2026-07-10T09:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "a9714505-36a6-598c-9822-c82e3af445ea",
+            "subject_type": "patient",
+            "kind": "allergy_statement"
+          },
+          "clinical": {
+            "allergy": {
+              "review_status": {
+                "system": "synthetic-demo",
+                "code": "present",
+                "label": "Recorded allergy"
+              },
+              "absence_statement": {
+                "system": "synthetic-demo",
+                "code": "no",
+                "label": "No"
+              },
+              "exclusion_statement": {
+                "system": "synthetic-demo",
+                "code": "no",
+                "label": "No"
+              }
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "REFERENCE Laboratory Results v1",
+              "family": "laboratory",
+              "phase": "result",
+              "source": "Synthetic reference; not a CatSalut template",
+              "source_digest": "7186e025074b65d5d87d726112934b215a8f7e3ebf40ef185eea83c8eea73133",
+              "groups": [
+                {
+                  "kind": "lab_result",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.lab_test.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.lab_result.v1]",
+                  "fields": [
+                    {
+                      "key": "laboratory.analyte",
+                      "path": "/content[openEHR-EHR-OBSERVATION.lab_test.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.lab_result.v1]/items[at0004]",
+                      "field_id": "reference:laboratory.analyte",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "laboratory.result",
+                      "path": "/content[openEHR-EHR-OBSERVATION.lab_test.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.lab_result.v1]/items[at0005]",
+                      "field_id": "reference:laboratory.result",
+                      "scope": "block"
+                    }
+                  ],
+                  "subject": "patient",
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.lab_test.v1]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "laboratory.analyte",
+              "label": "Laboratory \u00b7 Analyte",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ]
+            },
+            {
+              "key": "laboratory.result",
+              "label": "Laboratory \u00b7 Result",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "unit": "mg/dL"
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+        "ehr_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+        "template_id": "2d7a3033-e5cd-596b-8ffa-11a9d23caf60",
+        "template_name": "REFERENCE Laboratory Results v1",
+        "composition_date": {
+          "$date": "2026-07-11T10:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "REFERENCE Laboratory Results v1"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "REFERENCE Laboratory Results v1"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-11T10:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.lab_test.v1",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0001",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0002",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0003",
+                      "items": [
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Glucose",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "glucose"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 75,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Cholesterol",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "cholesterol"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 98,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Glucose",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "glucose"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 121,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Cholesterol",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "cholesterol"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 144,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Glucose",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "glucose"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 167,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Cholesterol",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "cholesterol"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 190,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Glucose",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "glucose"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 213,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Cholesterol",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "cholesterol"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 76,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Glucose",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "glucose"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 99,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Cholesterol",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "cholesterol"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 122,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Glucose",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "glucose"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 145,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "_type": "CLUSTER",
+                          "archetype_node_id": "openEHR-EHR-CLUSTER.lab_result.v1",
+                          "items": [
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0004",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "Cholesterol",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "cholesterol"
+                                }
+                              }
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_QUANTITY",
+                                "magnitude": 168,
+                                "units": "mg/dL"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital E",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "glucose",
+                "label": "Glucose"
+              },
+              "result": 75
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "cholesterol",
+                "label": "Cholesterol"
+              },
+              "result": 98
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "glucose",
+                "label": "Glucose"
+              },
+              "result": 121
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "cholesterol",
+                "label": "Cholesterol"
+              },
+              "result": 144
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "glucose",
+                "label": "Glucose"
+              },
+              "result": 167
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "cholesterol",
+                "label": "Cholesterol"
+              },
+              "result": 190
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "glucose",
+                "label": "Glucose"
+              },
+              "result": 213
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "cholesterol",
+                "label": "Cholesterol"
+              },
+              "result": 76
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "glucose",
+                "label": "Glucose"
+              },
+              "result": 99
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "cholesterol",
+                "label": "Cholesterol"
+              },
+              "result": 122
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "glucose",
+                "label": "Glucose"
+              },
+              "result": 145
+            }
+          }
+        },
+        {
+          "context": {
+            "composition_id": "fffb7bba-d36e-596f-b72a-baec9f441d98",
+            "patient_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "provider_id": "Hospital E",
+            "provider_role": "source_header",
+            "template_name": "REFERENCE Laboratory Results v1",
+            "family": "laboratory",
+            "phase": "result",
+            "event_at": {
+              "$date": "2026-07-11T10:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "dc92d09d-66be-523b-ac40-8ece8353689b",
+            "subject_type": "patient",
+            "kind": "lab_result"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte": {
+                "system": "synthetic-demo",
+                "code": "cholesterol",
+                "label": "Cholesterol"
+              },
+              "result": 168
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "hc3_laboratory_v0.4",
+              "family": "laboratory",
+              "phase": "reported",
+              "provider_binding": {
+                "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+                "role": "performing"
+              },
+              "groups": [
+                {
+                  "kind": "reported_lab_analyte",
+                  "anchor": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]",
+                  "fields": [
+                    {
+                      "key": "laboratory.analyte_name",
+                      "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0024]",
+                      "field_id": "observed-field:92dc9f434542bfa5d0c713ee1a2c9fcf72b9c26b24f906ecd15d6e24b4cdb23f",
+                      "native_label": "Analyte name",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "laboratory.reported_result",
+                      "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0001]",
+                      "field_id": "observed-field:b5559435e09fe2e018706e126a629a6f9c8f0bb0d2ab46f8db27c914dbaad887",
+                      "native_label": "Test result",
+                      "scope": "block"
+                    },
+                    {
+                      "key": "laboratory.test_name",
+                      "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                      "field_id": "observed-field:3756bea58550e83e78d769f67c1eb0da04334b1a7ade24bdaed248c57e346edc",
+                      "native_label": "Test name",
+                      "inherit": "ancestor",
+                      "scope": "same_entry"
+                    }
+                  ],
+                  "subject": "patient",
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "source": "Observed canonical pilot binding; corresponding OPT reconciliation pending",
+              "source_digest": "1ccd4c20d6817d816f789e656a7e671f2c801e1be8a0a61a468466f980423f85",
+              "binding_status": "observed_pilot",
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "laboratory.analyte_name",
+              "label": "Laboratory \u00b7 Analyte name",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ]
+            },
+            {
+              "key": "laboratory.test_name",
+              "label": "Laboratory \u00b7 Test name",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ]
+            },
+            {
+              "key": "laboratory.reported_result",
+              "label": "Laboratory \u00b7 Result as reported",
+              "type": "measurement",
+              "rm_types": [
+                "DV_TEXT",
+                "DV_QUANTITY",
+                "DV_COUNT",
+                "DV_ORDINAL"
+              ],
+              "unit_policy": "Preserve reported unit; canonical units need an analyte-specific rule"
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "89177b84-6440-54b2-b57f-86d906301781",
+        "ehr_id": "858bd30a-6ceb-5727-b0be-af2591a90ab6",
+        "template_id": "d1b67f35-63eb-5f64-8fc3-eee0692c8c22",
+        "template_name": "hc3_laboratory_v0.4",
+        "composition_date": {
+          "$date": "2026-07-12T11:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "hc3_laboratory_v0.4"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "hc3_laboratory_v0.4"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-12T11:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "SECTION",
+              "archetype_node_id": "openEHR-EHR-SECTION.diagnostic_reports.v0",
+              "items": [
+                {
+                  "_type": "OBSERVATION",
+                  "archetype_node_id": "openEHR-EHR-OBSERVATION.laboratory_test_result.v1",
+                  "data": {
+                    "_type": "HISTORY",
+                    "archetype_node_id": "at0001",
+                    "events": [
+                      {
+                        "_type": "POINT_EVENT",
+                        "archetype_node_id": "at0002",
+                        "data": {
+                          "_type": "ITEM_TREE",
+                          "archetype_node_id": "at0003",
+                          "items": [
+                            {
+                              "_type": "CLUSTER",
+                              "archetype_node_id": "openEHR-EHR-CLUSTER.laboratory_test_analyte.v1",
+                              "items": [
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0024",
+                                  "value": {
+                                    "_type": "DV_CODED_TEXT",
+                                    "value": "No",
+                                    "defining_code": {
+                                      "terminology_id": {
+                                        "value": "synthetic-demo"
+                                      },
+                                      "code_string": "no"
+                                    }
+                                  }
+                                },
+                                {
+                                  "_type": "ELEMENT",
+                                  "archetype_node_id": "at0001",
+                                  "value": {
+                                    "_type": "DV_TEXT",
+                                    "value": "process-011"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "_type": "ELEMENT",
+                              "archetype_node_id": "at0005",
+                              "value": {
+                                "_type": "DV_CODED_TEXT",
+                                "value": "No",
+                                "defining_code": {
+                                  "terminology_id": {
+                                    "value": "synthetic-demo"
+                                  },
+                                  "code_string": "no"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "provider_id": "Hospital F",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "89177b84-6440-54b2-b57f-86d906301781",
+            "patient_id": "858bd30a-6ceb-5727-b0be-af2591a90ab6",
+            "provider_id": "Hospital F",
+            "provider_role": "source_header",
+            "template_name": "hc3_laboratory_v0.4",
+            "family": "laboratory",
+            "phase": "reported",
+            "event_at": {
+              "$date": "2026-07-12T11:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "858bd30a-6ceb-5727-b0be-af2591a90ab6",
+            "subject_type": "patient",
+            "kind": "reported_lab_analyte"
+          },
+          "clinical": {
+            "laboratory": {
+              "analyte_name": {
+                "system": "synthetic-demo",
+                "code": "no",
+                "label": "No"
+              },
+              "reported_result": {
+                "kind": "text",
+                "text": "process-011"
+              },
+              "test_name": {
+                "system": "synthetic-demo",
+                "code": "no",
+                "label": "No"
+              }
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "HC3 Immunization List v0.5",
+              "family": "immunization",
+              "phase": "record",
+              "provider_binding": {
+                "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+                "role": "publishing"
+              },
+              "groups": [
+                {
+                  "kind": "immunization_record",
+                  "anchor": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]",
+                  "fields": [
+                    {
+                      "key": "immunization.item",
+                      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0020]",
+                      "field_id": "observed-field:90b43ca8d71dc7aba976d94b6175d4f930138fa501b2aaa7acb70afa1eaaa485",
+                      "native_label": "Immunization item",
+                      "scope": "block"
+                    }
+                  ],
+                  "subject": "patient",
+                  "definition": {
+                    "entry_type": "ACTION",
+                    "entry_path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "source": "Observed canonical pilot binding; corresponding OPT reconciliation pending",
+              "source_digest": "31033697ebdc14955546d441ac8bf84a2f272eeb9dfa64648165f863c0f47bcf",
+              "binding_status": "observed_pilot",
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "immunization.item",
+              "label": "Immunization \u00b7 Item",
+              "type": "coded",
+              "rm_types": [
+                "DV_CODED_TEXT"
+              ]
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "e6657c99-24ca-5628-8db4-00d880d27595",
+        "ehr_id": "f21b04cf-d01e-501e-8230-12b0797fe075",
+        "template_id": "fda3cc28-3fb8-50cd-a3cc-9faf1d02ceb6",
+        "template_name": "HC3 Immunization List v0.5",
+        "composition_date": {
+          "$date": "2026-07-13T12:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "HC3 Immunization List v0.5"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "HC3 Immunization List v0.5"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-13T12:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "SECTION",
+              "archetype_node_id": "openEHR-EHR-SECTION.immunisation_list.v0",
+              "items": [
+                {
+                  "_type": "ACTION",
+                  "archetype_node_id": "openEHR-EHR-ACTION.medication.v1",
+                  "description": {
+                    "_type": "CLUSTER",
+                    "archetype_node_id": "at0017",
+                    "items": [
+                      {
+                        "_type": "ELEMENT",
+                        "archetype_node_id": "at0020",
+                        "value": {
+                          "_type": "DV_CODED_TEXT",
+                          "value": "Yes",
+                          "defining_code": {
+                            "terminology_id": {
+                              "value": "synthetic-demo"
+                            },
+                            "code_string": "yes"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "provider_id": "Hospital A",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "e6657c99-24ca-5628-8db4-00d880d27595",
+            "patient_id": "f21b04cf-d01e-501e-8230-12b0797fe075",
+            "provider_id": "Hospital A",
+            "provider_role": "source_header",
+            "template_name": "HC3 Immunization List v0.5",
+            "family": "immunization",
+            "phase": "record",
+            "event_at": {
+              "$date": "2026-07-13T12:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "f21b04cf-d01e-501e-8230-12b0797fe075",
+            "subject_type": "patient",
+            "kind": "immunization_record"
+          },
+          "clinical": {
+            "immunization": {
+              "item": {
+                "system": "synthetic-demo",
+                "code": "yes",
+                "label": "Yes"
+              }
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": false
+    },
+    {
+      "rule": {
+        "epoch": 1,
+        "effective_at": "2020-01-01T00:00:00Z",
+        "catalog": {
+          "templates": [
+            {
+              "template_name": "hc3_clinical_variables_and_scales_v0.4",
+              "family": "clinical_measurements",
+              "phase": "assessment",
+              "provider_binding": {
+                "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+                "role": "publishing"
+              },
+              "groups": [
+                {
+                  "kind": "body_weight",
+                  "anchor": "/content[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]/data[at0001]",
+                  "fields": [
+                    {
+                      "key": "body.weight",
+                      "path": "/content[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]/data[at0001]/items[at0004]",
+                      "field_id": "observed-field:d16c6c50234f50e885190fa2ff1cf22fa59a0cfbbf4a643d852892d83ed0b87f",
+                      "native_label": "Weight",
+                      "scope": "block"
+                    }
+                  ],
+                  "subject": "patient",
+                  "definition": {
+                    "entry_type": "OBSERVATION",
+                    "entry_path": "/content[openEHR-EHR-OBSERVATION.body_weight.v2]",
+                    "subject": "patient",
+                    "subject_mode": "ehr_owner",
+                    "time": "nearest_recorded_time",
+                    "time_key": null,
+                    "allow_composition_time": true,
+                    "required_fields": [],
+                    "missing_required": "reject_composition"
+                  }
+                }
+              ],
+              "source": "Observed canonical pilot binding; corresponding OPT reconciliation pending",
+              "source_digest": "61bafe9d909261d8d1c3a73584d0e2854dfd77e5d82b9ea943fbff9107cc817b",
+              "binding_status": "observed_pilot",
+              "model_contract": "openehr-fact-model/v1"
+            }
+          ],
+          "variables": [
+            {
+              "key": "body.weight",
+              "label": "Body \u00b7 Weight",
+              "type": "quantity",
+              "rm_types": [
+                "DV_QUANTITY"
+              ],
+              "unit": "kg",
+              "unit_conversions": {
+                "g": 0.001
+              }
+            }
+          ]
+        }
+      },
+      "document": {
+        "_id": "20f71ebc-7e15-5909-bbc5-b4bd9c136300",
+        "ehr_id": "7536b682-8c31-5eae-bdfd-874d0b5628fd",
+        "template_id": "7c89e0e9-1345-5e5b-9d24-7ff2b349691f",
+        "template_name": "hc3_clinical_variables_and_scales_v0.4",
+        "composition_date": {
+          "$date": "2026-07-14T13:00:00Z"
+        },
+        "composition_version": "1",
+        "canonicalJSON": {
+          "_type": "COMPOSITION",
+          "archetype_node_id": "openEHR-EHR-COMPOSITION.analytics_demo.v1",
+          "name": {
+            "_type": "DV_TEXT",
+            "value": "hc3_clinical_variables_and_scales_v0.4"
+          },
+          "archetype_details": {
+            "archetype_id": {
+              "value": "openEHR-EHR-COMPOSITION.analytics_demo.v1"
+            },
+            "template_id": {
+              "value": "hc3_clinical_variables_and_scales_v0.4"
+            },
+            "rm_version": "1.0.4"
+          },
+          "context": {
+            "start_time": {
+              "_type": "DV_DATE_TIME",
+              "value": "2026-07-14T13:00:00+00:00"
+            }
+          },
+          "content": [
+            {
+              "_type": "OBSERVATION",
+              "archetype_node_id": "openEHR-EHR-OBSERVATION.body_weight.v2",
+              "data": {
+                "_type": "HISTORY",
+                "archetype_node_id": "at0002",
+                "events": [
+                  {
+                    "_type": "POINT_EVENT",
+                    "archetype_node_id": "at0003",
+                    "data": {
+                      "_type": "ITEM_TREE",
+                      "archetype_node_id": "at0001",
+                      "items": [
+                        {
+                          "_type": "ELEMENT",
+                          "archetype_node_id": "at0004",
+                          "value": {
+                            "_type": "DV_QUANTITY",
+                            "magnitude": 31,
+                            "units": "kg"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "provider_id": "Hospital B",
+        "synthetic": true
+      },
+      "facts": [
+        {
+          "context": {
+            "composition_id": "20f71ebc-7e15-5909-bbc5-b4bd9c136300",
+            "patient_id": "7536b682-8c31-5eae-bdfd-874d0b5628fd",
+            "provider_id": "Hospital B",
+            "provider_role": "source_header",
+            "template_name": "hc3_clinical_variables_and_scales_v0.4",
+            "family": "clinical_measurements",
+            "phase": "assessment",
+            "event_at": {
+              "$date": "2026-07-14T13:00:00Z"
+            },
+            "time_basis": "composition_start",
+            "subject_id": "7536b682-8c31-5eae-bdfd-874d0b5628fd",
+            "subject_type": "patient",
+            "kind": "body_weight"
+          },
+          "clinical": {
+            "body": {
+              "weight": 31
+            }
+          }
+        }
+      ],
+      "legacy_nonclinical_boundary": true
+    }
+  ]
+}

@@ -47,6 +47,8 @@ def mongo():
     created_source = prefix + "synthetic_source"
     try:
         store.prepare(rules.by_revision.values())
+        # This source is synthetic and owned by the fixture in the test target.
+        store.db[created_source].create_index([("template_name", 1), ("_id", 1)])
         yield store, rules, created_source
     finally:
         # Exact allowlist of this fixture's generated collections, never a database drop.
@@ -341,3 +343,29 @@ def test_sdk_ingest_uses_the_same_transaction_store(mongo, specimen):
         )
         == before
     )
+
+def test_actual_atlas_search_definition_and_bounded_query(mongo, specimen):
+    if os.environ.get('ANALYTICS_TEST_SEARCH') != '1':
+        pytest.skip('Set ANALYTICS_TEST_SEARCH=1 on an Atlas test target')
+    import time
+    from kehrnel.engine.domains.openehr.analytics.search import prepare_search, inspect_search
+    from kehrnel.engine.domains.openehr.analytics.serving import AnalyticalWorkspace
+    store,rules,_=mongo
+    config=json.loads((ROOT/'examples/openehr_analytics/config.canonical.json').read_text())
+    config.update(database=store.db.name,source_namespace=store.namespace,
+                  collection_prefix=store.names['facts'].removesuffix('facts'))
+    specimen['_id']='atlas-search-'+uuid4().hex
+    p=projection(rules,specimen)
+    store.write(p)
+    prepare_search(store.db,config)
+    deadline=time.monotonic()+180
+    while not inspect_search(store.db,config)['ready']:
+        if time.monotonic()>=deadline:pytest.fail('Atlas Search did not become ready within 180 seconds')
+        time.sleep(2)
+    workspace=AnalyticalWorkspace(store.db,config)
+    query={'view':'clinical','measure':'facts','kind':'blood_pressure','engine':'search',
+           'filters':[{'field':'blood_pressure.systolic','op':'gte','value':0}]}
+    result=workspace.query(query)
+    assert result['selection']['engine']=='search'
+    assert result['admission']['state']=='admitted'
+    assert result['rows']

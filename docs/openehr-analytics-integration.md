@@ -58,18 +58,21 @@ and preview a representative sample. Record the review, save the draft and appro
 an immutable release with an explicit effective date. Anna selects these facts in
 the editor; the workflow does not derive rules from the AQL list.
 
-Return to Analytics Pipeline, refresh approved rules and apply. Approval alone does
+Return to Strategy configuration, refresh approved rules and apply. Approval alone does
 not install rules or scan historical data. Older and scheduled epochs remain in the
 configuration for accepted-time selection and replay. The business variables view
 shows the released model, not measured data completeness.
 
-**Show index definitions** displays/downloads the proposed native MongoDB index plan.
-**Prepare output and indexes** applies it to the linked destination. This facts
-strategy does not provision Atlas Search/vector indexes. Operational RPS Search
-indexes are a separate strategy concern. Patient demographics are a separate
+**Show index definitions** displays/downloads native indexes and the typed/text
+`business_facts` Atlas Search plan. **Prepare output and indexes** applies them to
+the linked destination; **Check Search readiness** verifies asynchronous completion.
+See [serving and scale limits](openehr-analytics-serving.md) for profile selection,
+source indexes, bounded queries and deployment qualification. Vector Search is not
+part of this strategy. Patient demographics are a separate
 patient feed (`upsert_patient`); composition facts do not invent demographic snapshots.
 
-Test the source connection, preview a bounded sample without writes, then generate.
+Test the source connection. In **Data Factory → Generate / import data**, choose
+**Process existing compositions**, preview a bounded sample without writes, then ingest.
 Check read/fact/held counts and receipts. A repeat of the same version and rules is
 idempotent. Historical load requires an exact template, approved rule revision,
 stable job ID and accepted time; GUI requests process at most ten batches of 25.
