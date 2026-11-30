@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 from .projection import utc
 from .source import digest, SourceError
+from .source_access import source_index
 
 
 @dataclass(frozen=True)
@@ -106,6 +107,7 @@ def run_backfill(
             "namespace": converter.namespace,
         }
     )
+    hint = source_index(source_collection, converter.fields, all_templates=job.template == "*")
     owner = owner or str(uuid4())
     jobs = store.collection("jobs")
     now = datetime.now(timezone.utc)
@@ -164,7 +166,7 @@ def run_backfill(
             if not renewed.matched_count:
                 raise RuntimeError("Backfill lease lost")
             cursor = (
-                source_collection.find(job.query(converter.fields, after))
+                source_collection.find(job.query(converter.fields, after)).hint(hint).collation({"locale": "simple"})
                 .sort(converter.fields.composition_id, 1)
                 .limit(job.batch_size)
                 .batch_size(job.batch_size)

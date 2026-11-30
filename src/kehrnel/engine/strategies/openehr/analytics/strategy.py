@@ -12,6 +12,7 @@ from kehrnel.engine.domains.openehr.analytics.decoder import IBMDecoder, IBMFiel
 from kehrnel.engine.domains.openehr.analytics.rules import RuleSet
 from kehrnel.engine.domains.openehr.analytics.store import MongoProjectionStore
 from kehrnel.engine.domains.openehr.analytics.source import digest
+from kehrnel.engine.domains.openehr.analytics.search import search_plan
 
 
 class OpenEHRAnalyticsStrategy(StrategyPlugin):
@@ -79,6 +80,7 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
         config = ctx if isinstance(ctx, dict) else ctx.config
         validate_setup(config, self.manifest.config_schema)
         RuleSet.compile(config["rules"])
+        search_plan(config)
 
     async def plan(self, ctx):
         rules = RuleSet.compile(ctx.config["rules"])
@@ -94,11 +96,19 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
                 "database": cfg["database"],
                 "collections": store.names,
                 "indexes": store.plan(),
+                "search_indexes": search_plan(cfg),
                 "rules_revision": rules.revision,
                 "source_namespace": cfg["source_namespace"],
                 "rollup_partitions": cfg["rollup_partitions"],
                 "transactions_required": True,
                 "source_writes": False,
+                "source_index_requirements": ([{
+                    "database": cfg["source"]["database"],
+                    "collection": cfg["source"]["collection"],
+                    "keys": [(cfg["source"].get("fields", {}).get("template", "template_name"), 1),
+                             (cfg["source"].get("fields", {}).get("composition_id", "_id"), 1)],
+                    "created_by": "source_owner", "purpose": "template-scoped keyset reads"
+                }] if cfg["source"].get("mode") == "mongodb" else []),
             }
         )
 
@@ -111,12 +121,11 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
         await asyncio.to_thread(
             store.prepare, RuleSet.compile(ctx.config["rules"]).by_revision.values()
         )
-        return ApplyResult(
-            created=list(store.names.values()),
-            warnings=[
-                "Atlas Search provisioning and sharding are deployment-specific; this plan creates native indexes."
-            ],
-        )
+        from kehrnel.engine.domains.openehr.analytics.search import prepare_search
+        search = await asyncio.to_thread(prepare_search, store.db, ctx.config)
+        return ApplyResult(created=list(store.names.values()), warnings=(
+            ["Atlas Search is building. Check index readiness before Search queries."]
+            if search["enabled"] and not search["ready"] else []))
 
     async def transform(self, ctx, payload):
         converter = await asyncio.to_thread(self.converter, ctx)
@@ -147,6 +156,28 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
         if definition is None:
             raise ValueError("Unknown analytics operation")
         jsonschema.validate(payload, definition.input_schema)
+        if op == "synthetic_generate_batch":
+            from kehrnel.engine.domains.openehr.analytics.generation import generate
+            await self.validate_config(ctx)
+            return await generate(ctx, payload, lambda: self.store(ctx))
+        if op in ("analytics_query", "analytics_sequence", "analytics_timeline", "analytics_serving_catalog"):
+            from kehrnel.engine.domains.openehr.analytics.serving import AnalyticalWorkspace, query_catalog
+            if op == "analytics_serving_catalog":
+                return {"catalog": query_catalog(ctx.config["rules"]).public(), "plan": (await self.plan(ctx)).artifacts,
+                        "contract": "openehr-business-analytics/v1", "population_semantics": "Explicit patient metadata snapshots"}
+            workspace = AnalyticalWorkspace(self.store(ctx).db, ctx.config)
+            if op == "analytics_timeline":
+                return await asyncio.to_thread(workspace.timeline, **payload)
+            method = workspace.query if op == "analytics_query" else workspace.sequence
+            return await asyncio.to_thread(method, payload["query"], execute=payload.get("execute", True))
+        if op == "analytics_patient_snapshot":
+            from copy import deepcopy
+            from kehrnel.engine.domains.openehr.analytics.projection import utc
+            document = deepcopy(payload["document"])
+            if not document.get("snapshot", {}).get("as_of"):
+                raise ValueError("Patient metadata requires an explicit snapshot time")
+            document["snapshot"]["as_of"] = utc(document["snapshot"]["as_of"])
+            return await asyncio.to_thread(self.store(ctx).upsert_patient, document)
         if op == "analytics_source_from_strategy":
             from kehrnel.engine.domains.openehr.analytics.source_environment import source_from_strategy
             return {"ok": True, "source": source_from_strategy(**payload), "database_writes": False}
@@ -155,7 +186,10 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
             return {"ok": True, "configuration": ctx.config, "database_writes": False}
         if op == "analytics_prepare":
             result = await self.apply(ctx, await self.plan(ctx))
-            return {"ok": True, "collections": result.created}
+            return {"ok": True, "collections": result.created, "warnings": result.warnings}
+        if op == "analytics_index_status":
+            from kehrnel.engine.domains.openehr.analytics.search import inspect_search
+            return await asyncio.to_thread(inspect_search, self.store(ctx).db, ctx.config)
         if op in ("analytics_test_source", "analytics_source_sample", "analytics_process_documents", "analytics_backfill"):
             from kehrnel.engine.domains.openehr.analytics import execution
             await self.validate_config(ctx)
@@ -218,7 +252,7 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
                 # A private converter prevents draft preview from changing the active cache.
                 previewer = OpenEHRAnalyticsStrategy(self.manifest)
                 projection = await asyncio.to_thread(
-                    previewer.converter(SimpleNamespace(config=cfg)).convert,
+                    previewer.converter(SimpleNamespace(config=cfg, bindings=ctx.bindings)).convert,
                     payload["document"],
                     accepted_at=payload["accepted_at"],
                     rule_revision=rule["revision"],

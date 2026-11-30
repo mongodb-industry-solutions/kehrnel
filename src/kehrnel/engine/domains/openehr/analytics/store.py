@@ -67,6 +67,9 @@ def activity_dimensions(activity):
     return {
         "provider_id": c["provider_id"],
         "template_name": c["template_name"],
+        "provider_role": c.get("provider_role", "unknown"),
+        "family": c.get("family", "unmapped"),
+        "phase": c.get("phase", "unknown"),
         "day": day,
     }
 
@@ -135,6 +138,10 @@ class MongoProjectionStore:
         return {
             "facts": [
                 {"keys": [("context.composition_id", 1)], "name": "composition"},
+                {"keys": [("context.template_name", 1), ("context.event_at", 1)], "name": "template_time"},
+                {"keys": [("context.patient_id", 1), ("context.event_at", 1), ("_id", 1)], "name": "patient_timeline"},
+                {"keys": [("context.subject_id", 1), ("context.kind", 1), ("context.event_at", 1)], "name": "subject_kind_time"},
+                {"keys": [("context.patient_id", 1), ("context.subject_id", 1), ("context.subject_type", 1), ("context.kind", 1), ("context.event_at", 1), ("_id", 1)], "name": "subject_sequence"},
                 {
                     "keys": [
                         ("context.patient_id", 1),
@@ -167,6 +174,18 @@ class MongoProjectionStore:
                     "keys": [("context.patient_id", 1), ("context.event_at", 1)],
                     "name": "patient_time",
                 },
+                {
+                    "keys": [("context.patient_id", 1), ("context.event_at", 1), ("_id", 1)],
+                    "name": "patient_timeline",
+                },
+            ],
+            "patients": [
+                {"keys": [("demographics.sex", 1), ("demographics.age_years", 1)], "name": "demographic_facets"},
+                {"keys": [("population.chronicity", 1)], "name": "chronicity"},
+                {"keys": [("demographics.age_years", 1)], "name": "patient_age"},
+                {"keys": [("demographics.birth_date", 1)], "name": "patient_birth_date"},
+                {"keys": [("population.tags", 1)], "name": "population_tags"},
+                {"keys": [("conditions.system", 1), ("conditions.code", 1)], "name": "declared_conditions"},
             ],
             "projection_state": [
                 {
@@ -330,6 +349,12 @@ class MongoProjectionStore:
                 )
                 if decision != "write":
                     continue
+                if p.activity is not None:
+                    owner = p.activity["context"]["patient_id"]
+                    self.collection("patients").update_one(
+                        {"_id": owner}, {"$setOnInsert": {"snapshot": {
+                            "as_of": p.accepted_at, "metadata_available": False,
+                            "source": "No matching patient metadata"}}}, upsert=True, session=session)
                 new_dim = activity_dimensions(p.activity)
                 if new_dim is not None:
                     new_dim["partition"] = (
@@ -411,6 +436,7 @@ class MongoProjectionStore:
                     "$or": [
                         {"snapshot.as_of": {"$lt": document["snapshot"]["as_of"]}},
                         {"snapshot.as_of": {"$exists": False}},
+                        {"snapshot.metadata_available": False},
                     ],
                 },
                 deepcopy(document),

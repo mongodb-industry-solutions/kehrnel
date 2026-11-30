@@ -258,9 +258,10 @@ compositions are reprocessed.
 
 The plan creates native indexes for composition replacement, patient/subject/kind
 history, kind/time, provider/time, mapping coverage, rule epochs and leases, plus the
-optional-use fact TTL index. It does not provision Atlas Search or Vector Search.
-Those serving indexes and analytics query APIs remain a separate integration with
-the demonstrated lab; clinical conversion does not require embedding every fact.
+optional-use fact TTL index. Preparation also creates/updates a typed/text
+`business_facts` Atlas Search index from the approved business variables. Vector
+Search is not included. Bounded query operations reuse the lab compilers; see
+[analytical access and volume limits](openehr-analytics-serving.md).
 
 ## Validation boundary
 
