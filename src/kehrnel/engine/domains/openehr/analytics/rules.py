@@ -129,21 +129,37 @@ class RuleRevision:
         }
 
 
+def raw_contract_digest(variable):
+    return digest({k: variable.get(k) for k in
+                   ("key", "type", "unit", "semantic_key")} |
+                  {"rm_types": sorted(variable.get("rm_types", []))})
+
+
+def compatible_variable(a, b):
+    if (a["type"], a.get("unit"), a.get("semantic_key")) == (b["type"], b.get("unit"), b.get("semantic_key")):
+        return True
+    raw, typed = (a, b) if a["type"] == "raw" else (b, a)
+    return (raw["type"] == "raw" and typed["type"] != "raw"
+            and bool(raw.get("semantic_key"))
+            and raw.get("semantic_key") == typed.get("semantic_key")
+            and raw_contract_digest(raw) in typed.get("raw_refinements", []))
+
+
 class RuleSet:
     def __init__(self, revisions):
         self.by_template = {}
         self.by_revision = {}
         self.times = {}
         semantics = {}
-        for r in revisions:
+        for r in sorted(revisions, key=lambda r: (r.effective_at, r.revision)):
             for key, var in r.catalog.variables.items():
-                identity = (var["type"], var.get("unit"), var.get("semantic_key"))
-                if key in semantics and semantics[key] != identity:
+                previous = semantics.setdefault(key, [])
+                if any(not compatible_variable(old, var) for old in previous):
                     raise ValueError(
                         "Cross-template business variables must retain their type, canonical unit and declared semantic identity: "
                         + key
                     )
-                semantics[key] = identity
+                previous.append(var)
             if r.revision in self.by_revision:
                 raise ValueError("Duplicate rule revision")
             self.by_revision[r.revision] = r
@@ -157,6 +173,19 @@ class RuleSet:
                     "Template revisions need unique activation times and increasing epochs"
                 )
             self.times[template] = [r.effective_at for r in rs]
+        # A refinement is one-way. Retained raw epochs still replay unchanged.
+        for rs in self.by_template.values():
+            refined = set()
+            for r in rs:
+                for key, var in r.catalog.variables.items():
+                    if var["type"] == "raw" and key in refined:
+                        raise ValueError("A typed business variable cannot revert to raw")
+                    if var.get("raw_refinements"):
+                        refined.add(key)
+        self.business_variables = {
+            key: deepcopy(next((v for v in reversed(values) if v["type"] != "raw"), values[-1]))
+            for key, values in semantics.items()
+        }
         self.revision = digest(sorted(self.by_revision))
 
     @classmethod

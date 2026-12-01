@@ -8,7 +8,7 @@ from copy import deepcopy
 
 from .default_mapping import propose_from_opt, finalize_proposal
 from .rules import RuleRevision, RuleSet
-from .model_config import require
+from .model_config import require, under
 from .metadata_compatibility import POLICY
 from .business_reuse import apply_reuse
 
@@ -94,6 +94,10 @@ def compile_draft(payload, prior_rules=()):
     require(
         isinstance(changes, dict) and set(changes) <= known, "Unknown business variable"
     )
+    prior_variables = {}
+    for old_rule in prior_rules:
+        for old in RuleRevision.compile(old_rule).catalog.variables.values():
+            prior_variables.setdefault(old["key"], []).append(old)
     for variable in value["catalog"]["variables"]:
         patch = changes.get(variable["key"], {})
         require(
@@ -106,7 +110,30 @@ def compile_draft(payload, prior_rules=()):
                 isinstance(patch["label"], str) and 0 < len(patch["label"]) <= 256,
                 "Business labels must contain 1–256 characters",
             )
+        previous = prior_variables.get(variable["key"], [])
+        typed_previous = [v for v in previous if v["type"] != "raw"]
+        if typed_previous:
+            # Preserve the released representation when proposing a later epoch.
+            for name in ("type", "unit", "raw_refinements"):
+                if name in typed_previous[0]:
+                    variable[name] = deepcopy(typed_previous[0][name])
         variable.update({k: v for k, v in patch.items() if k != "conversion_rules"})
+        if variable["type"] == "raw":
+            variable.pop("raw_refinements", None)
+        if variable["type"] != "raw" and any(v["type"] == "raw" for v in previous):
+            from .rules import raw_contract_digest
+            variable["raw_refinements"] = sorted({
+                raw_contract_digest(v) for v in previous if v["type"] == "raw"
+            } | set(variable.get("raw_refinements", [])))
+        compatible_types = {
+            "coded": {"DV_CODED_TEXT"}, "number": {"DV_COUNT"},
+            "boolean": {"DV_BOOLEAN"}, "identifier": {"DV_TEXT", "DV_IDENTIFIER"},
+            "text": {"DV_TEXT", "DV_DURATION", "DV_URI", "DV_EHR_URI", "DV_TIME"},
+            "measurement": {"DV_QUANTITY", "DV_COUNT", "DV_ORDINAL", "DV_TEXT"},
+        }
+        if variable["type"] in compatible_types:
+            require(bool(variable.get("rm_types")) and set(variable["rm_types"]) <= compatible_types[variable["type"]],
+                    "Output type does not support every source value variant")
         if variable["type"] == "quantity":
             require(
                 "DV_QUANTITY" in variable.get("rm_types", [])
@@ -157,14 +184,33 @@ def compile_draft(payload, prior_rules=()):
         protected = set(d["required_fields"])
         subject_key = patch.get("subject_key")
         if d["subject_mode"] == "bound_identity":
-            require(
-                subject_key in keys, "Select a subject identity inside the fact block"
-            )
+            if subject_key not in keys:
+                # Only reuse a reviewed identity from an enclosing proposed block.
+                # Paths are derived from the OPT; callers cannot supply a path.
+                candidates = [
+                    (parent, b) for parent in template["groups"]
+                    if parent["anchor"] != g["anchor"]
+                    and under(g["anchor"], parent["anchor"])
+                    and parent["definition"]["entry_path"] == d["entry_path"]
+                    for b in parent["fields"]
+                    if b["key"] == subject_key and b["scope"] == "block"
+                    and not b.get("multiple")
+                ]
+                require(len(candidates) == 1,
+                        "Select a single subject identity in this block or an enclosing block")
+                parent, original = candidates[0]
+                inherited = deepcopy(original)
+                inherited.update(scope="same_entry", inherit="ancestor",
+                                 subject_owner=parent["anchor"])
+                g["fields"].append(inherited)
+                keys.add(subject_key)
             for b in g["fields"]:
                 if b["key"] == subject_key:
                     require(
-                        not b.get("multiple") and b.get("scope") == "block",
-                        "Subject identity must be a single value owned by this block",
+                        not b.get("multiple") and (
+                            b.get("scope") == "block" or b.get("subject_owner")
+                        ),
+                        "Subject identity must be a single value owned by this block or its ancestor",
                     )
                     b["subject_identity"] = True
             protected.add(subject_key)

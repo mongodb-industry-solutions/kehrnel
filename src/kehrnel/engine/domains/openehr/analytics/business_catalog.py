@@ -33,7 +33,7 @@ def catalog_page(rules, *, as_of, key=None, search="", offset=0, limit=50):
                  "applicable" if selected.revision == rule.revision else "historical")
         template = rule.catalog.templates[rule.template]
         for variable_key, variable in rule.catalog.variables.items():
-            variables[variable_key] = deepcopy(variable)
+            variables[variable_key] = deepcopy(compiled.business_variables[variable_key])
             label_sets[variable_key].add(variable.get("label", variable_key))
         groups = [("facts", g, g["fields"]) for g in template["groups"]]
         groups.append(("activity", {}, template.get("activity_fields", [])))
@@ -47,6 +47,7 @@ def catalog_page(rules, *, as_of, key=None, search="", offset=0, limit=50):
                     "business_path": ("clinical." if collection == "facts" else "business.") + field["key"],
                     "anchor": group.get("anchor"), "field_id": field.get("field_id"),
                     "source_path": field["path"],
+                    "output_type": rule.catalog.variables[field["key"]]["type"],
                     "source_definition": source_definition(field["path"]),
                     "value_shape": "array" if field.get("multiple") else "value",
                     "source_semantic_key": field.get("business_reuse", {}).get(
