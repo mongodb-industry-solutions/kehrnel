@@ -213,3 +213,31 @@ explicit historical rule change using synthetic compositions:
 ```sh
 PYTHONPATH=src python examples/openehr_analytics/integration_walkthrough.py
 ```
+
+## Reviewed refinements of raw values
+
+A new rule epoch may refine a previously raw business variable to a supported typed
+representation. The authoring compiler records `raw_refinements`: SHA-256 digests
+of the precise retained raw contracts (key, semantic identity, source RM types and
+unit). Both old and new immutable rules remain in the bundle. The exact semantic
+identity must agree, the typed binding must support its source value variants, and
+all typed versions must retain their type and canonical unit. A later epoch cannot
+revert a refined variable to raw.
+
+The runtime selects the epoch by the durable `accepted_at`, including retries.
+Query and index catalogs prefer the typed contract independently of bundle order.
+Each binding reports its own `output_type`, so historical raw epochs remain
+visible. A typed filter does not reinterpret old raw documents: explicitly rebuild
+the intended historical cohort before treating typed queries as population complete.
+The integrator must update its pinned Kehrnel SDK before installing such a bundle.
+
+## Identity from an enclosing clinical block
+
+The editor may select an identity from the same fact block or a uniquely enclosing
+proposed block in the same ENTRY. Kehrnel derives the source path from the exact
+OPT; the caller supplies a business key, never a custom path. For inherited
+identities the stored binding includes `scope: same_entry`, `inherit: ancestor`
+and `subject_owner`, the enclosing block path. Structural instance correlation
+prevents one newborn from borrowing a twin's identifier. Missing or ambiguous
+identities reject the composition. Identity remains required even when optional
+fields are excluded.

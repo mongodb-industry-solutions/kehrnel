@@ -18,7 +18,7 @@ def search_plan(config):
         for group in rule.catalog.templates[rule.template]["groups"]:
             for binding in group["fields"]:
                 key = binding["key"]
-                variables[key] = rule.catalog.variables[key]
+                variables[key] = rules.business_variables[key]
     selected = settings.get("variables")
     if selected is not None:
         if not isinstance(selected, list) or len(set(selected)) != len(selected) or set(selected) - variables.keys():

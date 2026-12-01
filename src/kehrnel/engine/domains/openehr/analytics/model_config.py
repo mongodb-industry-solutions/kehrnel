@@ -199,6 +199,15 @@ def validate_stored(template, variables):
                 or under(g["anchor"], d["entry_path"] + "/state"),
                 "Parallel state HISTORY requires a separate alignment rule",
             )
+            if b.get("subject_identity") and b.get("scope") != "block":
+                owner = b.get("subject_owner")
+                require(
+                    isinstance(owner, str) and owner != g["anchor"]
+                    and under(g["anchor"], owner) and under(b["path"], owner)
+                    and under(owner, d["entry_path"])
+                    and b.get("inherit") == "ancestor" and not b.get("multiple"),
+                    "Inherited subject identity must belong to the enclosing clinical block",
+                )
             conversion_rules(b.get("conversions", {}), variables[b["key"]])
 
 

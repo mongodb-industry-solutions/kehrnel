@@ -47,6 +47,12 @@ class Catalog:
                 "Business variables cannot overlap scalar and object paths"
             )
         for key, variable in self.variables.items():
+            refinements = variable.get("raw_refinements", [])
+            if (not isinstance(refinements, list)
+                    or any(not isinstance(x, str) or not re.fullmatch(r"[a-f0-9]{64}", x) for x in refinements)
+                    or len(set(refinements)) != len(refinements)
+                    or (refinements and variable.get("type") == "raw")):
+                raise ValueError("Raw refinement references require unique contract digests on a typed variable")
             if variable.get("type") not in {
                 "raw",
                 "measurement",

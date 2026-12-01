@@ -25,9 +25,8 @@ PATIENT_VARIABLES = [
 
 def query_catalog(rules):
     compiled = RuleSet.compile(rules)
-    variables, templates = {}, {}
+    variables, templates = deepcopy(compiled.business_variables), {}
     for r in compiled.by_revision.values():
-        variables.update(deepcopy(r.catalog.variables))
         source = r.catalog.templates[r.template]
         target = templates.setdefault(r.template, {**deepcopy(source), "groups": [], "activity_fields": []})
         # Query applicability covers retained epochs; execution continues to use
