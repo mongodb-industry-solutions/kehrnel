@@ -95,6 +95,7 @@ def connect(config, *, target=True, settings=None):
                 max_bytes=settings.get("max_transaction_bytes", 33554432),
                 max_facts=settings.get("max_transaction_facts", 50000),
                 rollup_partitions=settings.get("rollup_partitions", 64),
+                sharding=settings.get("sharding"),
             )
         return source_client, target_client, source, store
 

@@ -121,9 +121,12 @@ def main(argv=None):
                 )
             converter = create_converter(env, source, cfg["rules"], cfg["source"])
             if args.command == "plan":
+                from .sharding import sharding_plan
+                planned_store = MongoProjectionStore(None, source_namespace=cfg["source_namespace"], prefix=cfg["collection_prefix"], sharding=cfg.get("sharding"))
                 result = {
                     "rule_set_revision": converter.rules.revision,
-                    "indexes": MongoProjectionStore(None, source_namespace=cfg["source_namespace"], prefix=cfg["collection_prefix"]).plan(),
+                    "indexes": planned_store.plan(),
+                    "sharding": sharding_plan(cfg["database"], planned_store.names, cfg.get("sharding")),
                     "search_indexes": search_plan(cfg),
                     "rules": {
                         t: [r.revision for r in rs]

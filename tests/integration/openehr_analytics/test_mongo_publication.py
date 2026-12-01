@@ -38,6 +38,7 @@ def mongo():
         target_client[env["ANALYTICS_TARGET_DATABASE"]],
         source_namespace="synthetic-validation",
         prefix=prefix,
+        sharding={"profile": os.environ.get("ANALYTICS_TEST_SHARDING_PROFILE", "none")},
     )
     rules = RuleSet.compile(
         json.loads(

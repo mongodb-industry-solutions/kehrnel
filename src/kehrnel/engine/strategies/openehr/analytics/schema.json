@@ -302,7 +302,7 @@
           "uniqueItems": true
         }
       },
-      "description": "Atlas Search business_facts index from approved clinical variables. Raw values remain inspectable but need typed bindings for Search."
+      "description": "Explicit business-variable selection. Empty variables indexes context only; omit variables only to retain legacy all-typed behavior. Storing a fact field does not require Search indexing."
     },
     "query_limits": {
       "type": "object",
@@ -329,6 +329,20 @@
           "maximum": 60000
         }
       }
+    },
+    "sharding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "enum": [
+            "none",
+            "composition_hashed_v1"
+          ],
+          "default": "none"
+        }
+      },
+      "description": "Optional composition-routed hashed layout. Requires mongos. Provision empty output collections before writers; populated unsharded collections require operator-led migration."
     }
   },
   "title": "openEHR analytics configuration",

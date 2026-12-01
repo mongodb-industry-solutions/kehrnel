@@ -19,9 +19,10 @@ def search_plan(config):
             for binding in group["fields"]:
                 key = binding["key"]
                 variables[key] = rules.business_variables[key]
+    all_variables = dict(variables)
     selected = settings.get("variables")
     if selected is not None:
-        if not isinstance(selected, list) or len(set(selected)) != len(selected) or set(selected) - variables.keys():
+        if not isinstance(selected, list) or any(not isinstance(k, str) for k in selected) or len(set(selected)) != len(selected) or set(selected) - variables.keys():
             raise ValueError("Search profiles select unique approved clinical business variables")
         if any(variables[k]["type"] == "raw" for k in selected):
             raise ValueError("Raw values need a reviewed typed binding before Search indexing")
@@ -70,7 +71,10 @@ def search_plan(config):
         definition["numPartitions"] = partitions
     return [{"collection": config["collection_prefix"] + "facts", "name": "business_facts",
              "type": "search", "definition": definition, "digest": digest(definition),
-             "variables": sorted(indexable), "unindexed_raw_variables": sorted(k for k, v in variables.items() if v["type"] == "raw")}]
+             "variables": sorted(indexable),
+             "selection_mode": "legacy_all_typed" if selected is None else "explicit",
+             "available_variables": [{"key": k, "type": v["type"], "indexable": v["type"] != "raw"} for k, v in sorted(all_variables.items())],
+             "unindexed_raw_variables": sorted(k for k, v in all_variables.items() if v["type"] == "raw")}]
 
 
 def inspect_search(database, config):

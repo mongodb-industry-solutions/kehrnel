@@ -13,6 +13,7 @@ from kehrnel.engine.domains.openehr.analytics.rules import RuleSet
 from kehrnel.engine.domains.openehr.analytics.store import MongoProjectionStore
 from kehrnel.engine.domains.openehr.analytics.source import digest
 from kehrnel.engine.domains.openehr.analytics.search import search_plan
+from kehrnel.engine.domains.openehr.analytics.sharding import sharding_plan
 
 
 class OpenEHRAnalyticsStrategy(StrategyPlugin):
@@ -70,6 +71,7 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
             source_namespace=cfg["source_namespace"],
             prefix=cfg["collection_prefix"],
             rollup_partitions=cfg["rollup_partitions"],
+            sharding=cfg.get("sharding"),
             max_bytes=cfg["max_transaction_bytes"],
             max_facts=cfg["max_transaction_facts"],
         )
@@ -90,12 +92,14 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
             source_namespace=cfg["source_namespace"],
             prefix=cfg["collection_prefix"],
             rollup_partitions=cfg["rollup_partitions"],
+            sharding=cfg.get("sharding"),
         )
         return ApplyPlan(
             artifacts={
                 "database": cfg["database"],
                 "collections": store.names,
                 "indexes": store.plan(),
+                "sharding": sharding_plan(cfg["database"], store.names, cfg.get("sharding")),
                 "search_indexes": search_plan(cfg),
                 "rules_revision": rules.revision,
                 "source_namespace": cfg["source_namespace"],
@@ -189,7 +193,12 @@ class OpenEHRAnalyticsStrategy(StrategyPlugin):
             return {"ok": True, "collections": result.created, "warnings": result.warnings}
         if op == "analytics_index_status":
             from kehrnel.engine.domains.openehr.analytics.search import inspect_search
-            return await asyncio.to_thread(inspect_search, self.store(ctx).db, ctx.config)
+            store = self.store(ctx)
+            from kehrnel.engine.domains.openehr.analytics.sharding import inspect_sharding
+            status = await asyncio.to_thread(inspect_search, store.db, ctx.config)
+            status["sharding"] = await asyncio.to_thread(inspect_sharding, store.db, store.sharding)
+            status["ready"] = status["ready"] and status["sharding"]["ready"]
+            return status
         if op in ("analytics_test_source", "analytics_source_sample", "analytics_process_documents", "analytics_backfill"):
             from kehrnel.engine.domains.openehr.analytics import execution
             await self.validate_config(ctx)
