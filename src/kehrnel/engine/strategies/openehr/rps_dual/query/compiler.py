@@ -5,6 +5,7 @@ from copy import deepcopy
 from typing import Any, Dict, List, Optional, Tuple
 
 from kehrnel.engine.domains.openehr.aql.ir import AqlQueryIR
+from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.strategies.openehr.rps_dual.config import RPSDualConfig, build_schema_config
 from kehrnel.engine.strategies.openehr.rps_dual.query.ast_adapter import adapt_ir_to_ast
 from kehrnel.engine.strategies.openehr.rps_dual.query.pagination import normalize_ast_pagination
@@ -106,7 +107,20 @@ def extract_ehr_id_from_ast(ast_doc: Dict[str, Any]) -> str | None:
                     return found
         return None
 
-    return visit((ast_doc or {}).get("where"))
+    where_id = visit((ast_doc or {}).get("where"))
+    from_clause = (ast_doc or {}).get("from") or {}
+    from_predicate = from_clause.get("predicate") if isinstance(from_clause, dict) else None
+    from_id = None
+    if isinstance(from_predicate, dict):
+        if from_predicate.get("path") in {"ehr_id/value", *targets} and from_predicate.get("operator") in ("=", "eq", "EQ"):
+            from_id = from_predicate.get("value")
+    if from_id is not None and where_id is not None and str(from_id) != str(where_id):
+        raise KehrnelError(
+            code="CONFLICTING_EHR_ID",
+            status=400,
+            message="The EHR identifier in FROM differs from the identifier in WHERE.",
+        )
+    return from_id if from_id is not None else where_id
 
 
 def _dictionary_sources(raw_cfg: Dict[str, Any] | None) -> Dict[str, str]:

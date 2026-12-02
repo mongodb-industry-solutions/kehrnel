@@ -32,26 +32,55 @@ jobs:
           ECR_REPOSITORY: industrysolutions/kehrnel
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build -f Dockerfile.backend -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker build -f Dockerfile.backend --build-arg KEHRNEL_BUILD_SHA="$IMAGE_TAG" -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
 
       - name: Deploy to EC2 via SSM
         id: ssm
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          EC2_INSTANCE_ID: ${{ secrets.EC2_INSTANCE_ID }}
         run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import shlex
+
+          registry = os.environ['ECR_REGISTRY']
+          sha = os.environ['IMAGE_TAG']
+          region = os.environ['AWS_REGION']
+          if not re.fullmatch(r'[A-Za-z0-9.-]+', registry) or not re.fullmatch(r'[0-9a-f]{40}', sha):
+              raise SystemExit('Invalid release image identity')
+          if not re.fullmatch(r'[a-z0-9-]+', region):
+              raise SystemExit('Invalid AWS region')
+          image = f'{registry}/industrysolutions/kehrnel:{sha}'
+          compose = 'docker compose -f docker-compose.yml -f /tmp/kehrnel-release-compose.yml --profile api'
+          health_check = (
+              'import json,sys; data=json.load(sys.stdin); '
+              f'assert data.get("ok") is True and data.get("build_sha") == "{sha}", data'
+          )
+          commands = [
+              'set -eu',
+              f'aws ecr get-login-password --region {shlex.quote(region)} | docker login --username AWS --password-stdin {shlex.quote(registry)}',
+              'cd /home/ec2-user/HealthcareDataLab/kehrnel',
+              f"printf '%s\\n' 'services:' '  kehrnel-api:' {shlex.quote('    image: ' + image)} > /tmp/kehrnel-release-compose.yml",
+              f'{compose} pull kehrnel-api',
+              f'{compose} up -d --no-build kehrnel-api',
+              f'curl -fsS --retry 12 --retry-delay 2 http://127.0.0.1:8000/health | python3 -c {shlex.quote(health_check)}',
+          ]
+          with open('/tmp/kehrnel-ssm-parameters.json', 'w', encoding='utf-8') as output:
+              json.dump({'commands': commands}, output)
+          PY
           COMMAND_ID=$(aws ssm send-command \
-            --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
+            --instance-ids "$EC2_INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \
             --timeout-seconds 600 \
-            --parameters '{"commands":[
-              "aws ecr get-login-password --region ${{ secrets.AWS_REGION }} | docker login --username AWS --password-stdin ${{ steps.login-ecr.outputs.registry }}",
-              "cd /home/ec2-user/HealthcareDataLab/kehrnel",
-              "docker compose pull",
-              "docker compose up -d --remove-orphans",
-              "docker image prune -f",
-              "docker builder prune -af"
-            ]}' \
+            --parameters file:///tmp/kehrnel-ssm-parameters.json \
             --output text \
             --query "Command.CommandId")
           echo "COMMAND_ID=$COMMAND_ID" >> $GITHUB_ENV

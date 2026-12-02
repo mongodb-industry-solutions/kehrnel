@@ -83,7 +83,8 @@ class MongoProjectionStore:
         prefix="analytics_",
         max_facts=50000,
         max_bytes=32 * 1024 * 1024,
-        rollup_partitions=64
+        rollup_partitions=64,
+        sharding=None
     ):
         if not prefix or not prefix.replace("_", "").isalnum():
             raise ValueError("Use a simple analytics collection prefix")
@@ -104,6 +105,9 @@ class MongoProjectionStore:
         self.max_facts = max_facts
         self.max_bytes = max_bytes
         self.bound = False
+        from .sharding import sharding_plan
+        self.sharding = sharding_plan(database.name if database is not None else "", self.names, sharding)
+        self.layout_checked = False
 
     def collection(self, key):
         return self.db[self.names[key]]
@@ -135,7 +139,7 @@ class MongoProjectionStore:
         self.bound = True
 
     def plan(self):
-        return {
+        indexes = {
             "facts": [
                 {"keys": [("context.composition_id", 1)], "name": "composition"},
                 {"keys": [("context.template_name", 1), ("context.event_at", 1)], "name": "template_time"},
@@ -215,7 +219,17 @@ class MongoProjectionStore:
             ],
         }
 
+        for desired in self.sharding["collections"]:
+            key = next(k for k, name in self.names.items() if name == desired["collection"])
+            # Hashed composition equality replaces the ordinary composition index
+            # for new sharded targets. Existing indexes are never dropped here.
+            indexes[key] = [i for i in indexes.get(key, []) if not (key == "facts" and i["name"] == "composition")]
+            indexes[key].append({"keys": list(desired["key"].items()), "name": "analytics_shard_key"})
+        return indexes
+
     def prepare(self, rules=()):
+        from .sharding import inspect_sharding, prepare_sharding
+        inspect_sharding(self.db, self.sharding, preparing=True)
         self.ensure_binding()
         existing = set(self.db.list_collection_names())
         from pymongo.errors import CollectionInvalid
@@ -231,6 +245,10 @@ class MongoProjectionStore:
                 self.collection(key).create_index(
                     index["keys"], **{k: v for k, v in index.items() if k != "keys"}
                 )
+        status = prepare_sharding(self.db, self.sharding)
+        if not status["ready"]:
+            raise ValueError("The analytics sharding profile is not ready")
+        self.layout_checked = True
         for r in rules:
             record = r.document()
             record["template"] = r.template
@@ -319,6 +337,11 @@ class MongoProjectionStore:
             raise ValueError(
                 "Projection exceeds the configured transaction budget; split the input batch or review this composition"
             )
+        if not self.layout_checked:
+            from .sharding import inspect_sharding
+            if not inspect_sharding(self.db, self.sharding)["ready"]:
+                raise ValueError("Prepare the configured sharding profile before ingesting")
+            self.layout_checked = True
         if not self.bound:
             self.ensure_binding()
 
