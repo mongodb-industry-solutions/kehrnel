@@ -145,14 +145,24 @@ class SearchPipelineBuilder:
         path_field: str,
         path_regex_pattern: Any,
         data_path: str,
+        name_predicates: Optional[List[Dict[str, str]]] = None,
     ) -> Dict[str, Any]:
         return {
             "$let": {
                 "vars": {
-                    "node": self._first_matching_node_expr(
-                        nodes_expr,
-                        path_field=path_field,
-                        path_regex_pattern=path_regex_pattern,
+                    "node": (
+                        {"$first": self._matching_nodes_expr(
+                            nodes_expr,
+                            path_field=path_field,
+                            path_regex_pattern=path_regex_pattern,
+                            name_predicates=name_predicates,
+                            limit=1,
+                        )}
+                        if name_predicates else self._first_matching_node_expr(
+                            nodes_expr,
+                            path_field=path_field,
+                            path_regex_pattern=path_regex_pattern,
+                        )
                     )
                 },
                 "in": f"$$node.{data_path}",
@@ -257,18 +267,40 @@ class SearchPipelineBuilder:
         *,
         path_field: str,
         path_regex_pattern: Any,
+        name_predicates: Optional[List[Dict[str, str]]] = None,
         limit: Optional[int] = None,
     ) -> Dict[str, Any]:
+        conditions: List[Dict[str, Any]] = [{
+            "$regexMatch": {
+                "input": self._safe_string_expr(f"$$node.{path_field}"),
+                "regex": path_regex_pattern,
+            }
+        }]
+        for predicate in name_predicates or []:
+            code = str(predicate["code"])
+            node_path = self._safe_string_expr(f"$$node.{path_field}")
+            ancestor_path = self._safe_string_expr(f"$$ancestor.{path_field}")
+            ancestor_conditions: List[Dict[str, Any]] = [
+                {"$eq": [{"$first": {"$split": [ancestor_path, self.schema_config.get("separator", ":")]}}, code]},
+                {"$eq": [f"$$ancestor.{self.format_resolver._data_path(['name', 'value'])}", predicate["name"]]},
+                {"$eq": [self._fanout_alias_path_expr(node_path, code), self._fanout_alias_path_expr(ancestor_path, code)]},
+            ]
+            if self._supports_exact_row_correlation():
+                instance_field = self.schema_config.get("path_instance_field", "pi")
+                ancestor_conditions.append({"$eq": [
+                    self._fanout_alias_instance_expr(node_path, f"$$node.{instance_field}", code),
+                    self._fanout_alias_instance_expr(ancestor_path, f"$$ancestor.{instance_field}", code),
+                ]})
+            conditions.append({"$gt": [{"$size": {"$filter": {
+                "input": nodes_expr,
+                "as": "ancestor",
+                "cond": {"$and": ancestor_conditions},
+            }}}, 0]})
         filter_expr = {
             "$filter": {
                 "input": nodes_expr,
                 "as": "node",
-                "cond": {
-                    "$regexMatch": {
-                        "input": self._safe_string_expr(f"$$node.{path_field}"),
-                        "regex": path_regex_pattern,
-                    }
-                },
+                "cond": conditions[0] if len(conditions) == 1 else {"$and": conditions},
             }
         }
         if limit is not None:
@@ -1114,11 +1146,13 @@ class SearchPipelineBuilder:
             return f"$__fanout_nodes.{data_path}"
 
         regex_expr = self._build_fanout_regex_expr(f"$__fanout_paths.{variable}", selector_codes)
+        name_predicates = await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else []
         return self._first_matching_node_value(
             self._full_composition_nodes_expr(),
             path_field=self.schema_config["path_field"],
             path_regex_pattern=regex_expr,
             data_path=data_path,
+            name_predicates=name_predicates,
         )
 
     async def build_search_pipeline(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -1179,14 +1213,14 @@ class SearchPipelineBuilder:
 
         # 7. Build the $project stage from the SELECT clause  
         project_stage = await self.build_project_stage(ast)
-        if project_stage:
-            pipeline.append(project_stage)
 
         # 8. Build DISTINCT stages ($group + $replaceRoot) if SELECT DISTINCT is used
         # This must come after $project so we can group by the projected field names
         projected_fields = self.get_projected_field_names(ast)
         if has_mixed_aggregate_projection:
-            mixed_aggregate_stages = self.build_mixed_aggregate_stages(ast, projected_fields)
+            mixed_aggregate_stages = await self.build_mixed_aggregate_stages(ast, projected_fields, project_stage)
+            if project_stage:
+                pipeline.append(project_stage)
             if mixed_aggregate_stages:
                 pipeline.extend(mixed_aggregate_stages)
             sort_stage = None if search_sort_spec else self.build_sort_stage(ast)
@@ -1199,6 +1233,9 @@ class SearchPipelineBuilder:
             if limit_stage:
                 pipeline.append(limit_stage)
             return pipeline
+
+        if project_stage:
+            pipeline.append(project_stage)
 
         distinct_stages = self.build_distinct_stages(ast, projected_fields)
         if distinct_stages:
@@ -1338,6 +1375,7 @@ class SearchPipelineBuilder:
                         await self.format_resolver.get_selector_codes(aql_path),
                     ),
                     "data_path": data_path,
+                    "name_predicates": await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else [],
                 }
 
         return {
@@ -1346,6 +1384,7 @@ class SearchPipelineBuilder:
             "path_field": self.schema_config["path_field"],
             "path_regex_pattern": path_regex_pattern,
             "data_path": data_path,
+            "name_predicates": await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else [],
         }
 
     async def _resolve_aggregate_projection_source(
@@ -1366,6 +1405,7 @@ class SearchPipelineBuilder:
                 source["nodes_expr"],
                 path_field=source["path_field"],
                 path_regex_pattern=source["path_regex_pattern"],
+                name_predicates=source.get("name_predicates"),
             ),
             data_path=source["data_path"],
         )
@@ -1471,21 +1511,22 @@ class SearchPipelineBuilder:
             },
         ]
 
-    def build_mixed_aggregate_stages(self, ast: Dict[str, Any], projected_fields: List[str]) -> List[Dict[str, Any]]:
+    async def build_mixed_aggregate_stages(
+        self,
+        ast: Dict[str, Any],
+        projected_fields: List[str],
+        project_stage: Dict[str, Any],
+    ) -> List[Dict[str, Any]]:
         aggregate_columns = self._parse_aggregate_columns(ast)
         if not aggregate_columns or not projected_fields:
             return []
         if not self._has_non_aggregate_projection(ast):
             return []
 
-        unsupported = [
-            aggregate for aggregate in aggregate_columns
-            if not self._is_row_count_aggregate(aggregate)
-        ]
+        unsupported = [aggregate for aggregate in aggregate_columns if aggregate["function_name"] != "COUNT"]
         if unsupported:
             raise NotImplementedError(
-                "Mixed path-based aggregate projections are not supported yet; "
-                "grouped COUNT(*)/COUNT(e|c|v) projections are supported."
+                "Mixed MIN/MAX/SUM/AVG projections are not supported yet."
             )
 
         group_id = {field: f"${field}" for field in projected_fields if field not in {"_id", "__searchSequenceToken"}}
@@ -1493,8 +1534,21 @@ class SearchPipelineBuilder:
             return []
 
         group_stage = {"$group": {"_id": group_id}}
-        for aggregate in aggregate_columns:
-            group_stage["$group"][aggregate["alias"]] = {"$sum": 1}
+        for index, aggregate in enumerate(aggregate_columns):
+            if self._is_row_count_aggregate(aggregate):
+                group_stage["$group"][aggregate["alias"]] = {"$sum": 1}
+                continue
+            arg_text = str(aggregate.get("arg_text") or "").strip()
+            if "/" not in arg_text:
+                raise NotImplementedError("COUNT requires a full AQL path argument.")
+            source = await self._resolve_aggregate_projection_source(arg_text, None)
+            if not source:
+                raise NotImplementedError("Unable to resolve COUNT source path.")
+            hidden_field = f"__aggregate_count_{index}"
+            project_stage["$project"][hidden_field] = {
+                "$size": self._build_aggregate_values_array_expr(source)
+            }
+            group_stage["$group"][aggregate["alias"]] = {"$sum": f"${hidden_field}"}
 
         project_stage = {
             "$project": {
@@ -2293,17 +2347,20 @@ class SearchPipelineBuilder:
                 else:
                     return f"${data_path}"
             else:
+                name_predicates = await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else []
                 search_value = self._first_matching_node_value(
                     {"$ifNull": [f"${self.search_config['composition_array']}", []]},
                     path_field=self.search_config["path_field"],
                     path_regex_pattern=path_regex_pattern,
                     data_path=data_path,
+                    name_predicates=name_predicates,
                 )
                 full_value = self._first_matching_node_value(
                     self._full_composition_nodes_expr(),
                     path_field=self.schema_config["path_field"],
                     path_regex_pattern=path_regex_pattern,
                     data_path=data_path,
+                    name_predicates=name_predicates,
                 )
 
                 # Complex path - use hybrid logic

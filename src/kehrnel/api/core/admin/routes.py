@@ -8,6 +8,8 @@ import secrets
 import logging
 import ipaddress
 import base64
+from importlib.metadata import PackageNotFoundError, version as package_version
+from traceback import extract_tb
 from pathlib import Path
 from fastapi import APIRouter, Request, Body
 from fastapi.encoders import jsonable_encoder
@@ -110,6 +112,15 @@ def _error_response(exc: Exception) -> JSONResponse:
     elif isinstance(exc, ValueError):
         status = 400
         code = "INVALID_INPUT"
+    elif isinstance(exc, NotImplementedError):
+        status = 422
+        code = "AQL_FEATURE_UNSUPPORTED"
+        details = {}
+        exc = KehrnelError(
+            code=code,
+            status=status,
+            message="The AQL query uses a feature this Kehrnel build does not support.",
+        )
     if debug_enabled or status < 500:
         message = str(exc)
     else:
@@ -726,7 +737,16 @@ async def list_strategies(request: Request):
 
 @router.get("/health", include_in_schema=False)
 async def health():
-    return {"ok": True}
+    try:
+        runtime_version = package_version("kehrnel-core")
+    except PackageNotFoundError:
+        runtime_version = "unknown"
+    build_sha = os.getenv("KEHRNEL_BUILD_SHA", "").strip()
+    return {
+        "ok": True,
+        "version": runtime_version,
+        "build_sha": build_sha if len(build_sha) == 40 and all(c in "0123456789abcdefABCDEF" for c in build_sha) else None,
+    }
 
 
 @router.post("/api/transform", include_in_schema=False)
@@ -1856,6 +1876,18 @@ async def compile_query_env(env_id: str, request: Request, payload: Dict[str, An
         res = await rt.dispatch(env_id, "compile_query", payload or {})
         return _json_safe({"ok": True, "result": res})
     except Exception as exc:
+        request_id = request.headers.get("x-request-id", "")
+        if not request_id or len(request_id) > 64 or not all(ch.isalnum() or ch in "-_" for ch in request_id):
+            request_id = "unavailable"
+        logger.error(
+            "Kehrnel compile failed request_id=%s env_id=%s domain=%s error_type=%s error_code=%s frames=%s",
+            request_id,
+            env_id,
+            (payload or {}).get("domain") if isinstance(payload, dict) else None,
+            type(exc).__name__,
+            getattr(exc, "code", None),
+            [f"{Path(frame.filename).name}:{frame.lineno}:{frame.name}" for frame in extract_tb(exc.__traceback__)[-12:]],
+        )
         return _error_response(exc)
 
 
