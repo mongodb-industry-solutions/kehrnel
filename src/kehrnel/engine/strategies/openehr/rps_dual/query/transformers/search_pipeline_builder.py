@@ -1146,7 +1146,7 @@ class SearchPipelineBuilder:
             return f"$__fanout_nodes.{data_path}"
 
         regex_expr = self._build_fanout_regex_expr(f"$__fanout_paths.{variable}", selector_codes)
-        name_predicates = await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or ", '" in aql_path else []
+        name_predicates = await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else []
         return self._first_matching_node_value(
             self._full_composition_nodes_expr(),
             path_field=self.schema_config["path_field"],
@@ -1375,7 +1375,7 @@ class SearchPipelineBuilder:
                         await self.format_resolver.get_selector_codes(aql_path),
                     ),
                     "data_path": data_path,
-                    "name_predicates": await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or ", '" in aql_path else [],
+                    "name_predicates": await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else [],
                 }
 
         return {
@@ -1384,7 +1384,7 @@ class SearchPipelineBuilder:
             "path_field": self.schema_config["path_field"],
             "path_regex_pattern": path_regex_pattern,
             "data_path": data_path,
-            "name_predicates": await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or ", '" in aql_path else [],
+            "name_predicates": await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else [],
         }
 
     async def _resolve_aggregate_projection_source(
@@ -2347,7 +2347,7 @@ class SearchPipelineBuilder:
                 else:
                     return f"${data_path}"
             else:
-                name_predicates = await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or ", '" in aql_path else []
+                name_predicates = await self.format_resolver.name_predicates(aql_path) if "name/value" in aql_path or "," in aql_path else []
                 search_value = self._first_matching_node_value(
                     {"$ifNull": [f"${self.search_config['composition_array']}", []]},
                     path_field=self.search_config["path_field"],

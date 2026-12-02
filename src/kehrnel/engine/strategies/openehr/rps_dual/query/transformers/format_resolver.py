@@ -105,6 +105,11 @@ class FormatResolver:
             if not match:
                 match = re.fullmatch(r"[^\[\]]+\[([^,\]\s]+)\s*,\s*'((?:[^']|'')*)'\]", segment)
             if not match:
+                if "name/value" in segment or ("," in segment and "[" in segment):
+                    raise KehrnelError(
+                        code="AQL_PATH_PREDICATE_UNSUPPORTED", status=422,
+                        message="The named AQL path predicate is not supported in this form.",
+                    )
                 continue
             selector, name = match.groups()
             code = await self._selector_to_code(selector)

@@ -12,6 +12,7 @@ from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.archetype_res
 from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.pipeline_builder import (
     PipelineBuilder,
 )
+from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.format_resolver import FormatResolver
 from kehrnel.engine.strategies.openehr.rps_dual.strategy import MANIFEST, RPSDualStrategy
 
 
@@ -1581,6 +1582,11 @@ async def test_compile_query_raw_aql_adverse_count_respects_from_ehr_and_cross_p
     assert "Status" in str(search_project["DESC_ESTAT"])
     assert next(stage["$group"] for stage in search_pipeline if "$group" in stage)["substance_count"] == {"$sum": "$__aggregate_count_0"}
 
+    compact_name_aql = raw_aql.replace("[at0130, 'Status']", "[at0130,'Status']")
+    compact_plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": compact_name_aql})
+    compact_project = next(stage["$project"] for stage in compact_plan.plan["pipeline"] if "$project" in stage)
+    assert "Status" in str(compact_project["DESC_ESTAT"])
+
 
 @pytest.mark.asyncio
 async def test_compile_query_raw_aql_rejects_conflicting_from_and_where_ehr_ids():
@@ -1599,6 +1605,14 @@ async def test_compile_query_raw_aql_rejects_conflicting_from_and_where_ehr_ids(
     with pytest.raises(KehrnelError) as error:
         await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
     assert error.value.code == "CONFLICTING_EHR_ID"
+
+
+@pytest.mark.asyncio
+async def test_named_path_predicate_rejects_unsupported_form():
+    resolver = FormatResolver({}, "e", "c", {"format": "shortened"})
+    with pytest.raises(KehrnelError) as error:
+        await resolver.name_predicates("c/content[openEHR-EHR-SECTION.adverse_reaction_list.v0 AND name/value LIKE 'Details']/items[at0002]/value")
+    assert error.value.code == "AQL_PATH_PREDICATE_UNSUPPORTED"
 
 
 @pytest.mark.asyncio

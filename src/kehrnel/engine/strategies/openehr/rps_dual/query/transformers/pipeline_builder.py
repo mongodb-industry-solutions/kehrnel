@@ -1201,7 +1201,7 @@ class PipelineBuilder:
                 fanout_spec,
             )
             if fanout_source is not None:
-                if "name/value" in aql_path or ", '" in aql_path:
+                if "name/value" in aql_path or "," in aql_path:
                     fanout_source["name_predicates"] = await self.format_resolver.name_predicates(aql_path)
                 return fanout_source
 
@@ -1213,7 +1213,7 @@ class PipelineBuilder:
             "data_path": data_path,
             "name_predicates": (
                 await self.format_resolver.name_predicates(aql_path)
-                if "name/value" in aql_path or ", '" in aql_path else []
+                if "name/value" in aql_path or "," in aql_path else []
             ),
         }
 
