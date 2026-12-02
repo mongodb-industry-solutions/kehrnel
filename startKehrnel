@@ -48,6 +48,7 @@ Local database mode (--local):
                               mongod.cfg up to two levels above the mongod binary)
   KEHRNEL_LOCAL_MONGO_DBPATH  default ./.local-mongo/db (only when no mongod.cfg is found)
   mongod is started only when nothing answers on the URI's host:port.
+  KEHRNEL_RATE_LIMIT defaults to 0 (off) in this mode.
   Overrides MONGODB_URI, CORE_MONGODB_URL and every strategy binding URI;
   strategy database names from the activations are kept.
 EOF
@@ -339,7 +340,8 @@ port_in_use() {
   if have_cmd lsof; then
     lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
   elif have_cmd netstat; then
-    netstat -an 2>/dev/null | grep -qE "(^|[[:space:]])[:0.]*$1[[:space:]].*LISTEN"
+    # Matches 0.0.0.0:8080, 127.0.0.1:8080, [::]:8080 (Windows) and *.8080 (BSD).
+    netstat -an 2>/dev/null | grep -qE "[:.]$1[[:space:]].*LISTEN"
   else
     return 1
   fi
@@ -532,7 +534,9 @@ if [[ "$LOCAL_DB" == "1" || "$LOCAL_DB" == "true" ]]; then
   export MONGODB_URI="$LOCAL_MONGO_URI"
   export CORE_MONGODB_URL="$LOCAL_MONGO_URI"
   export KEHRNEL_DB_URI_OVERRIDE="$LOCAL_MONGO_URI"
-  log "Local database mode: all MongoDB connections use $LOCAL_MONGO_URI"
+  # The Data Lab server is a single client; 60 req/min trips on a few page loads.
+  export KEHRNEL_RATE_LIMIT="${KEHRNEL_RATE_LIMIT:-0}"
+  log "Local database mode: all MongoDB connections use $LOCAL_MONGO_URI (rate limit: ${KEHRNEL_RATE_LIMIT:-0}, 0 = off)"
 fi
 
 export KEHRNEL_AUTH_ENABLED="${KEHRNEL_AUTH_ENABLED:-false}"
