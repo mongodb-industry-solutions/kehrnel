@@ -5,6 +5,7 @@ from copy import deepcopy
 import pytest
 
 from kehrnel.engine.core.types import StrategyContext
+from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.archetype_resolver import (
     ArchetypeResolver,
 )
@@ -1453,6 +1454,151 @@ async def test_compile_query_raw_aql_supports_mixed_count_projection_on_standard
         "rowCount": 1,
     }
     assert all("__aggregate_values" not in str(stage) for stage in pipeline)
+
+
+@pytest.mark.asyncio
+async def test_compile_query_raw_aql_counts_non_null_path_values_per_detail_group():
+    ctx = StrategyContext(
+        environment_id="env-mixed-path-count",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(_build_fake_lab_db())},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        c/context/start_time/value AS creationDate,
+        COUNT(o/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0001]/value/magnitude) AS analyteCount
+    FROM
+        EHR e
+            CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1]
+            CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]
+    WHERE e/ehr_id/value = 'ehr-1'
+    ORDER BY c/context/start_time/value DESC
+    """
+
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+
+    pipeline = plan.plan["pipeline"]
+    assert [next(iter(stage)) for stage in pipeline] == ["$match", "$project", "$group", "$project", "$sort", "$limit"]
+    projected_count = pipeline[1]["$project"]["__aggregate_count_0"]
+    assert projected_count["$size"]["$filter"]["cond"] == {"$ne": ["$$value", None]}
+    assert projected_count["$size"]["$filter"]["input"]["$map"]["input"]["$filter"]["input"] == "$cn"
+    assert pipeline[2]["$group"] == {
+        "_id": {"creationDate": "$creationDate"},
+        "analyteCount": {"$sum": "$__aggregate_count_0"},
+    }
+    assert pipeline[3]["$project"] == {
+        "_id": 0,
+        "creationDate": "$_id.creationDate",
+        "analyteCount": 1,
+    }
+    assert pipeline[4] == {"$sort": {"creationDate": -1}}
+
+
+@pytest.mark.asyncio
+async def test_compile_query_raw_aql_count_keeps_named_section_predicate():
+    db = _build_fake_lab_db()
+    codes = db["_codes"].docs["ar_code"]
+    codes["openEHR-EHR-SECTION"] = {"adverse_reaction_list": {"v0": 4}}
+    codes["openEHR-EHR-EVALUATION"] = {"adverse_reaction_risk": {"v2": 5}}
+    ctx = StrategyContext(
+        environment_id="env-named-path-count",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(db)},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        c/uid/value AS ID,
+        COUNT(c/content[openEHR-EHR-SECTION.adverse_reaction_list.v0 AND name/value='Adverse reaction details']/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0002]/value) AS substance_count
+    FROM EHR e[ehr_id/value='EHR_ID001']
+        CONTAINS COMPOSITION c
+        CONTAINS EVALUATION ev[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
+    """
+
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+
+    count_expr = plan.plan["pipeline"][1]["$project"]["__aggregate_count_0"]
+    leaf_filter = count_expr["$size"]["$filter"]["input"]["$map"]["input"]["$filter"]
+    leaf_conditions = leaf_filter["cond"]["$and"]
+    assert ":5:4" in leaf_conditions[0]["$regexMatch"]["regex"]
+    ancestor_conditions = leaf_conditions[1]["$gt"][0]["$size"]["$filter"]["cond"]["$and"]
+    assert {"$eq": ["$$ancestor.data.name.v", "Adverse reaction details"]} in ancestor_conditions
+    assert len(ancestor_conditions) == 4  # path, name, ancestor identity, instance identity
+
+
+@pytest.mark.asyncio
+async def test_compile_query_raw_aql_adverse_count_respects_from_ehr_and_cross_patient_search():
+    db = _build_fake_lab_db()
+    codes = db["_codes"].docs["ar_code"]
+    codes["at"].update({"at0133": -133, "at0130": -130, "at0058": -58, "at0120": -120})
+    codes["openEHR-EHR-SECTION"] = {"adverse_reaction_list": {"v0": 4}}
+    codes["openEHR-EHR-EVALUATION"] = {"adverse_reaction_risk": {"v2": 5}}
+    ctx = StrategyContext(
+        environment_id="env-adverse-count-search",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(db)},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        c/uid/value AS ID,
+        ev/data[at0001]/items[at0133]/value/value AS DATA_INICI,
+        ev/data[at0001]/items[at0130, 'Status']/value/value AS DESC_ESTAT,
+        COUNT(c/content[openEHR-EHR-SECTION.adverse_reaction_list.v0 AND name/value='Adverse reaction details']/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0002]/value) AS substance_count
+    FROM EHR e[ehr_id/value='EHR_ID001']
+        CONTAINS COMPOSITION c
+        CONTAINS EVALUATION ev[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
+    WHERE ev/data[at0001]/items[at0058]/value/value='Non-immune mediated'
+        AND ev/data[at0001]/items[at0120]/value/defining_code/code_string MATCHES {'62014003','293104008'}
+    ORDER BY ev/data[at0001]/items[at0133]/value/value DESC
+    """
+
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+
+    assert plan.engine == "mongo_pipeline"
+    assert plan.plan["scope"] == "patient"
+    pipeline = plan.plan["pipeline"]
+    assert {"ehr_id": "EHR_ID001"} in pipeline[0]["$match"]["$and"]
+    assert [next(iter(stage)) for stage in pipeline][-5:] == ["$project", "$group", "$project", "$sort", "$limit"]
+    row_project = next(stage["$project"] for stage in pipeline if "$project" in stage)
+    assert "__aggregate_count_0" in row_project
+    assert "Adverse reaction details" in str(row_project["__aggregate_count_0"])
+    assert "Status" in str(row_project["DESC_ESTAT"])
+    group = next(stage["$group"] for stage in pipeline if "$group" in stage)
+    assert group["substance_count"] == {"$sum": "$__aggregate_count_0"}
+    assert pipeline[-2] == {"$sort": {"DATA_INICI": -1}}
+
+    cross_patient_aql = raw_aql.replace("EHR e[ehr_id/value='EHR_ID001']", "EHR e")
+    search_plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": cross_patient_aql})
+    assert search_plan.engine == "text_search_dual"
+    search_pipeline = search_plan.plan["pipeline"]
+    search_project = next(stage["$project"] for stage in search_pipeline if "$project" in stage)
+    assert "Adverse reaction details" in str(search_project["__aggregate_count_0"])
+    assert "Status" in str(search_project["DESC_ESTAT"])
+    assert next(stage["$group"] for stage in search_pipeline if "$group" in stage)["substance_count"] == {"$sum": "$__aggregate_count_0"}
+
+
+@pytest.mark.asyncio
+async def test_compile_query_raw_aql_rejects_conflicting_from_and_where_ehr_ids():
+    ctx = StrategyContext(
+        environment_id="env-conflicting-ehr-id",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(_build_fake_lab_db())},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT c/uid/value AS ID
+    FROM EHR e[ehr_id/value='ehr-1'] CONTAINS COMPOSITION c
+    WHERE e/ehr_id/value = 'ehr-2'
+    """
+    with pytest.raises(KehrnelError) as error:
+        await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+    assert error.value.code == "CONFLICTING_EHR_ID"
 
 
 @pytest.mark.asyncio

@@ -8,6 +8,27 @@ from kehrnel.engine.strategies.openehr.rps_dual.services.shortcuts_service impor
 from ..metadata_paths import version_commit_time_paths
 
 
+def split_aql_path(aql_path: str) -> list[str]:
+    """Split path steps without splitting a slash inside a bracket predicate."""
+    parts: list[str] = []
+    start = 0
+    depth = 0
+    quote: str | None = None
+    for index, char in enumerate(aql_path):
+        if char in {"'", '"'} and depth:
+            quote = None if quote == char else char if quote is None else quote
+        elif quote is None:
+            if char == "[":
+                depth += 1
+            elif char == "]":
+                depth -= 1
+            elif char == "/" and depth == 0:
+                parts.append(aql_path[start:index])
+                start = index + 1
+    parts.append(aql_path[start:])
+    return parts
+
+
 class FormatResolver:
     """
     Handles path resolution for both full-path and shortened-path formats.
@@ -60,6 +81,8 @@ class FormatResolver:
         if selector and "," in selector:
             selector = selector.split(",", 1)[0]
         if selector:
+            selector = re.split(r"\s+AND\s+name/value\s*=", selector, maxsplit=1, flags=re.IGNORECASE)[0]
+        if selector:
             selector = selector.strip().strip("'\"")
         return match.group(1), selector or None
 
@@ -74,6 +97,24 @@ class FormatResolver:
 
     def _selector_tokens(self, parts: list[str]) -> list[str]:
         return [selector for _, selector in (self._split_selector_segment(part) for part in parts) if selector]
+
+    async def name_predicates(self, aql_path: str) -> list[dict[str, str]]:
+        predicates: list[dict[str, str]] = []
+        for segment in split_aql_path(aql_path)[1:]:
+            match = re.fullmatch(r"[^\[\]]+\[([^,\]\s]+)\s+AND\s+name/value\s*=\s*'((?:[^']|'')*)'\]", segment, flags=re.IGNORECASE)
+            if not match:
+                match = re.fullmatch(r"[^\[\]]+\[([^,\]\s]+)\s*,\s*'((?:[^']|'')*)'\]", segment)
+            if not match:
+                continue
+            selector, name = match.groups()
+            code = await self._selector_to_code(selector)
+            if code is None:
+                raise KehrnelError(
+                    code="UNRESOLVED_AQL_PATH", status=400,
+                    message="Unable to resolve named archetype selector in AQL path.",
+                )
+            predicates.append({"code": code, "name": name.replace("''", "'")})
+        return predicates
 
     async def _selector_to_code(self, selector: str) -> Optional[str]:
         if not selector or not self.archetype_resolver:
@@ -92,7 +133,7 @@ class FormatResolver:
         if aql_path in self._selector_codes_cache:
             return list(self._selector_codes_cache[aql_path])
 
-        parts = aql_path.split("/")[1:]
+        parts = split_aql_path(aql_path)[1:]
         selector_codes: list[str] = []
         for selector in self._selector_tokens(parts):
             code = await self._selector_to_code(selector)
@@ -202,12 +243,15 @@ class FormatResolver:
         1. cn array with short p paths (like p:'7')
         2. Direct nested structure
         """
-        parts = aql_path.split('/')[1:]  # remove variable alias
-        variable_alias = aql_path.split('/')[0]
+        parts = split_aql_path(aql_path)[1:]  # remove variable alias
+        variable_alias = split_aql_path(aql_path)[0]
         
         # Handle variable-specific path mapping dynamically
         # Check if any part contains archetype references (AT codes like [at0001] or full archetype IDs like [openEHR-EHR-CLUSTER.name.v0])
-        has_archetype_refs = any(re.search(r'\[(?:at\d+|openEHR-[^\]]+)\]', part) for part in parts)
+        has_archetype_refs = any(
+            selector and (re.fullmatch(r"at\d+", selector) or selector.startswith("openEHR-"))
+            for _, selector in (self._split_selector_segment(part) for part in parts)
+        )
         
 
         
@@ -218,8 +262,12 @@ class FormatResolver:
 
             # Check if we can resolve this as a nested archetype path
             if self.archetype_resolver:
+                normalized_parts = [
+                    f"{base}[{selector}]" if selector else base
+                    for base, selector in (self._split_selector_segment(part) for part in parts)
+                ]
                 nested_pattern = await self.archetype_resolver.resolve_nested_path_to_p_pattern(
-                    variable_alias, parts, self.context_map
+                    variable_alias, normalized_parts, self.context_map
                 )
 
                 if nested_pattern:
@@ -374,8 +422,8 @@ class FormatResolver:
         """
         Original translation logic for full format.
         """
-        variable_alias = aql_path.split('/')[0]
-        parts = aql_path.split('/')[1:]  # remove variable alias
+        variable_alias = split_aql_path(aql_path)[0]
+        parts = split_aql_path(aql_path)[1:]  # remove variable alias
         
         # Handle composition-level paths specially
         if variable_alias == self.composition_alias:
@@ -403,11 +451,10 @@ class FormatResolver:
         data_parts = ["data"]
 
         for part in parts:
-            match = re.match(r"(.+)\[(.+)\]", part)
-            if match:
+            _base, selector = self._split_selector_segment(part)
+            if selector:
                 # This is a node identifier like 'items[at0001]'
-                node_code = match.group(2)
-                p_parts.append(node_code)
+                p_parts.append(selector)
             else:
                 # This is part of the path within the data object
                 data_parts.append(part)

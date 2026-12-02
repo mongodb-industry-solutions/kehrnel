@@ -284,20 +284,23 @@ class AQLtoMQLTransformer:
         if projection_cache_stage:
             pipeline.append(projection_cache_stage)
 
-        if project_stage:
-            pipeline.append(project_stage)
-
         if has_mixed_aggregate_projection:
-            mixed_aggregate_stages = self.pipeline_builder.build_mixed_aggregate_stages(
+            mixed_aggregate_stages = await self.pipeline_builder.build_mixed_aggregate_stages(
                 self.ast,
                 projected_fields,
+                project_stage,
             )
+            if project_stage:
+                pipeline.append(project_stage)
             if mixed_aggregate_stages:
                 pipeline.extend(mixed_aggregate_stages)
             if sort_stage:
                 pipeline.append(sort_stage)
             pipeline.extend(self._pagination_stages())
             return pipeline
+
+        if project_stage:
+            pipeline.append(project_stage)
 
         if distinct_stages:
             pipeline.extend(distinct_stages)
