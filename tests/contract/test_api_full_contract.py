@@ -121,3 +121,30 @@ def test_query_and_ops(test_env):
     assert res_bad.status_code >= 400
     body_bad = res_bad.json()
     assert "error" in body_bad and "code" in body_bad["error"]
+
+
+def test_extension_op_resolves_its_activation_when_env_has_several(test_env):
+    """With more than one activation, /extensions/{strategy}/{op} must dispatch
+    to the activation of that strategy rather than fail with domain=None."""
+    app, client, runtime, manifest, env_id = test_env
+    if not manifest.ops:
+        pytest.skip("strategy has no ops defined")
+    second = client.post(
+        f"/v1/environments/{env_id}/activate",
+        json={
+            "strategy_id": manifest.id,
+            "version": manifest.version,
+            "config": manifest.default_config,
+            "bindings": {"extras": {"db": {"provider": "none"}}},
+            "allow_plaintext_bindings": True,
+            "domain": "secondary",
+        },
+    )
+    assert second.status_code == 200, second.text
+    assert len(runtime.registry.list_activations(env_id)) >= 2
+
+    res_op = client.post(f"/v1/environments/{env_id}/extensions/{manifest.id}/{manifest.ops[0].name}", json={})
+    # The fixture activation has no storage, so the op itself may report
+    # STORAGE_NOT_AVAILABLE; what matters is that it was routed to an activation.
+    error_code = (res_op.json().get("error") or {}).get("code")
+    assert error_code != "ACTIVATION_NOT_FOUND", res_op.text

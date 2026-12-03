@@ -4,11 +4,12 @@
 #
 # Usage: .\startKehrnel.ps1 [options] [-- <extra uvicorn args>]
 #        .\startKehrnel.ps1 --skip-sync
+#        .\startKehrnel.ps1 --local               # use a local MongoDB (auto-starts mongod)
 #        .\startKehrnel.ps1 -- --timeout-keep-alive 10
 #        .\startKehrnel.ps1 --print-bash-only     # print the resolved bash and exit
 #
 # Options are those of ./startKehrnel (--host, --port, --reload, --no-reload,
-# --build-docs, --skip-docs, --skip-sync, --force-sync, -h/--help) and are passed
+# --build-docs, --skip-docs, --skip-sync, --force-sync, --env-file, --local, -h/--help) and are passed
 # through unchanged, including everything after a `--` separator. Set
 # $env:KEHRNEL_BASH to override bash resolution.
 #

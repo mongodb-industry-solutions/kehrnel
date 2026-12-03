@@ -1343,7 +1343,11 @@ async def run_extension(env_id: str, strategy_id: str, op: str, request: Request
             raise KeyError(f"No activation for env {env_id}")
         if activation.strategy_id != strategy_id:
             raise ValueError(f"Environment {env_id} active with {activation.strategy_id}, not {strategy_id}")
-        result = await rt.dispatch(env_id, "op", {"op": op, "payload": payload or {}, "strategy_id": strategy_id})
+        result = await rt.dispatch(
+            env_id,
+            "op",
+            {"op": op, "payload": payload or {}, "strategy_id": strategy_id, "domain": activation.domain},
+        )
         return _json_safe({"ok": True, "result": result})
     except Exception as exc:
         return _error_response(exc)
