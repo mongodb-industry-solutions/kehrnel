@@ -1254,13 +1254,22 @@ class RPSDualStrategy(StrategyPlugin):
                 flattener = await self._build_flattener_for_context(ctx)
             except Exception as exc:
                 warnings.append(f"analytics rebuild unavailable, falling back to bundle projection: {exc}")
-            # Get bundle reference from search collection seed if available.
-            # This remains as a legacy fallback for older bundle-only setups.
+            # A file:// definition describes an Atlas Search index, not a
+            # transformation bundle. Bare IDs remain a legacy fallback.
             bundle_id = None
-            seed_ref = strategy_cfg.collections.search.atlasIndex
-            if seed_ref and isinstance(seed_ref.definition, str):
-                bundle_id = seed_ref.definition
+            index_config = strategy_cfg.collections.search.atlasIndex
+            if index_config and isinstance(index_config.definition, str):
+                definition_ref = index_config.definition.strip()
+                if definition_ref and "://" not in definition_ref:
+                    bundle_id = definition_ref
             bundle = await self._maybe_load_bundle(bundle_id, ctx)
+            if flattener is None and not bundle:
+                raise KehrnelError(
+                    code="SEARCH_REBUILD_SOURCE_UNAVAILABLE",
+                    status=422,
+                    message="No analytics mapping or legacy bundle is available for the search rebuild.",
+                    details={"warnings": warnings},
+                )
             inserted = 0
             total_docs = len(docs)
             for idx, doc in enumerate(docs, start=1):
@@ -1290,7 +1299,15 @@ class RPSDualStrategy(StrategyPlugin):
                     continue
                 if "_id" not in search_doc and isinstance(doc, dict) and doc.get("_id") is not None:
                     search_doc["_id"] = doc["_id"]
-                await storage.insert_one(search_coll_name, search_doc)
+                # A refresh must replace an existing sidecar for this composition.
+                # Production storage adapters expose the Motor database directly;
+                # newer adapters also offer replace_one on the adapter itself.
+                if search_doc.get("_id") is not None and callable(getattr(storage, "replace_one", None)):
+                    await storage.replace_one(search_coll_name, {"_id": search_doc["_id"]}, search_doc, upsert=True)
+                elif search_doc.get("_id") is not None and getattr(storage, "db", None) is not None:
+                    await storage.db[search_coll_name].replace_one({"_id": search_doc["_id"]}, search_doc, upsert=True)
+                else:
+                    await storage.insert_one(search_coll_name, search_doc)
                 inserted += 1
                 if progress_cb and (idx == total_docs or idx % 250 == 0):
                     progress = 10 + int((idx / max(total_docs, 1)) * 80)
@@ -1299,6 +1316,13 @@ class RPSDualStrategy(StrategyPlugin):
                         phase="projecting",
                         stats={"processed": idx, "inserted": inserted, "total": total_docs},
                     )
+            if total_docs and inserted == 0:
+                raise KehrnelError(
+                    code="SEARCH_REBUILD_NO_PROJECTIONS",
+                    status=422,
+                    message="No search projections were generated from the source compositions.",
+                    details={"processed": total_docs, "warnings": warnings},
+                )
             atlas_idx = strategy_cfg.collections.search.atlasIndex
             if atlas and atlas_idx and atlas_idx.name:
                 if progress_cb:

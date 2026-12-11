@@ -6,6 +6,7 @@ import pytest
 from kehrnel.engine.strategies.openehr.rps_dual.strategy import RPSDualStrategy, MANIFEST, DEFAULTS_PATH, load_json
 from kehrnel.engine.core.types import StrategyContext
 from kehrnel.engine.core.bundle_store import BundleStore
+from kehrnel.engine.core.errors import KehrnelError
 
 
 class RecordingStorage:
@@ -64,3 +65,94 @@ async def test_rebuild_slim_search_uses_bundle_rules(tmp_path):
     search_nodes = inserted_doc[sn_field]
     assert any(node.get("p") == "admin_salut/items[at0007]" for node in search_nodes)
     assert all("other/path" not in node.get("p", "") for node in search_nodes)
+
+
+@pytest.mark.asyncio
+async def test_rebuild_does_not_load_atlas_index_file_as_bundle(tmp_path, monkeypatch):
+    cfg = load_json(DEFAULTS_PATH)
+    assert cfg["collections"]["search"]["atlasIndex"]["definition"].startswith("file://")
+    storage = RecordingStorage([{"_id": "comp1", "cn": [{"p": "path", "data": {"value": "test"}}]}])
+    strat = RPSDualStrategy(MANIFEST)
+
+    class MappedFlattener:
+        def project_search_from_flattened(self, doc):
+            return {"_id": doc["_id"], "sn": [{"p": "path", "data": {"value": "test"}}]}
+
+    async def build_flattener(_ctx):
+        return MappedFlattener()
+
+    monkeypatch.setattr(strat, "_build_flattener_for_context", build_flattener)
+    ctx = StrategyContext(
+        environment_id="env",
+        config=cfg,
+        adapters={"storage": storage},
+        manifest=MANIFEST,
+        meta={"bundle_store": BundleStore(tmp_path / "empty-bundles")},
+    )
+    result = await strat.run_op(ctx, "rebuild_slim_search_collection", {"batch_size": 10})
+    assert result["ok"] is True
+    assert result["inserted"] == 1
+    assert storage.inserted[0][1]["_id"] == "comp1"
+
+
+@pytest.mark.asyncio
+async def test_rebuild_replaces_existing_search_document(tmp_path, monkeypatch):
+    cfg = load_json(DEFAULTS_PATH)
+
+    class UpsertStorage(RecordingStorage):
+        def __init__(self, docs):
+            super().__init__(docs)
+            self.replacements = []
+
+        async def replace_one(self, collection, flt, doc, upsert=False):
+            self.replacements.append((collection, flt, doc, upsert))
+
+    storage = UpsertStorage([{"_id": "comp1", "cn": [{"p": "path", "data": {"value": "new"}}]}])
+    strat = RPSDualStrategy(MANIFEST)
+
+    class MappedFlattener:
+        def project_search_from_flattened(self, doc):
+            return {"_id": doc["_id"], "sn": [{"p": "path", "data": {"value": "new"}}]}
+
+    async def build_flattener(_ctx):
+        return MappedFlattener()
+
+    monkeypatch.setattr(strat, "_build_flattener_for_context", build_flattener)
+    ctx = StrategyContext(
+        environment_id="env",
+        config=cfg,
+        adapters={"storage": storage},
+        manifest=MANIFEST,
+        meta={"bundle_store": BundleStore(tmp_path / "empty-bundles")},
+    )
+    await strat.run_op(ctx, "rebuild_slim_search_collection", {"batch_size": 10})
+    await strat.run_op(ctx, "rebuild_slim_search_collection", {"batch_size": 10})
+    assert len(storage.replacements) == 2
+    assert all(item[1] == {"_id": "comp1"} and item[3] is True for item in storage.replacements)
+    assert storage.inserted == []
+
+
+@pytest.mark.asyncio
+async def test_rebuild_fails_when_no_projection_is_generated(tmp_path, monkeypatch):
+    cfg = load_json(DEFAULTS_PATH)
+    storage = RecordingStorage([{"_id": "comp1", "cn": []}])
+    strat = RPSDualStrategy(MANIFEST)
+
+    class EmptyFlattener:
+        def project_search_from_flattened(self, doc):
+            return None
+
+    async def build_flattener(_ctx):
+        return EmptyFlattener()
+
+    monkeypatch.setattr(strat, "_build_flattener_for_context", build_flattener)
+    ctx = StrategyContext(
+        environment_id="env",
+        config=cfg,
+        adapters={"storage": storage},
+        manifest=MANIFEST,
+        meta={"bundle_store": BundleStore(tmp_path / "empty-bundles")},
+    )
+    with pytest.raises(KehrnelError) as exc:
+        await strat.run_op(ctx, "rebuild_slim_search_collection", {"batch_size": 10})
+    assert exc.value.code == "SEARCH_REBUILD_NO_PROJECTIONS"
