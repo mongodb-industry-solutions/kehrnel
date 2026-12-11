@@ -195,8 +195,9 @@ class AQLtoMQLTransformer:
 
         # 1. Build the $match stage from WHERE and CONTAINS clauses
         match_stage = await self.pipeline_builder.build_match_stage(self.ast, self.ehr_id)
-        if match_stage:
-            pipeline.append(match_stage)
+        # An unconstrained composition query still uses the flattened collection.
+        # Keep the standard pipeline's $match-first contract with a no-op filter.
+        pipeline.append(match_stage if match_stage is not None else {"$match": {}})
 
         # 2. Build the $addFields stage for LET variables (before projection)
         let_stage = self.pipeline_builder.build_let_stage()

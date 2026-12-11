@@ -33,6 +33,36 @@ async def test_compile_query_accepts_raw_aql_and_compiles_patient_pipeline(tmp_p
 
 
 @pytest.mark.asyncio
+async def test_compile_query_accepts_unfiltered_cross_patient_inventory(tmp_path):
+    rt = StrategyRuntime(FileActivationRegistry(tmp_path / "reg.json"))
+    pack_dir = Path(__file__).resolve().parents[3] / "src" / "kehrnel" / "engine" / "strategies" / "openehr" / "rps_dual"
+    manifest = load_strategy("openehr.rps_dual", pack_dir)
+    rt.register_manifest(manifest)
+
+    await rt.activate(
+        "env",
+        manifest.id,
+        manifest.version,
+        manifest.default_config or {},
+        StrategyBindings(extras={"db": {"provider": "none"}}),
+        allow_plaintext_bindings=True,
+    )
+    aql = "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c LIMIT 5"
+
+    result = await rt.dispatch("env", "compile_query", {"domain": "openEHR", "aql": aql})
+    plan = result["plan"]
+
+    assert plan["collection"] == "compositions_rps"
+    assert plan["pipeline"][0] == {"$match": {}}
+    assert plan["pipeline"][1] == {"$limit": 5}
+
+    count_aql = "SELECT COUNT(c) AS compositions FROM EHR e CONTAINS COMPOSITION c"
+    count_plan = (await rt.dispatch("env", "compile_query", {"domain": "openEHR", "aql": count_aql}))["plan"]
+    assert count_plan["pipeline"][0] == {"$match": {}}
+    assert any("$group" in stage for stage in count_plan["pipeline"])
+
+
+@pytest.mark.asyncio
 async def test_compile_query_rejects_invalid_aql_before_execute(tmp_path):
     rt = StrategyRuntime(FileActivationRegistry(tmp_path / "reg.json"))
     pack_dir = Path(__file__).resolve().parents[3] / "src" / "kehrnel" / "engine" / "strategies" / "openehr" / "rps_dual"
