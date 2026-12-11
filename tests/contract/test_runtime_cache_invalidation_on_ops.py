@@ -20,7 +20,7 @@ def test_cache_invalidation_on_maintenance_op(tmp_path: Path):
     rt.register_manifest(manifest)
     env_id = "env-cache"
     asyncio.run(_activate(rt, manifest, env_id))
-    rt._env_cache[env_id] = {"dict_cache": {"codes": {"a": 1}}, "adapters": {}}
+    rt._env_cache[env_id] = {"dict_cache": {"codes": {"a": 1}}, "adapters_by_loop": {}}
 
     # simulate maintenance invalidation
     rt.invalidate_env_cache(env_id, dict_only=True)
