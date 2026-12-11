@@ -83,6 +83,9 @@ class SyntheticJobManager:
             self._jobs[job_id] = rec
             cancel_event = threading.Event()
             self._cancel_events[job_id] = cancel_event
+        # Persist queued state before a worker can publish a newer status.
+        await self._persist_upsert(rec)
+        async with self._lock:
             self._tasks[job_id] = loop.create_task(
                 self._run_job_wrapper(
                     job_id=job_id,
@@ -92,7 +95,6 @@ class SyntheticJobManager:
                     payload=payload,
                 )
             )
-        await self._persist_upsert(rec)
         return self._public(rec)
 
     async def _run_job_wrapper(
