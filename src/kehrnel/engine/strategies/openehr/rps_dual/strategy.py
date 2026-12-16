@@ -1759,8 +1759,16 @@ class RPSDualStrategy(StrategyPlugin):
                     )
 
                 if sample_docs:
-                    samples_by_template[template_id] = sample_docs
-                    continue
+                    normalized_samples = []
+                    for source_doc in sample_docs:
+                        if not _extract_canonical_composition(source_doc):
+                            continue
+                        normalized = self._build_raw_ingest_document(source_doc)
+                        await self._normalize_input_documents(ctx, [normalized])
+                        normalized_samples.append(normalized)
+                    if normalized_samples:
+                        samples_by_template[template_id] = normalized_samples
+                        continue
 
                 if prefer_models:
                     model_doc = spec.get("catalog") or {}
@@ -1818,6 +1826,10 @@ class RPSDualStrategy(StrategyPlugin):
                     "template_id": template_id,
                     "canonicalJSON": canonical_probe,
                 }
+                if template_id in samples_by_template:
+                    source_metadata = samples_by_template[template_id][0].get("source_metadata")
+                    if source_metadata is not None:
+                        probe_doc["source_metadata"] = copy.deepcopy(source_metadata)
                 probe_base, probe_search = flattener.transform_composition(probe_doc)
                 avg_docs_for_template = max(1, patient_count * ((spec["min"] + spec["max"]) // 2))
                 if store_canonical and canonical_probe:
@@ -1932,6 +1944,8 @@ class RPSDualStrategy(StrategyPlugin):
                             "template_id": template_id,
                             "canonicalJSON": canonical,
                         }
+                        if template_id in samples_by_template and src_doc.get("source_metadata") is not None:
+                            raw_doc["source_metadata"] = copy.deepcopy(src_doc["source_metadata"])
                         if not dry_run and store_canonical and canonical_collection:
                             canonical_batch.append(raw_doc)
                         transformed_base, transformed_search = flattener.transform_composition(raw_doc)

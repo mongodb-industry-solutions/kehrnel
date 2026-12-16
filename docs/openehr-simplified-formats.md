@@ -127,6 +127,13 @@ historically named member can contain declared simplified input. The same
 normalization is applied before preview, file ingestion and DB-source ingestion.
 A normalized envelope retains `source_metadata` when canonical retention is enabled.
 
+The `synthetic_generate_batch` operation now accepts declared STRUCTURED source
+documents in `from_source` mode. Source records need a top-level `template_id`
+for selection and `format`, `templateId`, and `composition` (or `canonicalJSON`)
+for conversion. Sampled documents are normalized with the active environment's
+registered OPT before planning or generation; generated canonical and RPS records
+retain source metadata. Staging source records is separate from clinical ingest.
+
 Governed authoritative writes accept `requestPayload.format` and `templateId`
 alongside `composition`. Simplified governed writes require explicit `ctx/time`
 or `ctx.time` so retries normalize deterministically. Existing idempotency keys

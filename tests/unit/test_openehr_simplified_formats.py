@@ -677,6 +677,71 @@ async def test_runtime_batch_normalizes_with_environment_opt(monkeypatch, struct
         assert "_input_format" not in doc
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("source_format", ["CANONICAL", "STRUCTURED"])
+async def test_synthetic_source_normalizes_and_keeps_metadata(monkeypatch, codec, structured, source_format):
+    from kehrnel.engine.strategies.openehr.rps_dual.strategy import RPSDualStrategy
+    from kehrnel.api.domains.openehr.composition import serialization
+
+    db = object()
+
+    async def template(**kwargs):
+        assert kwargs["db"] is db
+        return {"template": SimpleNamespace(content=fixture_opt())}
+
+    monkeypatch.setattr(serialization, "retrieve_template_by_id_and_format", template)
+    structured["ctx"] = {"tags": [{"tag": "formName", "value": "Vitals"}]}
+    metadata = {}
+    canonical = codec.decode(structured, metadata=metadata)
+    source = {
+        "_id": "source-one", "ehr_id": "source-ehr",
+        "source": "import:one", "template_id": "Vitals.test",
+        "templateId": "Vitals.test", "format": source_format,
+        **({"composition": structured} if source_format == "STRUCTURED" else {
+            "canonicalJSON": canonical, "source_metadata": metadata,
+        }),
+    }
+
+    class Storage:
+        def __init__(self):
+            self.db = db
+
+        async def aggregate(self, collection, pipeline):
+            assert collection == "synthetic_import_compositions"
+            assert pipeline[0]["$match"]["$and"][0] == {"source": "import:one"}
+            return [source]
+
+    transformed = []
+
+    class Flattener:
+        def transform_composition(self, document):
+            transformed.append(document)
+            assert document["canonicalJSON"]["_type"] == "COMPOSITION"
+            return {"_id": document["_id"]}, None
+
+    async def flattener(_ctx):
+        return Flattener()
+
+    strategy = RPSDualStrategy()
+    monkeypatch.setattr(strategy, "_build_flattener_for_context", flattener)
+    ctx = SimpleNamespace(
+        config={}, adapters={"storage": Storage()}, meta={},
+        manifest=SimpleNamespace(domain="openEHR", id="openehr.rps_dual"),
+    )
+    result = await strategy.run_op(ctx, "synthetic_generate_batch", {
+        "patient_count": 1,
+        "generation_mode": "from_source",
+        "source_collection": "synthetic_import_compositions",
+        "source_templates": ["Vitals.test"],
+        "source_filter": {"source": "import:one"},
+        "store_canonical": True,
+        "dry_run": True,
+    })
+    assert result["generated_docs"] == 1
+    assert len(transformed) == 2  # estimate and generated sample
+    assert transformed[1]["source_metadata"]["context"]["tags"][0]["value"] == "Vitals"
+
+
 @pytest.mark.parametrize("route", ["composition", "composition-unflatten"])
 def test_get_simplified_preserves_metadata_and_version_headers(
     api, codec, structured, monkeypatch, route
