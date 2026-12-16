@@ -95,7 +95,7 @@ Better `ctx.tags` and `ctx.generic_fields` are stored in additive
 `source_metadata.context` on the version and RPS base document, outside clinical RM
 content. They survive simplified retrieval and updates that supply them. An update
 replaces metadata with the submitted version's metadata; it does not implicitly
-carry stale tags forward. Metadata participates in idempotency comparisons.
+carry stale tags forward. Metadata remains attached to the submitted composition version.
 It is not included in clinical AQL/search projections. Tag validation permits up
 to 256 string `tag`/`value` pairs. The original wire JSON is not stored as a second
 clinical document, so whitespace, property order and placeholder spelling are not
@@ -134,11 +134,10 @@ for conversion. Sampled documents are normalized with the active environment's
 registered OPT before planning or generation; generated canonical and RPS records
 retain source metadata. Staging source records is separate from clinical ingest.
 
-Governed authoritative writes accept `requestPayload.format` and `templateId`
-alongside `composition`. Simplified governed writes require explicit `ctx/time`
-or `ctx.time` so retries normalize deterministically. Existing idempotency keys
-and update preconditions still apply. Ordinary ingestion may use the current time
-for missing clinical defaults; supply time whenever repeatability matters.
+The current deployment baseline exposes versioned composition writes through the
+openEHR API and projection ingestion through the runtime. This release does not
+add the separate governed-authoritative-write API from the recovery branch.
+Supply an explicit `ctx/time` when repeated normalization must be deterministic.
 
 Local conversion needs the exact OPT, without a server:
 
@@ -244,7 +243,7 @@ Local tests cover converters, HTTP negotiation and errors, canonical regressions
 versioning, bulk/runtime/legacy adapters, RPS reconstruction, and template scoping.
 Validation evidence on the implementation branch:
 
-- Kehrnel contract suite: 717 passed, 38 skipped (including environment-dependent integrations).
+- Initial implementation contract suite: 717 passed, 38 skipped (including environment-dependent integrations); this was before porting to the deployed main baseline.
 - Targeted existing and new regressions: 232 passed, including 46 simplified-format tests.
 - Data Lab converter/input-adapter and template-pack tests: 7 passed.
 - Tieto: 26 payloads passed, 8 explicitly rejected; all 13 accepted STRUCTURED examples
@@ -255,3 +254,13 @@ Validation evidence on the implementation branch:
 No production data, registered templates, remote catalogs or running deployments
 are changed by this branch. Live Better interoperability and MongoDB end-to-end
 acceptance are rollout checks, not claimed by the local test suite.
+
+
+## Deployment integration
+
+The release branch is based on current `main` and includes only the Tieto format and query-performance commits plus their required request-scoping and execution-error handling. It preserves the deployed unfiltered/grouped AQL and synthetic-job event-loop fixes. Recovery-branch blueprint catalogs and governed-write APIs are not part of this release; the validation counts above describe the original implementation branch. Release validation is recorded separately.
+
+
+### Main release verification
+
+On 2026-12-16 the isolated release based on main `6ae2fa78` passed 210 relevant tests (7 expected failures, 1 unexpected pass), with two known failures excluded after reproducing them on untouched main: the packaged search-index definition and a legacy request-context fixture. The selected CI suite passed 150 tests locally. FHIR integration contracts require a MongoDB instance and were not validated here. The supplied Tieto pairs were checked again: 26 passed, 8 rejected, 0 unexpected failures. The release workflow checks Python 3.12 and 3.14 and builds/exercises the .NET 8 client.

@@ -35,7 +35,7 @@ The execution response contains `columns`, `rows` and `meta`. This is a read ope
 
 HTTP preparation can fix `ehrId`, `fetch`, `offset`, `forceSearch` and `X-AQL-Feature-Mode`. Execution accepts only parameters; it cannot change the collection, tenant, query, or options. Prepared Atlas Search queries fail explicitly if Atlas Search is unavailable; they do not silently recompile to another strategy. Ordinary HTTP queries retain their existing fallback.
 
-Start with [PreparedAqlClient.cs](../examples/sdk/PreparedAqlClient.cs). Supply an existing long-lived `HttpClient`, set its base address to the domain mount with a trailing slash, and set tenant/authentication headers once. Use separate client instances for separate tenants. The example targets .NET 8 and reparses the response as JSON; production applications can substitute their own result models. This example has not been compiled in the current development environment, which has no .NET SDK.
+Start with [PreparedAqlClient.cs](../examples/sdk/PreparedAqlClient.cs). Supply an existing long-lived `HttpClient`, set its base address to the domain mount with a trailing slash, and set tenant/authentication headers once. Use separate client instances for separate tenants. The example targets .NET 8 and reparses the response as JSON; production applications can substitute their own result models. The release workflow builds and exercises the client on .NET 8 with a simulated backend, checking concurrent preparation, parameter isolation, expiry and bounded retries. Run it locally with `dotnet run --project examples/sdk/dotnet/PreparedAqlSmoke.csproj --configuration Release`.
 
 For Python, [prepared_query_example.py](../examples/sdk/prepared_query_example.py) shows `runtime.dispatch(environment_id, "prepare_query", ...)` followed by `runtime.dispatch(environment_id, "query", ...)`. Keep the runtime and its pools alive. The existing admin `environments/{env_id}/run` endpoint also accepts `operation: "prepare_query"`; normal applications should use the domain endpoint.
 
@@ -60,12 +60,12 @@ Cache keys include environment, configuration, persistence target and compiler p
 
 Defaults per compiler owner:
 
-* Parsed AQL, compiled plans and prepared handles: 256 entries each, five-minute TTL, estimated 32 MiB budget per cache.
-* Metadata: 32 entries, 30-second TTL, estimated 32 MiB budget.
+* Parsed AQL, compiled plans and prepared handles: 256 entries each, five-minute TTL, estimated 8 MiB budget per cache.
+* Metadata: 32 entries, 30-second TTL, estimated 8 MiB budget.
 * Concurrent cache misses for the same key share compilation within one event loop. Distinct in-flight builds are capped at 256 per cache. Failures are not cached, and cancellation of one waiter does not cancel shared work.
 * Returned plans are independent copies. MongoDB adapters held by structural resolvers stay scoped to their event loop.
 
-Set `KEHRNEL_QUERY_CACHE_ENTRIES` (0–4096), `KEHRNEL_QUERY_CACHE_TTL` (1–3600 seconds), and `KEHRNEL_QUERY_METADATA_TTL` (0–300 seconds) before starting the service. To disable ordinary artifact caching for comparison, use entries 0 and metadata TTL 0; prepared queries are unavailable when entries are 0. Memory budgets estimate Python object size; they are not process RSS limits.
+Set `KEHRNEL_QUERY_CACHE_MAX_BYTES` (1–32 MiB per artifact cache, default 8 MiB), `KEHRNEL_QUERY_CACHE_ENTRIES` (0–4096), `KEHRNEL_QUERY_CACHE_TTL` (1–3600 seconds), and `KEHRNEL_QUERY_METADATA_TTL` (0–300 seconds) before starting the service. To disable ordinary artifact caching for comparison, use entries 0 and metadata TTL 0; prepared queries are unavailable when entries are 0. Memory budgets estimate Python object size; they are not process RSS limits.
 
 A successful generated-code dictionary write immediately clears derived query artifacts in that worker; ordinary writes that do not change the dictionary keep the cache warm. Other workers still observe the metadata TTL.
 
@@ -91,10 +91,10 @@ Recorded on 2026-12-16, Python 3.12.13, macOS ARM64, 300 sequential calls per ca
 
 | Case | Median | p95 |
 | --- | ---: | ---: |
-| Cold compiler and metadata | 0.847 ms | 1.042 ms |
-| Warm exact query and parameters | 0.149 ms | 0.186 ms |
-| Changing parameters, ordinary compilation | 0.397 ms | 0.487 ms |
-| Changing parameters, prepared binding | 0.176 ms | 0.215 ms |
+| Cold compiler and metadata | 0.686 ms | 0.756 ms |
+| Warm exact query and parameters | 0.119 ms | 0.133 ms |
+| Changing parameters, ordinary compilation | 0.341 ms | 0.376 ms |
+| Changing parameters, prepared binding | 0.150 ms | 0.167 ms |
 
 [Raw benchmark report](benchmarks/openehr-query-no-io-2026-12-16.json). For this small query, ordinary exact-cache hits are slightly faster than prepared binding; preparation helps when parameter values change. These are synthetic compiler measurements, not timings for Tieto’s API or database.
 
@@ -114,4 +114,4 @@ For Tieto's evaluation, collect these additional baselines with the same paramet
 2. Embedded runtime execution with a persistent runtime and MongoDB client.
 3. HTTP execution from Tieto's intended application host, with persistent connections.
 
-Run cold and warm cases separately, then test realistic concurrency and dataset sizes. Include patient lookups and cross-patient Atlas Search, and measure full result consumption and serialization. Check result equality before comparing timings. Inspect indexes, Atlas Search mappings, examined/returned documents, result sizes and database distance if database time dominates. No live Tieto database benchmark or deployment was performed as part of this change.
+Run cold and warm cases separately, then test realistic concurrency and dataset sizes. Include patient lookups and cross-patient Atlas Search, and measure full result consumption and serialization. Check result equality before comparing timings. Inspect indexes, Atlas Search mappings, examined/returned documents, result sizes and database distance if database time dominates. The synthetic measurements do not establish live Tieto database or end-to-end API performance. Validate those separately after deployment with Tieto’s representative queries and intended application host.

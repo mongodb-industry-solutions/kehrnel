@@ -448,7 +448,7 @@ def test_runtime_http_prepare_then_execute_reuses_compiler(tmp_path, monkeypatch
             json={
                 "strategy_id": "openehr.rps_dual",
                 "version": "0.2.0",
-                "config": {"database": "kehrnel_contract_test"},
+                "config": {},
                 "bindings": {},
                 "allow_plaintext_bindings": True,
                 "domain": "openehr",

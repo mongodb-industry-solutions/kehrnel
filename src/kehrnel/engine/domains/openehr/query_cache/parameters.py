@@ -5,10 +5,12 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import date, datetime, timezone
 
 from bson import Binary, ObjectId
 from dateutil.parser import isoparse
+
+UTC = timezone.utc
 
 
 class PreparedQueryError(ValueError):

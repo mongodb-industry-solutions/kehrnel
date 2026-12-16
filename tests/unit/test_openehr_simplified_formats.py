@@ -838,66 +838,18 @@ def test_malformed_raw_context_is_a_validation_error(codec, structured):
 
 
 @pytest.mark.asyncio
-async def test_authoritative_structured_retries_normalize_identically(
-    monkeypatch, structured
-):
-    from importlib import import_module
-    from kehrnel.engine.core.types import StrategyContext
-    from kehrnel.engine.core.errors import KehrnelError
-    from kehrnel.engine.strategies.openehr.rps_dual.strategy import RPSDualStrategy
+async def test_explicit_context_time_makes_repeated_normalization_deterministic(monkeypatch, structured):
     from kehrnel.api.domains.openehr.composition import serialization
-    from kehrnel.api.domains.openehr.composition.models import Composition
-
-    strategy = RPSDualStrategy()
-    db = object()
-    captured = []
 
     async def template(**kwargs):
-        assert kwargs["db"] is db
         return {"template": SimpleNamespace(content=fixture_opt())}
 
-    async def flattener(ctx):
-        return object()
-
-    async def add(**kwargs):
-        captured.append(deepcopy(kwargs["composition_create"].content))
-        return Composition(
-            uid="comp::server::1",
-            time_created=datetime(2026, 9, 9, tzinfo=timezone.utc),
-            data=captured[-1],
-        )
-
     monkeypatch.setattr(serialization, "retrieve_template_by_id_and_format", template)
-    monkeypatch.setattr(strategy, "_build_flattener_for_context", flattener)
-    monkeypatch.setattr(
-        import_module("kehrnel.engine.strategies.openehr.rps_dual.strategy"),
-        "add_composition",
-        add,
-    )
-    ctx = StrategyContext(
-        environment_id="test",
-        config={},
-        bindings={},
-        adapters={"storage": SimpleNamespace(db=db)},
-    )
-    request = {
-        "behavior": "create",
-        "idempotencyKey": "same-request",
-        "requestPayload": {
-            "ehrId": "ehr",
-            "format": "STRUCTURED",
-            "templateId": "Vitals.test",
-            "composition": structured,
-        },
-    }
-    await strategy.execute_authoritative_write(ctx, request)
-    await strategy.execute_authoritative_write(ctx, request)
-    assert captured[0] == captured[1]
-    del structured["ctx/time"]
-    with pytest.raises(KehrnelError) as error:
-        await strategy.execute_authoritative_write(ctx, request)
-    assert error.value.code == "AUTHORITATIVE_WRITE_TIME_REQUIRED"
-    assert len(captured) == 2
+    structured["ctx/time"] = "2026-09-09T12:00:00Z"
+    first = await serialization.canonicalize(deepcopy(structured), db=object(), format="STRUCTURED", template_id="Vitals.test")
+    second = await serialization.canonicalize(deepcopy(structured), db=object(), format="STRUCTURED", template_id="Vitals.test")
+    assert first.content == second.content
+    assert first.source_metadata == second.source_metadata
 
 
 def test_unrepresentable_numeric_magnitude_is_a_validation_error(codec, structured):

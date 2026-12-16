@@ -155,11 +155,11 @@ class ArtifactCache:
 
 
 class QueryArtifacts:
-    def __init__(self, *, entries=256, ttl=300.0, metadata_ttl=30.0, clock=monotonic):
-        self.parsed = ArtifactCache(entries, ttl=ttl, clock=clock)
-        self.plans = ArtifactCache(entries, ttl=ttl, clock=clock)
-        self.metadata = ArtifactCache(32, ttl=metadata_ttl, clock=clock)
-        self.prepared = ArtifactCache(entries, ttl=ttl, clock=clock)
+    def __init__(self, *, entries=256, ttl=300.0, metadata_ttl=30.0, max_bytes=8 * 1024 * 1024, clock=monotonic):
+        self.parsed = ArtifactCache(entries, max_bytes=max_bytes, ttl=ttl, clock=clock)
+        self.plans = ArtifactCache(entries, max_bytes=max_bytes, ttl=ttl, clock=clock)
+        self.metadata = ArtifactCache(32, max_bytes=max_bytes, ttl=metadata_ttl, clock=clock)
+        self.prepared = ArtifactCache(entries, max_bytes=max_bytes, ttl=ttl, clock=clock)
         with _owners_lock:
             _owners.add(self)
 
@@ -250,7 +250,9 @@ class QueryArtifacts:
 def artifacts_for(owner):
     artifacts = getattr(owner, "_openehr_query_artifacts", None)
     if not isinstance(artifacts, QueryArtifacts):
+        byte_budget = int(os.getenv("KEHRNEL_QUERY_CACHE_MAX_BYTES", str(8 * 1024 * 1024)))
         artifacts = QueryArtifacts(
+            max_bytes=max(1024 * 1024, min(32 * 1024 * 1024, byte_budget)),
             entries=max(
                 0, min(4096, int(os.getenv("KEHRNEL_QUERY_CACHE_ENTRIES", "256")))
             ),

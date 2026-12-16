@@ -179,6 +179,14 @@ async def test_build_aql_pipeline_uses_request_scoped_codes_and_shortcuts(monkey
                 }
             ),
             "database_name": "tenant_db",
+            "synced": {
+                "flat_collection": "compositions_rps",
+                "search_collection": "compositions_search",
+                "codes_collection": "custom_codes",
+                "shortcuts_collection": "custom_shortcuts",
+                "search_index_name": "search_nodes_index",
+                "search_enabled": True,
+            },
         }
 
     monkeypatch.setattr(aql_service, "resolve_active_openehr_context", _fake_context)
