@@ -227,10 +227,15 @@ class RPSDualStrategy(StrategyPlugin):
         self.manifest.default_config = self.defaults
         self.normalized_config: RPSDualConfig | None = None
         self.normalized_bulk_config: BulkConfig | None = None
-        self._query_compile_caches: Dict[str, Dict[str, Any]] = {}
+        self._query_compile_caches: Dict[Any, Dict[str, Any]] = {}
 
-    def _compile_cache_for_context(self, ctx: StrategyContext) -> Dict[str, Any]:
-        env_id = getattr(ctx, "environment_id", None) or "default"
+    def _compile_cache_for_context(self, ctx: StrategyContext, revision: str | None = None) -> Dict[str, Any]:
+        import asyncio
+        # Resolvers hold MongoDB adapters: isolate event loops and rotated clients.
+        storage = (ctx.adapters or {}).get("storage")
+        db = getattr(storage, "db", None)
+        env_id = (asyncio.get_running_loop(), id(db) if db is not None else id(storage),
+                  revision or getattr(ctx, "environment_id", None) or "default")
         cache = self._query_compile_caches.get(env_id)
         if isinstance(cache, dict):
             return cache
@@ -925,13 +930,122 @@ class RPSDualStrategy(StrategyPlugin):
             result["source_metadata"] = deepcopy(base_doc["source_metadata"])
         return result
 
+    def _query_scope(self, ctx):
+        from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint, COMPILER_REVISION
+        meta = ctx.meta or {}
+        storage = (ctx.adapters or {}).get("storage")
+        db = getattr(storage, "db", None)
+        return fingerprint({
+            "compiler": COMPILER_REVISION, "mode": "rps_dual",
+            "environment": ctx.environment_id,
+            "activation": meta.get("activation_id"),
+            "config": meta.get("config_hash") or ctx.config,
+            "manifest": meta.get("manifest_digest") or getattr(ctx.manifest, "version", None),
+            "bundles": meta.get("bundle_refs"), "stores": meta.get("store_profiles"),
+            "target": meta.get("data_target_digest") or [ctx.bindings, id(db) if db is not None else id(storage)],
+            "dictionary_epoch": meta.get("query_cache_epoch", 0),
+        })
+
+    async def _query_environment(self, ctx):
+        from dataclasses import replace
+        from kehrnel.engine.domains.openehr.query_cache.cache import artifacts_for, fingerprint
+        artifacts = artifacts_for(self)
+        scope = self._query_scope(ctx)
+        async def load():
+            cfg = normalize_config(ctx.config)
+            # Re-read mutable dictionaries when the metadata TTL expires. This
+            # private snapshot does not mutate the runtime's dictionary cache.
+            fresh = replace(ctx, meta={**(ctx.meta or {}), "dict_cache": {}})
+            shortcuts = await get_shortcuts(fresh)
+            codes = await get_codes(fresh)
+            definition = await self._resolve_search_index_definition(fresh, cfg)
+            revision = fingerprint([scope, shortcuts.get("items"), codes.get("items"), definition])
+            return {"cfg": cfg, "shortcuts": shortcuts, "codes": codes,
+                    "revision": revision}
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        try:
+            metadata, status = await artifacts.metadata.get_or_build(scope, load)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        return artifacts, scope, metadata, status
+
     async def compile_query(self, ctx: StrategyContext, domain: str, query: Dict[str, Any]) -> QueryPlan:
+        from time import perf_counter
+        from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint
+        from kehrnel.engine.domains.openehr.aql.aql_to_ast import ParseError
+        started = perf_counter()
+        artifacts, scope, metadata, metadata_status = await self._query_environment(ctx)
+        metadata_ms = (perf_counter() - started) * 1000
+        if not isinstance(query, dict) or not isinstance(query.get("raw_aql"), str):
+            return await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata)
+        raw = query["raw_aql"]
+        try:
+            ast = artifacts.parse(raw, lambda text: AQLToASTParser(text).parse(), "rps_dual")
+        except (ParseError, ValueError, TypeError) as exc:
+            raise KehrnelError(code="INVALID_AQL", status=400, message=str(exc)) from exc
+        compile_ms = 0.0
+        async def compile():
+            nonlocal compile_ms
+            compiling = perf_counter()
+            plan = await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata, parsed_ast=ast)
+            compile_ms = (perf_counter() - compiling) * 1000
+            return plan.plan
+        key = fingerprint([metadata["revision"], query])
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        try:
+            plan, status = await artifacts.plans.get_or_build(key, compile)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        explain = plan.setdefault("explain", {})
+        explain["query_cache"] = {"plan": status, "metadata": metadata_status}
+        explain.setdefault("timings", {}).update({"kehrnel_metadata_ms": round(metadata_ms, 3),
+            "kehrnel_compile_ms": round(compile_ms, 3), "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
+        return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
+
+    async def prepare_query(self, ctx, payload):
+        from kehrnel.engine.domains.openehr.aql.aql_to_ast import ParseError
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        artifacts, scope, metadata, _ = await self._query_environment(ctx)
+        raw = payload.get("aql")
+        types = payload.get("parameterTypes", {})
+        try:
+            ast = artifacts.parse(raw, lambda text: AQLToASTParser(text).parse(), "rps_dual")
+            async def compile(parameters):
+                plan = await self._compile_query_uncached(ctx, "openehr", {"raw_aql": raw, "params": parameters},
+                                                         query_metadata=metadata, parsed_ast=ast)
+                return plan.plan
+            return await artifacts.prepare(scope=scope, revision=metadata["revision"], ast=ast,
+                                           types=types, compile=compile)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        except (ParseError, ValueError, TypeError) as exc:
+            raise KehrnelError(code="INVALID_AQL", status=400, message="Cannot prepare this AQL query") from exc
+
+    async def compile_prepared_query(self, ctx, payload):
+        from time import perf_counter
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        started = perf_counter()
+        artifacts, scope, metadata, status = await self._query_environment(ctx)
+        try:
+            plan, _ = artifacts.bind(payload.get("preparedQueryId"), scope=scope,
+                                     revision=metadata["revision"], parameters=payload.get("parameters", {}))
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        explain = plan.setdefault("explain", {})
+        explain["query_cache"] = {"plan": "prepared", "metadata": status}
+        explain.setdefault("timings", {}).update({"kehrnel_compile_ms": 0.0,
+            "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
+        return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
+
+    async def _compile_query_uncached(self, ctx: StrategyContext, domain: str, query: Dict[str, Any], *, query_metadata=None, parsed_ast=None) -> QueryPlan:
         debug = False
         query_payload = query
-        cfg_model = normalize_config(ctx.config)
+        if query_metadata is None:
+            _, _, query_metadata, _ = await self._query_environment(ctx)
+        cfg_model = query_metadata["cfg"]
         explain_domain = (getattr(ctx.manifest, "domain", None) or domain or "").lower() or None
-        shortcuts_res = await get_shortcuts(ctx)
-        codes_res = await get_codes(ctx)
+        shortcuts_res = query_metadata["shortcuts"]
+        codes_res = query_metadata["codes"]
         warnings = []
         if shortcuts_res.get("missing"):
             warnings.append({"code": "dict_missing_shortcuts", "message": "Shortcuts dictionary missing", "details": {"source": shortcuts_res.get("source")}})
@@ -940,7 +1054,7 @@ class RPSDualStrategy(StrategyPlugin):
         runtime_strategy = build_runtime_strategy(cfg_model)
         storage = (ctx.adapters or {}).get("storage") if ctx else None
         motor_db = getattr(storage, "db", None) if storage else None
-        compile_cache = self._compile_cache_for_context(ctx)
+        compile_cache = self._compile_cache_for_context(ctx, query_metadata["revision"])
 
         def _execution_contract(stage_name: str, schema_cfgs: Dict[str, Any]) -> tuple[str, str | None]:
             if stage_name == "$search":
@@ -954,7 +1068,7 @@ class RPSDualStrategy(StrategyPlugin):
             if isinstance(raw_aql, str) and raw_aql.strip():
                 params = query.get("params") or query.get("parameters") or {}
                 try:
-                    raw_ast = AQLToASTParser(raw_aql).parse()
+                    raw_ast = deepcopy(parsed_ast) if parsed_ast is not None else AQLToASTParser(raw_aql).parse()
                 except Exception as exc:
                     raise KehrnelError(
                         code="INVALID_AQL",

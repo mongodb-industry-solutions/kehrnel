@@ -433,6 +433,8 @@ class CompositionFlattener:
             upsert=True,
         )
         self._codes_dirty = False
+        from kehrnel.engine.domains.openehr.query_cache.cache import invalidate_query_metadata
+        invalidate_query_metadata()
         logger.info("Flushed codes to DB.")
 
     async def _load_shortcuts_from_db(self):

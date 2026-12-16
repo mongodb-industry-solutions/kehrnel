@@ -1,0 +1,39 @@
+{
+  "python": "3.12.13",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "mode": "synthetic-no-io",
+  "results": {
+    "cold_strategy_no_io": {
+      "iterations": 300,
+      "p50_ms": 0.8473,
+      "p95_ms": 1.0422,
+      "p99_ms": 1.2415,
+      "sequential_qps": 1148.89,
+      "rows_digest": "1180ffc29ba22dcf98b270a6b1debbce902feafa7648e5de1b70e3ae00db0653"
+    },
+    "warm_strategy_no_io": {
+      "iterations": 300,
+      "p50_ms": 0.1487,
+      "p95_ms": 0.1856,
+      "p99_ms": 0.2131,
+      "sequential_qps": 6603.29,
+      "rows_digest": "1180ffc29ba22dcf98b270a6b1debbce902feafa7648e5de1b70e3ae00db0653"
+    },
+    "varying_parameters_strategy_no_io": {
+      "iterations": 300,
+      "p50_ms": 0.3968,
+      "p95_ms": 0.4875,
+      "p99_ms": 0.6208,
+      "sequential_qps": 2141.36,
+      "rows_digest": "1180ffc29ba22dcf98b270a6b1debbce902feafa7648e5de1b70e3ae00db0653"
+    },
+    "prepared_strategy_no_io": {
+      "iterations": 300,
+      "p50_ms": 0.1764,
+      "p95_ms": 0.2151,
+      "p99_ms": 0.2495,
+      "sequential_qps": 5556.3,
+      "rows_digest": "1180ffc29ba22dcf98b270a6b1debbce902feafa7648e5de1b70e3ae00db0653"
+    }
+  }
+}

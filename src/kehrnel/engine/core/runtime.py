@@ -355,7 +355,7 @@ class StrategyRuntime:
             allow_mismatch = bool(payload.get("allow_mismatch"))
 
         # compile/query must explicitly provide domain
-        if op.lower() in ("compile_query", "query") and not requested_domain:
+        if op.lower() in ("compile_query", "query", "prepare_query") and not requested_domain:
             raise KehrnelError(code="DOMAIN_REQUIRED", status=400, message="domain is required")
 
         if requested_domain:
@@ -469,6 +469,7 @@ class StrategyRuntime:
         manifest_digest = activation.manifest_digest or self._manifest_digest(manifest)
         meta = {
             "dict_cache": cache,
+            "query_cache_epoch": getattr(self, "_query_cache_epoch", 0),
             "activation_id": activation.activation_id,
             "config_hash": config_hash,
             "manifest_digest": manifest_digest,
@@ -492,7 +493,19 @@ class StrategyRuntime:
         mod_path, cls_name = manifest.entrypoint.split(":")
         mod = importlib.import_module(mod_path)
         plugin_cls = getattr(mod, cls_name)
-        handle = StrategyHandle(manifest, plugin_cls(manifest))
+        # Only the built-in openEHR read compiler is reusable. Other strategy
+        # operations retain their existing per-dispatch plugin lifecycle.
+        if activation.strategy_id == "openehr.rps_dual" and op.lower() in {
+            "query", "compile_query", "prepare_query", "execute_query"
+        }:
+            cached_handle = getattr(self, "_openehr_query_handle", None)
+            handle_key = (plugin_cls, manifest_digest)
+            if cached_handle is None or cached_handle[0] != handle_key:
+                cached_handle = (handle_key, StrategyHandle(manifest, plugin_cls(manifest)))
+                self._openehr_query_handle = cached_handle
+            handle = cached_handle[1]
+        else:
+            handle = StrategyHandle(manifest, plugin_cls(manifest))
         # rebuild bindings from stored meta if possible
         bindings = StrategyBindings(**(effective_bindings or {}))
         await _maybe_await(handle.activate, config=activation.config, bindings=bindings, context=ctx)
@@ -515,6 +528,11 @@ class StrategyRuntime:
                 return _to_dict(await handle.plugin.reverse_transform(ctx, payload or {}))
             if op_lower == "ingest":
                 return await handle.plugin.ingest(ctx, payload or {})
+            if op_lower == "prepare_query":
+                prepare = getattr(handle.plugin, "prepare_query", None)
+                if prepare is None:
+                    raise KehrnelError(code="PREPARED_QUERY_UNSUPPORTED", status=400, message="The active strategy does not support prepared queries")
+                return await prepare(ctx, payload)
             if op_lower == "compile_query":
                 domain = payload.get("domain")
                 query = payload.get("query")
@@ -571,6 +589,12 @@ class StrategyRuntime:
                 plan = payload.get("plan")
                 return _to_dict(await handle.plugin.execute_query(ctx, plan))
             if op_lower == "query":
+                if payload.get("preparedQueryId"):
+                    compile_prepared = getattr(handle.plugin, "compile_prepared_query", None)
+                    if compile_prepared is None:
+                        raise KehrnelError(code="PREPARED_QUERY_UNSUPPORTED", status=400, message="The active strategy does not support prepared queries")
+                    plan = await compile_prepared(ctx, payload)
+                    return _to_dict(await handle.plugin.execute_query(ctx, plan))
                 domain = payload.get("domain")
                 query = payload.get("query")
                 if query is None and isinstance(payload, dict) and isinstance(payload.get("aql"), str):
@@ -743,6 +767,7 @@ class StrategyRuntime:
         return uri
 
     def invalidate_env_cache(self, env_id: str, dict_only: bool = False):
+        self._query_cache_epoch = getattr(self, "_query_cache_epoch", 0) + 1
         if dict_only:
             if env_id in self._env_cache and "dict_cache" in self._env_cache[env_id]:
                 self._env_cache[env_id]["dict_cache"] = {}

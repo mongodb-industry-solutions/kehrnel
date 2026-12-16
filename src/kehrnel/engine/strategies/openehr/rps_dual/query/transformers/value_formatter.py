@@ -15,6 +15,9 @@ class ValueFormatter:
     @staticmethod
     def format_value(value: Any) -> Any:
         """Converts string value from AST to appropriate Python type for MongoDB."""
+        from kehrnel.engine.domains.openehr.query_cache.parameters import _Marker, format_marker
+        if isinstance(value, _Marker):
+            return format_marker(value)
         if not isinstance(value, str):
             return value
         
@@ -68,6 +71,9 @@ class ValueFormatter:
     @staticmethod
     def format_id_value(value: Any, encoding: str | None) -> Any:
         """Coerce top-level identifiers to the same representation used at ingest time."""
+        from kehrnel.engine.domains.openehr.query_cache.parameters import _Marker, format_marker
+        if isinstance(value, _Marker):
+            return format_marker(value, encoding=encoding or "string")
         policy = str(encoding or "string").strip().lower()
 
         if policy == "string":

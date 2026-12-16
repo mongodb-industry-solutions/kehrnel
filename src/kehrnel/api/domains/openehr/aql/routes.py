@@ -23,6 +23,23 @@ router = APIRouter(
     tags=["AQL"]
 )
 
+@router.post("/aql/prepare", summary="Prepare a typed AQL query (Kehrnel extension)")
+async def prepare_query_endpoint(request: Request, payload: Dict[str, Any] = Body(...),
+    aql_feature_mode: str | None = Header(default=None, alias="X-AQL-Feature-Mode"),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)):
+    from .service import prepare_aql_query
+    return await prepare_aql_query(request, db, payload, aql_feature_mode)
+
+
+@router.post("/prepared/{query_id}/execute", summary="Execute a prepared AQL query (Kehrnel extension)")
+async def execute_prepared_endpoint(query_id: str, request: Request, response: Response,
+    payload: Dict[str, Any] = Body(...), db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)):
+    from .service import execute_prepared_aql_query, query_timing_headers
+    result = await execute_prepared_aql_query(request, db, query_id, payload)
+    response.headers.update(query_timing_headers(request))
+    return result
+
+
 @router.post(
     "/aql",
     summary="Execute AQL Query",
@@ -32,6 +49,7 @@ router = APIRouter(
 )
 async def execute_query(
     request: Request,
+    response: Response,
     aql: str = Body(..., media_type="text/plain", description="The AQL query string."),
     ehr_id: str = Query(None, description="Optional EHR ID. If provided, uses $match strategy on flatten_compositions. If not provided, uses $search strategy on search collection."),
     force_search: bool = Query(False, description="Force the use of search strategy for testing purposes."),
@@ -50,26 +68,18 @@ async def execute_query(
     - Without ehr_id: Uses $search on search collection (cross-EHR, indexed)
     - force_search=true: Forces $search strategy regardless of ehr_id
     """
-    from kehrnel.api.bridge.app.core.config import settings
-    
-    # Temporarily override force_search_strategy if requested
-    original_force_search = settings.search_config.force_search_strategy
-    if force_search:
-        settings.search_config.force_search_strategy = True
-    
-    try:
-        response = await process_aql_query(
-            aql_query=aql,
-            request_url=request.url,
-            db=db,
-            ehr_id=ehr_id,
-            request=request,
-            feature_mode=aql_feature_mode,
-        )
-        return response
-    finally:
-        # Restore original setting
-        settings.search_config.force_search_strategy = original_force_search
+    result = await process_aql_query(
+        aql_query=aql,
+        request_url=request.url,
+        db=db,
+        ehr_id=ehr_id,
+        request=request,
+        feature_mode=aql_feature_mode,
+        force_search=force_search,
+    )
+    from .service import query_timing_headers
+    response.headers.update(query_timing_headers(request))
+    return result
 
 
 @router.post(

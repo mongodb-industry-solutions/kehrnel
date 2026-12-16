@@ -12,7 +12,7 @@ from kehrnel.api.bridge.app.core.database import (
     get_mongodb_ehr_db,
     resolve_active_openehr_context,
 )
-from kehrnel.api.domains.openehr.aql.service import execute_aql_query_payload
+from kehrnel.api.domains.openehr.aql.service import execute_aql_query_payload, _artifacts
 from kehrnel.api.domains.openehr.composition.dependencies import get_composition_config
 from kehrnel.api.domains.openehr.composition.models import CompositionCreate
 from kehrnel.api.domains.openehr.composition.service import add_composition, retrieve_composition
@@ -299,7 +299,7 @@ async def execute_aql(
 
     try:
         result = await execute_aql_query_payload(
-            ast_query=AQLParser(aql).parse_with_method("handwritten"),
+            ast_query=_artifacts(request).parse(aql, lambda text: AQLParser(text).parse_with_method("handwritten"), "http-aql-v1"),
             request_url=str(request.url),
             db=db,
             ehr_id=payload.ehrId,
