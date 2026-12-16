@@ -220,3 +220,8 @@ Notes:
 
 - Resolver reads `environment_secrets` by `envId` and decrypts `sealedUri` (AES-256-GCM).
 - If database name is not in the URI or ref, resolver tries environment metadata (`environments[].database`) in collections `teams,users,workspaces`.
+
+## Simplified composition formats
+
+STRUCTURED and FLAT input is normalized against the registered OPT before RPS projection.
+See [the API, runtime and Tieto compatibility guide](../../../../../../docs/openehr-simplified-formats.md) for negotiation, metadata, revision checks and rollout.

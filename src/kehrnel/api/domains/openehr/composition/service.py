@@ -111,6 +111,7 @@ async def _prepare_new_composition_artifacts(
         uid=composition_uid,
         time_created=time_committed,
         data=composition_data,
+        source_metadata=deepcopy(composition_create.source_metadata),
     )
 
     raw_doc_for_flattener = {
@@ -120,6 +121,7 @@ async def _prepare_new_composition_artifacts(
         "time_committed": time_committed,
         "time_created": time_committed,
         "canonicalJSON": new_composition_for_db.data,
+        "source_metadata": new_composition_for_db.source_metadata,
     }
 
     try:
@@ -276,7 +278,13 @@ async def bulk_add_compositions(
     for index, item in enumerate(requested_items):
         raw_composition = item.composition if hasattr(item, "composition") else (item or {}).get("composition")
         try:
-            composition_create = CompositionCreate.model_validate(raw_composition)
+            from kehrnel.api.domains.openehr.composition.serialization import canonicalize
+            item_format = item.get("format", "CANONICAL") if isinstance(item, dict) else getattr(item, "format", "CANONICAL")
+            item_template = item.get("templateId") if isinstance(item, dict) else getattr(item, "template_id", None)
+            composition_create = await canonicalize(
+                raw_composition, db=db, format=item_format, template_id=item_template,
+                default_time=time_committed.isoformat(),
+            )
             composition_object_id = str(uuid.uuid4())
             composition_uid = f"{composition_object_id}::my-openehr-server::1"
             artifacts = await _prepare_new_composition_artifacts(
@@ -567,7 +575,8 @@ async def retrieve_and_unflatten_composition(
     return Composition(
         uid=composition_version_uid,
         time_created=canonical_doc["time_created"],
-        data=reconstructed_data
+        data=reconstructed_data,
+        source_metadata=deepcopy(canonical_doc.get("source_metadata")),
     )
 
 
@@ -639,7 +648,8 @@ async def update_composition(
     new_composition_for_db = Composition(
         uid = new_uid,
         time_created = time_committed,
-        data = normalized_composition_data
+        data = normalized_composition_data,
+        source_metadata=deepcopy(new_composition_data.source_metadata),
     )
 
     raw_doc_for_flattener = {
@@ -648,7 +658,8 @@ async def update_composition(
         "composition_version": str(new_version),
         "time_committed": time_committed,
         "time_created": time_committed,
-        "canonicalJSON": new_composition_for_db.data
+        "canonicalJSON": new_composition_for_db.data,
+        "source_metadata": new_composition_for_db.source_metadata,
     }
 
     try:

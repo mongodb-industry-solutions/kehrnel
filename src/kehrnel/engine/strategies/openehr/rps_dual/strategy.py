@@ -11,6 +11,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict
 
+from fastapi import HTTPException
+from kehrnel.api.domains.openehr.composition.serialization import canonicalize
 from kehrnel.engine.core.plugin import StrategyPlugin
 from kehrnel.engine.core.types import ApplyPlan, ApplyResult, TransformResult, QueryPlan, QueryResult, StrategyContext
 from kehrnel.engine.core.manifest import StrategyManifest
@@ -80,6 +82,10 @@ _INGEST_CONTROL_KEYS = {
     "source",
     "strategy",
     "strategy_id",
+    "strategy_protocol",
+    "format",
+    "templateId",
+    "source_metadata",
 }
 
 
@@ -754,6 +760,9 @@ class RPSDualStrategy(StrategyPlugin):
                 "time_created": payload.get("time_created"),
                 "canonicalJSON": comp_obj,
                 "_source_envelope": source_envelope,
+                "_input_format": payload.get("format", "CANONICAL"),
+                "_input_template_id": payload.get("templateId"),
+                "source_metadata": payload.get("source_metadata"),
             }
         return {
             "_id": "comp-1",
@@ -777,20 +786,46 @@ class RPSDualStrategy(StrategyPlugin):
 
         if file_path:
             loaded = _load_ingest_documents_from_path(str(file_path))
-            return "batch", "file", [cls._build_raw_ingest_document(item) for item in loaded]
+            return "batch", "file", [cls._build_raw_ingest_document({**{k: payload[k] for k in ("format", "templateId") if k in payload}, **item}) for item in loaded]
 
         if documents is not None:
             if not isinstance(documents, list) or not documents:
                 raise ValueError("payload.documents must be a non-empty list of documents")
             if not all(isinstance(item, dict) for item in documents):
                 raise ValueError("Every item in payload.documents must be an object")
-            return "batch", "documents", [cls._build_raw_ingest_document(item) for item in documents]
+            return "batch", "documents", [cls._build_raw_ingest_document({**{k: payload[k] for k in ("format", "templateId") if k in payload}, **item}) for item in documents]
 
         return "single", "payload", [cls._build_raw_ingest_document(payload)]
+
+    async def _normalize_input_documents(self, ctx: StrategyContext, documents: list[dict]) -> None:
+        db = getattr((ctx.adapters or {}).get("storage"), "db", None)
+        for document in documents:
+            source_format = document.pop("_input_format", "CANONICAL")
+            template_id = document.pop("_input_template_id", None)
+            if source_format == "CANONICAL":
+                continue
+            if db is None:
+                raise KehrnelError(
+                    code="OPENEHR_TEMPLATE_STORAGE_UNAVAILABLE", status=503,
+                    message="Simplified Formats require the active environment's registered OPT.",
+                )
+            try:
+                model = await canonicalize(
+                    document["canonicalJSON"], db=db, format=source_format,
+                    template_id=template_id,
+                )
+            except HTTPException as exc:
+                raise KehrnelError(
+                    code="OPENEHR_SIMPLIFIED_INPUT_REJECTED", status=exc.status_code,
+                    message=str(exc.detail),
+                ) from exc
+            document["canonicalJSON"] = model.content
+            document["source_metadata"] = model.source_metadata
 
     async def transform(self, ctx: StrategyContext, payload: Dict[str, Any]) -> TransformResult:
         flattener = await self._build_flattener_for_context(ctx)
         raw_doc = self._build_raw_ingest_document(payload)
+        await self._normalize_input_documents(ctx, [raw_doc])
         base_doc, search_doc = flattener.transform_composition(raw_doc)
 
         return TransformResult(base=base_doc, search=search_doc, meta={})
@@ -798,6 +833,7 @@ class RPSDualStrategy(StrategyPlugin):
     async def ingest(self, ctx: StrategyContext, payload: Dict[str, Any]) -> Dict[str, Any]:
         flattener = await self._build_flattener_for_context(ctx)
         mode, source, raw_docs = self._expand_ingest_payload(payload)
+        await self._normalize_input_documents(ctx, raw_docs)
 
         transformed: list[TransformResult] = []
         for raw_doc in raw_docs:
@@ -884,7 +920,10 @@ class RPSDualStrategy(StrategyPlugin):
         base_doc = payload.get("base") if isinstance(payload, dict) else payload
         if not isinstance(base_doc, dict):
             raise ValueError("Payload must include flattened base document under 'base'")
-        return {"composition": unflattener.unflatten(base_doc)}
+        result = {"composition": unflattener.unflatten(base_doc)}
+        if base_doc.get("source_metadata") is not None:
+            result["source_metadata"] = deepcopy(base_doc["source_metadata"])
+        return result
 
     async def compile_query(self, ctx: StrategyContext, domain: str, query: Dict[str, Any]) -> QueryPlan:
         debug = False

@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Tuple, Optional, Union
 
 from dateutil import parser
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from .exceptions_g import UnknownCodeError
+from .exceptions_g import FlattenerError, UnknownCodeError
 from .encoding import PathCodec
 import jsonschema
 from bson import Binary, ObjectId
@@ -131,7 +131,8 @@ class CompositionFlattener:
 
         # Load mappings synchronously from file or inline content
         self._load_mappings(mappings_path, mappings_content)
-    
+        self._refresh_codec()
+
     @classmethod
     async def create(
         cls,
@@ -166,7 +167,12 @@ class CompositionFlattener:
         Takes a raw composition document from the source collection and returns
         the flattened base document and the search document using dynamic keys.
         """
-        comp = raw_doc["canonicalJSON"]
+        comp = raw_doc.get("canonicalJSON")
+        if not isinstance(comp, dict) or comp.get("_type") != "COMPOSITION":
+            raise FlattenerError(
+                "RPS Dual requires a canonical COMPOSITION. Convert FLAT or "
+                "STRUCTURED input with its registered OPT before projection."
+            )
         root_aid = self._archetype_id(comp) or "unknown"
         template_name = self._template_id(comp) or root_aid
         template_id = template_name
@@ -254,6 +260,12 @@ class CompositionFlattener:
         if search_doc is not None:
             self._apply_envelope_fields(search_doc, source_envelope, self.search_envelope_fields)
 
+        # Keep vendor context and OPT provenance outside the clinical node
+        # tree and outside shortcut/field rewriting. Search/AQL sees RM data.
+        if raw_doc.get("source_metadata") is not None:
+            if "source_metadata" in base_doc:
+                raise FlattenerError("Configured storage fields conflict with source_metadata")
+            base_doc["source_metadata"] = deepcopy(raw_doc["source_metadata"])
         return base_doc, search_doc
 
     def project_search_from_flattened(self, base_doc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -1507,12 +1519,13 @@ class CompositionFlattener:
 
     def _refresh_codec(self):
         """Refresh path codec with current dictionaries and shortcuts."""
-        self.path_codec = PathCodec(
-            ar_codes=self.code_book.get("ar_code") or {},
-            at_codes=self.code_book.get("at") or {},
-            separator=self.path_separator,
-            shortcuts=self.shortcut_keys,
-        )
+        # Keep the codec and its dictionaries live for cached unflatteners.
+        # Copying an initially empty dictionary loses codes allocated on the
+        # first write, producing numeric IDs in reconstructed RM JSON.
+        self.path_codec.ar_codes = self.code_book.setdefault("ar_code", {})
+        self.path_codec.at_codes = self.code_book.setdefault("at", {})
+        self.path_codec.separator = self.path_separator
+        self.path_codec.shortcuts = self.shortcut_keys
 
     def _normalize_top_level_datetime(self, value: Any) -> Any:
         if value is None:

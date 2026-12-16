@@ -4,6 +4,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 import copy
+from kehrnel.api.domains.openehr.composition.serialization import normalize_ingest_envelope
 import os
 import logging
 from pathlib import Path
@@ -128,7 +129,7 @@ async def get_ingestion_service(request: Request) -> IngestionService | None:
 @router.post(
     "/body",
     status_code=status.HTTP_201_CREATED,
-    summary="Ingest and Flatten a Canonical Composition from Request Body",
+    summary="Ingest and Flatten an openEHR Composition from Request Body",
     response_model=IngestionSuccessResponse,
     responses=ingest_from_payload_responses
 )
@@ -144,7 +145,15 @@ async def ingest_from_payload(
     This is a custom ingestion endpoint, not part of the standard OpenEHR REST API.
     """
     try:
-        raw_doc = payload.root
+        raw_doc = copy.deepcopy(payload.root)
+        if raw_doc.get("format", "CANONICAL") != "CANONICAL":
+            context = getattr(request.state, "_openehr_context", {}) if request else {}
+            db = context.get("target_db")
+            if db is None:
+                db = context.get("db")
+            if db is None and service is not None:
+                db = getattr(service.repository, "target_db", None)
+            raw_doc = await normalize_ingest_envelope(raw_doc, db=db)
         preview_mode = False
         if request:
             preview_mode = (

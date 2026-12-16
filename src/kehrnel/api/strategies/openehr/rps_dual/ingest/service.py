@@ -1,6 +1,7 @@
 # src/kehrnel/api/compatibility/v1/ingest/service.py
 
 import json
+from kehrnel.api.domains.openehr.composition.serialization import normalize_ingest_envelope
 from typing import Dict, Any
 
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
@@ -22,6 +23,10 @@ class IngestionService:
         if not all(k in raw_composition_doc for k in ["_id", "ehr_id", "canonicalJSON"]):
             raise ValueError("Source document must contain '_id', 'ehr_id', and 'canonicalJSON'.")
         
+        raw_composition_doc = await normalize_ingest_envelope(
+            raw_composition_doc, db=getattr(self.repository, "target_db", None),
+        )
+
         # Use the flattener to transform the composition
         try:
             base_doc, search_doc = self.flattener.transform_composition(raw_composition_doc)
