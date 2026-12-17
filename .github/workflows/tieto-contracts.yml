@@ -2,7 +2,7 @@ name: Tieto openEHR release checks
 
 on:
   pull_request:
-    branches: [main, staging]
+    branches: [main, staging, "codex/tieto-release"]
     paths:
       - "src/kehrnel/**"
       - "tests/**"
@@ -17,6 +17,10 @@ permissions:
 jobs:
   openehr:
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8.0
+        ports: ["27017:27017"]
     strategy:
       fail-fast: false
       matrix:
@@ -33,9 +37,17 @@ jobs:
         env:
           MONGODB_URI: "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=50&connectTimeoutMS=50"
           PYTHONPATH: src
+          AQL_TEST_MONGO_URI: mongodb://127.0.0.1:27017
         run: >-
           python -m pytest
           tests/unit/test_query_artifacts.py
+          tests/integration/test_aql_integrity.py
+          tests/unit/test_aql_model_safety.py
+          tests/unit/test_aql_boolean_semantics.py
+          tests/unit/test_aql_scalar_functions.py
+          tests/unit/test_aql_expression_contract.py
+          tests/unit/test_rps_dual_nested_contains_compile.py
+          tests/unit/test_rps_dual_ibm_strategy.py
           tests/unit/test_openehr_simplified_formats.py
           tests/unit/test_ingest_runtime_fast_path.py
           tests/unit/test_aql_feature_modes.py

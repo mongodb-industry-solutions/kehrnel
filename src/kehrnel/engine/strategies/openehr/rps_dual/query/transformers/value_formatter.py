@@ -21,27 +21,8 @@ class ValueFormatter:
         if not isinstance(value, str):
             return value
         
-        # Handle boolean string representations
-        if value.lower() == "true":
-            return True
-        elif value.lower() == "false":
-            return False
-        
-        # Handle numeric strings
-        # Check for integer
-        if value.isdigit() or (value.startswith('-') and value[1:].isdigit()):
-            return int(value)
-        
-        # Check for float
-        try:
-            float_val = float(value)
-            # Only return as float if it actually contains a decimal point
-            # This prevents integers from being converted to floats
-            if '.' in value:
-                return float_val
-        except ValueError:
-            pass
-        
+        # The parser and prepared-parameter contract already preserve scalar
+        # types. Re-coercing quoted codes such as '007' changes AQL semantics.
         # Check if it's a date string and format it appropriately for MongoDB
         if ValueFormatter._is_iso_date_string(value):
             # Convert to a BSON date-compatible datetime for MongoDB comparisons.

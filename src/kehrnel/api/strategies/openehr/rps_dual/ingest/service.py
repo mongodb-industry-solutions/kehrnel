@@ -1,3 +1,4 @@
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
 # src/kehrnel/api/compatibility/v1/ingest/service.py
 
 import json
@@ -29,7 +30,7 @@ class IngestionService:
 
         # Use the flattener to transform the composition
         try:
-            base_doc, search_doc = self.flattener.transform_composition(raw_composition_doc)
+            base_doc, search_doc = await prepare_persistence(self.flattener, raw_composition_doc)
         except FlattenerError as e:
             raise e
         
@@ -40,11 +41,7 @@ class IngestionService:
             raw_canonical_doc=raw_composition_doc,
         )
 
-        flush_codes = getattr(self.flattener, "flush_codes_to_db", None)
-        if callable(flush_codes):
-            maybe_coro = flush_codes()
-            if hasattr(maybe_coro, "__await__"):
-                await maybe_coro
+
 
         return new_comp_id
     

@@ -50,7 +50,7 @@ For Python, [prepared_query_example.py](../examples/sdk/prepared_query_example.p
 | `date` | ISO dates such as `2026-12-16` |
 | `datetime` | ISO datetimes with a timezone |
 
-Prepared parameters currently support scalar `WHERE` comparisons (`=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`). Paths, templates, archetype selectors, `LIKE`/`MATCHES`, parameter lists, booleans, limits and ordering remain fixed. At most 32 parameters may be declared. Missing/extra parameters and unsupported shapes return 400. Numeric/date-looking strings require the corresponding type because the existing compiler converts them. Aggregation-expression parameters are bound as literals, so a string beginning with `$` cannot become a field reference.
+Prepared parameters support scalar `WHERE` comparisons (`=`, `!=`, `<>`, `<`, `<=`, `>`, `>=`), SELECT literals, nested scalar-function arguments, and string comparisons on supported `CONTAINS` name/code, language and encoding fields, including negative subtrees. Paths, templates, archetype selectors, `LIKE`/`MATCHES`, parameter lists, booleans, limits and ordering remain fixed. Ordinary execution can bind LIMIT/OFFSET with validated integer values. At most 32 prepared parameters may be declared. Missing/extra parameters and unsupported shapes return 400. Numeric-looking strings retain their string type. Date-looking strings still require the corresponding date/datetime type for temporal comparisons; date-looking names use ordinary execution under the current prepared-string contract. Expression parameters are bound as literals, so a string beginning with `$` cannot become a field reference; object/list scalar arguments are rejected.
 
 Queries outside this subset continue to use ordinary AQL and its exact compiled-plan cache. Do not normalize arbitrary literal text into one signature: identifiers, types, paths, encoding policies and strategy selection can change the generated plan.
 
@@ -115,3 +115,17 @@ For Tieto's evaluation, collect these additional baselines with the same paramet
 3. HTTP execution from Tieto's intended application host, with persistent connections.
 
 Run cold and warm cases separately, then test realistic concurrency and dataset sizes. Include patient lookups and cross-patient Atlas Search, and measure full result consumption and serialization. Check result equality before comparing timings. Inspect indexes, Atlas Search mappings, examined/returned documents, result sizes and database distance if database time dominates. The synthetic measurements do not establish live Tieto database or end-to-end API performance. Validate those separately after deployment with Tieto’s representative queries and intended application host.
+
+## Integrity release behavior
+
+See [model integrity and rollout](openehr-model-integrity.md). Cohorts default to
+the complete base store; incomplete Search projections cannot exclude rows.
+Indexed snapshots add a coverage/index admission read on each execution, including
+prepared execution. Rebenchmark after these semantic changes; the older compiler
+measurements above are historical and do not measure this release or live Atlas.
+
+On 2026-12-17, the same 300-call synthetic benchmark measured p50/p95 of
+0.778/0.961 ms cold, 0.140/0.170 ms warm, 0.385/0.474 ms with changing ordinary
+parameters, and 0.172/0.201 ms with prepared binding. These are compiler/runtime
+overheads without database or HTTP work, not a Tieto end-to-end performance claim.
+[Raw report](benchmarks/openehr-query-no-io-2026-12-17.json).

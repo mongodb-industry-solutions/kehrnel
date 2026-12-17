@@ -11,7 +11,8 @@
       "atlasIndex": {
         "name": "search_nodes_index",
         "definition": "file://bundles/searchIndex/searchIndex.json"
-      }
+      },
+      "queryPolicy": "exact"
     },
     "codes": {
       "name": "_codes",

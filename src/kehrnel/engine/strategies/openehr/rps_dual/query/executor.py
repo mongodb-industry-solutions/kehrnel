@@ -128,6 +128,15 @@ async def execute(ctx: StrategyContext, plan: QueryPlan) -> QueryResult:
             message="The active openEHR strategy has no query storage adapter.",
             details={"engine": plan.engine, "collection": collection},
         )
+    if plan.engine != "mongo_pipeline":
+        # Prepared/cached plans must not outlive revoked coverage or an index
+        # replacement. This admission check intentionally runs on every read.
+        from ..config import normalize_config
+        from .search_coverage import require_search_coverage
+        await require_search_coverage(
+            getattr(storage, "db", None), normalize_config(ctx.config),
+            plan.plan.get("coverage_ast") or {},
+        )
     try:
         if plan.engine == "mongo_pipeline":
             db_started = perf_counter()

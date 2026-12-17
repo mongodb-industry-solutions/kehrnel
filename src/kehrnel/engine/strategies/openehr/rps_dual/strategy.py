@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
+
 import copy
 import inspect
 import json
@@ -107,9 +109,30 @@ def _dictionary_bootstrap_modes(strategy_cfg: RPSDualConfig, payload: Dict[str, 
 
 def _bind_query_params(node: Any, params: Dict[str, Any], missing: set[str]) -> Any:
     if isinstance(node, dict):
+        if node.get("type") == "parameter":
+            name = node["name"]
+            if name not in params:
+                missing.add(name)
+                return node
+            from datetime import datetime
+            import math
+            value = params[name]
+            if value is not None and not isinstance(value, (str, int, float, bool, datetime)):
+                raise ValueError(f"Expression parameter '{name}' must be a scalar")
+            if isinstance(value, float) and not math.isfinite(value) or isinstance(value, int) and not -(2**63) <= value < 2**63:
+                raise ValueError(f"Expression parameter '{name}' exceeds supported BSON range")
+            return {"type": "literal", "value": value}
         bound = {}
         for key, value in node.items():
-            if key == "value" and isinstance(value, str) and value.startswith("$"):
+            if key in {"limit", "offset"} and isinstance(value, dict) and value.get("type") == "parameter":
+                name = value["name"]
+                if name not in params:
+                    missing.add(name)
+                    bound[key] = value
+                else:
+                    bound[key] = params[name]
+                continue
+            if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                 name = value[1:]
                 if name in params:
                     bound[key] = params[name]
@@ -842,7 +865,7 @@ class RPSDualStrategy(StrategyPlugin):
 
         transformed: list[TransformResult] = []
         for raw_doc in raw_docs:
-            base_doc, search_doc = flattener.transform_composition(raw_doc)
+            base_doc, search_doc = await prepare_persistence(flattener, raw_doc)
             transformed.append(TransformResult(base=base_doc, search=search_doc, meta={}))
 
         storage = (ctx.adapters or {}).get("storage")
@@ -881,11 +904,6 @@ class RPSDualStrategy(StrategyPlugin):
                         await storage.insert_one(search_name, doc)
             inserted["search"] = search_name
             inserted_counts["search"] = len(search_docs)
-        flush_codes = getattr(flattener, "flush_codes_to_db", None)
-        if callable(flush_codes):
-            maybe_coro = flush_codes()
-            if inspect.isawaitable(maybe_coro):
-                await maybe_coro
         if mode == "single":
             tf = transformed[0]
             return {"inserted": inserted, "base": tf.base, "search": tf.search}
@@ -1103,7 +1121,7 @@ class RPSDualStrategy(StrategyPlugin):
                 pagination_info = builder_info.get("pagination") or {}
                 warnings.extend(pagination_info.get("warnings") or [])
                 scope = builder_info.get("scope") or "patient"
-                if scope == "cross_patient":
+                if stage0 == "$search":
                     post_match = [stage for stage in pipeline[1:] if "$match" in stage]
                     if post_match:
                         warnings.append({"code": "partial_pushdown", "message": "Some predicates evaluated after $search", "details": {"post_match_stages": len(post_match)}})
@@ -1117,6 +1135,8 @@ class RPSDualStrategy(StrategyPlugin):
                 plan_dict["pagination"] = {
                     key: value for key, value in pagination_info.items() if key != "warnings"
                 }
+                if stage0 == "$search":
+                    plan_dict["coverage_ast"] = ast_doc
                 plan_dict["dicts"] = {
                     "codes": {"source": codes_res.get("source"), "missing": codes_res.get("missing", False)},
                     "shortcuts": {"source": shortcuts_res.get("source"), "missing": shortcuts_res.get("missing", False)},
@@ -1169,7 +1189,7 @@ class RPSDualStrategy(StrategyPlugin):
         )
         pagination_info = builder_info.get("pagination") or {}
         warnings.extend(pagination_info.get("warnings") or [])
-        if ir.scope == "cross_patient":
+        if stage0 == "$search":
             post_match = [stage for stage in pipeline[1:] if "$match" in stage]
             if post_match:
                 warnings.append({"code": "partial_pushdown", "message": "Some predicates evaluated after $search", "details": {"post_match_stages": len(post_match)}})
@@ -1182,6 +1202,8 @@ class RPSDualStrategy(StrategyPlugin):
         plan_dict["pagination"] = {
             key: value for key, value in pagination_info.items() if key != "warnings"
         }
+        if stage0 == "$search":
+            plan_dict["coverage_ast"] = ast_doc
         plan_dict["dicts"] = {
             "codes": {"source": codes_res.get("source"), "missing": codes_res.get("missing", False)},
             "shortcuts": {"source": shortcuts_res.get("source"), "missing": shortcuts_res.get("missing", False)},
@@ -2062,7 +2084,10 @@ class RPSDualStrategy(StrategyPlugin):
                             raw_doc["source_metadata"] = copy.deepcopy(src_doc["source_metadata"])
                         if not dry_run and store_canonical and canonical_collection:
                             canonical_batch.append(raw_doc)
-                        transformed_base, transformed_search = flattener.transform_composition(raw_doc)
+                        if dry_run:
+                            transformed_base, transformed_search = flattener.transform_composition(raw_doc)
+                        else:
+                            transformed_base, transformed_search = await prepare_persistence(flattener, raw_doc)
                         if not dry_run and comp_collection and transformed_base:
                             base_batch.append(transformed_base)
                         if not dry_run and search_enabled and transformed_search and _has_search_nodes(transformed_search):

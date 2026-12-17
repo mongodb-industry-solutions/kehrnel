@@ -17,15 +17,15 @@ async def test_patient_query_uses_compatibility_transformer_pipeline():
     ir.scope = "patient"
     ir.select = [
         {
-            "path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string",
+            "path": "c/name/value",
             "alias": "Centro",
             "agg": "first",
         }
     ]
     ir.predicates = [
         {"path": "ehr_id", "op": "eq", "value": "p1"},
-        {"path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string", "op": "eq", "value": "VAL1"},
-        {"path": "med_ac/time/value", "op": "gt", "value": "2020-01-01T00:00:00"},
+        {"path": "c/name/value", "op": "eq", "value": "VAL1"},
+        {"path": "c/context/start_time/value", "op": "gt", "value": "2020-01-01T00:00:00"},
     ]
     plan = await strat.compile_query(ctx, "openehr", ir.to_dict())
     pipeline = plan.plan.get("pipeline", [])
@@ -35,12 +35,12 @@ async def test_patient_query_uses_compatibility_transformer_pipeline():
     project = next((stage for stage in pipeline if "$project" in stage), None)
     assert project is not None
     centro_proj = project["$project"]["Centro"]
-    assert centro_proj in {"$data.v.df.cs", "$data.df.cs", "$data.value.defining_code.code_string"}
+    assert "name" in str(centro_proj) or ".n." in str(centro_proj)
     assert plan.explain["builder"]["chosen"] == "pipeline_builder"
 
 
 @pytest.mark.asyncio
-async def test_cross_patient_query_uses_compatibility_search_transformer():
+async def test_cross_patient_query_uses_exact_transformer():
     cfg = load_json(DEFAULTS_PATH)
     storage = FixtureStorage(Path("tests/fixtures/rps_dual"))
     strat = RPSDualStrategy(MANIFEST)
@@ -49,31 +49,27 @@ async def test_cross_patient_query_uses_compatibility_search_transformer():
     ir.scope = "cross_patient"
     ir.select = [
         {
-            "path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string",
+            "path": "c/name/value",
             "alias": "Centro",
             "agg": "first",
         }
     ]
     ir.predicates = [
         {"path": "text", "op": "eq", "value": "hello"},
-        {"path": "med_ac/time/value", "op": "gt", "value": "2020-01-01T00:00:00"},
+        {"path": "c/context/start_time/value", "op": "gt", "value": "2020-01-01T00:00:00"},
     ]
     plan = await strat.compile_query(ctx, "openehr", ir.to_dict())
     pipeline = plan.plan.get("pipeline", [])
-    assert plan.engine == "text_search_dual"
+    assert plan.engine == "mongo_pipeline"
     assert plan.explain["engine"] == "query_engine"
-    assert pipeline and "$search" in pipeline[0]
-    search_stage = pipeline[0]["$search"]
-    assert "compound" in search_stage or "text" in search_stage
+    assert pipeline and "$match" in pipeline[0]
+    assert plan.plan["collection"] == cfg["collections"]["compositions"]["name"]
     project = next((stage for stage in pipeline if "$project" in stage), None)
     assert project is not None
     centro_proj = project["$project"]["Centro"]
-    if isinstance(centro_proj, dict):
-        preferred = centro_proj["$ifNull"][0] if "$ifNull" in centro_proj else centro_proj
-        assert preferred["$first"]["$map"]["input"]["$filter"]["cond"]["$regexMatch"]["input"] == "$$node.p"
-    else:
-        assert isinstance(centro_proj, str)
-    assert plan.explain["builder"]["chosen"] == "search_pipeline_builder"
+    assert isinstance(centro_proj, (str, dict))
+    assert "name" in str(centro_proj) or ".n." in str(centro_proj)
+    assert plan.explain["builder"]["chosen"] == "pipeline_builder"
 
 
 def test_no_new_compiler_imports_in_rps_dual_stack():

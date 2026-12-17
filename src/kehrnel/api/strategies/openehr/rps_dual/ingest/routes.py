@@ -1,3 +1,4 @@
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
 # src/kehrnel/api/strategies/openehr/rps_dual/ingest/routes.py
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
@@ -269,7 +270,7 @@ async def ingest_from_payload(
                     context=ctx,
                 )
         else:
-            base_doc, search_doc = flattener.transform_composition(raw_doc)
+            base_doc, search_doc = await prepare_persistence(flattener, raw_doc)
         base_doc, search_doc, path_field = remap_fields_for_config(
             base_doc, search_doc, runtime_config
         )
@@ -279,13 +280,14 @@ async def ingest_from_payload(
             search_doc = None
         meta_doc = build_meta(raw_doc, base_doc)
 
-        # Persist using repository (same as before)
+        # Legacy runtime dispatch may return a synchronous transform. Register
+        # its dictionary before persisting; a stale allocation must fail here.
+        await _maybe_flush_generated_codes(flattener)
         new_comp_id = await service.repository.insert_flattened_composition_in_transaction(
             base_doc,
             search_doc,
             raw_canonical_doc=raw_doc,
         )
-        await _maybe_flush_generated_codes(flattener)
 
         return IngestionSuccessResponse(
             message="Composition from payload ingested and stored.",
