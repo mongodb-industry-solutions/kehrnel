@@ -1,14 +1,14 @@
-name: Tieto openEHR release checks
+name: openEHR release checks
 
 on:
   pull_request:
-    branches: [main, staging, "codex/tieto-release"]
+    branches: [main, staging, "codex/**"]
     paths:
       - "src/kehrnel/**"
       - "tests/**"
       - "examples/sdk/**"
       - "pyproject.toml"
-      - ".github/workflows/tieto-contracts.yml"
+      - ".github/workflows/openehr-release.yml"
   workflow_dispatch:
 
 permissions:

@@ -11,7 +11,7 @@ and FLAT, including their media types:
 
 Better's `format=STRUCTURED` query syntax, unprefixed value attributes, and form
 metadata require compatibility handling in addition to the standard media type.
-This implementation supports the supplied Tieto profile; it is not a claim of
+This implementation supports the documented compatibility profile; it is not a claim of
 complete Simplified Formats conformance or a replacement for Better's entire API.
 
 The boundary is:
@@ -57,7 +57,7 @@ Example (replace identifiers and add your normal authorization headers):
 
 ```sh
 curl -X POST \
-  "$BASE/api/domains/openehr/ehr/$EHR_ID/composition?templateId=Spine.Template.Clinical.Measurements" \
+  "$BASE/api/domains/openehr/ehr/$EHR_ID/composition?templateId=Clinical measurements template" \
   -H 'Content-Type: application/openehr.wt.structured+json' \
   -H 'Accept: application/openehr.wt.structured+json' \
   --data-binary @composition.json
@@ -186,7 +186,7 @@ must use an unambiguous path encoding (coded paths or a separator absent from li
 archetype IDs, such as `:`). Legacy literal IDs with `.` as separator are inherently
 ambiguous and are not covered by the round-trip guarantee.
 
-## Tieto diagnosis (2026-12-16)
+## Compatibility sample audit (2026-12-16)
 
 All 17 OPTs compile. Both input formats were checked independently, since their
 values are not necessarily paired observations. **26 of 34 payloads pass**, from
@@ -198,8 +198,8 @@ for four template mismatches:
 | --- | --- | --- |
 | Prehospital medication administration | sample root adds `_oxygen`; additional clinical sections also differ | obtain the OPT revision used to produce those samples |
 | Prehospital secondary assessment | OPT ID/concept is `Prehospital_Second_assessment`, sample says `secondary_assessment` | reconcile template identity and producer revision |
-| Spine.Template.Clinical.Measurements | samples use `rhythm`, OPT declares `regularity` | export matching compositions or the matching OPT |
-| Spine openEHR Smart Notes Demo EDU | same `rhythm` / `regularity` difference | same revision reconciliation |
+| Clinical measurements template | samples use `rhythm`, OPT declares `regularity` | export matching compositions or the matching OPT |
+| Clinical notes template | same `rhythm` / `regularity` difference | same revision reconciliation |
 
 The live screenshot uses `regularity`, agreeing with the Measurements OPT; it also
 shows tags and plain value properties covered by the adapter. A screenshot is not
@@ -235,7 +235,7 @@ Before customer rollout:
 3. Deploy the Kehrnel/API and companion Data Lab changes together where preview
    support is needed. Existing canonical records require no bulk rewrite; optional
    metadata is additive. Existing bad projections need separate reconciliation.
-4. In a sandbox, exercise a real Tieto create, GET in both formats, If-Match update,
+4. In a sandbox, exercise a real composition create, GET in both formats, If-Match update,
    historical retrieval, retry and AQL query against stored MongoDB data. Confirm
    tags remain attached to the correct version and reused sections remain distinct.
 
@@ -246,7 +246,7 @@ Validation evidence on the implementation branch:
 - Initial implementation contract suite: 717 passed, 38 skipped (including environment-dependent integrations); this was before porting to the deployed main baseline.
 - Targeted existing and new regressions: 232 passed, including 46 simplified-format tests.
 - Data Lab converter/input-adapter and template-pack tests: 7 passed.
-- Tieto: 26 payloads passed, 8 explicitly rejected; all 13 accepted STRUCTURED examples
+- Compatibility corpus: 26 payloads passed, 8 explicitly rejected; all 13 accepted STRUCTURED examples
   also reconstructed through RPS with equivalent clinical content after UTC date
   normalization and identical source metadata (literal IDs, `:` separator, no shortcuts).
 - Strategy catalog digests refreshed and checked for drift.
@@ -258,9 +258,9 @@ acceptance are rollout checks, not claimed by the local test suite.
 
 ## Deployment integration
 
-The release branch is based on current `main` and includes only the Tieto format and query-performance commits plus their required request-scoping and execution-error handling. It preserves the deployed unfiltered/grouped AQL and synthetic-job event-loop fixes. Recovery-branch blueprint catalogs and governed-write APIs are not part of this release; the validation counts above describe the original implementation branch. Release validation is recorded separately.
+The release branch is based on current `main` and includes only the simplified-format and query-performance commits plus their required request-scoping and execution-error handling. It preserves the deployed unfiltered/grouped AQL and synthetic-job event-loop fixes. Recovery-branch blueprint catalogs and governed-write APIs are not part of this release; the validation counts above describe the original implementation branch. Release validation is recorded separately.
 
 
 ### Main release verification
 
-On 2026-12-16 the isolated release based on main `6ae2fa78` passed 210 relevant tests (7 expected failures, 1 unexpected pass), with two known failures excluded after reproducing them on untouched main: the packaged search-index definition and a legacy request-context fixture. The selected CI suite passed 150 tests locally. FHIR integration contracts require a MongoDB instance and were not validated here. The supplied Tieto pairs were checked again: 26 passed, 8 rejected, 0 unexpected failures. The release workflow checks Python 3.12 and 3.14 and builds/exercises the .NET 8 client.
+On 2026-12-16 the isolated release based on main `6ae2fa78` passed 210 relevant tests (7 expected failures, 1 unexpected pass), with two known failures excluded after reproducing them on untouched main: the packaged search-index definition and a legacy request-context fixture. The selected CI suite passed 150 tests locally. FHIR integration contracts require a MongoDB instance and were not validated here. The supplied compatibility pairs were checked again: 26 passed, 8 rejected, 0 unexpected failures. The release workflow checks Python 3.12 and 3.14 and builds/exercises the .NET 8 client.

@@ -224,4 +224,4 @@ Notes:
 ## Simplified composition formats
 
 STRUCTURED and FLAT input is normalized against the registered OPT before RPS projection.
-See [the API, runtime and Tieto compatibility guide](../../../../../../docs/openehr-simplified-formats.md) for negotiation, metadata, revision checks and rollout.
+See [the API and runtime compatibility guide](../../../../../../docs/openehr-simplified-formats.md) for negotiation, metadata, revision checks and rollout.

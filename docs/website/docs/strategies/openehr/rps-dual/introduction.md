@@ -46,7 +46,7 @@ Patient and cohort queries use the complete base store by default (`queryPolicy:
 
 ## Performance
 
-Measure the current release with representative data and query shapes in staging. Historical latency samples do not establish performance for the expanded AQL semantics or the Tieto workload.
+Measure the current release with representative data and query shapes in staging. Historical latency samples do not establish performance for the expanded AQL semantics or a deployed workload.
 
 ## Key Innovations
 

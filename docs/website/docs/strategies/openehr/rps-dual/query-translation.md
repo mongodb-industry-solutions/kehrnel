@@ -105,7 +105,7 @@ See [query endpoints](../../../api/endpoints/openehr-query.md) for API operation
 No release-wide latency figure is established by these correctness tests.
 Patient scope, selectivity, occurrence counts, indexes, network location and
 projection size all affect database work. Measure these against representative
-Tieto workloads before publishing timings.
+representative workloads before publishing timings.
 
 Sibling bindings currently materialise combinations within each composition;
 large products can reach MongoDB resource limits. A result LIMIT does not bound

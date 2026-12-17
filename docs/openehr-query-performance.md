@@ -1,6 +1,6 @@
 # openEHR query performance and prepared queries
 
-Kehrnel can serve Tieto's C# application through a nearby, persistent HTTP service. Changing the application's language is not required. Keep Kehrnel close to MongoDB, reuse HTTP connections and MongoDB pools, and measure the entire request before attributing latency to REST. Python applications can call the same long-lived `StrategyRuntime` directly.
+Kehrnel can serve a C# application through a nearby, persistent HTTP service. Changing the application's language is not required. Keep Kehrnel close to MongoDB, reuse HTTP connections and MongoDB pools, and measure the entire request before attributing latency to REST. Python applications can call the same long-lived `StrategyRuntime` directly.
 
 ## What changes
 
@@ -73,7 +73,7 @@ Out-of-band changes to mutable dictionaries/index mappings are visible after met
 
 Handles expire, can be evicted, and disappear on restart. Wrong-tenant, unknown and expired handles return 404; changed metadata returns 409. Reprepare once on these responses. Handles are **worker-local**: use one ASGI worker per service instance plus instance affinity for prepared clients, or use ordinary AQL caching when requests can land on arbitrary workers. HTTP keep-alive alone does not guarantee affinity across a client's connection pool. A client retry is not a substitute for correct routing.
 
-## Measurements and a Tieto benchmark
+## Measurements and deployment benchmarks
 
 The HTTP domain endpoints emit `Server-Timing` for metadata, compile/bind, database fetch and service processing, plus `X-Kehrnel-Query-Cache`. These service timings exclude parts of authentication/routing and response transmission. Runtime results report setup/compile and database/result-normalization durations in `explain.timings`.
 
@@ -96,7 +96,7 @@ Recorded on 2026-12-16, Python 3.12.13, macOS ARM64, 300 sequential calls per ca
 | Changing parameters, ordinary compilation | 0.341 ms | 0.376 ms |
 | Changing parameters, prepared binding | 0.150 ms | 0.167 ms |
 
-[Raw benchmark report](benchmarks/openehr-query-no-io-2026-12-16.json). For this small query, ordinary exact-cache hits are slightly faster than prepared binding; preparation helps when parameter values change. These are synthetic compiler measurements, not timings for Tieto’s API or database.
+[Raw benchmark report](benchmarks/openehr-query-no-io-2026-12-16.json). For this small query, ordinary exact-cache hits are slightly faster than prepared binding; preparation helps when parameter values change. These are synthetic compiler measurements, not timings for a deployed API or database.
 
 For an explicitly selected test deployment, use a bounded literal query with deterministic ordering and a stable dataset:
 
@@ -108,13 +108,13 @@ PYTHONPATH=src python scripts/benchmark_openehr_queries.py \
 
 Set `KEHRNEL_BENCHMARK_API_KEY` through the environment. This mode performs live reads and compares ordinary and prepared HTTP results before reporting p50/p95/p99 and sequential throughput. It requires worker affinity; an expired/misrouted handle fails the benchmark instead of hiding retry time.
 
-For Tieto's evaluation, collect these additional baselines with the same parameters, filters, limits, ordering and complete cursor consumption:
+For deployment evaluation, collect these additional baselines with the same parameters, filters, limits, ordering and complete cursor consumption:
 
 1. Direct MongoDB execution of the compiled pipeline, from the same host as Kehrnel.
 2. Embedded runtime execution with a persistent runtime and MongoDB client.
-3. HTTP execution from Tieto's intended application host, with persistent connections.
+3. HTTP execution from the intended application host, with persistent connections.
 
-Run cold and warm cases separately, then test realistic concurrency and dataset sizes. Include patient lookups and cross-patient Atlas Search, and measure full result consumption and serialization. Check result equality before comparing timings. Inspect indexes, Atlas Search mappings, examined/returned documents, result sizes and database distance if database time dominates. The synthetic measurements do not establish live Tieto database or end-to-end API performance. Validate those separately after deployment with Tieto’s representative queries and intended application host.
+Run cold and warm cases separately, then test realistic concurrency and dataset sizes. Include patient lookups and cross-patient Atlas Search, and measure full result consumption and serialization. Check result equality before comparing timings. Inspect indexes, Atlas Search mappings, examined/returned documents, result sizes and database distance if database time dominates. The synthetic measurements do not establish live database or end-to-end API performance. Validate those separately after deployment with representative queries and intended application host.
 
 ## Integrity release behavior
 
@@ -127,5 +127,5 @@ measurements above are historical and do not measure this release or live Atlas.
 On 2026-12-17, the same 300-call synthetic benchmark measured p50/p95 of
 0.778/0.961 ms cold, 0.140/0.170 ms warm, 0.385/0.474 ms with changing ordinary
 parameters, and 0.172/0.201 ms with prepared binding. These are compiler/runtime
-overheads without database or HTTP work, not a Tieto end-to-end performance claim.
+overheads without database or HTTP work, not an end-to-end performance claim.
 [Raw report](benchmarks/openehr-query-no-io-2026-12-17.json).

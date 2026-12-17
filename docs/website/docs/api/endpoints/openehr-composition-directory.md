@@ -11,7 +11,7 @@
 ### Canonical, STRUCTURED and FLAT
 
 STRUCTURED is an official openEHR Simplified Format, distinct from canonical
-Reference Model JSON. This release supports the documented Tieto/Better profile,
+Reference Model JSON. This release supports the documented Better profile,
 not every Better endpoint or full Simplified Formats conformance.
 
 | Representation | Media type |

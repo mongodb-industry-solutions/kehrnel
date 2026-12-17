@@ -2,7 +2,7 @@ name: Manual documentation
 
 on:
   pull_request:
-    branches: [main, staging, "codex/tieto-release"]
+    branches: [main, staging, "codex/**"]
     paths:
       - "docs/website/**"
       - ".github/workflows/docs.yml"

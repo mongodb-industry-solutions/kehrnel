@@ -72,7 +72,7 @@ class Storage:
 def runtime_case():
     storage = Storage()
     ctx = StrategyContext(
-        environment_id="tieto",
+        environment_id="tenant-a",
         config=deepcopy(MANIFEST.default_config),
         adapters={"storage": storage},
         manifest=MANIFEST,
@@ -209,7 +209,7 @@ async def test_scope_revision_and_parameter_validation(runtime_case):
     with pytest.raises(KehrnelError) as error:
         await strategy.compile_prepared_query(ctx, payload)
     assert error.value.status == 404
-    ctx.environment_id = "tieto"
+    ctx.environment_id = "tenant-a"
     artifacts_for(strategy).metadata.clear()
     storage.db["_shortcuts"].doc = {"items": {"new": "n"}}
     with pytest.raises(KehrnelError) as error:
@@ -254,7 +254,7 @@ async def test_http_cache_and_prepared_preserve_results_and_authorization(monkey
 
     app, db = FastAPI(), DB()
     context = {
-        "env_id": "tieto",
+        "env_id": "tenant-a",
         "activation": SimpleNamespace(config=deepcopy(MANIFEST.default_config)),
         "synced": {
             "flat_collection": "compositions_rps",
@@ -511,7 +511,7 @@ def test_http_prepared_routes_and_timing_headers(monkeypatch):
     app.include_router(router)
     app.dependency_overrides[get_mongodb_ehr_db] = lambda: db
     context = {
-        "env_id": "tieto",
+        "env_id": "tenant-a",
         "activation": SimpleNamespace(config=deepcopy(MANIFEST.default_config)),
         "synced": {
             "flat_collection": "compositions_rps",
@@ -523,7 +523,7 @@ def test_http_prepared_routes_and_timing_headers(monkeypatch):
     }
 
     async def resolve(request, **kwargs):
-        if request.headers.get("x-active-env") != "tieto":
+        if request.headers.get("x-active-env") != "tenant-a":
             raise HTTPException(403, "Wrong tenant")
         return context
 
@@ -532,7 +532,7 @@ def test_http_prepared_routes_and_timing_headers(monkeypatch):
 
     monkeypatch.setattr(service, "resolve_active_openehr_context", resolve)
     monkeypatch.setattr(service, "execute_aql_query", execute)
-    with TestClient(app, headers={"x-active-env": "tieto"}) as client:
+    with TestClient(app, headers={"x-active-env": "tenant-a"}) as client:
         response = client.post(
             "/query/aql/prepare",
             json={"aql": AQL, "parameterTypes": {"ehr": "identifier"}},

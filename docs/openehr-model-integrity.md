@@ -187,7 +187,7 @@ existing indexes and execution statistics before applying an index plan.
 
 ## Staging and production sequence
 
-1. Merge this stacked change into the Tieto format/prepared-query release branch,
+1. Merge this stacked change into the format/prepared-query release branch,
    then merge the combined release PR to staging.
 2. Deploy to staging with `queryPolicy: "exact"`. Audit dictionaries and stop old
    writers. Verify representative STRUCTURED/OPT round trips and result equality.
@@ -201,12 +201,12 @@ existing indexes and execution statistics before applying an index plan.
    collection with its own configuration/dictionary. Validate reconstruction and
    queries, then change activation. Keep the old collection for rollback.
 6. Promote the same tested commits to production. This work does not deploy,
-   rewrite Tieto data, issue a Search attestation or benchmark Tieto's live Atlas.
+   rewrite existing data, issue a Search attestation or benchmark the live database.
 
 The test suite includes result-level tests against disposable MongoDB 8.0 and
 unit checks for the API/runtime contracts, codecs, IBM full-chain reconstruction,
 prepared queries and revoked Search coverage. Set `AQL_TEST_MONGO_URI` to run the
-database tests locally; the Tieto CI workflow provisions MongoDB for them.
+database tests locally; the openEHR CI workflow provisions MongoDB for them.
 
 References: [openEHR AQL specification](https://specifications.openehr.org/releases/QUERY/latest/AQL.html),
 [Atlas Search regex](https://www.mongodb.com/docs/atlas/atlas-search/regex/),
