@@ -1,0 +1,141 @@
+# openEHR model integrity and rollout
+
+The RPS Dual model remains useful: retain the complete composition node array,
+an optional Search projection, dictionary codes, and full occurrence ancestry.
+This change repairs query semantics and ingestion coordination without rewriting
+stored compositions. It is a release candidate, not a claim of complete AQL
+conformance or a measured production speedup.
+
+## Encoded ancestry, not a navigable path
+
+`p` is a leaf-first encoded ancestry key. For example, `-4:-3:31:24` identifies
+an ELEMENT under its item tree, observation and composition. RM attribute edges
+are carried separately; this key is not an openEHR identified path.
+
+Use `:` for new RPS configurations. It is already the default. A separator does
+not determine Search performance: `p` needs a `lucene.keyword` string mapping,
+and token boundaries must be preserved. MongoDB `$regex`/`$regexMatch` and Atlas
+Search `regex` use different grammars. The compiler escapes literal tokens for
+MongoDB and removes anchors/noncapturing groups for Lucene's whole-term syntax.
+Tests exercise `:`, `.`, `/`, `|` and `~` against MongoDB.
+
+The IBM A/B/C/D convention is a reversible coding convention, not openEHR
+semantics. It can be retained with its dictionary; it provides no demonstrated
+query-speed advantage over integer codes. Existing compact-prefix fallback
+conventions depend on the configured separator, so changing that setting alone
+is unsafe. Preserve the source dictionary and encoding together. Dots inside
+literal archetype IDs are no longer guessed to be ancestry boundaries; encoding
+rejects a token that contains its chosen delimiter.
+
+`pi` carries an occurrence index for every ancestry level (`-1` for a scalar
+edge). Two nodes with the same `p` can belong to different observations or events.
+Filters and projections must compare the corresponding `pi` suffix as well as
+the ancestry key. IBM's legacy scalar `li` cannot provide this guarantee.
+Legacy IBM writes remain compatible; new IBM collections can explicitly use
+`fields.node.pi: "pi"` to store full chains. Do not rename `li` in place.
+
+## Query behavior
+
+- Each clinical candidate predicate keeps its own ancestry condition and value.
+  Multiple values are never merged onto the first clinical leaf.
+- Positive linear CONTAINS aliases bind occurrences even for composition-ID-only
+  projections and COUNT(*). Exact WHERE checks run on those rows before aggregate
+  evaluation, DISTINCT or pagination. Unconstrained COMPOSITION roots work.
+- Projections and reusable node lookups preserve occurrence identity. An object
+  keyed only by `p` cannot safely represent repeated nodes.
+- COUNT(DISTINCT path) deduplicates values, including grouped COUNT projections.
+  Empty aggregate input returns COUNT 0 and null for the other supported
+  aggregates. Multiple aggregate-only value columns must share one source path;
+  mixed non-COUNT aggregates and DISTINCT on non-COUNT aggregates are rejected.
+- Quoted numeric/boolean codes retain their string type. MATCHES sets retain
+  scalar types. Literal strings beginning with `$` stay literal in expressions.
+- An EHR equality inside OR does not restrict the whole query to that patient.
+- Unsupported branched/recursive CONTAINS, named/compound CONTAINS predicates, version
+  history predicates, repeated-alias NOT CONTAINS and Search sequence-token
+  pagination fail explicitly. LIMIT/OFFSET operates on expanded rows.
+- Flat internal IR no longer invents sample-specific archetypes or aliases.
+  Clinical aliases require raw AQL with explicit CONTAINS bindings.
+
+Path-to-path comparisons and NOT CONTAINS are part of the official AQL language.
+An EHRbase parity restriction is not evidence that they are proprietary syntax.
+Kehrnel's existing public `extended` mode still controls admission for these
+features; supported shapes and implementation limits remain separate from that
+compatibility switch.
+
+## Search coverage and consistency
+
+`collections.search.queryPolicy` defaults to `exact`. Patient and cohort reads
+use the complete base store; a missing, curated, lagging or empty sidecar cannot
+silently turn a matching cohort into an empty result. This can increase database
+work for cohort queries. Benchmark representative datasets before promotion.
+
+`indexed` is an explicit immutable-snapshot contract, not live read-after-write
+consistency. It requires `coverageGeneration`, a ready attestation in
+`_rps_search_coverage`, a matching normalized configuration digest, a matching
+actual READY/queryable Search index digest, and coverage for clinical predicate
+paths. The attestation also requires `immutable` and `complete_inventory`.
+Both the base store and sidecar must refer to the same frozen generation.
+
+No attestation is created automatically by this change. An operator must first
+audit the complete composition inventory, every candidate field's values and
+types, keyword ancestry mapping, `_id` indexing, join identities and index
+catch-up. A document count alone is insufficient. The record's `paths` list uses
+alias-free AQL paths; its `config_digest` and `index_digest` use the query-cache
+`fingerprint` function. Do not attest ordinary curated mappings as complete.
+
+Indexed execution checks admission on every request, including cached/prepared
+plans. Numeric/boolean candidates bind ancestry and value in one embedded
+document; text/negative/other predicates use broader candidates and exact checks
+after loading the base composition. An exact recheck removes false positives;
+it cannot repair documents already omitted by an incomplete Search index.
+Live Atlas result equality and performance are not established by local tests.
+
+## Ingestion and compatibility
+
+New dictionary allocations are registered before compositions are stored.
+Concurrent allocators use compare-and-swap revisions, reload and regenerate on
+conflict. Known registered codes use the in-memory fast path. Code collisions
+within or across the archetype/at-code namespaces fail before persistence.
+Preview and synthetic dry-run transformations remain read-only.
+
+Stop old dictionary writers before introducing the new writers: older code can
+overwrite a revised dictionary without participating in its revision checks.
+Never reassign an existing code. Audit legacy dictionaries before ingestion;
+retain snapshots for existing stored data. A failed composition transaction may
+leave unused registered codes, which is safe and preferable to undecodable data.
+
+New BSON-coerced date/time values retain their original lexical representation
+for reconstruction, including timezone and fractional precision. Existing data
+cannot recover lexical precision that was previously discarded.
+
+The specification adds recommended composition-ID and patient-timeline B-tree
+indexes. It does not create them in production. Inspect the resolved field names,
+existing indexes and execution statistics before applying an index plan.
+
+## Staging and production sequence
+
+1. Merge this stacked change into the Tieto format/prepared-query release branch,
+   then merge the combined release PR to staging.
+2. Deploy to staging with `queryPolicy: "exact"`. Audit dictionaries and stop old
+   writers. Verify representative STRUCTURED/OPT round trips and result equality.
+3. Run repeated-observation/event cases, patient and cohort queries, empty sets,
+   aggregates, DISTINCT, named paths and negative predicates. Unsupported-query
+   responses are intentional compatibility changes to review with clients.
+4. Measure cold/warm compiler, database, embedded-runtime and HTTP latency
+   separately at realistic concurrency. Apply justified indexes. Retain the
+   exact route as the comparison baseline for any future certified Search lane.
+5. For delimiter or IBM full-chain migration, ingest canonical data into a new
+   collection with its own configuration/dictionary. Validate reconstruction and
+   queries, then change activation. Keep the old collection for rollback.
+6. Promote the same tested commits to production. This work does not deploy,
+   rewrite Tieto data, issue a Search attestation or benchmark Tieto's live Atlas.
+
+The test suite includes result-level tests against disposable MongoDB 8.0 and
+unit checks for the API/runtime contracts, codecs, IBM full-chain reconstruction,
+prepared queries and revoked Search coverage. Set `AQL_TEST_MONGO_URI` to run the
+database tests locally; the Tieto CI workflow provisions MongoDB for them.
+
+References: [openEHR AQL specification](https://specifications.openehr.org/releases/QUERY/latest/AQL.html),
+[Atlas Search regex](https://www.mongodb.com/docs/atlas/atlas-search/regex/),
+[embeddedDocument](https://www.mongodb.com/docs/atlas/atlas-search/embedded-document/),
+[MongoDB single-document atomicity](https://www.mongodb.com/docs/manual/core/write-operations-atomicity/).

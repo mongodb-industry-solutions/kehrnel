@@ -33,6 +33,8 @@ class PathCodec:
         """
         self._require_supported_profile(profile)
         codes = [self._selector_to_code(seg) for seg in chain]
+        if any(self.separator in str(code) for code in codes if code is not None):
+            raise ValueError("Encoded path token contains the configured delimiter; select an unambiguous encoding")
         return self.separator.join([str(c) for c in codes if c is not None])
 
     def encode_path_from_string(self, path: str, profile: Optional[str]) -> str:
@@ -43,7 +45,7 @@ class PathCodec:
         if self.separator and self.separator in raw:
             parts = raw.split(self.separator)
         else:
-            parts = raw.split(".")
+            parts = [raw]
         return self.encode_path_from_chain(parts, profile)
 
     def decode_path(self, path: str, profile: Optional[str]) -> List[str]:

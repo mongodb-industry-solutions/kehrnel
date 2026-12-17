@@ -107,6 +107,8 @@
             "name": { "type": "string", "description": "Collection name", "default": "compositions_search" },
             "encodingProfile": { "$ref": "#/definitions/encodingProfile", "default": "profile.search_shortcuts" },
             "enabled": { "type": "boolean", "default": true },
+            "queryPolicy": { "type": "string", "enum": ["exact", "indexed"], "default": "exact", "description": "Exact base-store reads or an explicitly certified immutable Search snapshot" },
+            "coverageGeneration": { "type": ["string", "null"], "description": "Ready immutable Search coverage attestation identifier" },
             "atlasIndex": {
               "type": "object",
               "properties": {

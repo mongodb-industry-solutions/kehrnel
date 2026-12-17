@@ -224,7 +224,7 @@ def parameter_names(ast):
     def visit(node):
         if isinstance(node, dict):
             for key, value in node.items():
-                if key == "value" and isinstance(value, str) and value.startswith("$"):
+                if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                     names.add(value[1:])
                 else:
                     visit(value)
@@ -253,7 +253,7 @@ def validate_preparable(ast, types):
     def walk(node, path=()):
         if isinstance(node, dict):
             for key, value in node.items():
-                if key == "value" and isinstance(value, str) and value.startswith("$"):
+                if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                     field = node.get("path", "")
                     if (
                         not path

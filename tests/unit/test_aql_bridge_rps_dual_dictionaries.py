@@ -2,6 +2,18 @@ from types import SimpleNamespace
 
 import pytest
 
+
+def _conjuncts(node):
+    result = {}
+    for child in node.get("$and", []):
+        for key, value in _conjuncts(child).items():
+            if key in result and isinstance(value, dict) and isinstance(result[key], dict):
+                result[key].update(value)
+            else:
+                result[key] = value
+    result.update({key: value for key, value in node.items() if key != "$and"})
+    return result
+
 import kehrnel.api.domains.openehr.aql.service as aql_service
 from kehrnel.engine.domains.openehr.aql.parser import AQLParser
 from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.ast_validator import ASTValidator
@@ -193,7 +205,7 @@ async def test_build_aql_pipeline_uses_request_scoped_codes_and_shortcuts(monkey
 
     pipeline = await aql_service.build_aql_pipeline(ast, db, ehr_id="ehr-1", request=object())
 
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["ehr_id"] == "ehr-1"
     assert match_stage["tid"] == "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS"
     assert match_stage["time_c"]["$gte"].isoformat() == "1970-01-01T00:00:00+00:00"

@@ -134,9 +134,9 @@ class AQLToASTParser:
             raise ValueError("Deprecated keyword 'TOP' not implemented. Use 'LIMIT'.")
         
         # Check for DISTINCT
-        distinct = bool(re.search(r'DISTINCT\s+', select_text, re.IGNORECASE))
+        distinct = bool(re.match(r'^DISTINCT\s+', select_text, re.IGNORECASE))
         if distinct:
-            select_text = re.sub(r'DISTINCT\s+', '', select_text, flags=re.IGNORECASE)
+            select_text = re.sub(r'^DISTINCT\s+', '', select_text, count=1, flags=re.IGNORECASE)
         
         # Split columns by commas, respecting nested functions and parentheses
         columns = self._split_by_commas(select_text)
@@ -203,6 +203,8 @@ class AQLToASTParser:
             value = text
             if re.match(r"^(['\"]).+\1$", text):
                 value = text[1:-1]  # Remove quotes
+            else:
+                value = float(text) if "." in text else int(text)
             return {
                 "type": "literal",
                 "path": text,
@@ -548,7 +550,7 @@ class AQLToASTParser:
             # Parse the comma-separated values, handling quotes
             values_text = matches_match.group(2)
             value_array = self._split_by_commas(values_text)
-            value_array = [v.strip().strip('\'"') for v in value_array]
+            value_array = [self._parse_set_literal(v.strip()) for v in value_array]
             
             # Convert to object with numeric keys
             value_obj = {str(i): v for i, v in enumerate(value_array)}
@@ -563,12 +565,15 @@ class AQLToASTParser:
         like_match = re.search(r'(.*?)\s+LIKE\s+(.*)', text, re.IGNORECASE)
         if like_match:
             path = like_match.group(1).strip()
-            value = like_match.group(2).strip().strip('\'"')
+            raw_value = like_match.group(2).strip()
+            is_quoted = len(raw_value) >= 2 and raw_value[0] in {"'", '"'} and raw_value[-1] == raw_value[0]
+            value = raw_value[1:-1] if is_quoted else raw_value
             
             return {
                 "path": path,
                 "operator": "LIKE",
-                "value": value
+                "value": value,
+                **({"valueIsLiteral": True} if is_quoted and value.startswith("$") else {}),
             }
         
         # Standard comparison operators (=, !=, >, <, >=, <=)
@@ -590,7 +595,9 @@ class AQLToASTParser:
             # Quoted values should always be preserved as strings to maintain
             # leading zeros and other string semantics (e.g., '01817273', '007')
             if not is_quoted:
-                if self._looks_like_data_path(value):
+                if value.lower() in {"true", "false"}:
+                    value_operand = value.lower() == "true"
+                elif self._looks_like_data_path(value):
                     value_operand = {
                         "type": "dataMatchPath",
                         "path": value,
@@ -607,11 +614,23 @@ class AQLToASTParser:
             return {
                 "path": path,
                 "operator": operator,
-                "value": value_operand
+                "value": value_operand,
+                **({"valueIsLiteral": True} if is_quoted and value.startswith("$") else {}),
             }
         
         # If no pattern matched, return the raw condition
         return {"raw": text}
+
+    @staticmethod
+    def _parse_set_literal(value):
+        if len(value) >= 2 and value[0] in {"'", '"'} and value[-1] == value[0]:
+            return value[1:-1]
+        if value.lower() in {"true", "false"}:
+            return value.lower() == "true"
+        try:
+            return float(value) if any(c in value.lower() for c in ".e") else int(value)
+        except ValueError:
+            raise ParseError("MATCHES requires literal set members")
 
     def _looks_like_data_path(self, value: Any) -> bool:
         """Return true for unquoted RHS operands that look like AQL identified paths."""

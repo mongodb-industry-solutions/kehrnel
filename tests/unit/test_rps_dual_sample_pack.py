@@ -225,7 +225,7 @@ async def test_packaged_sample_aql_queries_compile_against_packaged_dataset():
     expectations = {
         "patient_laboratory_by_ehr.aql": {"stage0": "$match", "scope": "patient"},
         "cross_patient_laboratory_by_performing_centre.aql": {
-            "stage0": "$search",
+            "stage0": "$match",
             "scope": "cross_patient",
         },
         "cross_patient_immunization_by_template.aql": {
@@ -233,7 +233,7 @@ async def test_packaged_sample_aql_queries_compile_against_packaged_dataset():
             "scope": "cross_patient",
         },
         "cross_patient_immunization_by_publishing_centre.aql": {
-            "stage0": "$search",
+            "stage0": "$match",
             "scope": "cross_patient",
         },
     }

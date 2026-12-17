@@ -265,7 +265,25 @@ async def _resolve_transformer_inputs_uncached(
         doc_id=shortcuts_doc_id,
     )
     runtime_strategy = build_runtime_strategy(strategy_cfg)
+    search_schema_config["query_policy"] = strategy_cfg.collections.search.queryPolicy
+    search_schema_config["coverage_config"] = strategy_cfg.model_dump()
     return collection_format, schema_config, search_schema_config, shortcut_map, runtime_strategy
+
+
+async def _admit_search(db, search_schema, ast, *, requested, force=False):
+    if not requested:
+        return False
+    if search_schema.get("query_policy", "exact") != "indexed":
+        if force:
+            raise HTTPException(409, detail={"code": "AQL_SEARCH_COVERAGE_UNVERIFIED", "message": "Use the exact query route until an immutable Search projection is certified"})
+        return False
+    from kehrnel.engine.strategies.openehr.rps_dual.query.search_coverage import require_search_coverage
+    from kehrnel.engine.core.errors import KehrnelError
+    try:
+        await require_search_coverage(db, normalize_config(search_schema.get("coverage_config") or {}), ast)
+    except KehrnelError as exc:
+        raise HTTPException(exc.status, detail={"code": exc.code, "message": str(exc)}) from exc
+    return True
 
 
 async def _resolve_transformer_inputs(db, request=None):
@@ -345,7 +363,9 @@ async def build_aql_pipeline(
         force_search
         or (False if request is not None else settings.search_config.force_search_strategy)
     )
-    if dual_strategy and transformer.should_use_search_strategy(ehr_id, effective_force_search):
+    if await _admit_search(db, search_schema_config, ast_query,
+        requested=dual_strategy and transformer.should_use_search_strategy(transformer.ehr_id, effective_force_search),
+        force=effective_force_search):
         pipeline = await transformer.build_search_pipeline()
     else:
         pipeline = await transformer.build_pipeline()
@@ -562,10 +582,9 @@ async def execute_aql_query_payload(
         force_search
         or (False if request is not None else settings.search_config.force_search_strategy)
     )
-    use_search_strategy = dual_strategy and transformer.should_use_search_strategy(
-        ehr_id,
-        effective_force_search,
-    )
+    use_search_strategy = await _admit_search(db, search_schema_config, effective_ast,
+        requested=dual_strategy and transformer.should_use_search_strategy(transformer.ehr_id, effective_force_search),
+        force=effective_force_search)
 
     logger.info(
         "AQL strategy decision: %s (ehr_id=%s, dual_strategy=%s, force_search=%s)",

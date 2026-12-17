@@ -163,17 +163,17 @@ Status legend:
 | `FROM EHR e CONTAINS COMPOSITION c` | <span className="badge badge--success">Supported</span> | Supported | Standard root shape for direct Kehrnel and facade AQL. |
 | `CONTAINS VERSION v CONTAINS COMPOSITION c` | <span className="badge badge--success">Supported</span> | Used by Kehrnel beyond the main sibling parity lane | Supports `v/commit_audit/time_committed/value` filtering, projection, and ordering. |
 | Linear nested `CONTAINS` chains | <span className="badge badge--success">Supported</span> | Upstream supports this class | Optimized structural matching is strongest for archetype-predicate chains such as `COMPOSITION -> SECTION -> EVALUATION -> CLUSTER`. |
-| Compound sibling `CONTAINS` aliases | <span className="badge badge--success">Supported</span> | Kehrnel extension area | Supports parsed sibling aliases such as `EVALUATION ar AND EVALUATION ar2`, alias-aware projection, and correlated row filtering. Keep predicates archetype-based for best results. |
+| Compound sibling `CONTAINS` aliases | Not supported | Standard AQL capability; implementation boundary | Rejected until independent alias-row bindings are implemented. Earlier compile-only coverage did not establish correct repeated-instance results. |
 | Archetype predicates in `CONTAINS` | <span className="badge badge--success">Supported</span> | Supported | Shortened-path execution resolves archetype IDs through the codes dictionary. |
-| `CONTAINS` name predicates | <span className="badge badge--warning">Partially supported</span> | Not parity-covered | The parser accepts forms such as `[openEHR-... and name/value='...']`; current structural filtering is based on the archetype predicate. |
-| Basic `NOT CONTAINS` | <span className="badge badge--success">Supported</span> | Upstream/default parity rejects it | Kehrnel supports one negated linear archetype-predicate edge in `extended` mode over shortened-path nodes. Compound or concatenated `NOT CONTAINS` chains remain a future expansion. |
+| `CONTAINS` name predicates | Not supported | Standard AQL capability; implementation boundary | Named/compound CONTAINS predicates fail explicitly. Named identified paths remain supported. |
+| Basic `NOT CONTAINS` | Partially supported | Official AQL syntax; upstream parity varies | One composition-level negated edge in extended mode. Repeated-alias and compound anti-joins are rejected. |
 | Patient-scoped queries | <span className="badge badge--success">Supported</span> | Parity-covered | An explicit EHR id uses the composition collection and `$match`. |
-| Cohort / cross-patient queries | <span className="badge badge--success">Supported</span> | Parity-covered for laboratory cases | Uses the `compositions_search` sidecar and Atlas Search when needed. Match-friendly cohort shapes can use the base composition collection. |
-| Search table / sidecar execution | <span className="badge badge--success">Supported</span> | EHRbase-MongoDB depends on the same Kehrnel sidecar | This is the core cohort-query path. It requires the RPS Dual search collection and Atlas Search index for the fully indexed execution path. |
+| Cohort / cross-patient queries | Supported | Exact-store baseline | Uses the complete base store by default. Indexed execution requires a certified immutable snapshot. |
+| Search table / sidecar execution | Partially supported | Explicit snapshot contract | Requires ready coverage and an actual matching index; cached and prepared execution recheck admission. No live Atlas conformance claim. |
 | Query parameters (`$name`) | <span className="badge badge--success">Supported</span> | Parity-covered | Missing parameters fail before execution. |
 | Literal comparisons (`=`, `!=`, `>`, `<`, `>=`, `<=`) | <span className="badge badge--success">Supported</span> | Parity-covered | Handles EHR-level, composition metadata, version commit-time, and node-value predicates. |
-| Path-to-path comparisons | <span className="badge badge--success">Supported</span> | Kehrnel extension; not upstream-compatible default behavior | Public APIs require `X-AQL-Feature-Mode: extended`. The search pipeline reduces candidates with Atlas Search and applies exact correlated comparison afterward. |
-| Adverse-reaction sibling comparison query | <span className="badge badge--success">Supported</span> | Kehrnel extension; upstream EHRbase rejects this `WHERE` shape | Validated for `SELECT DISTINCT`, `EVALUATION ar AND EVALUATION ar2`, and `ar/.../code_string != ar2/.../code_string`; compiles to `$search`, exact `$expr` match, projection, distinct grouping, and limit. |
+| Path-to-path comparisons | Partially supported | Official AQL syntax; upstream parity varies | Extended mode retains the public compatibility gate. Supported linear-bound paths use exact occurrence correlation; branched aliases are rejected. |
+| Adverse-reaction sibling comparison query | Not supported | Independent alias-row binding is pending | Rejected explicitly rather than returning an uncorrelated pair. |
 | `AND` / `OR` | <span className="badge badge--success">Supported</span> | Parity-covered | Includes mixed EHR-level and composition-level `OR` branches. |
 | `LIKE` | <span className="badge badge--success">Supported</span> | Parity-covered | Uses AQL wildcards: `*` for zero-or-more characters and `?` for one character. |
 | `MATCHES {...}` | <span className="badge badge--success">Supported</span> | Parity-covered | Current scope is literal value-set matching, not terminology-service expansion. |
@@ -184,36 +184,22 @@ Status legend:
 | Deterministic string functions | <span className="badge badge--success">Supported</span> | Upstream support is implementation-dependent | Supports `LENGTH(path_or_literal)`, `SUBSTRING(path_or_literal, position, length)`, and `CONCAT(...)` in projections on match and search pipelines. `SUBSTRING` uses openEHR's 1-based position wording and compiles to MongoDB's zero-based `$substrCP`. |
 | Date/time and terminology functions | <span className="badge badge--danger">Not supported</span> | Upstream support is implementation-dependent | Examples not currently targeted: `NOW`, `CURRENT_DATE_TIME`, and terminology expansion helpers. |
 
-### Validated Kehrnel Extension
+### Semantics and implementation boundaries
 
-Kehrnel now supports the adverse-reaction query shape where two sibling
-`EVALUATION` aliases are compared by path in the `WHERE` clause:
+The [official AQL specification](https://specifications.openehr.org/releases/QUERY/latest/AQL.html)
+includes path-to-path comparisons and NOT CONTAINS. The existing `extended` flag
+is a Kehrnel compatibility policy, not a definition of standard AQL syntax.
 
-```aql
-SELECT DISTINCT
-  c/uid/value AS composition_uid,
-  e/ehr_id/value AS ehr_id,
-  ar/data[at0001]/items[at0002]/value/defining_code/code_string AS substance_code
-FROM EHR e
-CONTAINS VERSION v
-CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.encounter.v1]
-CONTAINS (
-  EVALUATION ar[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
-  AND EVALUATION ar2[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
-)
-WHERE
-  c/archetype_details/template_id/value = 'air_adverse_reaction_record_v1'
-  AND ar/data[at0001]/items[at0002]/value/defining_code/code_string
-      != ar2/data[at0001]/items[at0002]/value/defining_code/code_string
-```
-
-This is an opt-in Kehrnel extension for public APIs because upstream EHRbase
-rejects this class of path-to-path `WHERE` condition.
+Branched aliases, named/compound CONTAINS predicates, VERSION history predicates,
+and Search sequence-token paging currently fail explicitly. COUNT(DISTINCT path)
+is supported. Filtering precedes aggregation and pagination on the bound rows.
+See [model integrity and rollout](https://github.com/mongodb-industry-solutions/kehrnel/blob/codex/aql-integrity/docs/openehr-model-integrity.md).
 
 ### Current Parity Snapshot
 
-The sibling `ehrbase-mongodb` parity suite currently demonstrates passing AQL
-parity for:
+The sibling `ehrbase-mongodb` parity suite previously recorded coverage for the
+following cases. That historical snapshot must be rerun against this release;
+compile-only assertions do not establish result conformance:
 
 - patient-scoped and cross-patient laboratory queries
 - cohort queries using the search sidecar
@@ -235,15 +221,14 @@ Growth areas visible in that parity workspace:
 - broaden mixed aggregate result sets from grouped row counts to path-based value aggregates
 - expand `NOT CONTAINS` from one linear negated edge to compound/chained shapes
 - add date/time and terminology-aware built-in functions once their runtime semantics are explicit
-- keep Kehrnel extensions (`EXISTS`, `NOT EXISTS`, `NOT CONTAINS`, and
-  path-to-path comparisons) explicitly opt-in while expanding their test cases
+- retain explicit compatibility-mode admission while expanding result-level tests
 
 ### Recommended Support Roadmap
 
 1. **Promote extension coverage into the product parity suite.** Add the
    adverse-reaction sibling-comparison query as an `extended` case in
    `ehrbase-mongodb`, with a default-mode rejection assertion and an
-   extended-mode success assertion.
+   extended-mode unsupported assertion until independent alias-row binding is implemented.
 2. **Broaden `NOT CONTAINS`.** Move from one linear negated edge to multiple
    negated edges, then to compound sibling negation shapes.
 3. **Finish path-based mixed aggregate projections.** Grouped row counts are

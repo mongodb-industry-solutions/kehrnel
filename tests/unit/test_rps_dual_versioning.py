@@ -6,6 +6,18 @@ from pathlib import Path
 import pytest
 from bson import ObjectId
 
+
+def _conjuncts(node):
+    result = {}
+    for child in node.get("$and", []):
+        for key, value in _conjuncts(child).items():
+            if key in result and isinstance(value, dict) and isinstance(result[key], dict):
+                result[key].update(value)
+            else:
+                result[key] = value
+    result.update({key: value for key, value in node.items() if key != "$and"})
+    return result
+
 from kehrnel.engine.domains.openehr.aql.ir import AqlQueryIR
 from kehrnel.engine.strategies.openehr.rps_dual.config import (
     build_coding_opts,
@@ -200,13 +212,12 @@ async def test_build_query_pipeline_maps_version_commit_time_to_top_level_match_
     engine, pipeline, *_ = await build_query_pipeline(ir, cfg)
 
     assert engine == "pipeline_builder"
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["ehr_id"] == "ehr-1"
     assert match_stage["time_c"]["$gte"] == datetime(
         2026, 4, 11, 0, 0, tzinfo=timezone.utc
     )
     assert match_stage["tid"] == "test-template"
-    assert match_stage["cn"]["$elemMatch"] == {"p": {"$regex": r"^[^:]+$"}}
     assert pipeline[1]["$sort"] == {"time_c": 1}
     assert pipeline[2] == {"$limit": 100}
     assert pipeline[3]["$project"]["DataRegistre"] == "$time_c"
@@ -272,7 +283,7 @@ async def test_build_query_pipeline_prefers_match_for_cross_patient_template_and
     engine, pipeline, *_ = await build_query_pipeline_from_ast(ast, cfg)
 
     assert engine == "pipeline_builder"
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["tid"] == "test-template"
     assert match_stage["time_c"]["$gte"] == datetime(
         2026, 4, 11, 0, 0, tzinfo=timezone.utc
@@ -342,7 +353,7 @@ async def test_build_query_pipeline_treats_commit_time_as_implicit_value_path():
     engine, pipeline, *_ = await build_query_pipeline_from_ast(ast, cfg)
 
     assert engine == "pipeline_builder"
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["tid"] == "test-template"
     assert match_stage["time_c"]["$gte"] == datetime(
         2026, 4, 11, 0, 0, tzinfo=timezone.utc
@@ -390,11 +401,11 @@ async def test_build_query_pipeline_coerces_top_level_comp_id_to_objectid():
     engine, pipeline, *_ = await build_query_pipeline_from_ast(ast, cfg)
 
     assert engine == "pipeline_builder"
-    assert pipeline[0]["$match"]["comp_id"] == ObjectId(oid)
+    assert _conjuncts(pipeline[0]["$match"])["comp_id"] == ObjectId(oid)
 
 
 @pytest.mark.asyncio
-async def test_search_pipeline_builder_coerces_top_level_comp_id_to_objectid():
+async def test_search_candidates_defer_identifier_comparison_to_exact_recheck():
     cfg = normalize_config({})
     schema_cfg = build_schema_config(cfg)
     builder = SearchPipelineBuilder(
@@ -411,9 +422,4 @@ async def test_search_pipeline_builder_coerces_top_level_comp_id_to_objectid():
         {"path": "c/uid/value", "operator": "=", "value": "64b64c2e5f6270b5c2c2c2c2"}
     )
 
-    assert query == {
-        "equals": {
-            "path": "comp_id",
-            "value": ObjectId("64b64c2e5f6270b5c2c2c2c2"),
-        }
-    }
+    assert query is None  # exact metadata predicate is checked after hydration

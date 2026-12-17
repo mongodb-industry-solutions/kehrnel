@@ -142,20 +142,13 @@ def find_deepest_referenced_alias(
     composition_alias: str,
 ) -> Optional[str]:
     chain = collect_archetype_contains_chain(contains_clause)
-    if not chain or len(chain) < 2:
+    if not chain or has_negated_contains_edge(contains_clause):
         return None
-
-    referenced_aliases = {
-        alias
-        for alias in (_extract_path_alias(path) for path in _iter_referenced_paths(ast))
-        if alias and alias != composition_alias
-    }
-    if not referenced_aliases:
-        return None
-
-    for entry in reversed(chain[1:]):
+    # FROM binds occurrences independently of the projected columns.  Selecting
+    # only a composition ID or COUNT(*) must not erase an OBSERVATION binding.
+    for entry in reversed(chain):
         alias = entry.get("alias")
-        if alias and alias in referenced_aliases:
+        if alias and alias != composition_alias:
             return alias
     return None
 
@@ -267,7 +260,7 @@ async def build_shortened_row_fanout_spec(
         return None
 
     chain = collect_archetype_contains_chain(contains_clause)
-    if not chain or len(chain) < 2:
+    if not chain:
         return None
 
     target_alias = find_deepest_referenced_alias(
@@ -279,7 +272,7 @@ async def build_shortened_row_fanout_spec(
         return None
 
     target_idx = next((idx for idx, entry in enumerate(chain) if entry.get("alias") == target_alias), -1)
-    if target_idx <= 0:
+    if target_idx < 0:
         return None
 
     full_enriched_chain: List[Dict[str, str]] = []
@@ -296,6 +289,8 @@ async def build_shortened_row_fanout_spec(
     enriched_chain = full_enriched_chain[: target_idx + 1]
 
     target_regex = build_shortened_ancestry_regex(codes, separator)
+    if chain[0].get("rmType") != "COMPOSITION" and target_regex:
+        target_regex = target_regex[:-1] + rf"(?:{re.escape(separator)}[^{re.escape(separator)}]+)*$"
     if not target_regex:
         return None
 

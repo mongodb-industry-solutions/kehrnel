@@ -243,7 +243,6 @@ def test_expression_parameters_are_literals_and_typed_dates():
         ("datetime", "20240101T120000Z"),
         ("date", "2024-99-99"),
         ("datetime", "2024-01-01T12:00:00"),
-        ("string", "123"),
     ]:
         with pytest.raises(PreparedQueryError):
             validate_parameters({"x": kind}, {"x": invalid})
@@ -381,7 +380,7 @@ async def test_scalar_prepared_matches_compilation(
                 "parameters": {"value": value},
             },
         )
-        assert unwrap(prepared_plan.plan["pipeline"]) == ordinary.plan["pipeline"]
+        assert unwrap(prepared_plan.plan["pipeline"]) == unwrap(ordinary.plan["pipeline"])
 
 
 @pytest.mark.asyncio

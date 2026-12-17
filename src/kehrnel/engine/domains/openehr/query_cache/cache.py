@@ -22,7 +22,7 @@ from .parameters import (
     validate_preparable,
 )
 
-COMPILER_REVISION = "openehr-prepared-v1"
+COMPILER_REVISION = "openehr-prepared-v2-exact-rows"
 _owners = WeakSet()
 _owners_lock = RLock()
 

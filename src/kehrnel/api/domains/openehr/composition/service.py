@@ -1,3 +1,4 @@
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
 import uuid
 import logging
 from copy import deepcopy
@@ -125,7 +126,7 @@ async def _prepare_new_composition_artifacts(
     }
 
     try:
-        flattened_base_doc, flattened_search_doc = flattener.transform_composition(raw_doc_for_flattener)
+        flattened_base_doc, flattened_search_doc = await prepare_persistence(flattener, raw_doc_for_flattener)
     except FlattenerError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -234,7 +235,6 @@ async def add_composition(
             detail = f"Could not create Composition due to a database error: {e}"
         )
 
-    await _maybe_flush_generated_codes(flattener)
     
     # Return the created composition object
     return new_composition_for_db
@@ -339,7 +339,6 @@ async def bulk_add_compositions(
                 detail=f"Could not create Compositions due to a database error: {exc}",
             ) from exc
 
-        await _maybe_flush_generated_codes(flattener)
 
     return BulkCompositionCreateResult(
         ehr_id=ehr_id,
@@ -663,7 +662,7 @@ async def update_composition(
     }
 
     try:
-        flattened_base_doc, flattened_search_doc = flattener.transform_composition(raw_doc_for_flattener)
+        flattened_base_doc, flattened_search_doc = await prepare_persistence(flattener, raw_doc_for_flattener)
     except FlattenerError as e:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -704,7 +703,6 @@ async def update_composition(
             detail = f"Could not update Composition due to a database error: {e}"
         )
 
-    await _maybe_flush_generated_codes(flattener)
     
     return new_composition_for_db
 

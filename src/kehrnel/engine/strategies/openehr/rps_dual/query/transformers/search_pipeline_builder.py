@@ -1619,7 +1619,7 @@ class SearchPipelineBuilder:
                 "$search": finalize_search_body({
                     "index": self.search_index_name,
                     "exists": {
-                        "path": "sn"
+                        "path": "_id"
                     }
                 })
             }
@@ -1637,12 +1637,12 @@ class SearchPipelineBuilder:
             }
         else:
             # Fallback to basic search if WHERE clause couldn't be converted
-            logger.warning(f"Could not convert WHERE clause to search query, using basic exists search: {where_clause}")
+            logger.debug("Using complete snapshot candidates with exact residual predicates")
             return {
                 "$search": finalize_search_body({
                     "index": self.search_index_name,
                     "exists": {
-                        "path": "sn"
+                        "path": "_id"
                     }
                 })
             }
@@ -1678,6 +1678,37 @@ class SearchPipelineBuilder:
         return None
 
     async def _handle_direct_condition_search(self, condition: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        op = str(condition.get("operator") or "").upper()
+        # Negation must run against the bound RM instance, not the entire array.
+        if op in {"NOT", "NOT EXISTS", "!=", "<>"}:
+            return None
+        raw_value = condition.get("value")
+        # Only typed scalar comparisons are safe candidate exclusions here.
+        # Text analyzers, LIKE/MATCHES and path comparisons need a broader
+        # candidate set followed by the exact base-store predicate.
+        if op not in {"=", ">", ">=", "<", "<="} or not isinstance(raw_value, (int, float, bool)):
+            return None
+        path = condition.get("path")
+        if not path:
+            raise NotImplementedError("Search condition has no clinical path")
+        pattern, data_path = await self.format_resolver.translate_aql_path(path)
+        if pattern is None:
+            return None
+        search_path = self.search_config["composition_array"] + "." + data_path
+        if op == "=":
+            value = {"equals": {"path": search_path, "value": raw_value}}
+        else:
+            if isinstance(raw_value, bool):
+                return None
+            value = {"range": {"path": search_path, {">":"gt", ">=":"gte", "<":"lt", "<=":"lte"}[op]: raw_value}}
+        from ..search_regex import lucene_path_regex
+        return {"embeddedDocument": {"path": self.search_config["composition_array"],
+            "operator": {"compound": {"filter": [
+                {"regex": {"path": self.search_config["composition_array"] + "." + self.search_config["path_field"],
+                           "query": lucene_path_regex(pattern), "allowAnalyzedField": True}}, value,
+            ]}}}}
+
+    async def _handle_value_condition_search(self, condition: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """
         Handles direct condition format from AQL parser: {"path": "...", "operator": "...", "value": "..."}
         """
@@ -1873,6 +1904,8 @@ class SearchPipelineBuilder:
                 child_search = await self._convert_where_to_search(child_condition)
                 if child_search:
                     search_conditions.append(child_search)
+                elif operator == "OR":
+                    return None
         
         if not search_conditions:
             logger.warning(f"No valid search conditions found in logical condition")

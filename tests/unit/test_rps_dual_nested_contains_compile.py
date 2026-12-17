@@ -12,6 +12,20 @@ from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.search_pipeli
 from kehrnel.engine.strategies.openehr.rps_dual.strategy import MANIFEST, RPSDualStrategy
 
 
+def _walk(value):
+    """Inspect semantic expressions without fixing unrelated stage positions."""
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk(child)
+
+def _has(value, expected):
+    return any(all(node.get(k) == v for k, v in expected.items()) for node in _walk(value))
+
+
 def _first_node_filter(expr: dict) -> dict:
     return expr["$let"]["vars"]["node"]["$first"]["$filter"]
 
@@ -108,7 +122,7 @@ def test_search_pipeline_builder_wraps_sn_child_predicates_for_atlas_embedded_do
 
 
 @pytest.mark.asyncio
-async def test_compile_query_raw_aql_uses_sidecar_exact_match_for_path_to_path_comparison():
+async def test_compile_query_rejects_unbound_sibling_path_comparison():
     db = _FakeDb(
         {
             "_codes": _FakeCollection(
@@ -176,48 +190,12 @@ async def test_compile_query_raw_aql_uses_sidecar_exact_match_for_path_to_path_c
         != ar2/data[at0001]/items[at0002]/value/defining_code/code_string
     """
 
-    plan = await strategy.compile_query(
-        ctx,
-        "openEHR",
-        {
-            "raw_aql": raw_aql,
-            "debug": True,
-        },
-    )
-
-    assert plan.explain["builder"]["chosen"] == "search_pipeline_builder"
-    pipeline = plan.plan["pipeline"]
-    search_stage = pipeline[0]["$search"]
-    search_json = json.dumps(search_stage)
-    assert "ar2/data" not in search_json
-
-    must = search_stage["compound"]["must"]
-    assert len(must) == 2
-    assert must[0]["embeddedDocument"]["operator"]["compound"]["must"] == [
-        {
-            "regex": {
-                "path": "sn.p",
-                "query": r"^\-2:\-1:33(?::[^:]+)*$",
-            }
-        },
-        {
-            "exists": {
-                "path": "sn.data.v.df.cs",
-            }
-        },
-    ]
-
-    exact_stage = next(stage["$match"] for stage in pipeline if "$match" in stage and "$expr" in stage["$match"])
-    exact_json = json.dumps(exact_stage)
-    assert '"$ne": ["$$left.data.v.df.cs", "$$right.data.v.df.cs"]' in exact_json
-    assert "$$left.pi" in exact_json
-    assert "$$right.pi" in exact_json
-    assert "$$left.li" in exact_json
-    assert "$$right.li" in exact_json
+    with pytest.raises(NotImplementedError, match="Branched CONTAINS"):
+        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
 
 
 @pytest.mark.asyncio
-async def test_compile_query_raw_aql_supports_distinct_adverse_reaction_path_to_path_query():
+async def test_compile_query_rejects_branched_adverse_reaction_query():
     db = _FakeDb(
         {
             "_codes": _FakeCollection(
@@ -301,39 +279,8 @@ async def test_compile_query_raw_aql_supports_distinct_adverse_reaction_path_to_
             != ar2/data[at0001]/items[at0002]/value/defining_code/code_string
     """
 
-    plan = await strategy.compile_query(
-        ctx,
-        "openEHR",
-        {
-            "raw_aql": raw_aql,
-            "debug": True,
-        },
-    )
-
-    assert plan.engine == "text_search_dual"
-    assert plan.explain["builder"]["chosen"] == "search_pipeline_builder"
-
-    pipeline = plan.plan["pipeline"]
-    assert [next(iter(stage)) for stage in pipeline] == [
-        "$search",
-        "$match",
-        "$lookup",
-        "$project",
-        "$group",
-        "$replaceRoot",
-        "$limit",
-    ]
-    assert "$expr" in pipeline[1]["$match"]
-    assert pipeline[3]["$project"].keys() >= {
-        "composition_uid",
-        "ehr_id",
-        "creation_date",
-        "substance_name",
-        "substance_code",
-        "specific_substance_name",
-        "specific_substance_code",
-    }
-    assert pipeline[4]["$group"]["_id"]["composition_uid"] == "$composition_uid"
+    with pytest.raises(NotImplementedError, match="Branched CONTAINS"):
+        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
 
 
 @pytest.mark.asyncio
@@ -429,9 +376,9 @@ async def test_compile_query_raw_aql_prefers_match_pipeline_for_linear_nested_co
     assert plan.explain["builder"]["reason"] == "scope_cross_patient_match_friendly"
 
     match_stage = plan.plan["pipeline"][0]["$match"]
-    assert match_stage["tid"] == "air_adverse_reaction_record_v1"
-    assert match_stage["cn"]["$elemMatch"]["data.ani"] == "31"
-    assert match_stage["cn"]["$elemMatch"]["p"]["$regex"] == "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"
+    assert _has(match_stage, {"tid": "air_adverse_reaction_record_v1"})
+    assert _has(match_stage, {"data.ani": "31"})
+    assert _has(match_stage, {"$regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
 
 
 @pytest.mark.asyncio
@@ -524,30 +471,19 @@ async def test_compile_query_raw_aql_adds_row_fanout_for_deepest_selected_alias(
     )
 
     pipeline = plan.plan["pipeline"]
-    assert pipeline[1] == {"$limit": 100}
-    assert pipeline[2]["$addFields"]["__fanout_nodes"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"
-    assert pipeline[2]["$addFields"]["__fanout_nodes"]["$filter"]["cond"]["$regexMatch"]["input"] == {
-        "$cond": [{"$eq": [{"$type": "$$node.p"}, "string"]}, "$$node.p", ""]
-    }
-    assert pipeline[3] == {"$unwind": "$__fanout_nodes"}
-    assert pipeline[4]["$addFields"]["__fanout_paths"]["ev"] == "$__fanout_nodes.p"
-
-    project_stage = _first_stage(pipeline, "$project")
-    assert project_stage["compositionId"] == "$comp_id"
-    assert _first_node_filter(project_stage["Substance"])["cond"]["$regexMatch"]["regex"]["$concat"] == [
-        "^",
-        "-2:-1",
-        ":",
-        "$__fanout_paths.ar",
-        {"$literal": "$"},
-    ]
-    assert _first_node_filter(project_stage["Manifestacio"])["cond"]["$regexMatch"]["regex"]["$concat"] == [
-        "^",
-        "-6",
-        ":",
-        "$__fanout_paths.ev",
-        {"$literal": "$"},
-    ]
+    assert _has(pipeline, {"$unwind": "$__fanout_nodes"})
+    assert _has(pipeline, {"regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
+    limit_index = next(i for i, stage in enumerate(pipeline) if "$limit" in stage)
+    unwind_index = next(i for i, stage in enumerate(pipeline) if "$unwind" in stage)
+    assert unwind_index < limit_index
+    assert pipeline[limit_index] == {"$limit": 100}
+    project = _first_stage(pipeline, "$project")
+    assert project["compositionId"] == "$comp_id"
+    for field, alias in [("Substance", "ar"), ("Manifestacio", "ev")]:
+        expression = json.dumps(project[field])
+        assert f"$__fanout_paths.{alias}" in expression
+        assert f"$__fanout_instances.{alias}" in expression
+        assert "$replaceAll" in expression  # runtime ancestry is regex-escaped
 
 
 @pytest.mark.asyncio
@@ -640,21 +576,8 @@ async def test_compile_query_raw_aql_projection_cache_reuses_repeated_sources():
         for stage in low_reuse_plan.plan["pipeline"]
         if "__projection_cache" in stage.get("$addFields", {})
     )
-    low_path_lookup_stage = next(
-        stage["$addFields"]
-        for stage in low_reuse_plan.plan["pipeline"]
-        if "__nodes_by_path" in stage.get("$addFields", {})
-    )
-    assert low_path_lookup_stage["__nodes_by_path"]["$arrayToObject"]["$map"]["input"] == {
-        "$reverseArray": {
-            "$filter": {
-                "input": {"$ifNull": ["$cn", []]},
-                "as": "node",
-                "cond": {"$eq": [{"$type": "$$node.p"}, "string"]},
-            }
-        }
-    }
-    assert low_cache_stage["__projection_cache"]["c0"]["$getField"]["input"] == "$__nodes_by_path"
+    assert "__nodes_by_path" not in json.dumps(low_cache_stage)
+    assert "$__fanout_instances.ar" in json.dumps(low_cache_stage)
 
     low_project_stage = next(stage["$project"] for stage in low_reuse_plan.plan["pipeline"] if "$project" in stage)
     assert low_project_stage["SubstanceCode"].startswith("$__projection_cache.c0.")
@@ -689,7 +612,7 @@ async def test_compile_query_raw_aql_projection_cache_reuses_repeated_sources():
         for stage in high_reuse_plan.plan["pipeline"]
         if "__projection_cache" in stage.get("$addFields", {})
     )
-    assert cache_stage["__projection_cache"]["c0"]["$getField"]["input"] == "$__nodes_by_path"
+    assert "$__fanout_instances.ar" in json.dumps(cache_stage)
 
     project_stage = next(stage["$project"] for stage in high_reuse_plan.plan["pipeline"] if "$project" in stage)
     assert project_stage["SubstanceCode"].startswith("$__projection_cache.c0.")
@@ -698,7 +621,7 @@ async def test_compile_query_raw_aql_projection_cache_reuses_repeated_sources():
 
 
 @pytest.mark.asyncio
-async def test_compile_query_raw_aql_search_pipeline_keeps_row_fanout_for_selected_leaf_alias():
+async def test_compile_query_exact_cohort_keeps_row_fanout_for_selected_leaf_alias():
     db = _FakeDb(
         {
             "_codes": _FakeCollection(
@@ -788,15 +711,13 @@ async def test_compile_query_raw_aql_search_pipeline_keeps_row_fanout_for_select
     )
 
     pipeline = plan.plan["pipeline"]
-    assert plan.engine == "text_search_dual"
-    assert "$lookup" in pipeline[2]
-    assert pipeline[3]["$addFields"]["__fanout_nodes"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"
-    assert pipeline[3]["$addFields"]["__fanout_nodes"]["$filter"]["cond"]["$regexMatch"]["input"] == {
-        "$cond": [{"$eq": [{"$type": "$$node.p"}, "string"]}, "$$node.p", ""]
-    }
-    assert pipeline[4] == {"$unwind": "$__fanout_nodes"}
-    assert pipeline[5]["$addFields"]["__fanout_paths"]["ev"] == "$__fanout_nodes.p"
-    assert pipeline[-1] == {"$limit": 100}
+    assert plan.engine == "mongo_pipeline"
+    assert _has(pipeline, {"$unwind": "$__fanout_nodes"})
+    assert _has(pipeline, {"regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
+    limit_index = next(i for i, stage in enumerate(pipeline) if "$limit" in stage)
+    unwind_index = next(i for i, stage in enumerate(pipeline) if "$unwind" in stage)
+    assert unwind_index < limit_index
+    assert pipeline[limit_index] == {"$limit": 100}
 
 
 @pytest.mark.asyncio
@@ -896,12 +817,12 @@ async def test_compile_query_raw_aql_adds_exact_row_match_for_descendant_where_o
 
     row_match_stage = pipeline[4]["$match"]["$expr"]["$and"][1]["$and"][1]
     correlation_expr = row_match_stage["$gt"][0]["$size"]["$filter"]["cond"]["$and"][1]["$and"]
-    assert correlation_expr[0]["$eq"][1] == "$__fanout_paths.ar"
-    assert correlation_expr[1]["$eq"][1] == "$__fanout_instances.ar"
+    assert correlation_expr[0]["$eq"][1] == "$__fanout_paths.ev"
+    assert correlation_expr[1]["$eq"][1] == "$__fanout_instances.ev"
 
 
 @pytest.mark.asyncio
-async def test_compile_query_raw_aql_search_pipeline_adds_exact_row_match_after_lookup():
+async def test_compile_query_exact_cohort_checks_predicates_after_binding():
     db = _FakeDb(
         {
             "_codes": _FakeCollection(
@@ -990,14 +911,11 @@ async def test_compile_query_raw_aql_search_pipeline_adds_exact_row_match_after_
     )
 
     pipeline = plan.plan["pipeline"]
-    assert "$lookup" in pipeline[2]
-    assert "__fanout_instances" in pipeline[5]["$addFields"]
-    assert "$let" in pipeline[5]["$addFields"]["__fanout_instances"]["ar"]
-
-    row_match_stage = pipeline[6]["$match"]["$expr"]["$and"][1]
-    correlation_expr = row_match_stage["$gt"][0]["$size"]["$filter"]["cond"]["$and"][1]["$and"]
-    assert correlation_expr[0]["$eq"][1] == "$__fanout_paths.ar"
-    assert correlation_expr[1]["$eq"][1] == "$__fanout_instances.ar"
+    unwind = next(i for i, stage in enumerate(pipeline) if "$unwind" in stage)
+    exact = next(i for i, stage in enumerate(pipeline) if "$expr" in stage.get("$match", {}))
+    assert unwind < exact
+    assert "$__fanout_instances.ev" in json.dumps(pipeline[exact])
+    assert "$__fanout_paths.ev" in json.dumps(pipeline[exact])
 
 
 @pytest.mark.asyncio

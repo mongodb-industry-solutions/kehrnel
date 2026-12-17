@@ -25,7 +25,7 @@ async def test_patient_query_starts_with_match():
 
 
 @pytest.mark.asyncio
-async def test_cross_patient_query_starts_with_search():
+async def test_cross_patient_query_defaults_to_exact_base_store():
     strat, ctx = strategy_ctx()
     ir = AqlQueryIR(
         scope="cross_patient",
@@ -35,4 +35,4 @@ async def test_cross_patient_query_starts_with_search():
     plan = await strat.compile_query(ctx, "openehr", ir.to_dict())
     pipeline = plan.plan.get("pipeline", [])
     assert pipeline, "pipeline expected"
-    assert "$search" in pipeline[0], "$search must be first stage for cross-patient queries"
+    assert "$match" in pipeline[0], "Uncertified cohorts use the exact base store"
