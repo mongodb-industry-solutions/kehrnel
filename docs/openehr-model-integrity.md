@@ -14,6 +14,14 @@ and quote-aware literal/comment parsing. Prepared compilation has a new revision
 so existing cached plans cannot retain the earlier semantics. The manual is built
 and delivered with the backend; its source update does not itself deploy a service.
 
+The following expression pass adds public unary NOT, nullable predicate truth
+tables, ordinary/prepared parameters in SELECT and scalar arguments, contextual
+NOW/ISO/BSON date filtering and strict integer pagination. It prevents negation
+from becoming a positive Search candidate and removes the public parser's sample
+query fallback. The compiler revision changes again. Partial ISO and
+submillisecond lexical temporal values remain unknown; complete zone-less values
+use UTC. Mixed temporal sorting, full RM typing and vendor parity remain open.
+
 ## Encoded ancestry, not a navigable path
 
 `p` is a leaf-first encoded ancestry key. For example, `-4:-3:31:24` identifies

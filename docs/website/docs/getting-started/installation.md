@@ -75,12 +75,12 @@ KEHRNEL_AUTH_ENABLED=false
 For production use, we recommend MongoDB Atlas:
 
 1. Create an Atlas cluster
-2. Enable Atlas Search on the cluster
+2. Enable Atlas Search only if you will use the optional Search projection
 3. Create a database user with readWrite permissions
 4. Whitelist your IP address or use VPC peering
 5. Copy the connection string to your `.env.local`
 
-### Required Atlas Search Definition
+### Optional Atlas Search Definition
 
 Generate the Atlas Search definition from the active strategy mappings instead of pasting a static JSON snippet:
 
@@ -91,7 +91,7 @@ kehrnel setup --runtime-url "$RUNTIME_URL" --env dev --domain openehr --strategy
 kehrnel strategy build-search-index --env dev --domain openehr --strategy openehr.rps_dual --out .kehrnel/search-index.json
 ```
 
-Apply the generated `.kehrnel/search-index.json` to the `compositions_search` collection in Atlas Search.
+Apply the generated `.kehrnel/search-index.json` to the `compositions_search` collection in Atlas Search. Exact AQL does not require this index. Using indexed candidates additionally requires the [Search coverage contract](/docs/strategies/openehr/rps-dual/query-translation).
 
 ## Verifying the Installation
 

@@ -22,7 +22,7 @@ from .parameters import (
     validate_preparable,
 )
 
-COMPILER_REVISION = "openehr-prepared-v6-core-scalars"
+COMPILER_REVISION = "openehr-prepared-v7-nullable-expressions"
 _owners = WeakSet()
 _owners_lock = RLock()
 

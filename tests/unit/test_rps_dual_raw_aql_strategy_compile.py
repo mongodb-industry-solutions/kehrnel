@@ -451,12 +451,14 @@ async def test_compile_query_raw_aql_uses_strategy_field_names_codes_and_shortcu
     match_stage = pipeline[0]["$match"]
     assert _has(match_stage, {"ehr_id": "ehr-1"})
     assert _has(match_stage, {"tid": "PO_Obstetric_process_v0.8_FORMULARIS"})
-    assert any("time_c" in node for node in _walk(match_stage))
+    exact = next(stage["$match"]["$expr"] for stage in pipeline if "$expr" in stage.get("$match", {}))
+    assert "$time_c" in str(exact)
+    assert _has(exact, {"$literal":"2017-04-14T17:29:47.785Z"})
     assert "time_created" not in match_stage
     assert any("cn" in node for node in _walk(match_stage))
     assert _has(match_stage, {"$elemMatch": {"p": "1", "data.ani": 1}})
 
-    assert pipeline[1] == {"$limit": 100}
+    assert pipeline[2] == {"$limit": 100}
 
     project_stage = _first_stage(pipeline, "$project")
     assert project_stage["DataRegistre"] == "$time_c"
@@ -1097,10 +1099,11 @@ async def test_compile_query_raw_aql_resolves_content_paths_and_order_by_for_mat
     assert _has(match_stage, {"tid": "PO_Obstetric_process_v0.8_FORMULARIS"})
     assert _has(match_stage, {"$elemMatch": {"p": "1", "data.ani": 1}})
 
-    assert pipeline[1]["$sort"] == {"time_c": 1, "comp_id": 1}
-    assert pipeline[2] == {"$limit": 100}
+    assert "$expr" in pipeline[1]["$match"]
+    assert pipeline[2]["$sort"] == {"time_c": 1, "comp_id": 1}
+    assert pipeline[3] == {"$limit": 100}
 
-    project_stage = pipeline[3]["$project"]
+    project_stage = pipeline[4]["$project"]
     data_inici_regex = _first_node_filter(project_stage["DataInici"])["cond"]["$regexMatch"]["regex"]
     data_hora_fi_regex = _first_node_filter(project_stage["DataHoraFiProces"])["cond"]["$regexMatch"]["regex"]
     assert ":2:1" in data_inici_regex

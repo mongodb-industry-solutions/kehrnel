@@ -1895,6 +1895,8 @@ class SearchPipelineBuilder:
         """
         operator = condition.get("operator")
         conditions = condition.get("conditions", {})
+        if operator not in {"AND", "OR"}:
+            return None  # NOT must never become its child's positive candidate.
         
         if not operator or not conditions:
             logger.warning(f"Invalid logical condition format: {condition}")

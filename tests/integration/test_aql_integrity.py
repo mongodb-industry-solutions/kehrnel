@@ -57,6 +57,94 @@ async def results(db, query, separator=":"):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('left', [True, False, None])
+@pytest.mark.parametrize('right', [True, False, None])
+async def test_nullable_boolean_truth_tables(database, left, right):
+    await seeded(database, ':')
+    expressions = {True:'ABS(1)=1', False:'ABS(1)=2', None:'ABS(NULL)=0'}
+    for operator in ('AND', 'OR'):
+        if operator == 'AND':
+            expected = False if False in (left,right) else None if None in (left,right) else True
+        else:
+            expected = True if True in (left,right) else None if None in (left,right) else False
+        source = 'FROM EHR e CONTAINS COMPOSITION c'
+        expression = f'({expressions[left]} {operator} {expressions[right]})'
+        assert await results(database, f'SELECT COUNT(*) AS n {source} WHERE {expression}') == [{'n':int(expected is True)}]
+        assert await results(database, f'SELECT COUNT(*) AS n {source} WHERE NOT {expression}') == [{'n':int(expected is False)}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('patient', [False, True])
+async def test_negation_retains_unknown_values_and_occurrence_identity(database, patient):
+    await seeded(database, ':')
+    await database.compositions_rps.update_one({'_id':'comp-1'}, {'$set':{'cn.8.data.v.magnitude':None}})
+    scope = "e/ehr_id/value='ehr-1' AND " if patient else ''
+    assert await results(database, f'SELECT {P} AS sys {FROM} WHERE {scope}NOT {P}>140') == [{'sys':100}]
+    assert await results(database, f'SELECT {P} AS sys {FROM} WHERE {scope}NOT NOT {P}>140') == [{'sys':150}]
+    assert await results(database, f'SELECT COUNT(*) AS n {FROM} WHERE {scope}NOT ({P}>140 OR {Q}<80)') == [{'n':1}]
+    assert await results(database, f'SELECT COUNT(*) AS n {FROM} WHERE {scope}NOT ({P}>140 AND {Q}<80)') == [{'n':2}]
+    assert await results(database, f'SELECT COUNT(*) AS n {FROM} WHERE {scope}NOT ({P} MATCHES {{100,NULL}})') == [{'n':0}]
+    assert await results(database, f'SELECT COUNT(*) AS n {FROM} WHERE {scope}NOT EXISTS {P}') == [{'n':1}]
+    await database.compositions_rps.update_one({'_id':'comp-1'}, {'$unset':{'cn.8.data.v.magnitude':''}})
+    assert await results(database, f'SELECT {Q} AS dia {FROM} WHERE {scope}NOT {P}>140') == [{'dia':90}]
+    assert await results(database, f'SELECT COUNT(*) AS n {FROM} WHERE {scope}NOT ({P}=NULL)') == [{'n':0}]
+    assert await results(database, f'SELECT COUNT(*) AS n {FROM} WHERE {scope}NOT ({P}<{Q})') == [{'n':2}]
+    # A negated patient equality cannot be hoisted into an EHR scope filter.
+    copy = await database.compositions_rps.find_one({'_id':'comp-1'})
+    copy.update(_id='comp-2', comp_id='comp-2', ehr_id='ehr-2')
+    await database.compositions_rps.insert_one(copy)
+    assert await results(database, "SELECT e/ehr_id/value AS id FROM EHR e CONTAINS COMPOSITION c WHERE NOT e/ehr_id/value='ehr-1'") == [{'id':'ehr-2'}]
+
+
+@pytest.mark.asyncio
+async def test_expression_parameters_are_reusable_and_never_query_text(database, monkeypatch):
+    await seeded(database, ':')
+    ctx = StrategyContext(environment_id='expression-parameters', config=deepcopy(MANIFEST.default_config),
+                          adapters={'storage':Storage(database)}, manifest=MANIFEST.model_copy(deep=True), meta={})
+    strategy = RPSDualStrategy()
+    query = f"SELECT $label AS label, CONCAT('$literal:', SUBSTRING($text,$start)) AS excerpt, ROUND({P},$precision) AS sys {FROM} WHERE NOT ABS($minimum)>ABS({P})"
+    types = {'label':'string', 'text':'string', 'start':'integer', 'precision':'integer', 'minimum':'number'}
+    prepared = await strategy.prepare_query(ctx, {'aql':query, 'parameterTypes':types})
+    for minimum, count in [(140,2), (90,3)]:
+        parameters = {'label':'$ehr_id', 'text':"x') OR 1=1 -- ", 'start':2, 'precision':0, 'minimum':minimum}
+        ordinary = await strategy.compile_query(ctx, 'openehr', {'raw_aql':query, 'params':parameters})
+        async def forbidden(*args, **kwargs):
+            pytest.fail('Prepared scalar parameters must not recompile')
+        with monkeypatch.context() as patch:
+            patch.setattr(strategy, '_compile_query_uncached', forbidden)
+            plan = await strategy.compile_prepared_query(ctx, {'preparedQueryId':prepared['preparedQueryId'], 'parameters':parameters})
+        actual = await database[plan.plan['collection']].aggregate(plan.plan['pipeline']).to_list(None)
+        expected = await database[ordinary.plan['collection']].aggregate(ordinary.plan['pipeline']).to_list(None)
+        assert actual == expected and len(actual) == count
+        assert all(row['label']=='$ehr_id' and row['excerpt']=="$literal:') OR 1=1 -- " for row in actual)
+    page = await strategy.compile_query(ctx, 'openehr', {'raw_aql':f'SELECT {P} AS sys {FROM} LIMIT $size OFFSET $start', 'params':{'size':1,'start':1}})
+    assert await database[page.plan['collection']].aggregate(page.plan['pipeline']).to_list(None) == [{'sys':100}]
+
+
+@pytest.mark.asyncio
+async def test_temporal_comparisons_use_instants_and_unknowns(database):
+    from datetime import datetime, timezone
+    values = {
+        'bson':datetime(2020,1,1,10,tzinfo=timezone.utc),
+        'utc':'2020-01-01T10:00:00.000Z', 'offset':'2020-01-01T12:00:00+02:00',
+        'earlier':'2020-01-01T09:00:00Z', 'future':datetime(2100,1,1,tzinfo=timezone.utc),
+        'null':None, 'partial':'2020', 'submillisecond':'2020-01-01T10:00:00.123456Z',
+    }
+    await database.compositions_rps.insert_many([{'_id':key,'comp_id':key,'ehr_id':'ehr-1','time_c':value,'cn':[]} for key,value in values.items()])
+    source = 'FROM EHR e CONTAINS VERSION v CONTAINS COMPOSITION c'
+    timestamp = 'v/commit_audit/time_committed/value'
+    async def ids(expression):
+        return {row['id'] for row in await results(database, f'SELECT c/uid/value AS id {source} WHERE {expression}')}
+    assert await ids(f"{timestamp}='2020-01-01T10:00:00Z'") == {'bson','utc','offset'}
+    assert await ids(f"{timestamp}='2020-01-01T10:00:00'") == {'bson','utc','offset'}
+    assert await ids(f"NOT ({timestamp}>'2020-01-01T10:00:00Z')") == {'bson','utc','offset','earlier'}
+    assert await ids(f'{timestamp}<NOW()') == {'bson','utc','offset','earlier'}
+    assert await ids(f'NOW()>{timestamp}') == {'bson','utc','offset','earlier'}
+    assert await ids(f'NOT ({timestamp}<CURRENT_DATE_TIME())') == {'future'}
+    assert await ids(f"NOT ({timestamp}='2020-01-01T10:00:00.123456Z')") == set()
+
+
+@pytest.mark.asyncio
 async def test_core_scalar_functions_return_spec_examples_and_unicode(database):
     await seeded(database, ':')
     expressions = [
@@ -623,6 +711,10 @@ async def test_public_api_service_uses_exact_base_store(database, monkeypatch):
         ast = AQLToASTParser(f"SELECT MOD({P},100) AS remainder, CURRENT_TIMEZONE() AS zone {FROM} WHERE ABS({P})>ROUND(140.1) AND {Q}<ABS(80)").parse()
         response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode=feature_mode)
         assert response['rows'] == [{'remainder':50, 'zone':'+00:00'}]
+        ast = AQLToASTParser(f'SELECT $label AS label, ROUND({P},$precision) AS sys {FROM} WHERE NOT ABS({P})<$minimum').parse()
+        response = await service.execute_aql_query_payload(ast_query=ast, request_url='http://test', db=database, feature_mode=feature_mode,
+            query_parameters={'label':'$ehr_id', 'precision':0, 'minimum':140})
+        assert response['rows'] == [{'label':'$ehr_id','sys':150},{'label':'$ehr_id','sys':150}]
     await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{"cn.4.data.n":{"v":"Clinic"}}})
     named = FROM.replace("blood_pressure.v1]", "blood_pressure.v1, 'Clinic']")
     ast = AQLToASTParser(f"SELECT {P} AS sys {named}").parse()

@@ -37,7 +37,7 @@ Core scalar functions are available in either mode.
 | Patient-filtered AQL | Supported | EHR identifier narrows `compositions_rps`; MongoDB result tests cover repeated occurrences, predicates, aggregates and paging. |
 | Cross-patient AQL | Supported | Complete base store by default; same row semantics. This is cohort evaluation, not a cross-composition join. |
 | Indexed Atlas Search candidates | Partial | Explicit immutable, complete snapshot with verified configuration/index digests; hydration and exact evaluation precede aggregation/paging. Admission is rechecked for cached/prepared plans. Local tests do not establish live Atlas conformance. |
-| Prepared queries | Partial | Typed predicate parameters and selected containment string parameters; handles are worker-local. Unsupported parameter locations are listed below. |
+| Prepared queries | Partial | Typed predicate, scalar-function and SELECT parameters, plus selected containment string parameters; handles are worker-local. Unsupported parameter locations are listed below. |
 | Better/EHRbase quality parity | Not established | New result fixtures run on local MongoDB. Run the same OPTs, compositions and AQL against the intended vendor versions before making a parity claim. |
 
 ## Syntax, values and parameters
@@ -53,15 +53,17 @@ and [§6 grammar](https://specifications.openehr.org/releases/QUERY/Release-1.1.
 | Integer and real literals | Supported within BSON range | Signed integers, decimals and exponent notation; integers are limited to signed 64-bit and real values must be finite. Out-of-range literals fail before execution. |
 | Boolean literals | Supported | Case-insensitive `true`/`false`, retained as booleans in projections and function arguments. |
 | String literals | Partial | Single/double quotes, empty strings, escaped quotes, Unicode, significant whitespace and leading `$` tested. Full grammar escape coverage remains to be audited; raw line breaks are rejected. |
-| `NULL` | Partial | Literal projection and null/missing handling exist; complete three-valued expression semantics are not established. Do not assume SQL `IS NULL` syntax. |
-| Date/time/datetime values | Partial | Temporal lexical values are retained during ingestion; selected metadata comparisons support BSON dates. Full contextual typing, basic/partial ISO forms, precision and timezone-aware comparisons remain open. |
+| `NULL` | Partial | Exact scalar/leaf comparisons preserve unknown through NOT/AND/OR; WHERE retains only true. Missing/null paths and truth tables are result-tested. String-function conversion and general RM typing still have limits. Do not assume SQL `IS NULL` syntax. |
+| Date/time/datetime values | Partial | Contextual filtering compares BSON dates and complete extended ISO dates/datetimes, including offsets and NOW. Zone-less complete values use UTC. Basic/partial ISO forms, time-only values, submillisecond precision and general RM temporal typing remain open. |
 | Primitive path projections | Partial | Composition metadata, EHR ID, version commit time and dictionary-resolved clinical leaves. The complete EHR/RM attribute surface is not covered. |
 | Whole RM object/subtree projections | Not established | An alias or subtree projection is not a guarantee of canonical RM reconstruction. Use leaf paths for validated contracts. |
 | Archetype and AT-code path selectors | Partial | Fixed archetypes and supported identified paths resolve through dictionaries. Arbitrary predicates, dynamic selectors and every RM path form are not covered. |
 | Identified-path name selectors | Partial | Supported `name/value` forms retain ancestor occurrence identity. Coded-name predicates on arbitrary identified paths are not yet generalised. |
 | `$parameter` in comparison predicates | Supported within typed contract | Ordinary/prepared numeric and string predicates tested, including a function result compared with a numeric parameter. Missing/type-invalid parameters fail. |
 | Parameters in containment names | Partial | Ordinary/prepared supported string comparisons; archetype identifiers must be fixed. |
-| Parameters in scalar arguments, projection literals, pagination or dynamic paths | Not supported | Write literal function arguments or bind a parameter as a comparison operand. AQL's general parameter facility is broader than the current implementation. |
+| Parameters in scalar arguments and SELECT | Supported within scalar contract | Ordinary and typed prepared parameters, including nested functions on either side of a comparison; values are bound as data, never interpolated into AQL. Object/list expression parameters are rejected. Prepared boolean/list parameters and date-looking strings under the string type remain unsupported. |
+| Parameters in LIMIT/OFFSET | Partial | Ordinary execution validates bound integer values before compilation. Prepared pagination remains fixed because changing it can change the plan structure. |
+| Parameters in dynamic paths, selectors or set expansion | Not supported | AQL's general parameter facility is broader than the current implementation. |
 
 ## Bindings and containment
 
@@ -93,16 +95,16 @@ and [§4 result structure](https://specifications.openehr.org/releases/QUERY/Rel
 | `=`, `!=`, `>`, `>=`, `<`, `<=` with literal operands | Supported within typed leaf scope | Exact row filtering for clinical leaves; metadata and clinical coverage tested. Full RM-type coercion is not implied. |
 | Path-to-path comparison | Partial; extended mode | Correlated linear and independent sibling bindings inside one composition. Repeated unbound descendant cardinalities need further vendor comparison. |
 | Scalar function comparisons in `WHERE` | Partial | Functions on either side, nested arguments and bound clinical paths. Comparisons run before aggregation/paging. Functions read the first resolved value per bound row; they do not create additional descendant bindings. |
-| `AND`, `OR`, parentheses | Supported | AND binds before OR; grouping and mixed EHR/clinical predicates are result-tested. |
-| General unary `NOT(expression)` | Not supported in raw AQL | Internal expression support does not imply public parser support. Specific `NOT EXISTS` and `NOT CONTAINS` forms have separate coverage. |
+| `AND`, `OR`, parentheses | Supported within predicate scope | NOT binds before AND, which binds before OR. Grouping, nullable truth tables and mixed EHR/clinical predicates are result-tested. |
+| General unary `NOT(expression)` | Supported within predicate scope | Parenthesised expressions, repeated NOT, scalar functions and path comparisons retain unknown values and occurrence identity. NOT itself is available in both modes; operators inside it retain their existing mode requirements. |
 | `EXISTS`, `NOT EXISTS` | Partial; extended mode | Supported leaf existence respects the bound occurrence and requested value, not merely the presence of an ELEMENT. |
 | `LIKE` | Partial | AQL `*`/`?` wildcards on supported paths. Function-valued LIKE operands and exhaustive escaping are not supported contracts. |
 | `MATCHES` literal sets | Supported within leaf scope | Quoted strings, numeric/boolean/null set members are parsed; exact clinical comparison uses bound occurrences. Null semantics remain subject to the limitation above. |
 | `MATCHES` URI / terminology expansion | Not supported | No external terminology resolver is configured. |
 | `SELECT`, explicit `AS` aliases | Supported within projection scope | Prefer explicit aliases, including for literals/functions. Duplicate output names and all alias lexical forms are not conformance-tested. |
 | `SELECT DISTINCT` | Supported | Applied after exact filtering and projection, before pagination. |
-| `ORDER BY` identified paths | Supported within path scope | Multiple expressions; `ASC`, `DESC`, `ASCENDING`, `DESCENDING`. Selected and applicable unselected path sorting tested. |
-| `LIMIT … OFFSET …` | Partial | Bound result rows are paginated after exact filtering/grouping. Runtime limits/page caps apply. Exhaustive rejection of malformed pagination remains to be tightened. |
+| `ORDER BY` identified paths | Supported within path scope | Multiple expressions; `ASC`, `DESC`, `ASCENDING`, `DESCENDING`. Selected and applicable unselected path sorting tested. Mixed lexical/BSON temporal representations are not normalised for sorting. |
+| `LIMIT … OFFSET …` | Supported within runtime caps | Bound rows are paginated after exact filtering/grouping. Positive LIMIT and non-negative OFFSET require integers within signed 64-bit range; fractional, boolean, malformed and offset-only requests fail. Runtime page caps still apply. |
 | Deprecated `TOP` | Not supported by policy | It remains documented, but deprecated, in AQL 1.1.0. Use `LIMIT`. |
 | Result columns and rows | Partial | API returns column metadata and ordered values; full RM object encoding, all null/cardinality cases and every result metadata field need conformance coverage. |
 
@@ -139,20 +141,49 @@ operations. “Supported” is subject to the operand and type limits after the 
 | `TERMINOLOGY(operation, service_api, params_uri)` | Not supported | `expand`, `validate`, `lookup`, `map`, `subsumes` require an external terminology contract. Unknown functions fail explicitly. |
 
 Scalar functions accept literal or supported path arguments and nested scalar
-functions in SELECT and comparison predicates. Aggregate/scalar nesting,
-parameters inside function arguments and function-valued LIKE/MATCHES operands
-are not supported. Current-time functions use MongoDB execution time, so cached
-and prepared plans do not freeze the clock.
+functions in SELECT and comparison predicates. Scalar parameters also work in
+these positions, including prepared reuse without recompilation. Aggregate/scalar
+nesting and function-valued LIKE/MATCHES operands remain unsupported. Current-time
+functions use MongoDB execution time, so cached and prepared plans do not freeze
+the clock.
 
 String functions retain Kehrnel's existing conversion behaviour: missing/null
 becomes an empty string and supported non-string scalar values are converted to
 strings. SUBSTRING retains its existing position conversion/clamping. These are
 implementation behaviours outside the valid typed examples, not a claim of
 complete AQL null/type conformance. Numeric functions require finite numbers;
-invalid types/domains return null. Function comparisons exclude null operands
-and unlike types instead of using BSON type ordering. They do not yet infer
-temporal types across BSON dates and returned date/time strings; do not rely on
-`stored_datetime < NOW()` until that gap is closed.
+invalid types/domains return null. Exact comparisons produce unknown for missing,
+null or incompatible scalar operands. NOT preserves unknown; AND/OR propagate it
+using nullable truth tables. For example, NOT of an unknown comparison does not
+select the row, while false AND unknown is false. This is tested Kehrnel behaviour;
+vendor comparison is still required for the full RM/cardinality surface.
+
+`stored_datetime < NOW()` now uses temporal comparison rather than BSON type
+ordering when the stored value is a BSON date or a complete ISO datetime.
+Timezone offsets are normalised; complete zone-less values and dates use UTC.
+The evaluator preserves a literal's lexical precision until comparison. Partial,
+invalid or submillisecond lexical values in temporal comparisons yield unknown;
+they are not rounded into an apparently exact match. Existing BSON dates have
+millisecond precision. Full openEHR temporal semantics, including partial-value
+ordering and mixed-representation sorting, remain unimplemented.
+
+### Parameter and negation example
+
+```aql
+SELECT $label AS label,
+       ROUND(o/data[at0001]/events[at0006]/data[at0003]/items[at0004]/value/magnitude, $precision) AS systolic
+FROM EHR e
+CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.encounter.v1]
+CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1]
+WHERE NOT ABS(o/data[at0001]/events[at0006]/data[at0003]/items[at0004]/value/magnitude) < $minimum
+LIMIT 20
+```
+
+For prepared execution declare `label: string`, `precision: integer` and
+`minimum: number`. A missing magnitude remains unknown and is excluded; it does
+not pass merely because the comparison is negated. A label beginning with `$`
+remains a literal string. Invalid queries submitted to the parsing endpoint now
+return an error instead of being replaced with a sample query.
 
 The specification defines DISTINCT for COUNT. Lack of `SUM(DISTINCT …)` is not
 counted here as a missing AQL 1.1.0 requirement.
@@ -166,6 +197,10 @@ The repository carries executable fixtures:
   functions, prepared parameters and execution-time clocks.
 - `tests/unit/test_aql_scalar_functions.py` and `test_aql_boolean_semantics.py`:
   literal/parser boundaries, operator grouping and explicit rejection cases.
+- `tests/unit/test_aql_expression_contract.py`: structural parameter binding,
+  strict pagination, NOT precedence, conservative Search candidates and public
+  parsing errors. MongoDB fixtures also cover nullable truth tables, timezone
+  comparisons and new parameter locations through the public API.
 - `tests/unit/test_aql_feature_modes.py`, `test_query_artifacts.py` and
   `tests/contract/rps_dual`: public compatibility, cached/prepared and compiler
   contracts.
@@ -180,14 +215,16 @@ multisets so duplicate rows are not accidentally hidden.
 
 ## Remaining work toward full support
 
-1. Establish a vendor differential suite and a complete typed/null/temporal
-   expression contract, including partial ISO values and general unary NOT.
+1. Establish a vendor differential suite and complete the RM type/temporal
+   expression contract, including partial ISO values, submillisecond precision
+   and temporal ordering across mixed storage representations.
 2. Extend type-based bindings, identified-path predicates and RM subtree/EHR
    retrieval; then address recursive and cross-composition/FOLDER bindings.
 3. Add version-history semantics and terminology-service integration with
    explicit service/version/error contracts.
-4. Complete parameter locations, aggregate expression arguments and lexical/
-   pagination validation, expanding this matrix with result fixtures each time.
+4. Complete the remaining parameter locations/types, aggregate expression
+   arguments and lexical validation, expanding this matrix with result fixtures
+   each time.
 
 Performance optimisation remains a separate iteration. Sibling products are
 currently materialised within one composition and can reach MongoDB resource

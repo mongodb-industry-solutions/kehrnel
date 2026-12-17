@@ -118,6 +118,10 @@ async def test_cached_search_execution_rechecks_revocation():
         def __getitem__(self, name): return Collection()
     db = Database()
     await require_search_coverage(db, cfg, {})
+    negative = AQLToASTParser("SELECT c/uid/value FROM EHR e CONTAINS COMPOSITION c WHERE NOT c/context/uncovered>1").parse()
+    await require_search_coverage(db, cfg, negative)
+    with pytest.raises(KehrnelError):
+        await require_search_coverage(db, cfg, {"where":{"path":"c/context/uncovered","operator":">","value":1}})
     record["state"] = "revoked"
     ctx = StrategyContext(environment_id="test", config=cfg.model_dump(), adapters={"storage":SimpleNamespace(db=db)})
     plan = QueryPlan(engine="text_search_dual", plan={"collection":"compositions_search","pipeline":[{"$search":{}}]})

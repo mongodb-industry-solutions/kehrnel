@@ -109,8 +109,29 @@ def _dictionary_bootstrap_modes(strategy_cfg: RPSDualConfig, payload: Dict[str, 
 
 def _bind_query_params(node: Any, params: Dict[str, Any], missing: set[str]) -> Any:
     if isinstance(node, dict):
+        if node.get("type") == "parameter":
+            name = node["name"]
+            if name not in params:
+                missing.add(name)
+                return node
+            from datetime import datetime
+            import math
+            value = params[name]
+            if value is not None and not isinstance(value, (str, int, float, bool, datetime)):
+                raise ValueError(f"Expression parameter '{name}' must be a scalar")
+            if isinstance(value, float) and not math.isfinite(value) or isinstance(value, int) and not -(2**63) <= value < 2**63:
+                raise ValueError(f"Expression parameter '{name}' exceeds supported BSON range")
+            return {"type": "literal", "value": value}
         bound = {}
         for key, value in node.items():
+            if key in {"limit", "offset"} and isinstance(value, dict) and value.get("type") == "parameter":
+                name = value["name"]
+                if name not in params:
+                    missing.add(name)
+                    bound[key] = value
+                else:
+                    bound[key] = params[name]
+                continue
             if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                 name = value[1:]
                 if name in params:

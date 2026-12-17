@@ -43,7 +43,7 @@ async def execute_prepared_endpoint(query_id: str, request: Request, response: R
 @router.post(
     "/aql",
     summary="Execute AQL Query",
-    description="Executes an AQL query provided in the request body and returns the results. Uses dual-query strategy: $match for EHR-specific queries, $search for cross-EHR queries.",
+    description="Executes an AQL query provided in the request body and returns the results. Uses the complete base store by default; indexed Search requires verified snapshot coverage.",
     response_model=QueryResponse,
     responses=aql_query_responses
 )
@@ -51,12 +51,12 @@ async def execute_query(
     request: Request,
     response: Response,
     aql: str = Body(..., media_type="text/plain", description="The AQL query string."),
-    ehr_id: str = Query(None, description="Optional EHR ID. If provided, uses $match strategy on flatten_compositions. If not provided, uses $search strategy on search collection."),
-    force_search: bool = Query(False, description="Force the use of search strategy for testing purposes."),
+    ehr_id: str = Query(None, description="Optional EHR ID to narrow the complete-store query."),
+    force_search: bool = Query(False, description="Request indexed Search; coverage admission still applies."),
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
@@ -64,9 +64,9 @@ async def execute_query(
     Accepts an AQL query as plain text, executes it, and returns the result set.
     
     Query Strategy:
-    - With ehr_id: Uses $match on flatten_compositions (targeted, efficient)
-    - Without ehr_id: Uses $search on search collection (cross-EHR, indexed)
-    - force_search=true: Forces $search strategy regardless of ehr_id
+    - Patient and cohort queries use the complete base store by default.
+    - Indexed Search requires verified complete snapshot coverage.
+    - force_search=true does not bypass coverage admission.
     """
     result = await process_aql_query(
         aql_query=aql,
@@ -140,7 +140,7 @@ async def parse_aql_to_ast_endpoint(
 @router.post(
     "/ast",
     summary="Execute AQL AST Query (Testing)",
-    description="Executes an AQL query from AST structure (for testing LET clauses and other features)."
+    description="Executes a supported AQL AST under the active strategy and feature policy."
 )
 async def execute_ast_query(
     request: Request,
@@ -149,7 +149,7 @@ async def execute_ast_query(
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
@@ -213,7 +213,7 @@ async def debug_aql_to_mql_query(
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
@@ -275,7 +275,7 @@ async def debug_ast_query(
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
@@ -383,8 +383,8 @@ async def delete_stored_query(
 
 @router.get(
     "/strategy/info",
-    summary="Get Query Strategy Information",
-    description="Returns information about the dual-query strategy configuration and decision logic."
+    summary="Get Legacy Query Strategy Diagnostics",
+    description="Reports global bridge settings, not the active environment's runtime strategy or Search coverage."
 )
 async def get_strategy_info(
     ehr_id: str = Query(None, description="Test EHR ID to see which strategy would be used"),
@@ -420,6 +420,8 @@ async def get_strategy_info(
         search_count = f"Error: {e}"
     
     return {
+        "scope": "legacy-global-bridge",
+        "environment_strategy_authoritative": False,
         "strategy_config": {
             "dual_strategy_enabled": settings.search_config.enable_dual_strategy,
             "search_collection": settings.search_config.search_collection,
@@ -442,7 +444,7 @@ async def get_strategy_info(
             "search_collection_count": search_count
         },
         "strategy_benefits": {
-            "match_strategy": "Highly efficient for single EHR queries, uses indexed $match operations",
-            "search_strategy": "Optimized for cross-EHR queries, leverages Atlas Search full-text indexing"
+            "match_strategy": "Aggregation on the base collection; inspect the active runtime plan for actual stages",
+            "search_strategy": "Search candidate retrieval; the runtime also checks coverage and exact hydrated rows"
         }
     }

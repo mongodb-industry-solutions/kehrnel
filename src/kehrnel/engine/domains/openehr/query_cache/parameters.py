@@ -223,6 +223,9 @@ def parameter_names(ast):
 
     def visit(node):
         if isinstance(node, dict):
+            if node.get("type") == "parameter":
+                names.add(node["name"])
+                return
             for key, value in node.items():
                 if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                     names.add(value[1:])
@@ -252,6 +255,13 @@ def validate_preparable(ast, types):
 
     def walk(node, path=()):
         if isinstance(node, dict):
+            if node.get("type") == "parameter":
+                if not path or path[0] not in {"select", "where"} or types[node["name"]] == "identifier":
+                    raise PreparedQueryError(
+                        "Prepared expression parameters support scalar SELECT/WHERE operands; pagination and dynamic selectors must remain fixed",
+                        "PREPARED_QUERY_UNSUPPORTED",
+                    )
+                return
             for key, value in node.items():
                 if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                     field = node.get("path", "")

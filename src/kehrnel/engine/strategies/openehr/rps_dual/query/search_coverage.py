@@ -39,7 +39,7 @@ async def require_search_coverage(db, cfg, ast):
     def check(node):
         if not isinstance(node, dict):
             return
-        if is_function_condition(node):
+        if is_function_condition(node) or node.get("operator") == "NOT":
             return  # No candidate exclusion; evaluated only after base-store hydration.
         path = node.get("path")
         if isinstance(path, str) and path not in metadata and path.split("/", 1)[-1] not in covered:

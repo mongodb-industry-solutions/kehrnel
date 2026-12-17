@@ -3,8 +3,10 @@
 from typing import Dict, Any, List, Optional
 import json
 import re
+from datetime import datetime
 from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
 from ..scalar_functions import is_function_condition, scalar_function
+from ..predicate_expressions import any_truth, compare, has_value, is_temporal_function, logical
 from .condition_processor import ConditionProcessor
 from ..contains_clause import (
     build_shortened_contains_condition,
@@ -78,6 +80,12 @@ class PipelineBuilder:
                 return {"$" + op.lower(): children} if children else {}
             # Negative array predicates are only safe after binding an instance.
             if is_function_condition(node) or op in {"NOT", "NOT EXISTS", "!=", "<>", "MATCHES"} or self._path_operand_path(node.get("value")):
+                return {}
+            # Temporal values can be BSON dates or lexical RM values. Only
+            # exact contextual comparison may exclude those rows.
+            value = node.get("value")
+            identifier = node.get("path") in {"ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"}
+            if self._supports_exact_row_correlation() and not identifier and (isinstance(value, datetime) or isinstance(value, str) and self.value_formatter._is_iso_date_string(value)):
                 return {}
             path = node.get("path")
             if not path:
@@ -802,18 +810,19 @@ class PipelineBuilder:
         return bool(alias and alias != self.composition_alias and alias in set(spec.get("full_aliases", [])))
 
     def _format_condition_value(self, path: str, value: Any) -> Any:
-        formatted_value = self.value_formatter.format_value(value)
+        if value is None:
+            return None
         if path in {"ehr_id", f"{self.ehr_alias}/ehr_id/value"}:
             return self.value_formatter.format_id_value(
-                formatted_value,
+                value,
                 self.schema_config.get("ehr_id_encoding", "string"),
             )
         if path == f"{self.composition_alias}/uid/value":
             return self.value_formatter.format_id_value(
-                formatted_value,
+                value,
                 self.schema_config.get("composition_id_encoding", "string"),
             )
-        return formatted_value
+        return self.value_formatter.format_value(value)
 
     def _build_regex_predicate_expr(self, field_expr: Any, pattern: str) -> Dict[str, Any]:
         return {
@@ -856,29 +865,25 @@ class PipelineBuilder:
         preformatted: bool = False,
     ) -> Optional[Dict[str, Any]]:
         op = str(operator or "").upper()
+        if not preformatted and op in {"=", "!=", "<>", ">", "<", ">=", "<="} and isinstance(value, str) and self.value_formatter._is_iso_date_string(value):
+            # Keep lexical precision visible to the temporal evaluator.
+            return compare(field_expr, {"$literal": value}, op, temporal=True)
         formatted_value = value if preformatted else self.value_formatter.format_value(value)
         comparison_value = formatted_value
         if not preformatted and isinstance(formatted_value, str):
             comparison_value = {"$literal": formatted_value}
 
-        if op == "=":
-            return {"$eq": [field_expr, comparison_value]}
-        if op in {"!=", "<>"}:
-            return {"$ne": [field_expr, comparison_value]}
-        if op == ">":
-            return {"$gt": [field_expr, comparison_value]}
-        if op == "<":
-            return {"$lt": [field_expr, comparison_value]}
-        if op == ">=":
-            return {"$gte": [field_expr, comparison_value]}
-        if op == "<=":
-            return {"$lte": [field_expr, comparison_value]}
+        if op in {"=", "!=", "<>", ">", "<", ">=", "<="}:
+            return compare(field_expr, comparison_value, op)
         if op == "LIKE":
-            return self._build_regex_predicate_expr(field_expr, self._build_aql_like_pattern(formatted_value))
+            return {"$cond": [has_value(field_expr), self._build_regex_predicate_expr(field_expr, self._build_aql_like_pattern(formatted_value)), None]}
         if op == "MATCHES":
             if isinstance(formatted_value, (list, dict)):
                 values = list(formatted_value.values()) if isinstance(formatted_value, dict) else formatted_value
-                return {"$in": [field_expr, {"$literal": values}]}
+                return {"$cond": [has_value(field_expr), {"$cond": [
+                    {"$in": [field_expr, {"$literal": values}]}, True,
+                    None if None in values else False,
+                ]}, None]}
             return self._build_regex_predicate_expr(field_expr, self._build_matches_pattern(formatted_value))
         return None
 
@@ -892,13 +897,17 @@ class PipelineBuilder:
     def _build_direct_field_condition_expr(self, path: str, field_expr: Any, operator: str, value: Any) -> Optional[Dict[str, Any]]:
         op = str(operator or "").upper()
         if op == "EXISTS":
-            return {"$ne": [{"$type": field_expr}, "missing"]}
+            return has_value(field_expr)
         if op == "NOT EXISTS":
-            return {"$eq": [{"$type": field_expr}, "missing"]}
+            return {"$not": [has_value(field_expr)]}
+        identifier = path in {"ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"}
+        if not identifier and op in {"=", "!=", "<>", ">", "<", ">=", "<="} and isinstance(value, str) and self.value_formatter._is_iso_date_string(value):
+            return compare(field_expr, {"$literal": value}, op, temporal=True)
+        formatted = self._format_condition_value(path, value)
         return self._build_value_predicate_expr(
             field_expr,
             op,
-            self._format_condition_value(path, value),
+            {"$literal": formatted} if op in {"=", "!=", "<>", ">", "<", ">=", "<="} else formatted,
             preformatted=True,
         )
 
@@ -982,13 +991,11 @@ class PipelineBuilder:
             correlation = self._build_candidate_correlation_expr(spec, alias,
                 candidate_path_expr=f"$$node.{self.schema_config['path_field']}",
                 candidate_instance_expr=f"$$node.{self.schema_config.get('path_instance_field','pi')}")
-            conditions = [
-                {"$ne": [{"$type": f"$$node.{data}"}, "missing"]},
-                {"$ne": [f"$$node.{data}", None]},
-            ]
+            conditions = []
             if correlation:
                 conditions.append(correlation)
-            filt = {"$filter": {"input": filt, "as": "node", "cond": {"$and": conditions}}}
+            if conditions:
+                filt = {"$filter": {"input": filt, "as": "node", "cond": {"$and": conditions}}}
             return filt, f"$${variable}.{data}", alias
         lhs, lv, la = await operand(left, "left")
         rhs, rv, ra = await operand(right, "right")
@@ -1008,12 +1015,12 @@ class PipelineBuilder:
             code = await self.format_resolver.archetype_resolver.get_archetype_code(archetype)
             if code is not None:
                 pf, pi = self.schema_config['path_field'], self.schema_config.get('path_instance_field','pi')
-                comparison = {'$and': [comparison,
+                comparison = logical('AND', [comparison,
                     {'$eq': [self._fanout_alias_path_expr(f'$$left.{pf}', str(code)), self._fanout_alias_path_expr(f'$$right.{pf}', str(code))]},
                     {'$eq': [self._fanout_alias_instance_expr(f'$$left.{pf}', f'$$left.{pi}', str(code)), self._fanout_alias_instance_expr(f'$$right.{pf}', f'$$right.{pi}', str(code))]},
-                ]}
-        return {'$anyElementTrue': [{'$map': {'input': lhs, 'as': 'left', 'in':
-            {'$anyElementTrue': [{'$map': {'input': rhs, 'as': 'right', 'in': comparison}}]}}}]}
+                ])
+        return any_truth({'$map': {'input': lhs, 'as': 'left', 'in':
+            any_truth({'$map': {'input': rhs, 'as': 'right', 'in': comparison}})}})
 
     async def _build_leaf_row_match_expr(
         self,
@@ -1064,37 +1071,20 @@ class PipelineBuilder:
         if correlation_expr is not None:
             conds.append(correlation_expr)
 
-        # A matched ELEMENT is not proof that its requested value exists.
-        # Missing/null values must not satisfy inequality by BSON type ordering.
-        conds.extend([
-            {"$ne": [{"$type": f"$$node.{data_path}"}, "missing"]},
-            {"$ne": [f"$$node.{data_path}", None]},
-        ])
-
-        if operator not in {"EXISTS", "NOT EXISTS"}:
-            value_expr = self._build_value_predicate_expr(f"$$node.{data_path}", operator, condition.get("value"))
-            if value_expr is None:
-                return None
-            conds.append(value_expr)
-
         filter_expr = self._combine_exprs("$and", conds)
         if filter_expr is None:
             return None
-
-        match_count_expr = {
-            "$size": {
-                "$filter": {
-                    "input": self._matching_nodes_expr(nodes_expr,
-                        path_field=path_field, path_regex_pattern=path_regex_pattern,
-                        name_predicates=await self.format_resolver.name_predicates(path)),
-                    "as": "node",
-                    "cond": filter_expr,
-                }
-            }
-        }
-        if operator == "NOT EXISTS":
-            return {"$eq": [match_count_expr, 0]}
-        return {"$gt": [match_count_expr, 0]}
+        selected = {"$filter": {"input": self._matching_nodes_expr(nodes_expr,
+            path_field=path_field, path_regex_pattern=path_regex_pattern,
+            name_predicates=await self.format_resolver.name_predicates(path)),
+            "as": "node", "cond": filter_expr}}
+        if operator in {"EXISTS", "NOT EXISTS"}:
+            exists = {"$anyElementTrue": [{"$map": {"input": selected, "as": "node", "in": has_value(f"$$node.{data_path}")}}]}
+            return {"$not": [exists]} if operator == "NOT EXISTS" else exists
+        value_expr = self._build_value_predicate_expr(f"$$node.{data_path}", operator, condition.get("value"))
+        if value_expr is None:
+            return None
+        return any_truth({"$map": {"input": selected, "as": "node", "in": value_expr}})
 
     async def _build_row_where_expr(
         self,
@@ -1111,7 +1101,10 @@ class PipelineBuilder:
             children = self._iter_where_children(node)
             if len(children) != 1:
                 raise NotImplementedError("Unsupported NOT expression")
-            return {"$not": [await self._build_row_where_expr(children[0], spec, nodes_expr=nodes_expr)]}
+            expression = await self._build_row_where_expr(children[0], spec, nodes_expr=nodes_expr)
+            if expression is None:
+                raise NotImplementedError("Unsupported expression inside NOT")
+            return logical("NOT", [expression])
         if operator in {"AND", "OR"}:
             child_exprs: List[Dict[str, Any]] = []
             children = self._iter_where_children(node)
@@ -1120,7 +1113,7 @@ class PipelineBuilder:
                 if child_expr is None:
                     raise NotImplementedError("Unsupported WHERE expression in exact instance filtering.")
                 child_exprs.append(child_expr)
-            return self._combine_exprs(f"${operator.lower()}", child_exprs)
+            return logical(operator, child_exprs)
 
         return await self._build_leaf_row_match_expr(node, spec, nodes_expr=nodes_expr)
 
@@ -1129,30 +1122,20 @@ class PipelineBuilder:
         mongo_op = {"=": "$eq", "!=": "$ne", "<>": "$ne", ">": "$gt", ">=": "$gte", "<": "$lt", "<=": "$lte"}.get(operator)
         if not mongo_op:
             raise NotImplementedError("Scalar function predicates require a comparison operator.")
-        left_spec = AQLToASTParser("")._parse_column_value(condition["path"])
+        left_spec = condition.get("expression") or AQLToASTParser("")._parse_column_value(condition["path"])
         right_spec = condition.get("value")
         if not isinstance(right_spec, dict):
             right_spec = {"type": "literal", "value": right_spec}
         left = await self._build_value_projection_expr(left_spec, spec)
         right = await self._build_value_projection_expr(right_spec, spec)
-        # MongoDB orders unlike BSON types. AQL function predicates must not
-        # turn a missing value or a string-vs-number comparison into a match.
-        return {"$let": {"vars": {"lhs": left, "rhs": right}, "in": {"$and": [
-            {"$ne": [{"$ifNull": ["$$lhs", None]}, None]},
-            {"$ne": [{"$ifNull": ["$$rhs", None]}, None]},
-            {"$or": [
-                {"$and": [{"$isNumber": "$$lhs"}, {"$isNumber": "$$rhs"}]},
-                {"$eq": [{"$type": "$$lhs"}, {"$type": "$$rhs"}]},
-            ]},
-            {mongo_op: ["$$lhs", "$$rhs"]},
-        ]}}}
+        return compare(left, right, operator, temporal=is_temporal_function(left_spec) or is_temporal_function(right_spec))
 
     async def build_row_exact_match_stage(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if not self._supports_exact_row_correlation():
             def has_function(node):
-                return isinstance(node, dict) and (is_function_condition(node) or any(has_function(c) for c in self._iter_where_children(node)))
+                return isinstance(node, dict) and (is_function_condition(node) or node.get("operator") == "NOT" or any(has_function(c) for c in self._iter_where_children(node)))
             if has_function(ast.get("where")):
-                raise NotImplementedError("Scalar function predicates require shortened storage with full occurrence identity.")
+                raise NotImplementedError("Scalar function predicates and NOT require shortened storage with full occurrence identity.")
             return None
 
         spec = await self._get_row_fanout_spec(ast)
@@ -1161,10 +1144,14 @@ class PipelineBuilder:
         def needs_exact(node):
             if not isinstance(node, dict):
                 return False
-            if is_function_condition(node) or node.get('operator') in {'NOT', 'NOT EXISTS', '!=', '<>'}:
+            if is_function_condition(node) or node.get('operator') in {'NOT', 'EXISTS', 'NOT EXISTS', '!=', '<>'}:
+                return True
+            value = node.get("value")
+            identifier = node.get("path") in {"ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"}
+            if not identifier and (isinstance(value, datetime) or isinstance(value, str) and self.value_formatter._is_iso_date_string(value)):
                 return True
             path = node.get('path')
-            return (isinstance(path, str) and self._resolve_row_match_direct_field_expr(path) is None) or any(needs_exact(c) for c in self._iter_where_children(node))
+            return (isinstance(path, str) and (node.get('value') is None or self._resolve_row_match_direct_field_expr(path) is None)) or any(needs_exact(c) for c in self._iter_where_children(node))
         if not spec and not needs_exact(ast['where']):
             return None
         spec = spec or {}
@@ -1176,7 +1163,7 @@ class PipelineBuilder:
         )
         if row_expr is None:
             raise NotImplementedError("This WHERE expression has no exact implementation.")
-        return {"$match": {"$expr": row_expr}}
+        return {"$match": {"$expr": {"$eq": [row_expr, True]}}}
 
     async def _build_fanout_aware_projection(
         self,
@@ -1357,7 +1344,7 @@ class PipelineBuilder:
         value_type = value_spec.get("type")
         if value_type == "literal":
             value = value_spec.get("value")
-            return {"$literal": value} if isinstance(value, str) else value
+            return {"$literal": value} if isinstance(value, (str, dict, list)) else value
         if value_type == "dataMatchPath":
             aql_path = value_spec.get("path")
             if not aql_path:
@@ -1384,7 +1371,9 @@ class PipelineBuilder:
     ) -> Any:
         function = value_spec.get("function", {}) if isinstance(value_spec.get("function"), dict) else {}
         function_name = str(function.get("name") or "").upper()
-        arg_specs = [self._parse_function_arg(arg) for arg in self._split_function_args(str(function.get("args") or ""))]
+        arg_specs = function.get("arguments")
+        if arg_specs is None:
+            arg_specs = [self._parse_function_arg(arg) for arg in self._split_function_args(str(function.get("args") or ""))]
         arg_exprs = [
             await self._build_value_projection_expr(
                 arg_spec,

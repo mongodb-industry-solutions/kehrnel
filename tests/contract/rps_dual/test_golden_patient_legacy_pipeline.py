@@ -32,7 +32,11 @@ async def test_compatibility_patient_pipeline_shape():
     assert pipeline, "pipeline expected"
     assert "$match" in pipeline[0], "patient pipeline must start with $match"
     match_stage = pipeline[0]["$match"]
-    assert str(match_stage).count("$elemMatch") >= 2, "distinct leaf candidates must remain separate"
+    assert str(match_stage).count("$elemMatch") >= 1
+    exact = next(stage["$match"]["$expr"] for stage in pipeline if "$expr" in stage.get("$match", {}))
+    assert "data.context.start_time.v" in str(exact)
+    assert "2020-01-01T00:00:00" in str(exact)
+    assert "$convert" in str(exact), "temporal predicates must run with contextual type handling"
     project = next((stage for stage in pipeline if "$project" in stage), None)
     assert project is not None
     centro_proj = project["$project"]["Centro"]

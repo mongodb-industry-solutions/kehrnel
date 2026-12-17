@@ -818,10 +818,11 @@ async def test_compile_query_raw_aql_adds_exact_row_match_for_descendant_where_o
     assert "__fanout_instances" in pipeline[3]["$addFields"]
     assert "$let" in pipeline[3]["$addFields"]["__fanout_instances"]["ar"]
 
-    row_match_stage = pipeline[4]["$match"]["$expr"]["$and"][1]["$and"][1]
-    correlation_expr = row_match_stage["$gt"][0]["$size"]["$filter"]["cond"]["$and"][1]["$and"]
-    assert correlation_expr[0]["$eq"][1] == "$__fanout_paths.ev"
-    assert correlation_expr[1]["$eq"][1] == "$__fanout_instances.ev"
+    row_match_stage = pipeline[4]["$match"]["$expr"]
+    equalities = [node["$eq"] for node in _walk(row_match_stage) if "$eq" in node]
+    assert any(pair[1] == "$__fanout_paths.ev" for pair in equalities)
+    assert any(pair[1] == "$__fanout_instances.ev" for pair in equalities)
+    assert _has(row_match_stage, {"$literal":"Rash"})
 
 
 @pytest.mark.asyncio

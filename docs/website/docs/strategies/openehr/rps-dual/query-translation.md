@@ -49,6 +49,12 @@ or pagination. Scalar function predicates are evaluated after hydration rather
 than translated into unsafe index filters. See the support matrix for validation
 limits; local MongoDB tests do not establish live Atlas conformance.
 
+Negated conditions also use conservative candidates: Search must not substitute
+the positive operand for NOT. Exact comparisons preserve unknown values through
+NOT/AND/OR, and only true rows survive WHERE. Temporal predicates that need
+contextual conversion run against the base store so lexical dates are not lost
+by a BSON-date-only candidate filter.
+
 ## Path Translation
 
 ```aql

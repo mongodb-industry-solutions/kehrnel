@@ -35,23 +35,18 @@ Traditional approaches face trade-offs:
 
 ### The Solution
 
-RPS Dual maintains two synchronized collections:
+RPS Dual maintains a complete composition store and an optional mapped Search projection:
 
 | Collection | Purpose | Index Type |
 |------------|---------|------------|
-| `compositions_rps` | Full canonical storage | B-tree (EHR ID) |
+| `compositions_rps` | Complete encoded composition nodes | B-tree (EHR ID) |
 | `compositions_search` | Slim search projection | Atlas Search |
 
-The query engine automatically routes to the optimal collection based on query scope.
+Patient and cohort queries use the complete base store by default (`queryPolicy: "exact"`). Indexed Search is an opt-in candidate stage for verified immutable snapshots; results are hydrated and evaluated exactly before paging.
 
 ## Performance
 
-Internal benchmark sample at billion-document scale:
-
-| Query Type | Median | P90 |
-|------------|--------|-----|
-| Patient-scoped | 5ms | 19ms |
-| Cross-patient | 13ms | 380ms |
+Measure the current release with representative data and query shapes in staging. Historical latency samples do not establish performance for the expanded AQL semantics or the Tieto workload.
 
 ## Key Innovations
 
@@ -62,10 +57,10 @@ Archetype paths are reversed and numerically encoded:
 ```
 Original: content[0]/data/events[0]/data/items[at0004]
 Reversed: items[at0004]/data/events[0]/data/content[0]
-Encoded:  -4.13.12.11.15
+Encoded:  -4:13:12:11:15 (illustrative dictionary codes)
 ```
 
-This enables prefix matching for AQL path queries.
+This leaf-first ancestry key enables boundary-aware prefix matching. Full `pi` ancestry distinguishes repeated sibling occurrences.
 
 ### AT-Code Compression
 
@@ -89,7 +84,7 @@ openEHR-EHR-COMPOSITION.encounter.v1 → 15
 ### Dual-Index Strategy
 
 - **B-tree indexes**: For patient-scoped queries with exact EHR ID matching
-- **Atlas Search**: For cross-patient queries with path wildcards
+- **Atlas Search**: Optional candidate retrieval with verified complete snapshot coverage
 
 ## Architecture
 
@@ -161,7 +156,8 @@ understands:
       "atlasIndex": {
         "name": "search_nodes_index",
         "definition": "file://bundles/searchIndex/searchIndex.json"
-      }
+      },
+      "queryPolicy": "exact"
     },
     "codes": {
       "name": "_codes",
@@ -177,7 +173,7 @@ understands:
     "composition_id": "objectid"
   },
   "paths": {
-    "separator": "."
+    "separator": ":"
   },
   "fields": {
     "document": {
@@ -198,9 +194,18 @@ understands:
   },
   "transform": {
     "apply_shortcuts": true,
+    "envelope": {
+      "base": {},
+      "search": {}
+    },
     "coding": {
-      "arcodes": { "strategy": "sequential" },
-      "atcodes": { "strategy": "negative_int", "store_original": false }
+      "arcodes": {
+        "strategy": "sequential"
+      },
+      "atcodes": {
+        "strategy": "negative_int",
+        "store_original": false
+      }
     }
   },
   "bootstrap": {
@@ -214,7 +219,7 @@ understands:
 
 Current supported config surface:
 
-- path separator is fixed to `.`
+- path separator defaults to `:`; preserve the configured separator for existing data
 - supported encoding profiles are `profile.codedpath` and
   `profile.search_shortcuts`
 - the search-side document carries `_id`, `ehr_id`, `comp_id`, `tid`,
@@ -234,14 +239,13 @@ and config reference live in:
 
 - Clinical Data Repositories requiring both patient care and research queries
 - High-volume systems with millions of compositions
-- Applications needing sub-second query response times
-- Systems requiring full openEHR compliance
+- Applications whose query requirements fit the [tested AQL support matrix](/docs/strategies/openehr/rps-dual/aql-support)
 
 ### When Not to Use
 
 - Simple document storage without query requirements
 - Non-openEHR data models
-- Applications where eventual consistency is unacceptable
+- Applications requiring features outside the documented support matrix without additional implementation and validation
 
 ## Next Steps
 

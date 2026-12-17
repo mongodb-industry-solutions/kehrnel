@@ -214,14 +214,14 @@ async def test_build_query_pipeline_maps_version_commit_time_to_top_level_match_
     assert engine == "pipeline_builder"
     match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["ehr_id"] == "ehr-1"
-    assert match_stage["time_c"]["$gte"] == datetime(
-        2026, 4, 11, 0, 0, tzinfo=timezone.utc
-    )
+    exact = pipeline[1]["$match"]["$expr"]
+    assert "$time_c" in str(exact) and "2026-04-11T00:00:00Z" in str(exact)
+    assert "$convert" in str(exact)
     assert match_stage["tid"] == "test-template"
-    assert pipeline[1]["$sort"] == {"time_c": 1}
-    assert pipeline[2] == {"$limit": 100}
-    assert pipeline[3]["$project"]["DataRegistre"] == "$time_c"
-    assert pipeline[3]["$project"]["TemplateId"] == "$tid"
+    assert pipeline[2]["$sort"] == {"time_c": 1}
+    assert pipeline[3] == {"$limit": 100}
+    assert pipeline[4]["$project"]["DataRegistre"] == "$time_c"
+    assert pipeline[4]["$project"]["TemplateId"] == "$tid"
 
 
 @pytest.mark.asyncio
@@ -285,13 +285,13 @@ async def test_build_query_pipeline_prefers_match_for_cross_patient_template_and
     assert engine == "pipeline_builder"
     match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["tid"] == "test-template"
-    assert match_stage["time_c"]["$gte"] == datetime(
-        2026, 4, 11, 0, 0, tzinfo=timezone.utc
-    )
+    exact = pipeline[1]["$match"]["$expr"]
+    assert "$time_c" in str(exact) and "2026-04-11T00:00:00Z" in str(exact)
+    assert "$convert" in str(exact)
     assert match_stage["cn"]["$elemMatch"] == {"p": {"$regex": r"^[^:]+$"}}
-    assert pipeline[1]["$sort"] == {"time_c": -1}
-    assert pipeline[2] == {"$limit": 100}
-    assert pipeline[3]["$project"]["DataRegistre"] == "$time_c"
+    assert pipeline[2]["$sort"] == {"time_c": -1}
+    assert pipeline[3] == {"$limit": 100}
+    assert pipeline[4]["$project"]["DataRegistre"] == "$time_c"
 
 
 @pytest.mark.asyncio
@@ -355,13 +355,13 @@ async def test_build_query_pipeline_treats_commit_time_as_implicit_value_path():
     assert engine == "pipeline_builder"
     match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["tid"] == "test-template"
-    assert match_stage["time_c"]["$gte"] == datetime(
-        2026, 4, 11, 0, 0, tzinfo=timezone.utc
-    )
+    exact = pipeline[1]["$match"]["$expr"]
+    assert "$time_c" in str(exact) and "2026-04-11" in str(exact)
+    assert "$convert" in str(exact)
     assert "data.commit_audit.time_committed" not in str(match_stage)
-    assert pipeline[1]["$sort"] == {"time_c": -1}
-    assert pipeline[2] == {"$limit": 100}
-    assert pipeline[3]["$project"]["DataRegistre"] == "$time_c"
+    assert pipeline[2]["$sort"] == {"time_c": -1}
+    assert pipeline[3] == {"$limit": 100}
+    assert pipeline[4]["$project"]["DataRegistre"] == "$time_c"
 
 
 @pytest.mark.asyncio

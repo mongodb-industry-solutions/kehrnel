@@ -132,6 +132,9 @@ class AQLToASTParser:
         present = [(position, keyword, name) for position, keyword, name in positions if position >= 0]
         if positions[0][0] != 0 or positions[1][0] < 0:
             raise ParseError("AQL requires SELECT followed by FROM")
+        offset_index = self._find_top_level_keyword(aql, "OFFSET")
+        if offset_index >= 0 and (positions[-1][0] < 0 or offset_index < positions[-1][0]):
+            raise ParseError("OFFSET requires a preceding LIMIT")
         if present != sorted(present):
             raise ParseError("AQL clauses are out of order")
         for index, (position, keyword, name) in enumerate(present):
@@ -190,6 +193,8 @@ class AQLToASTParser:
     def _parse_column_value(self, text: str) -> Dict[str, Any]:
         """Parse a column value (path, function call, etc.)"""
         text = text.strip()
+        if re.fullmatch(r"\$[A-Za-z_][A-Za-z0-9_]*", text):
+            return {"type": "parameter", "name": text[1:]}
         
         # Check if it's an aggregate function
         agg_func_match = re.match(r'^(COUNT|MIN|MAX|AVG|SUM)\s*\((.*)\)$', text, re.IGNORECASE)
@@ -211,7 +216,8 @@ class AQLToASTParser:
                 "path": text,
                 "function": {
                     "name": func_match.group(1),
-                    "args": func_match.group(2).strip()
+                    "args": func_match.group(2).strip(),
+                    "arguments": [self._parse_column_value(arg) for arg in self._split_by_commas(func_match.group(2), strict=True)],
                 }
             }
         
@@ -526,6 +532,14 @@ class AQLToASTParser:
         # If it's a parenthesized expression
         if self._has_outer_parentheses(text):
             return self._parse_where_conditions(text[1:-1].strip())
+
+        # NOT binds more tightly than AND/OR; retain the existing NOT EXISTS
+        # node so the public compatibility gate continues to recognise it.
+        if re.match(r'^NOT\b', text, re.IGNORECASE) and not re.match(r'^NOT\s+EXISTS\s+', text, re.IGNORECASE):
+            operand = re.sub(r'^NOT\b', '', text, count=1, flags=re.IGNORECASE).strip()
+            if not operand:
+                raise ParseError("NOT requires an expression")
+            return {"operator": "NOT", "conditions": {"0": self._parse_where_conditions(operand)}}
         
         # Parse a single condition
         return self._parse_single_condition(text)
@@ -621,6 +635,7 @@ class AQLToASTParser:
                 "path": path,
                 "operator": operator,
                 "value": value_operand,
+                **({"expression": self._parse_column_value(path)} if re.fullmatch(r"[A-Za-z_]\w*\s*\(.*\)", path, re.DOTALL) else {}),
                 **({"valueIsLiteral": True} if is_quoted and value.startswith("$") else {}),
             }
         
@@ -718,20 +733,22 @@ class AQLToASTParser:
         if not limit_text:
             return {"limit": None, "offset": None}
         
-        # Check for OFFSET keyword
-        parts = re.split(r'\s+OFFSET\s+', limit_text, flags=re.IGNORECASE)
-        
-        try:
-            limit = int(parts[0]) if parts[0] else None
-        except ValueError:
-            limit = None
-        
-        try:
-            offset = int(parts[1]) if len(parts) > 1 else None
-        except ValueError:
-            offset = None
-        
-        return {"limit": limit, "offset": offset}
+        integer_or_parameter = r"(?:[0-9]+|\$[A-Za-z_][A-Za-z0-9_]*)"
+        match = re.fullmatch(rf"({integer_or_parameter})(?:\s+OFFSET\s+({integer_or_parameter}))?", limit_text, flags=re.IGNORECASE)
+        if not match:
+            raise ParseError("LIMIT/OFFSET require integer literals or parameters")
+        result = {}
+        for name, raw in zip(("limit", "offset"), match.groups()):
+            if raw is None:
+                result[name] = None
+            elif raw.startswith("$"):
+                result[name] = {"type": "parameter", "name": raw[1:]}
+            else:
+                value = int(raw)
+                if not (1 if name == "limit" else 0) <= value < 2**63:
+                    raise ParseError(f"Invalid {name.upper()} integer")
+                result[name] = value
+        return result
     
     # Helper methods
     
@@ -780,7 +797,7 @@ class AQLToASTParser:
         
         return -1
     
-    def _split_by_commas(self, text: str, *, term_labels: bool = False) -> List[str]:
+    def _split_by_commas(self, text: str, *, term_labels: bool = False, strict: bool = False) -> List[str]:
         """Split a string by commas, respecting nested parentheses and brackets"""
         result = []
         current = ""
@@ -815,16 +832,24 @@ class AQLToASTParser:
                 depth += 1
             elif not in_single and not in_double and char in ')]}':
                 depth -= 1
+                if strict and depth < 0:
+                    raise ValueError("Malformed function arguments")
             
             if char == ',' and depth == 0 and not in_single and not in_double:
                 if current.strip():
                     result.append(current.strip())
+                elif strict:
+                    raise ValueError("Malformed function arguments")
                 current = ""
             else:
                 current += char
         
         if current.strip():
             result.append(current.strip())
+        elif strict and result:
+            raise ValueError("Malformed function arguments")
+        if strict and (depth or in_single or in_double):
+            raise ValueError("Malformed function arguments")
         
         return result
     

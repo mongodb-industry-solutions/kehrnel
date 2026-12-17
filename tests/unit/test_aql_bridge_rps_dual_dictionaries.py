@@ -209,8 +209,10 @@ async def test_build_aql_pipeline_uses_request_scoped_codes_and_shortcuts(monkey
     match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["ehr_id"] == "ehr-1"
     assert match_stage["tid"] == "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS"
-    assert match_stage["time_c"]["$gte"].isoformat() == "1970-01-01T00:00:00+00:00"
-    assert match_stage["time_c"]["$lt"].isoformat() == "2026-04-14T14:46:03.217000+00:00"
+    exact = next(stage["$match"]["$expr"] for stage in pipeline if "$expr" in stage.get("$match", {}))
+    assert "$time_c" in str(exact) and "$convert" in str(exact)
+    assert "1970-01-01T00:00:00" in str(exact)
+    assert "2026-04-14T14:46:03.217" in str(exact)
     assert match_stage["cn"]["$elemMatch"] == {"p": "1", "data.ani": 1}
 
     project_stage = next(stage["$project"] for stage in pipeline if "$project" in stage)
