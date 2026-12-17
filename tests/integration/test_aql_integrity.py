@@ -97,10 +97,122 @@ async def test_unsupported_version_is_not_silently_ignored(database,predicate):
         await compile_query(database,f"SELECT c/uid/value FROM EHR e CONTAINS VERSION v[{predicate}] CONTAINS COMPOSITION c")
 
 @pytest.mark.asyncio
-async def test_named_contains_is_not_silently_ignored(database):
-    named = FROM.replace("blood_pressure.v1]", "blood_pressure.v1, 'Home']")
-    with pytest.raises(NotImplementedError, match="Named or compound"):
-        await compile_query(database,f"SELECT c/uid/value {named}")
+@pytest.mark.parametrize("separator", [":", ".", "/", "|", "~"])
+@pytest.mark.parametrize("patient", [False, True])
+async def test_named_and_compound_contains_select_exact_occurrences(database, separator, patient):
+    await seeded(database, separator)
+    for offset, name in ((1,"Home"),(4,"Clinic"),(7,"Home")):
+        await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{
+            f"cn.{offset}.data.n":{"v":name, "defining_code":{"code_string":"007", "terminology_id":{"v":"local"}}},
+            f"cn.{offset}.data.language":{"code_string":"en"},
+        }})
+    where = " WHERE e/ehr_id/value='ehr-1'" if patient else ""
+    forms = [
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1, 'Home'",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1 AND name/value='Home'",
+        "archetype_node_id='openEHR-EHR-OBSERVATION.blood_pressure.v1' AND name/value='Home'",
+        "name/value='Home' AND openEHR-EHR-OBSERVATION.blood_pressure.v1",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1 AND (name/value='Home' OR name/value='Remote') AND language/code_string='en'",
+    ]
+    for predicate in forms:
+        source = FROM.replace("openEHR-EHR-OBSERVATION.blood_pressure.v1", predicate)
+        assert await results(database,f"SELECT {P} AS sys, {Q} AS dia {source}{where}",separator) == [{"sys":150,"dia":70},{"sys":150,"dia":90}]
+        assert await results(database,f"SELECT COUNT(*) AS n {source}{where}",separator) == [{"n":2}]
+    source = FROM.replace("blood_pressure.v1]", "blood_pressure.v1 AND name/value='Home' AND language/code_string='sv']")
+    assert await results(database,f"SELECT COUNT(*) AS n {source}{where}",separator) == [{"n":0}]
+    source = FROM.replace("blood_pressure.v1]", "blood_pressure.v1, local::007|Display AND label, with OR|]")
+    assert await results(database,f"SELECT COUNT(*) AS n {source}{where}",separator) == [{"n":3}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("separator", [":", ".", "/", "|", "~"])
+async def test_not_contains_is_scoped_to_each_parent_occurrence(database, separator):
+    await seeded(database, separator)
+    await database['_codes'].update_one({"_id":"ar_code"}, {"$set":{
+        "openEHR-EHR-CLUSTER":{"device":{"v1":60}, "sensor":{"v1":61}},
+    }})
+    def node(parts, pi, name):
+        return {"p":separator.join(parts), "pi":pi, "data":{"ani":int(parts[0]),"n":{"v":name}}}
+    # Only the third observation's 'Other' device has a sensor. A different
+    # sibling device named 'Wanted' must not borrow that sensor.
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$push":{"cn":{"$each":[
+        node(["60","31","24"], [0,0,-1], "Wanted"),
+        node(["60","31","24"], [0,2,-1], "Other"),
+        node(["60","31","24"], [1,2,-1], "Wanted"),
+        node(["61","60","31","24"], [0,0,2,-1], "Sensor"),
+    ]}}})
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{
+        "cn.1.data.n":{"v":"Home"}, "cn.7.data.n":{"v":"Away"},
+    }})
+    named_positive = FROM.replace("blood_pressure.v1]", "blood_pressure.v1, 'Home']") + " CONTAINS CLUSTER d[openEHR-EHR-CLUSTER.device.v1, 'Wanted']"
+    assert await results(database,f"SELECT COUNT(*) AS n {named_positive}",separator) == [{"n":1}]
+    negative = FROM + " NOT CONTAINS CLUSTER d[openEHR-EHR-CLUSTER.device.v1]"
+    for scope in ("", " WHERE e/ehr_id/value='ehr-1'"):
+        assert await results(database,f"SELECT {P} AS sys {negative}{scope}",separator) == [{"sys":100}]
+        assert await results(database,f"SELECT COUNT(*) AS n {negative}{scope}",separator) == [{"n":1}]
+        nested = negative + " CONTAINS CLUSTER s[openEHR-EHR-CLUSTER.sensor.v1]"
+        assert await results(database,f"SELECT {Q} AS dia {nested}{scope}",separator) == [{"dia":70},{"dia":90}]
+        named = nested.replace("device.v1]", "device.v1, 'Wanted']")
+        assert await results(database,f"SELECT COUNT(*) AS n {named}{scope}",separator) == [{"n":3}]
+    assert await results(database,f"SELECT {P} AS sys {negative} WHERE {P}>140",separator) == []
+    assert await results(database,f"SELECT {P} AS sys {negative} LIMIT 1 OFFSET 1",separator) == []
+    # A composition of another archetype must not satisfy the positive prefix.
+    await database.compositions_rps.insert_one({"_id":"other","comp_id":"other","ehr_id":"ehr-2","cn":[{"p":"25","pi":[-1],"data":{"ani":25}}]})
+    root_negative = "FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.encounter.v1] NOT CONTAINS CLUSTER s[openEHR-EHR-CLUSTER.sensor.v1, 'Absent']"
+    assert await results(database,f"SELECT c/uid/value AS id {root_negative}",separator) == [{"id":"comp-1"}]
+    with pytest.raises(NotImplementedError, match="negative binding"):
+        await compile_query(database,f"SELECT d/name/value {negative}",separator)
+
+
+@pytest.mark.asyncio
+async def test_composition_predicate_and_quoted_parameter_like_name(database):
+    await seeded(database, ":")
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{"cn.0.data.n":{"v":"$visit"}}})
+    source = "FROM EHR e CONTAINS COMPOSITION c[name/value='$visit']"
+    assert await results(database,f"SELECT c/uid/value AS id {source}") == [{"id":"comp-1"}]
+    assert await results(database,f"SELECT COUNT(*) AS n {source.replace('$visit', 'other')}") == [{"n":0}]
+
+
+@pytest.mark.asyncio
+async def test_contains_parameters_work_in_ordinary_and_prepared_queries(database):
+    await seeded(database, ":")
+    await database['_codes'].update_one({"_id":"ar_code"}, {"$set":{"openEHR-EHR-CLUSTER":{"device":{"v1":60}}}})
+    names = ("$home", "Clinic", "Home [West], mother's AND child")
+    for offset, name in zip((1,4,7), names):
+        await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{f"cn.{offset}.data.n":{"v":name}}})
+    ctx = StrategyContext(environment_id="contains-parameters", config=deepcopy(MANIFEST.default_config),
+        adapters={"storage":Storage(database)}, manifest=MANIFEST.model_copy(deep=True), meta={})
+    strategy = RPSDualStrategy()
+    query = f"SELECT {P} AS sys, {Q} AS dia " + FROM.replace("blood_pressure.v1]", "blood_pressure.v1, $place]")
+    prepared = await strategy.prepare_query(ctx, {"aql":query, "parameterTypes":{"place":"string"}})
+    for name, expected in zip((*names, "Absent"), ([{"sys":150,"dia":70}], [{"sys":100,"dia":90}], [{"sys":150,"dia":90}], [])):
+        ordinary = await strategy.compile_query(ctx, "openEHR", {"raw_aql":query,"parameters":{"place":name}})
+        bound = await strategy.compile_prepared_query(ctx, {"preparedQueryId":prepared["preparedQueryId"],"parameters":{"place":name}})
+        for plan in (ordinary, bound):
+            assert await database[plan.plan["collection"]].aggregate(plan.plan["pipeline"]).to_list(None) == expected
+    escaped = names[-1].replace("'", "\\'")
+    literal_query = query.replace("$place", "'" + escaped + "'")
+    assert await results(database, literal_query) == [{"sys":150,"dia":90}]
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$push":{"cn":{
+        "p":"60:31:24", "pi":[0,0,-1], "data":{"ani":60,"n":{"v":"$blocked"}},
+    }}})
+    negative = f"SELECT {Q} AS dia {FROM} NOT CONTAINS CLUSTER d[openEHR-EHR-CLUSTER.device.v1, $excluded]"
+    prepared = await strategy.prepare_query(ctx, {"aql":negative, "parameterTypes":{"excluded":"string"}})
+    for value, expected in (("$blocked", [{"dia":90},{"dia":90}]), ("Absent", [{"dia":70},{"dia":90},{"dia":90}])):
+        plan = await strategy.compile_prepared_query(ctx, {"preparedQueryId":prepared["preparedQueryId"],"parameters":{"excluded":value}})
+        assert await database[plan.plan["collection"]].aggregate(plan.plan["pipeline"]).to_list(None) == expected
+
+
+@pytest.mark.asyncio
+async def test_contains_constraints_are_not_silently_dropped(database):
+    queries = [
+        FROM.replace("blood_pressure.v1]", "blood_pressure.v1 AND data/value='unsafe']"),
+        FROM.replace("blood_pressure.v1]", "blood_pressure.v1 OR name/value='Home']"),
+        FROM.replace("EHR e", "EHR e[ehr_id/value='ehr-1' OR ehr_id/value='ehr-2']"),
+    ]
+    for source in queries:
+        with pytest.raises(NotImplementedError):
+            await compile_query(database, f"SELECT c/uid/value {source}")
 
 async def flattener(db):
     return await CompositionFlattener.create(db,{"apply_shortcuts":False,"codes_collection":"_codes"},"",mappings_content={})
@@ -210,3 +322,15 @@ async def test_public_api_service_uses_exact_base_store(database, monkeypatch):
     response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database)
     assert response["rows"] == [{"sys":150,"dia":70}]
     assert response["meta"]["strategy"] == "match"
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{"cn.4.data.n":{"v":"Clinic"}}})
+    named = FROM.replace("blood_pressure.v1]", "blood_pressure.v1, 'Clinic']")
+    ast = AQLToASTParser(f"SELECT {P} AS sys {named}").parse()
+    response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database)
+    assert response["rows"] == [{"sys":100}]
+    negative = "FROM EHR e CONTAINS COMPOSITION c NOT CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1, 'Absent']"
+    ast = AQLToASTParser(f"SELECT c/uid/value AS id {negative}").parse()
+    response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode="extended")
+    assert response["rows"] == [{"id":"comp-1"}]
+    ast = AQLToASTParser(f"SELECT c/uid/value AS id {negative.replace('Absent', 'Clinic')}").parse()
+    response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode="extended")
+    assert response["rows"] == []

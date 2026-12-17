@@ -255,19 +255,23 @@ def validate_preparable(ast, types):
             for key, value in node.items():
                 if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                     field = node.get("path", "")
+                    contains_scalar = bool(path and path[0] == "contains" and field in {
+                        "name/value", "name/defining_code/code_string", "name/defining_code/terminology_id/value",
+                        "language/code_string", "encoding/code_string",
+                    } and types[value[1:]] == "string")
                     if (
                         not path
-                        or path[0] != "where"
+                        or (path[0] != "where" and not contains_scalar)
                         or node.get("operator")
                         not in {"=", "!=", "<>", ">", ">=", "<", "<="}
                         or not isinstance(field, str)
-                        or any(
+                        or (not contains_scalar and any(
                             x in field
                             for x in ("archetype_node_id", "template_id", "/name/")
-                        )
+                        ))
                     ):
                         raise PreparedQueryError(
-                            "Prepared parameters support scalar WHERE comparisons; keep paths, templates, LIKE/MATCHES, limits and selectors fixed",
+                            "Prepared parameters support scalar WHERE and supported CONTAINS metadata comparisons; keep paths, templates, LIKE/MATCHES, limits and selectors fixed",
                             "PREPARED_QUERY_UNSUPPORTED",
                         )
                     if (

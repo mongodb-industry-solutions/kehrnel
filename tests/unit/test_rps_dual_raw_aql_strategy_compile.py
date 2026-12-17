@@ -1194,12 +1194,13 @@ async def test_compile_query_raw_aql_contains_name_predicate_uses_match_pipeline
     )
 
     pipeline = plan.plan["pipeline"]
-    assert plan.explain["builder"]["reason"] == "scope_cross_patient_match_friendly"
+    assert plan.explain["builder"]["reason"] == "exact_base_store"
     assert "$match" in pipeline[0]
     assert "$search" not in pipeline[0]
     assert _has(pipeline[0]["$match"], {"tid": "PO_Care_of_newborn_and_fetus_1-n_v0.13_FORMULARIS"})
     assert _has(pipeline[0]["$match"], {"$elemMatch": {
         "p": {"$regex": "^8(?::[^:]+)*:2(?::[^:]+)*:1$"}, "data.ani": 8}})
+    assert _has(pipeline, {"$literal": "Nadó/Fetus 1-n"})
 
 
 @pytest.mark.asyncio

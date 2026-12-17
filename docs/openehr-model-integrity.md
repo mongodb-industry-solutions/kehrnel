@@ -50,9 +50,17 @@ Legacy IBM writes remain compatible; new IBM collections can explicitly use
 - Quoted numeric/boolean codes retain their string type. MATCHES sets retain
   scalar types. Literal strings beginning with `$` stay literal in expressions.
 - An EHR equality inside OR does not restrict the whole query to that patient.
-- Unsupported branched/recursive CONTAINS, named/compound CONTAINS predicates, version
-  history predicates, repeated-alias NOT CONTAINS and Search sequence-token
-  pagination fail explicitly. LIMIT/OFFSET operates on expanded rows.
+- CONTAINS retains and evaluates names, coded names, language and encoding
+  comparisons on the bound occurrence. Comma shorthand and compound AND/OR
+  conditions are supported with a fixed conjunctive archetype selector.
+  String parameters for these predicates work in ordinary and prepared queries.
+- One NOT CONTAINS edge can appear beneath a composition or a repeated alias.
+  Its linear subtree is tested against that parent's complete ancestry and `pi`
+  chain, including node predicates on the excluded subtree. Negative aliases
+  cannot be projected or referenced in WHERE/ORDER BY outside that subtree.
+- Unsupported branched/recursive CONTAINS, multiple negated edges, version
+  history predicates and Search sequence-token pagination fail explicitly.
+  LIMIT/OFFSET operates on expanded rows.
 - Flat internal IR no longer invents sample-specific archetypes or aliases.
   Clinical aliases require raw AQL with explicit CONTAINS bindings.
 
@@ -61,6 +69,20 @@ An EHRbase parity restriction is not evidence that they are proprietary syntax.
 Kehrnel's existing public `extended` mode still controls admission for these
 features; supported shapes and implementation limits remain separate from that
 compatibility switch.
+
+For example, `OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1, 'Home']`
+now binds only observations named Home. A subsequent `NOT CONTAINS CLUSTER
+d[openEHR-EHR-CLUSTER.device.v1]` excludes only Home observations containing
+that device. A device under another observation does not exclude the row.
+
+CONTAINS node comparisons currently cover `name/value`,
+`name/defining_code/code_string`, `name/defining_code/terminology_id/value`,
+`language/code_string` and `encoding/code_string`. Other predicate paths,
+AT-code class bindings and unconstrained clinical RM aliases remain explicit
+unsupported cases. Composition bindings can omit the archetype selector.
+These features require full `pi` chains; legacy IBM scalar `li` is insufficient.
+Search may provide broad snapshot candidates; the same exact predicates run
+after base-store hydration. Live Atlas/vendor parity remains to be measured.
 
 ## Search coverage and consistency
 

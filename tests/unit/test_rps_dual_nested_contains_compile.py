@@ -996,18 +996,11 @@ async def test_compile_query_raw_aql_supports_not_contains_for_linear_archetype_
     assert match_stage == {
         "$and": [
             {"tid": "sample_laboratory_v0.4"},
-            {
-                "cn": {
-                    "$not": {
-                        "$elemMatch": {
-                            "p": {"$regex": "^50(?::[^:]+)*:24$"},
-                            "data.ani": "50",
-                        }
-                    }
-                }
-            },
+            {"cn": {"$elemMatch": {"p": "24", "data.ani": "24"}}},
         ]
     }
+    assert any("$not" in node for node in _walk(plan.plan["pipeline"][1:]))
+    assert any("$slice" in node for node in _walk(plan.plan["pipeline"][1:]))
 
 
 @pytest.mark.asyncio
@@ -1074,18 +1067,6 @@ async def test_compile_query_raw_aql_supports_not_contains_with_unconstrained_co
         },
     )
 
-    assert plan.plan["pipeline"][0]["$match"] == {
-        "$and": [
-            {"tid": "sample_laboratory_v0.4"},
-            {
-                "cn": {
-                    "$not": {
-                        "$elemMatch": {
-                            "p": {"$regex": "^33(?::[^:]+)*$"},
-                            "data.ani": "33",
-                        }
-                    }
-                }
-            },
-        ]
-    }
+    assert plan.plan["pipeline"][0]["$match"] == {"tid": "sample_laboratory_v0.4"}
+    assert any("$not" in node for node in _walk(plan.plan["pipeline"][1:]))
+    assert any("$slice" in node for node in _walk(plan.plan["pipeline"][1:]))

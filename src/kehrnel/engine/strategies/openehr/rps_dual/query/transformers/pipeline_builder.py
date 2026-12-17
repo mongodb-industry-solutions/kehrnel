@@ -7,7 +7,6 @@ from .condition_processor import ConditionProcessor
 from ..contains_clause import (
     build_shortened_contains_condition,
     build_shortened_row_fanout_spec,
-    count_negated_contains_edges,
 )
 from .value_formatter import ValueFormatter
 from .format_resolver import FormatResolver
@@ -745,9 +744,11 @@ class PipelineBuilder:
         return {"$concat": pieces}
 
     async def build_row_fanout_stages(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
+        from ..contains_predicates import build_contains_filter
         spec = await self._get_row_fanout_spec(ast)
+        contains_filter = await build_contains_filter(self, ast, spec or {})
         if not spec:
-            return []
+            return [contains_filter] if contains_filter else []
 
         composition_array_field = self.schema_config["composition_array"]
         path_field = self.schema_config["path_field"]
@@ -756,7 +757,7 @@ class PipelineBuilder:
         }
         if self._supports_exact_row_correlation():
             fanout_add_fields["__fanout_instances"] = self._build_fanout_instances_document(spec)
-        return [
+        stages = [
             {
                 "$addFields": {
                     "__fanout_nodes": {
@@ -776,6 +777,9 @@ class PipelineBuilder:
             {"$unwind": "$__fanout_nodes"},
             {"$addFields": fanout_add_fields},
         ]
+        if contains_filter:
+            stages.append(contains_filter)
+        return stages
 
     def _iter_where_children(self, node: Dict[str, Any]) -> List[Dict[str, Any]]:
         children = node.get("conditions")
@@ -1702,26 +1706,6 @@ class PipelineBuilder:
         if not contains_clause:
             return None
 
-        negated_contains_edges = count_negated_contains_edges(contains_clause)
-        if negated_contains_edges:
-            if negated_contains_edges > 1:
-                raise NotImplementedError("Multiple NOT CONTAINS edges are not supported yet.")
-            if self.format != "shortened":
-                raise NotImplementedError("NOT CONTAINS is currently supported only for shortened-format composition nodes.")
-
-            negated_condition = await build_shortened_contains_condition(
-                contains_clause,
-                self.format_resolver.archetype_resolver,
-                path_field=self.schema_config.get("path_field", "p"),
-                data_field=self.schema_config.get("data_field", "data"),
-                separator=self.schema_config.get("separator", ":"),
-            )
-            if negated_condition and "$elemMatch" in negated_condition:
-                return {"$not": negated_condition}
-            raise NotImplementedError(
-                "NOT CONTAINS is currently supported only for linear archetype-predicate CONTAINS chains."
-            )
-
         if self.format == "shortened":
             shortened_condition = await build_shortened_contains_condition(
                 contains_clause,
@@ -1729,6 +1713,7 @@ class PipelineBuilder:
                 path_field=self.schema_config.get("path_field", "p"),
                 data_field=self.schema_config.get("data_field", "data"),
                 separator=self.schema_config.get("separator", ":"),
+                positive_only=True,
             )
             if shortened_condition:
                 return shortened_condition

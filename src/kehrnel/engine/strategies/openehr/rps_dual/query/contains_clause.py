@@ -16,7 +16,7 @@ def _is_supported_contains_predicate(predicate: Any) -> bool:
     )
 
 
-def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None) -> Optional[List[Dict[str, str]]]:
+def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None, *, positive_only: bool = False) -> Optional[List[Dict[str, str]]]:
     """
     Collect a linear CONTAINS chain made of archetype predicates.
 
@@ -52,6 +52,8 @@ def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None) -> 
                 }
             )
 
+        if positive_only and current.get("containsNegated"):
+            break
         child = current.get("contains")
         if child is None:
             break
@@ -141,8 +143,8 @@ def find_deepest_referenced_alias(
     *,
     composition_alias: str,
 ) -> Optional[str]:
-    chain = collect_archetype_contains_chain(contains_clause)
-    if not chain or has_negated_contains_edge(contains_clause):
+    chain = collect_archetype_contains_chain(contains_clause, positive_only=True)
+    if not chain:
         return None
     # FROM binds occurrences independently of the projected columns.  Selecting
     # only a composition ID or COUNT(*) must not erase an OBSERVATION binding.
@@ -194,6 +196,7 @@ async def build_shortened_contains_condition(
     data_field: str,
     separator: str,
     nested_only: bool = False,
+    positive_only: bool = False,
 ) -> Optional[Dict[str, Any]]:
     """
     Build a shortened-model $elemMatch for a linear CONTAINS chain.
@@ -203,7 +206,7 @@ async def build_shortened_contains_condition(
     deepest archetype and require its ancestors to appear later in the path in
     the same order, allowing extra segments in between.
     """
-    chain = collect_archetype_contains_chain(contains_clause)
+    chain = collect_archetype_contains_chain(contains_clause, positive_only=positive_only)
     if not chain or archetype_resolver is None:
         return None
     if nested_only and len(chain) < 2:
@@ -259,7 +262,7 @@ async def build_shortened_row_fanout_spec(
     if archetype_resolver is None:
         return None
 
-    chain = collect_archetype_contains_chain(contains_clause)
+    chain = collect_archetype_contains_chain(contains_clause, positive_only=True)
     if not chain:
         return None
 

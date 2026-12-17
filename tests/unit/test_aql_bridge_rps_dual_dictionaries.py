@@ -54,7 +54,7 @@ def test_aql_parser_preserves_quoted_literal_and_nested_version_alias():
     assert ASTValidator.detect_version_alias(ast) == "v"
 
 
-def test_aql_parser_ignores_and_inside_contains_name_predicate():
+def test_aql_parser_preserves_contains_name_predicate():
     query = (
         "SELECT c/uid/value AS uid "
         "FROM EHR e CONTAINS VERSION v CONTAINS COMPOSITION "
@@ -74,9 +74,10 @@ def test_aql_parser_ignores_and_inside_contains_name_predicate():
     observation = ast["contains"]["contains"]["contains"]
     assert observation["rmType"] == "OBSERVATION"
     assert observation["predicate"] == {
-        "path": "archetype_node_id",
-        "operator": "=",
-        "value": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+        "operator": "AND", "conditions": {
+            "0": {"path": "archetype_node_id", "operator": "=", "value": "openEHR-EHR-OBSERVATION.probs_base_observation.v0"},
+            "1": {"path": "name/value", "operator": "=", "value": "Nadó/Fetus 1-n"},
+        },
     }
 
 

@@ -419,12 +419,11 @@ class AQLToASTParser:
         
         # Improved regex pattern to handle alias and bracket content correctly
         # Makes alias optional and handles spacing better
-        regex = r'^([A-Z]+)(?:\s+([a-zA-Z0-9_]+))?\s*(?:\[(.*?)\])?'
-        match = re.match(regex, text)
+        regex = r'([A-Z_]+)(?:\s+([a-zA-Z0-9_]+))?\s*(?:\[(.*)\])?'
+        match = re.fullmatch(regex, text, re.DOTALL)
         
         if not match:
-            # Fallback for unmatched text
-            return {"rmType": "", "alias": text, "predicate": None}
+            raise ParseError("Invalid FROM/CONTAINS class expression")
         
         rm_type = match.group(1)
         alias = match.group(2) or ""
@@ -437,42 +436,65 @@ class AQLToASTParser:
         return {"rmType": rm_type, "alias": alias, "predicate": predicate}
     
     def _parse_predicate(self, text: str) -> Dict[str, Any]:
-        """Parse a predicate expression (content inside square brackets)"""
+        """Preserve the entire bracket predicate, including node constraints."""
         text = text.strip()
+        # OR has lower precedence than AND; delimiters inside names are literal.
+        for operator in ("OR", "AND"):
+            index = self._find_top_level_keyword(text, operator, term_labels=True)
+            if index != -1:
+                return {"operator": operator, "conditions": {
+                    "0": self._parse_predicate(text[:index]),
+                    "1": self._parse_predicate(text[index + len(operator):]),
+                }}
+        if text.startswith("(") and text.endswith(")") and self._is_balanced(text):
+            return self._parse_predicate(text[1:-1])
 
-        # CONTAINS predicates commonly combine the archetype id with a name
-        # constraint, e.g. [openEHR-EHR-OBSERVATION.foo.v0 and name/value='Bar'].
-        # The query builders consume the archetype id as the structural
-        # predicate; keep that part instead of folding the full expression into
-        # a malformed equality predicate.
-        and_index = self._find_top_level_keyword(text, 'AND')
-        if and_index != -1:
-            first_predicate = text[:and_index].strip()
-            if first_predicate.startswith('openEHR-') and '=' not in first_predicate:
-                return {
-                    "path": "archetype_node_id",
-                    "operator": "=",
-                    "value": first_predicate
-                }
-        
-        # If it's an openEHR archetype ID without operator
-        if text.startswith('openEHR-') and '=' not in text:
-            return {
-                "path": "archetype_node_id",
-                "operator": "=",
-                "value": text
-            }
-        
-        # Match equality pattern with optional quotes
-        equals_match = re.match(r"^([^=]+)\s*=\s*['\"]?([^'\"]*?)['\"]?$", text)
-        if equals_match:
-            return {
-                "path": equals_match.group(1).strip(),
-                "operator": "=",
-                "value": equals_match.group(2).strip()
-            }
-        
-        # Fallback
+        parts = self._split_by_commas(text, term_labels=True)
+        identifier = r"(?:openEHR-[A-Za-z0-9_.-]+|at[0-9]+(?:\.[0-9]+)*)"
+        if len(parts) == 2 and re.fullmatch(identifier, parts[0]):
+            name = parts[1]
+            if name.startswith(("'", '"', "$")):
+                constraint = self._parse_predicate("name/value=" + name)
+            else:
+                term = re.fullmatch(r"([A-Za-z0-9_.()\-]+)::([^|\s]+)(?:\|[^|]*\|)?", name)
+                local = re.fullmatch(r"at[0-9]+(?:\.[0-9]+)*", name)
+                if not term and not local:
+                    raise ParseError("Unsupported coded-name predicate")
+                terminology, code = term.groups() if term else ("local", name)
+                constraint = {"operator": "AND", "conditions": {
+                    "0": {"path": "name/defining_code/code_string", "operator": "=", "value": code},
+                    "1": {"path": "name/defining_code/terminology_id/value", "operator": "=", "value": terminology},
+                }}
+            return {"operator": "AND", "conditions": {
+                "0": self._parse_predicate(parts[0]), "1": constraint,
+            }}
+        if re.fullmatch(identifier, text):
+            return {"path": "archetype_node_id", "operator": "=", "value": text}
+        comparison = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_/]*)\s*(>=|<=|!=|<>|=|>|<)\s*(.+)", text, re.DOTALL)
+        if comparison:
+            path, operator, raw = comparison.groups()
+            raw = raw.strip()
+            if re.fullmatch(r"\$[A-Za-z_][A-Za-z0-9_]*", raw):
+                value = raw
+            else:
+                # Decode quoted strings once, retaining numeric-looking codes.
+                if raw.startswith(("'", '"')):
+                    import ast as python_ast
+                    if not re.fullmatch(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"", raw, re.DOTALL):
+                        raise ParseError("Expected one quoted predicate value")
+                    try:
+                        value = python_ast.literal_eval(raw)
+                    except (SyntaxError, ValueError):
+                        raise ParseError("Invalid quoted predicate value") from None
+                    if not isinstance(value, str):
+                        raise ParseError("Expected a string predicate value")
+                elif path == "archetype_node_id" and re.fullmatch(identifier, raw):
+                    value = raw
+                else:
+                    value = self._parse_set_literal(raw)
+            return {"path": path, "operator": operator, "value": value,
+                    **({"valueIsLiteral": True} if raw.startswith(("'", '"')) and isinstance(value, str) and value.startswith("$") else {})}
+        # Keep version keywords visible to the strategy's admission checks.
         return {"path": text, "operator": None, "value": None}
     
     def _parse_where_clause(self, where_text: str) -> Dict[str, Any]:
@@ -696,16 +718,29 @@ class AQLToASTParser:
     
     # Helper methods
     
-    def _find_top_level_keyword(self, text: str, keyword: str) -> int:
+    def _find_top_level_keyword(self, text: str, keyword: str, *, term_labels: bool = False) -> int:
         """Find a top-level keyword in text, respecting nested delimiters."""
         depth = 0
         in_single = False
         in_double = False
+        escaped = False
+        in_term_label = False
         upper_text = text.upper()
         keyword_length = len(keyword)
         
         for i in range(len(text) - keyword_length + 1):
             char = text[i]
+            if term_labels and not (in_single or in_double) and char == "|":
+                in_term_label = not in_term_label
+                continue
+            if in_term_label:
+                continue
+            if escaped:
+                escaped = False
+                continue
+            if (in_single or in_double) and char == "\\":
+                escaped = True
+                continue
             if char == "'" and not in_double:
                 in_single = not in_single
             elif char == '"' and not in_single:
@@ -727,15 +762,32 @@ class AQLToASTParser:
         
         return -1
     
-    def _split_by_commas(self, text: str) -> List[str]:
+    def _split_by_commas(self, text: str, *, term_labels: bool = False) -> List[str]:
         """Split a string by commas, respecting nested parentheses and brackets"""
         result = []
         current = ""
         depth = 0
         in_single = False
         in_double = False
+        escaped = False
+        in_term_label = False
         
         for char in text:
+            if term_labels and not (in_single or in_double) and char == "|":
+                current += char
+                in_term_label = not in_term_label
+                continue
+            if in_term_label:
+                current += char
+                continue
+            if escaped:
+                current += char
+                escaped = False
+                continue
+            if (in_single or in_double) and char == "\\":
+                current += char
+                escaped = True
+                continue
             if char == "'" and not in_double:
                 in_single = not in_single
             elif char == '"' and not in_single:
@@ -761,8 +813,21 @@ class AQLToASTParser:
     def _is_balanced(self, text: str) -> bool:
         """Check if a string has balanced parentheses"""
         depth = 0
-        
+        quote = None
+        escaped = False
         for char in text:
+            if escaped:
+                escaped = False
+                continue
+            if quote:
+                if char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+                continue
+            if char in {"'", '"'}:
+                quote = char
+                continue
             if char == '(':
                 depth += 1
             elif char == ')':
@@ -770,7 +835,7 @@ class AQLToASTParser:
                 if depth < 0:
                     return False
         
-        return depth == 0
+        return depth == 0 and quote is None
 
 
 def parse_aql_to_ast(aql_query: str) -> Dict[str, Any]:

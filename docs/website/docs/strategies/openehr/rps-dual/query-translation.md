@@ -165,8 +165,8 @@ Status legend:
 | Linear nested `CONTAINS` chains | <span className="badge badge--success">Supported</span> | Upstream supports this class | Optimized structural matching is strongest for archetype-predicate chains such as `COMPOSITION -> SECTION -> EVALUATION -> CLUSTER`. |
 | Compound sibling `CONTAINS` aliases | Not supported | Standard AQL capability; implementation boundary | Rejected until independent alias-row bindings are implemented. Earlier compile-only coverage did not establish correct repeated-instance results. |
 | Archetype predicates in `CONTAINS` | <span className="badge badge--success">Supported</span> | Supported | Shortened-path execution resolves archetype IDs through the codes dictionary. |
-| `CONTAINS` name predicates | Not supported | Standard AQL capability; implementation boundary | Named/compound CONTAINS predicates fail explicitly. Named identified paths remain supported. |
-| Basic `NOT CONTAINS` | Partially supported | Official AQL syntax; upstream parity varies | One composition-level negated edge in extended mode. Repeated-alias and compound anti-joins are rejected. |
+| `CONTAINS` name predicates | Partially supported | Standard AQL capability; result-tested locally | Names, coded names, language/encoding comparisons and compound AND/OR conditions preserve occurrence identity. Fixed archetype selectors and full `pi` are required for clinical aliases. |
+| Basic `NOT CONTAINS` | Partially supported | Official AQL syntax; upstream parity varies | One negated edge in extended mode, beneath a composition or repeated alias, with a linear excluded subtree and supported node predicates. Multiple negated edges and branched subtrees remain unsupported. |
 | Patient-scoped queries | <span className="badge badge--success">Supported</span> | Parity-covered | An explicit EHR id uses the composition collection and `$match`. |
 | Cohort / cross-patient queries | Supported | Exact-store baseline | Uses the complete base store by default. Indexed execution requires a certified immutable snapshot. |
 | Search table / sidecar execution | Partially supported | Explicit snapshot contract | Requires ready coverage and an actual matching index; cached and prepared execution recheck admission. No live Atlas conformance claim. |
@@ -190,8 +190,10 @@ The [official AQL specification](https://specifications.openehr.org/releases/QUE
 includes path-to-path comparisons and NOT CONTAINS. The existing `extended` flag
 is a Kehrnel compatibility policy, not a definition of standard AQL syntax.
 
-Branched aliases, named/compound CONTAINS predicates, VERSION history predicates,
-and Search sequence-token paging currently fail explicitly. COUNT(DISTINCT path)
+Branched/recursive aliases, multiple negated edges, unsupported node predicate
+paths, VERSION history predicates and Search sequence-token paging currently
+fail explicitly. Supported CONTAINS name/code predicates preserve the full
+occurrence chain and accept ordinary/prepared string parameters. COUNT(DISTINCT path)
 is supported. Filtering precedes aggregation and pagination on the bound rows.
 See [model integrity and rollout](https://github.com/mongodb-industry-solutions/kehrnel/blob/codex/aql-integrity/docs/openehr-model-integrity.md).
 
@@ -219,7 +221,7 @@ Growth areas visible in that parity workspace:
 
 - close the remaining immunization cross-patient projection gaps
 - broaden mixed aggregate result sets from grouped row counts to path-based value aggregates
-- expand `NOT CONTAINS` from one linear negated edge to compound/chained shapes
+- expand `NOT CONTAINS` from one occurrence-scoped linear negated edge to multiple edges and branched subtrees
 - add date/time and terminology-aware built-in functions once their runtime semantics are explicit
 - retain explicit compatibility-mode admission while expanding result-level tests
 

@@ -96,8 +96,10 @@ class AQLtoMQLTransformer:
     def _initialize_components(self):
         """Initialize all transformer components with proper dependencies."""
         from ..semantics import validate_semantics
+        from ..contains_predicates import normalize_contains_predicates
         from ..compiler import extract_ehr_id_from_ast
         from ..contains_clause import find_deepest_referenced_alias
+        self.ast = normalize_contains_predicates(self.ast)
         validate_semantics(self.ast)
         inferred_id = extract_ehr_id_from_ast(self.ast)
         if self.ehr_id is not None and inferred_id is not None and self.ehr_id != inferred_id:
