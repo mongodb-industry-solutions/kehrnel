@@ -1410,19 +1410,24 @@ class RPSDualStrategy(StrategyPlugin):
                 await progress_cb(progress=2, phase="preparing", stats={"collection": search_coll_name})
             if _is_canceled(should_cancel):
                 raise KehrnelError(code="JOB_CANCELED", status=499, message="Search rebuild canceled")
-            if clear_existing:
-                if progress_cb:
-                    await progress_cb(progress=5, phase="clearing", stats={"collection": search_coll_name})
-                if hasattr(storage, "delete_many"):
-                    await storage.delete_many(search_coll_name, {})
-                elif getattr(storage, "db", None) is not None:
-                    await storage.db[search_coll_name].delete_many({})
-                else:
-                    warnings = ["storage adapter cannot clear existing search documents"]
-                    return {"ok": False, "warnings": warnings}
             if progress_cb:
                 await progress_cb(progress=10, phase="loading", stats={"batch_size": batch_size})
-            docs = await storage.aggregate(comp_coll, [{"$limit": batch_size}])
+            if batch_size < 1:
+                raise KehrnelError(code="INVALID_INPUT", status=400, message="batch_size must be positive")
+            # Never remove sidecars outside the bounded source batch.
+            docs = await storage.aggregate(comp_coll, [{"$limit": batch_size + (1 if clear_existing else 0)}])
+            if clear_existing and len(docs) > batch_size:
+                raise KehrnelError(
+                    code="SEARCH_REBUILD_INCOMPLETE", status=422,
+                    message="Clearing requires the entire source collection; increase batch_size or disable clear_existing.",
+                )
+            delete_many = getattr(storage, "delete_many", None)
+            if not callable(delete_many) and getattr(storage, "db", None) is not None:
+                async def delete_many(collection, query):
+                    return await storage.db[collection].delete_many(query)
+            if clear_existing and not callable(delete_many):
+                raise KehrnelError(code="SEARCH_REBUILD_UNSUPPORTED", status=422,
+                                   message="Storage adapter cannot remove stale search documents.")
             warnings = []
             flattener = None
             try:
@@ -1446,6 +1451,7 @@ class RPSDualStrategy(StrategyPlugin):
                     details={"warnings": warnings},
                 )
             inserted = 0
+            projections = []
             total_docs = len(docs)
             for idx, doc in enumerate(docs, start=1):
                 if _is_canceled(should_cancel):
@@ -1472,18 +1478,14 @@ class RPSDualStrategy(StrategyPlugin):
                             stats={"processed": idx, "inserted": inserted, "total": total_docs},
                         )
                     continue
-                if "_id" not in search_doc and isinstance(doc, dict) and doc.get("_id") is not None:
-                    search_doc["_id"] = doc["_id"]
-                # A refresh must replace an existing sidecar for this composition.
-                # Production storage adapters expose the Motor database directly;
-                # newer adapters also offer replace_one on the adapter itself.
-                if search_doc.get("_id") is not None and callable(getattr(storage, "replace_one", None)):
-                    await storage.replace_one(search_coll_name, {"_id": search_doc["_id"]}, search_doc, upsert=True)
-                elif search_doc.get("_id") is not None and getattr(storage, "db", None) is not None:
-                    await storage.db[search_coll_name].replace_one({"_id": search_doc["_id"]}, search_doc, upsert=True)
-                else:
-                    await storage.insert_one(search_coll_name, search_doc)
-                inserted += 1
+                if search_doc.get("_id") is None:
+                    search_doc["_id"] = doc.get(strategy_cfg.fields.document.comp_id)
+                    if search_doc["_id"] is None:
+                        search_doc["_id"] = doc.get("_id")
+                if search_doc.get("_id") is None:
+                    raise KehrnelError(code="SEARCH_REBUILD_INVALID_ID", status=422,
+                                       message="A source composition has no identity for its search projection.")
+                projections.append(search_doc)
                 if progress_cb and (idx == total_docs or idx % 250 == 0):
                     progress = 10 + int((idx / max(total_docs, 1)) * 80)
                     await progress_cb(
@@ -1491,13 +1493,33 @@ class RPSDualStrategy(StrategyPlugin):
                         phase="projecting",
                         stats={"processed": idx, "inserted": inserted, "total": total_docs},
                     )
-            if total_docs and inserted == 0:
+            if not projections:
                 raise KehrnelError(
                     code="SEARCH_REBUILD_NO_PROJECTIONS",
                     status=422,
                     message="No search projections were generated from the source compositions.",
                     details={"processed": total_docs, "warnings": warnings},
                 )
+            if clear_existing and len(projections) != total_docs:
+                raise KehrnelError(code="SEARCH_REBUILD_INCOMPLETE", status=422,
+                                   message="Clearing requires a valid projection for every source composition.")
+            # Validate before writing; replace current identities before removing
+            # stale ones. Projection, cancellation and write failures never clear
+            # the collection. Refresh is not a transaction across compositions.
+            for search_doc in projections:
+                if _is_canceled(should_cancel):
+                    raise KehrnelError(code="JOB_CANCELED", status=499, message="Search rebuild canceled")
+                if callable(getattr(storage, "replace_one", None)):
+                    await storage.replace_one(search_coll_name, {"_id": search_doc["_id"]}, search_doc, upsert=True)
+                elif getattr(storage, "db", None) is not None:
+                    await storage.db[search_coll_name].replace_one({"_id": search_doc["_id"]}, search_doc, upsert=True)
+                else:
+                    await storage.insert_one(search_coll_name, search_doc)
+                inserted += 1
+            if clear_existing:
+                if _is_canceled(should_cancel):
+                    raise KehrnelError(code="JOB_CANCELED", status=499, message="Search rebuild canceled")
+                await delete_many(search_coll_name, {"_id": {"$nin": [doc["_id"] for doc in projections]}})
             atlas_idx = strategy_cfg.collections.search.atlasIndex
             if atlas and atlas_idx and atlas_idx.name:
                 if progress_cb:

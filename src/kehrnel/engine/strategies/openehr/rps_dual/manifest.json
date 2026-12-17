@@ -356,7 +356,13 @@
         "properties": {
           "batch_size": {
             "type": "integer",
-            "default": 100
+            "default": 100,
+            "minimum": 1
+          },
+          "clear_existing": {
+            "type": "boolean",
+            "default": false,
+            "description": "Remove stale sidecars after a complete successful refresh; requires a quiescent source fitting in batch_size."
           }
         },
         "additionalProperties": false

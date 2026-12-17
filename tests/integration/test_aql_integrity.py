@@ -743,3 +743,33 @@ async def test_public_api_service_uses_exact_base_store(database, monkeypatch):
         await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database)
     response=await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode="extended")
     assert response["rows"] == [{"a":150,"b":100},{"a":150,"b":100}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("predicate,expected", [(f"ABS({P})>140", 2), (f"NOT {P}>140", 1)])
+async def test_public_indexed_pipeline_rechecks_residual_filters_after_hydration(database, monkeypatch, predicate, expected):
+    from kehrnel.api.domains.openehr.aql import service
+    from kehrnel.engine.domains.openehr.aql.parser import AQLParser
+    from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.search_pipeline_builder import SearchPipelineBuilder
+    await seeded(database, ':')
+    await database.compositions_search.insert_one({"_id": "comp-1"})
+    # Admission and Atlas candidate selection are deliberately broad here. The
+    # actual public compiler, hydration and exact residual stages must filter.
+    async def inputs(*args, **kwargs):
+        from kehrnel.engine.strategies.openehr.rps_dual.config import build_schema_config, normalize_config
+        from kehrnel.engine.strategies.openehr.rps_dual.query.compiler import build_runtime_strategy
+        cfg = normalize_config(MANIFEST.default_config)
+        schemas = build_schema_config(cfg)
+        schema = schemas["composition"]
+        schema["codes_doc_id"] = "ar_code"
+        search = schemas["search"]
+        search["enabled"] = True
+        return "rps", schema, search, {"value":"v", "items":"i", "events":"ev", "data":"data"}, build_runtime_strategy(cfg)
+    async def admit(*args, **kwargs): return True
+    async def candidates(*args, **kwargs): return {"$match": {}}
+    monkeypatch.setattr(service, "_resolve_transformer_inputs", inputs)
+    monkeypatch.setattr(service, "_admit_search", admit)
+    monkeypatch.setattr(SearchPipelineBuilder, "build_search_stage", candidates)
+    ast = AQLParser(f"SELECT COUNT(*) AS n {FROM} WHERE {predicate}").parse()
+    pipeline = await service.build_aql_pipeline(ast, database, force_search=True)
+    assert await database.compositions_search.aggregate(pipeline).to_list(None) == [{"n": expected}]

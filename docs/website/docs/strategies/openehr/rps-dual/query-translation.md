@@ -116,3 +116,15 @@ that intermediate work. Performance optimisation is deferred to a separate pass.
 - [AQL Support Matrix](./aql-support.md)
 - [Query Translation Concepts](/docs/concepts/aql-to-mql)
 - [Data Model](./data-model.md)
+
+
+### Refreshing Search projections
+
+`rebuild_slim_search_collection` validates the bounded batch before writing and
+upserts each sidecar by composition identity. Empty or wholly unprojectable
+batches fail. With `clear_existing: true`, the batch must cover the entire source
+collection and every composition must produce a valid projection; stale sidecars
+are removed only after all replacements succeed. Use this maintenance option on
+a quiescent source. Writes are not a transaction across compositions, and a failed
+write can leave a partially refreshed batch. A refresh alone does not certify
+immutable Search coverage or enable indexed AQL execution.
