@@ -2,15 +2,18 @@
 import re
 
 def validate_semantics(ast):
-    from .contains_clause import count_negated_contains_edges
-    if count_negated_contains_edges(ast.get("contains")) > 1:
-        raise NotImplementedError("Multiple NOT CONTAINS edges are not supported yet.")
     negative_aliases = set()
     def walk(node, ancestor_archetypes=frozenset(), negated=False):
         if not isinstance(node, dict):
             return
         if node.get("children"):
-            raise NotImplementedError("Branched CONTAINS requires independent alias-row bindings; it is not yet supported.")
+            if not negated:
+                raise NotImplementedError("Branched CONTAINS requires independent alias-row bindings; it is not yet supported.")
+            if node.get("operator") not in {"AND", "OR"}:
+                raise NotImplementedError("Negative CONTAINS groups require AND or OR")
+            for child in node["children"].values():
+                walk(child, ancestor_archetypes, negated=True)
+            return
         if negated and node.get("alias"):
             negative_aliases.add(node["alias"])
         if node.get("containsNegated") and node.get("rmType") == "VERSION":
@@ -34,14 +37,29 @@ def validate_semantics(ast):
                 ancestor_archetypes = ancestor_archetypes | {value}
         walk(node.get("contains"), ancestor_archetypes, negated or bool(node.get("containsNegated")))
     walk(ast.get("contains"))
+    from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
+    parser = AQLToASTParser("")
+
+    def expression_aliases(text):
+        text = re.sub(r"^DISTINCT\s+", "", text.strip(), flags=re.I)
+        function = re.fullmatch(r"\w+\s*\((.*)\)", text, re.DOTALL)
+        if function:
+            for argument in parser._split_by_commas(function.group(1)):
+                yield from expression_aliases(argument)
+        elif not text.startswith(("'", '"')):
+            yield text.split("/", 1)[0]
+
     def references(value):
         if isinstance(value, dict):
             for key, child in value.items():
-                if key in {"path", "args"} and isinstance(child, str) and child.split("/", 1)[0] in negative_aliases:
-                    raise NotImplementedError("Aliases inside NOT CONTAINS cannot be referenced outside their negative binding")
+                if key in {"path", "args"} and isinstance(child, str):
+                    expressions = parser._split_by_commas(child) if key == "args" else [child]
+                    if any(alias in negative_aliases for expr in expressions for alias in expression_aliases(expr)):
+                        raise NotImplementedError("Aliases inside NOT CONTAINS cannot be referenced outside their negative binding")
                 references(child)
         elif isinstance(value, list):
             for child in value:
                 references(child)
-    for section in ("select", "where", "orderBy", "let"):
-        references(ast.get(section))
+    if negative_aliases:
+        for section in ("select", "where", "orderBy", "let"):
+            references(ast.get(section))

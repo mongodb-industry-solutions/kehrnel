@@ -45,22 +45,28 @@ Legacy IBM writes remain compatible; new IBM collections can explicitly use
   keyed only by `p` cannot safely represent repeated nodes.
 - COUNT(DISTINCT path) deduplicates values, including grouped COUNT projections.
   Empty aggregate input returns COUNT 0 and null for the other supported
-  aggregates. Multiple aggregate-only value columns must share one source path;
-  mixed non-COUNT aggregates and DISTINCT on non-COUNT aggregates are rejected.
+  aggregates. MIN/MAX/SUM/AVG can accompany selected grouping columns and
+  aggregates over other paths, including COUNT(*) and COUNT(bound_alias).
+  Each path contributes its non-null values within the bound occurrence;
+  independent paths do not multiply each other's counts. AVG weights numeric
+  values, not per-observation averages. DISTINCT on non-COUNT aggregates remains
+  unsupported. Repeated descendant cardinality still needs vendor comparison.
 - Quoted numeric/boolean codes retain their string type. MATCHES sets retain
   scalar types. Literal strings beginning with `$` stay literal in expressions.
 - An EHR equality inside OR does not restrict the whole query to that patient.
+  AND binds more tightly than OR; parentheses override that precedence.
 - CONTAINS retains and evaluates names, coded names, language and encoding
   comparisons on the bound occurrence. Comma shorthand and compound AND/OR
   conditions are supported with a fixed conjunctive archetype selector.
   String parameters for these predicates work in ordinary and prepared queries.
-- One NOT CONTAINS edge can appear beneath a composition or a repeated alias.
-  Its linear subtree is tested against that parent's complete ancestry and `pi`
-  chain, including node predicates on the excluded subtree. Negative aliases
-  cannot be projected or referenced in WHERE/ORDER BY outside that subtree.
-- Unsupported branched/recursive CONTAINS, multiple negated edges, version
+- NOT CONTAINS can appear beneath a composition or a repeated alias, including
+  nested negative edges and AND/OR groups inside the excluded subtree. Each
+  branch is tested against the same parent's complete ancestry and `pi` chain,
+  including node predicates. Negative aliases cannot be projected or referenced
+  in WHERE/ORDER BY outside that subtree, even after a second negative edge.
+- Unsupported positive branched/recursive CONTAINS, version
   history predicates and Search sequence-token pagination fail explicitly.
-  LIMIT/OFFSET operates on expanded rows.
+  LIMIT/OFFSET operates after the query's row expansion or aggregation.
 - Flat internal IR no longer invents sample-specific archetypes or aliases.
   Clinical aliases require raw AQL with explicit CONTAINS bindings.
 
@@ -74,6 +80,14 @@ For example, `OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1, 'Home']`
 now binds only observations named Home. A subsequent `NOT CONTAINS CLUSTER
 d[openEHR-EHR-CLUSTER.device.v1]` excludes only Home observations containing
 that device. A device under another observation does not exclude the row.
+
+For compound exclusion, `o NOT CONTAINS (CLUSTER d[device_id] AND
+CLUSTER s[sensor_id])` keeps an observation unless both descendants exist under
+that observation. Replacing AND with OR excludes it when either exists.
+`o NOT CONTAINS (CLUSTER d[device_id] NOT CONTAINS CLUSTER s[sensor_id])`
+keeps observations with no device lacking a sensor, including observations with
+no device at all. Here `device_id` and `sensor_id` stand for fixed archetype IDs.
+These are existence tests; positive sibling aliases still need row bindings.
 
 CONTAINS node comparisons currently cover `name/value`,
 `name/defining_code/code_string`, `name/defining_code/terminology_id/value`,

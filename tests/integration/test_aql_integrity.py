@@ -90,6 +90,109 @@ async def test_path_to_path_is_correlated(database):
     assert await results(database,f"SELECT {P} AS sys {FROM} WHERE {P}>{Q}")==[{"sys":150},{"sys":100},{"sys":150}]
     assert await results(database,f"SELECT {P} AS sys {FROM} WHERE {P}<{Q}")==[]
 
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("patient", [False, True])
+async def test_boolean_precedence_and_parentheses(database, patient):
+    await seeded(database, ":")
+    filters = [
+        f"{P}>140 AND {Q}<80 OR {P}=100",
+        f"({P}>140 AND {Q}<80) OR ({P}=100)",
+        f"{P}=100 OR {P}>140 AND {Q}<80",
+        f"(({P}=100) OR ({P}>140 AND {Q}<80))",
+    ]
+    for condition in filters:
+        scope = f"e/ehr_id/value='ehr-1' AND ({condition})" if patient else condition
+        assert await results(database, f"SELECT {P} AS sys, {Q} AS dia {FROM} WHERE {scope}") == [
+            {"sys":150, "dia":70}, {"sys":100, "dia":90},
+        ]
+    assert await results(database, f"SELECT {P} AS sys {FROM} WHERE ({P}>140 OR {P}=100) AND {Q}<80") == [{"sys":150}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("separator", [":", ".", "/", "|", "~"])
+@pytest.mark.parametrize("patient", [False, True])
+async def test_independent_and_grouped_aggregates(database, separator, patient):
+    await seeded(database, separator)
+    # One bound observation has two systolic measurements, but one diastolic.
+    # The average must weight values, and neither count may multiply the other.
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$push":{"cn":{
+        "p":separator.join(("-4","-3","-6","-1","31","24")),
+        "pi":[0,-1,1,-1,0,-1], "data":{"v":{"magnitude":300}},
+    }}})
+    selection = f"COUNT(*) AS rows, COUNT(o) AS observations, COUNT({P}) AS samples, COUNT(DISTINCT {P}) AS distinct_sys, MIN({P}) AS lo, MAX({P}) AS hi, SUM({P}) AS total, AVG({P}) AS mean, SUM({Q}) AS dia_total, COUNT({Q}) AS dia_samples"
+    expected = {"rows":3,"observations":3,"samples":4,"distinct_sys":3,"lo":100,"hi":300,"total":700,"mean":175.0,"dia_total":250,"dia_samples":3}
+    scope = " WHERE e/ehr_id/value='ehr-1'" if patient else ""
+    assert await results(database, f"SELECT {selection} {FROM}{scope}", separator) == [expected]
+    assert await results(database, f"SELECT e/ehr_id/value AS patient, {selection} {FROM}{scope}", separator) == [{"patient":"ehr-1", **expected}]
+    # Two distinct sources without a row count also take the independent path.
+    assert await results(database, f"SELECT AVG({P}) AS sys, SUM({Q}) AS dia {FROM}{scope}", separator) == [{"sys":175.0,"dia":250}]
+    assert await results(database, f"SELECT {selection} {FROM} WHERE {P}>999", separator) == [
+        {key: 0 if key in {"rows","observations","samples","distinct_sys","dia_samples"} else None for key in expected}
+    ]
+    assert await results(database, f"SELECT e/ehr_id/value AS patient, {selection} {FROM} WHERE {P}>999", separator) == []
+    assert await results(database, f"SELECT {selection} {FROM}{scope} LIMIT 1 OFFSET 1", separator) == []
+
+
+@pytest.mark.asyncio
+async def test_grouped_aggregates_nulls_sort_and_paging(database):
+    await seeded(database, ":")
+    document = await database.compositions_rps.find_one({"_id":"comp-1"})
+    document.update({"_id":"comp-2","comp_id":"comp-2","ehr_id":"ehr-2"})
+    for node in document["cn"]:
+        if node["p"].startswith("-4:"):
+            node["data"]["v"] = {"magnitude":None}
+    await database.compositions_rps.insert_one(document)
+    select = f"e/ehr_id/value AS patient, MIN({P}) AS lo, MAX({P}) AS hi, SUM({P}) AS total, AVG({P}) AS mean, COUNT({P}) AS n, COUNT(*) AS rows"
+    query = f"SELECT {select} {FROM} ORDER BY e/ehr_id/value"
+    empty = {"patient":"ehr-2","lo":None,"hi":None,"total":None,"mean":None,"n":0,"rows":3}
+    assert await results(database, query) == [
+        {"patient":"ehr-1","lo":100,"hi":150,"total":400,"mean":pytest.approx(400/3),"n":3,"rows":3}, empty,
+    ]
+    assert await results(database, query + " LIMIT 1 OFFSET 1") == [empty]
+    # Missing values behave like nulls, and private source names cannot shadow
+    # a user's grouping column.
+    missing = P.replace("at0004", "at0099")
+    assert await results(database, f"SELECT e/ehr_id/value AS __aggregate_source_0, SUM({missing}) AS total, COUNT(*) AS n {FROM} ORDER BY e/ehr_id/value") == [
+        {"__aggregate_source_0":"ehr-1","total":None,"n":3},
+        {"__aggregate_source_0":"ehr-2","total":None,"n":3},
+    ]
+
+
+@pytest.mark.asyncio
+async def test_aggregate_sources_distinguish_named_paths(database):
+    await seeded(database, ":")
+    for offset, name in ((2,"Home"), (5,"Clinic"), (8,"Home")):
+        await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{f"cn.{offset}.data.n":{"v":name}}})
+    home = P.replace("at0004]", "at0004, 'Home']")
+    clinic = P.replace("at0004]", "at0004, 'Clinic']")
+    assert await results(database, f"SELECT SUM({home}) AS home, SUM({clinic}) AS clinic {FROM}") == [{"home":300,"clinic":100}]
+    name_path = P.rsplit("/value/", 1)[0] + "/name/value"
+    assert await results(database, f"SELECT e/ehr_id/value AS patient, MIN({name_path}) AS first, MAX({name_path}) AS last, COUNT(*) AS n {FROM}") == [
+        {"patient":"ehr-1","first":"Clinic","last":"Home","n":3},
+    ]
+
+
+@pytest.mark.asyncio
+async def test_prepared_grouped_aggregates_and_negative_groups(database):
+    await seeded(database, ":")
+    await database['_codes'].update_one({"_id":"ar_code"}, {"$set":{"openEHR-EHR-CLUSTER":{"device":{"v1":60},"sensor":{"v1":61}}}})
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$push":{"cn":{
+        "p":"60:31:24", "pi":[0,0,-1], "data":{"ani":60,"n":{"v":"Blocked"}},
+    }}})
+    ctx = StrategyContext(environment_id="new-shapes-prepared", config=deepcopy(MANIFEST.default_config),
+        adapters={"storage":Storage(database)}, manifest=MANIFEST.model_copy(deep=True), meta={})
+    strategy = RPSDualStrategy()
+    query = f"SELECT e/ehr_id/value AS patient, COUNT(*) AS n, AVG({P}) AS mean, SUM({Q}) AS total {FROM} NOT CONTAINS (CLUSTER d[openEHR-EHR-CLUSTER.device.v1, $excluded] OR CLUSTER s[openEHR-EHR-CLUSTER.sensor.v1]) WHERE {P}>$minimum"
+    prepared = await strategy.prepare_query(ctx, {"aql":query, "parameterTypes":{"excluded":"string","minimum":"number"}})
+    for parameters, expected in (
+        ({"excluded":"Blocked","minimum":0}, [{"patient":"ehr-1","n":2,"mean":125.0,"total":180}]),
+        ({"excluded":"Absent","minimum":140}, [{"patient":"ehr-1","n":2,"mean":150.0,"total":160}]),
+        ({"excluded":"Absent","minimum":999}, []),
+    ):
+        plan = await strategy.compile_prepared_query(ctx, {"preparedQueryId":prepared["preparedQueryId"],"parameters":parameters})
+        assert await database[plan.plan["collection"]].aggregate(plan.plan["pipeline"]).to_list(None) == expected
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("predicate", ["LATEST_VERSION", "ALL_VERSIONS"])
 async def test_unsupported_version_is_not_silently_ignored(database,predicate):
@@ -154,6 +257,15 @@ async def test_not_contains_is_scoped_to_each_parent_occurrence(database, separa
         assert await results(database,f"SELECT {Q} AS dia {nested}{scope}",separator) == [{"dia":70},{"dia":90}]
         named = nested.replace("device.v1]", "device.v1, 'Wanted']")
         assert await results(database,f"SELECT COUNT(*) AS n {named}{scope}",separator) == [{"n":3}]
+        device = "CLUSTER d[openEHR-EHR-CLUSTER.device.v1]"
+        sensor = "CLUSTER s[openEHR-EHR-CLUSTER.sensor.v1]"
+        for operator, expected in (("AND", [{"sys":150,"dia":70},{"sys":100,"dia":90}]), ("OR", [{"sys":100,"dia":90}])):
+            compound = f"{FROM} NOT CONTAINS (({device}) {operator} ({sensor}))"
+            assert await results(database, f"SELECT {P} AS sys, {Q} AS dia {compound}{scope}", separator) == expected
+        double_negative = f"{FROM} NOT CONTAINS ({device} NOT CONTAINS {sensor})"
+        assert await results(database, f"SELECT {P} AS sys {double_negative}{scope}", separator) == [{"sys":100}]
+        named_double = double_negative.replace("device.v1]", "device.v1, 'Other']")
+        assert await results(database, f"SELECT {P} AS sys, {Q} AS dia {named_double}{scope}", separator) == [{"sys":150,"dia":70},{"sys":100,"dia":90},{"sys":150,"dia":90}]
     assert await results(database,f"SELECT {P} AS sys {negative} WHERE {P}>140",separator) == []
     assert await results(database,f"SELECT {P} AS sys {negative} LIMIT 1 OFFSET 1",separator) == []
     # A composition of another archetype must not satisfy the positive prefix.
@@ -162,6 +274,10 @@ async def test_not_contains_is_scoped_to_each_parent_occurrence(database, separa
     assert await results(database,f"SELECT c/uid/value AS id {root_negative}",separator) == [{"id":"comp-1"}]
     with pytest.raises(NotImplementedError, match="negative binding"):
         await compile_query(database,f"SELECT d/name/value {negative}",separator)
+    with pytest.raises(NotImplementedError, match="negative binding"):
+        await compile_query(database,f"SELECT s/name/value {compound}",separator)
+    with pytest.raises(NotImplementedError, match="Branched CONTAINS"):
+        await compile_query(database,f"SELECT COUNT(*) {FROM} CONTAINS ({device} AND {sensor})",separator)
 
 
 @pytest.mark.asyncio
@@ -334,3 +450,12 @@ async def test_public_api_service_uses_exact_base_store(database, monkeypatch):
     ast = AQLToASTParser(f"SELECT c/uid/value AS id {negative.replace('Absent', 'Clinic')}").parse()
     response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode="extended")
     assert response["rows"] == []
+    ast = AQLToASTParser(f"SELECT e/ehr_id/value AS patient, COUNT(*) AS n, AVG({P}) AS mean, SUM({Q}) AS total {FROM} WHERE {P}>140 AND {Q}<80 OR {P}=100").parse()
+    response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database)
+    assert response["rows"] == [{"patient":"ehr-1","n":2,"mean":125.0,"total":160}]
+    # Both branches use the same archetype but separate names; no recursive
+    # same-archetype binding is involved in this sibling existence check.
+    negative = "FROM EHR e CONTAINS COMPOSITION c NOT CONTAINS (OBSERVATION a[openEHR-EHR-OBSERVATION.blood_pressure.v1, 'Absent'] AND OBSERVATION b[openEHR-EHR-OBSERVATION.blood_pressure.v1, 'Clinic'])"
+    ast = AQLToASTParser(f"SELECT COUNT(*) AS n {negative}").parse()
+    response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode="extended")
+    assert response["rows"] == [{"n":1}]

@@ -349,66 +349,41 @@ class AQLToASTParser:
         """Parse a CONTAINS expression"""
         expr = expr.strip()
         
-        # Remove outer parentheses if balanced
-        if expr.startswith('(') and expr.endswith(')') and self._is_balanced(expr):
+        if self._has_outer_parentheses(expr):
             return self._parse_contains_expression(expr[1:-1].strip())
         
         # Check for AND/OR expressions
         and_index = self._find_top_level_keyword(expr, 'AND')
         or_index = self._find_top_level_keyword(expr, 'OR')
+
+        # CONTAINS introduces a complete child expression. Boolean operands
+        # below that edge share its parent; parenthesized chains can be peers.
+        contains_index = self._find_top_level_keyword(expr, 'CONTAINS')
+        boolean_indices = [i for i in (and_index, or_index) if i != -1]
+        if contains_index != -1 and (not boolean_indices or contains_index < min(boolean_indices)):
+            before, after, negated = self._split_contains_edge(expr, contains_index)
+            node = self._parse_rm_type(before)
+            node["contains"] = self._parse_contains_expression(after)
+            if negated:
+                node["containsNegated"] = True
+            return node
         
         if and_index != -1 or or_index != -1:
             # This is a compound expression
-            op_index = min([i for i in [and_index, or_index] if i != -1])
+            op_index = or_index if or_index != -1 else and_index
             
-            operator = expr[op_index:op_index + 3].upper().strip()
+            operator = "OR" if or_index != -1 else "AND"
             left_expr = expr[:op_index].strip()
-            right_expr = expr[op_index + 3:].strip()
-            
-            # Check if right side has a CONTAINS
-            right_contains_index = self._find_top_level_keyword(right_expr, 'CONTAINS')
-            
-            if right_contains_index != -1:
-                # Right side has CONTAINS, parse recursively
-                right_before = right_expr[:right_contains_index].strip()
-                right_after = right_expr[right_contains_index + 8:].strip()
-                
-                right_containing = self._parse_rm_type(right_before)
-                right_contained = self._parse_contains_expression(right_after)
-                
-                right_containing["contains"] = right_contained
-                
-                return {
-                    "operator": operator,
-                    "children": {
-                        "0": self._parse_rm_type(left_expr),
-                        "1": right_containing
-                    }
-                }
+            right_expr = expr[op_index + len(operator):].strip()
             
             # Regular AND/OR
             return {
                 "operator": operator,
                 "children": {
-                    "0": self._parse_rm_type(left_expr),
-                    "1": self._parse_rm_type(right_expr)
+                    "0": self._parse_contains_expression(left_expr),
+                    "1": self._parse_contains_expression(right_expr)
                 }
             }
-        
-        # Check for nested CONTAINS
-        contains_index = self._find_top_level_keyword(expr, 'CONTAINS')
-        
-        if contains_index != -1:
-            # This has a nested CONTAINS
-            before_contains, after_contains, contains_negated = self._split_contains_edge(expr, contains_index)
-            
-            containing_node = self._parse_rm_type(before_contains)
-            contained_node = self._parse_contains_expression(after_contains)
-            
-            containing_node["contains"] = contained_node
-            if contains_negated:
-                containing_node["containsNegated"] = True
-            return containing_node
         
         # Simple RM type expression
         return self._parse_rm_type(expr)
@@ -446,7 +421,7 @@ class AQLToASTParser:
                     "0": self._parse_predicate(text[:index]),
                     "1": self._parse_predicate(text[index + len(operator):]),
                 }}
-        if text.startswith("(") and text.endswith(")") and self._is_balanced(text):
+        if self._has_outer_parentheses(text):
             return self._parse_predicate(text[1:-1])
 
         parts = self._split_by_commas(text, term_labels=True)
@@ -517,11 +492,11 @@ class AQLToASTParser:
         
         if and_index != -1 or or_index != -1:
             # Compound condition with AND/OR
-            op_index = min([i for i in [and_index, or_index] if i != -1])
+            op_index = or_index if or_index != -1 else and_index
             
-            operator = text[op_index:op_index + 3].upper().strip()
+            operator = "OR" if or_index != -1 else "AND"
             left_expr = text[:op_index].strip()
-            right_expr = text[op_index + 3:].strip()
+            right_expr = text[op_index + len(operator):].strip()
             
             # Parse both sides recursively
             left_condition = self._parse_where_conditions(left_expr)
@@ -536,7 +511,7 @@ class AQLToASTParser:
             }
         
         # If it's a parenthesized expression
-        if text.startswith('(') and text.endswith(')') and self._is_balanced(text):
+        if self._has_outer_parentheses(text):
             return self._parse_where_conditions(text[1:-1].strip())
         
         # Parse a single condition
@@ -810,6 +785,29 @@ class AQLToASTParser:
         
         return result
     
+    def _has_outer_parentheses(self, text: str) -> bool:
+        """Whether one matching pair encloses the whole expression."""
+        if not text.startswith("(") or not text.endswith(")"):
+            return False
+        depth, quote, escaped = 0, None, False
+        for index, char in enumerate(text):
+            if escaped:
+                escaped = False
+            elif quote:
+                if char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+            elif char in {"'", '"'}:
+                quote = char
+            elif char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    return index == len(text) - 1
+        return False
+
     def _is_balanced(self, text: str) -> bool:
         """Check if a string has balanced parentheses"""
         depth = 0

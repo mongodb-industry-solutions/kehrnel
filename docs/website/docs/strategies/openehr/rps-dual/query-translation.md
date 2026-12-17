@@ -157,16 +157,16 @@ Status legend:
 | `SELECT` path projections | <span className="badge badge--success">Supported</span> | Parity-covered for laboratory cases | Supports EHR paths, composition metadata, version metadata, and archetype paths through encoded node lookup. Current immunization projection parity cases in the sibling workspace remain a visible growth area. |
 | `AS` aliases | <span className="badge badge--success">Supported</span> | Supported | Output columns use explicit aliases. Kehrnel can generate fallback names, but public examples should prefer `AS`. |
 | `SELECT DISTINCT` | <span className="badge badge--success">Supported</span> | Parity-covered | Implemented after projection with `$group` and `$replaceRoot`. |
-| `COUNT(...)` | <span className="badge badge--success">Supported</span> | Parity-covered | Supports row-count aggregates such as `COUNT(*)`, `COUNT(e)`, `COUNT(c)`, and version-alias count forms. Count-plus-row projections are supported by grouping on the selected non-aggregate columns. |
-| `MIN(...)`, `MAX(...)`, `SUM(...)`, `AVG(...)` | <span className="badge badge--success">Supported</span> | Parity-covered for current laboratory aggregate cases | Supported for aggregate result sets over full AQL path arguments. Multiple value aggregates are supported when they resolve to the same source path. |
-| Mixed aggregate + non-aggregate projections | <span className="badge badge--success">Supported</span> | EHRbase-MongoDB records upstream behavior as partial | Supports grouped `COUNT(*)`, `COUNT(e)`, `COUNT(c)`, and `COUNT(v)` projections on both match and search pipelines. The selected non-aggregate columns define the grouping key. Mixed path-based aggregates such as `MIN(path) + c/name/value` remain the next expansion. |
+| `COUNT(...)` | <span className="badge badge--success">Supported</span> | Existing parity cases plus local result tests | Supports `COUNT(*)`, bound-alias counts, `COUNT(path)` and `COUNT(DISTINCT path)`, alongside other aggregates and selected grouping columns. |
+| `MIN(...)`, `MAX(...)`, `SUM(...)`, `AVG(...)` | <span className="badge badge--success">Supported</span> | New multi-path cases result-tested locally | Full AQL path arguments; different paths contribute independently within each bound occurrence. AVG weights numeric values. Non-COUNT DISTINCT remains unsupported. |
+| Mixed aggregate + non-aggregate projections | <span className="badge badge--success">Supported</span> | Live vendor comparison pending | Selected non-aggregate columns define the grouping key for COUNT/MIN/MAX/SUM/AVG. Exact evaluation follows base-store hydration for indexed Search. Null-only groups retain their row count and return null for value aggregates. |
 | `FROM EHR e CONTAINS COMPOSITION c` | <span className="badge badge--success">Supported</span> | Supported | Standard root shape for direct Kehrnel and facade AQL. |
 | `CONTAINS VERSION v CONTAINS COMPOSITION c` | <span className="badge badge--success">Supported</span> | Used by Kehrnel beyond the main sibling parity lane | Supports `v/commit_audit/time_committed/value` filtering, projection, and ordering. |
 | Linear nested `CONTAINS` chains | <span className="badge badge--success">Supported</span> | Upstream supports this class | Optimized structural matching is strongest for archetype-predicate chains such as `COMPOSITION -> SECTION -> EVALUATION -> CLUSTER`. |
 | Compound sibling `CONTAINS` aliases | Not supported | Standard AQL capability; implementation boundary | Rejected until independent alias-row bindings are implemented. Earlier compile-only coverage did not establish correct repeated-instance results. |
 | Archetype predicates in `CONTAINS` | <span className="badge badge--success">Supported</span> | Supported | Shortened-path execution resolves archetype IDs through the codes dictionary. |
 | `CONTAINS` name predicates | Partially supported | Standard AQL capability; result-tested locally | Names, coded names, language/encoding comparisons and compound AND/OR conditions preserve occurrence identity. Fixed archetype selectors and full `pi` are required for clinical aliases. |
-| Basic `NOT CONTAINS` | Partially supported | Official AQL syntax; upstream parity varies | One negated edge in extended mode, beneath a composition or repeated alias, with a linear excluded subtree and supported node predicates. Multiple negated edges and branched subtrees remain unsupported. |
+| `NOT CONTAINS` | Partially supported | Official AQL syntax; result-tested locally | Extended mode supports nested negative edges and AND/OR groups inside an excluded subtree. Each existence test retains parent ancestry and full `pi`. Positive branched aliases and recursive same-archetype bindings remain unsupported. |
 | Patient-scoped queries | <span className="badge badge--success">Supported</span> | Parity-covered | An explicit EHR id uses the composition collection and `$match`. |
 | Cohort / cross-patient queries | Supported | Exact-store baseline | Uses the complete base store by default. Indexed execution requires a certified immutable snapshot. |
 | Search table / sidecar execution | Partially supported | Explicit snapshot contract | Requires ready coverage and an actual matching index; cached and prepared execution recheck admission. No live Atlas conformance claim. |
@@ -174,7 +174,7 @@ Status legend:
 | Literal comparisons (`=`, `!=`, `>`, `<`, `>=`, `<=`) | <span className="badge badge--success">Supported</span> | Parity-covered | Handles EHR-level, composition metadata, version commit-time, and node-value predicates. |
 | Path-to-path comparisons | Partially supported | Official AQL syntax; upstream parity varies | Extended mode retains the public compatibility gate. Supported linear-bound paths use exact occurrence correlation; branched aliases are rejected. |
 | Adverse-reaction sibling comparison query | Not supported | Independent alias-row binding is pending | Rejected explicitly rather than returning an uncorrelated pair. |
-| `AND` / `OR` | <span className="badge badge--success">Supported</span> | Parity-covered | Includes mixed EHR-level and composition-level `OR` branches. |
+| `AND` / `OR` | <span className="badge badge--success">Supported</span> | Parity-covered; precedence result-tested locally | AND binds before OR; parentheses override precedence. Includes mixed EHR-level and composition-level `OR` branches. |
 | `LIKE` | <span className="badge badge--success">Supported</span> | Parity-covered | Uses AQL wildcards: `*` for zero-or-more characters and `?` for one character. |
 | `MATCHES {...}` | <span className="badge badge--success">Supported</span> | Parity-covered | Current scope is literal value-set matching, not terminology-service expansion. |
 | `EXISTS` / `NOT EXISTS` | <span className="badge badge--success">Supported</span> | Upstream/default parity rejects it | Available in `extended` mode for match and search execution. |
@@ -190,11 +190,13 @@ The [official AQL specification](https://specifications.openehr.org/releases/QUE
 includes path-to-path comparisons and NOT CONTAINS. The existing `extended` flag
 is a Kehrnel compatibility policy, not a definition of standard AQL syntax.
 
-Branched/recursive aliases, multiple negated edges, unsupported node predicate
+Positive branched/recursive aliases, unsupported node predicate
 paths, VERSION history predicates and Search sequence-token paging currently
 fail explicitly. Supported CONTAINS name/code predicates preserve the full
 occurrence chain and accept ordinary/prepared string parameters. COUNT(DISTINCT path)
 is supported. Filtering precedes aggregation and pagination on the bound rows.
+Aggregates over repeated descendant paths preserve the existing per-binding
+value model; compare these cardinalities with Better/EHRbase before claiming parity.
 See [model integrity and rollout](https://github.com/mongodb-industry-solutions/kehrnel/blob/codex/aql-integrity/docs/openehr-model-integrity.md).
 
 ### Current Parity Snapshot
@@ -212,16 +214,18 @@ compile-only assertions do not establish result conformance:
 - mixed EHR-level/composition-level `OR`
 - negative compatibility cases for `TOP` and `ORDER BY` alias
 
-The Kehrnel unit suite now additionally covers:
+The Kehrnel unit and MongoDB result suites now additionally cover:
 
-- grouped `COUNT` result sets with selected non-aggregate columns
+- grouped COUNT/MIN/MAX/SUM/AVG, independent paths, null groups and weighted AVG
+- nested NOT CONTAINS and boolean groups under a negative edge
+- AND/OR precedence and pagination after aggregation
 - deterministic string projection functions: `LENGTH`, `SUBSTRING`, and `CONCAT`
 
 Growth areas visible in that parity workspace:
 
 - close the remaining immunization cross-patient projection gaps
-- broaden mixed aggregate result sets from grouped row counts to path-based value aggregates
-- expand `NOT CONTAINS` from one occurrence-scoped linear negated edge to multiple edges and branched subtrees
+- compare grouped/multi-path aggregates and repeated descendant cardinalities with vendor results
+- compare nested/compound negative containment with vendor results
 - add date/time and terminology-aware built-in functions once their runtime semantics are explicit
 - retain explicit compatibility-mode admission while expanding result-level tests
 
@@ -231,11 +235,11 @@ Growth areas visible in that parity workspace:
    adverse-reaction sibling-comparison query as an `extended` case in
    `ehrbase-mongodb`, with a default-mode rejection assertion and an
    extended-mode unsupported assertion until independent alias-row binding is implemented.
-2. **Broaden `NOT CONTAINS`.** Move from one linear negated edge to multiple
-   negated edges, then to compound sibling negation shapes.
-3. **Finish path-based mixed aggregate projections.** Grouped row counts are
-   supported now; the next step is `MIN(path)`, `MAX(path)`, `SUM(path)`, and
-   `AVG(path)` combined with selected grouping columns.
+2. **Validate negative containment parity.** Compare nested negative edges and
+   compound exclusions against repeated-instance fixtures in Better/EHRbase.
+3. **Validate grouped aggregates at scale.** Compare independent path counts,
+   weighted averages, null groups and repeated descendant cardinalities with
+   vendor results, then measure database work for realistic cohort sizes.
 4. **Add date/time and terminology function lanes.** Deterministic string
    helpers are supported now; move to current-time and terminology-aware
    functions once the expansion source and reproducibility semantics are

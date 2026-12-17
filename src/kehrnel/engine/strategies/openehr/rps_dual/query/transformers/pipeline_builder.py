@@ -1435,7 +1435,7 @@ class PipelineBuilder:
             self.ehr_alias,
             self.composition_alias,
             self.version_alias or "",
-        }
+        } or arg_text in self.context_map
 
     def _aggregate_source_key(self, source: Dict[str, Any]) -> str:
         if source.get("kind") == "direct":
@@ -1452,6 +1452,7 @@ class PipelineBuilder:
                 "path_field": source.get("path_field"),
                 "path_regex_pattern": source.get("path_regex_pattern"),
                 "data_path": source.get("data_path"),
+                "name_predicates": source.get("name_predicates"),
             }
         )
 
@@ -1779,12 +1780,74 @@ class PipelineBuilder:
         except (ValueError, TypeError) as e:
             raise ValueError(f"Invalid LIMIT value: {limit_value}. Must be a positive integer.") from e
 
+    async def _build_independent_aggregate_stages(
+        self, ast: Dict[str, Any], aggregates: List[Dict[str, Any]],
+        project_stage: Optional[Dict[str, Any]] = None,
+        group_id: Optional[Dict[str, Any]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Summarize each source independently before combining bound rows.
+
+        Unwinding two paths would multiply their values. Keep per-row arrays
+        instead, and weight averages by the number of numeric values, including
+        when one observation contains more matching descendants than another.
+        """
+        fields = project_stage["$project"] if project_stage is not None else {}
+        group = {"_id": group_id}
+        output = {"_id": 0, **{field: f"$_id.{field}" for field in (group_id or {})}}
+        fanout = await self._get_row_fanout_spec(ast)
+        # Reuse the resolved array for repeated aggregates over the same source.
+        sources = {}
+        for index, aggregate in enumerate(aggregates):
+            alias, function = aggregate["alias"], aggregate["function_name"]
+            value_key, count_key = f"a{index}", f"n{index}"
+            if self._is_row_count_aggregate(aggregate):
+                group[value_key] = {"$sum": 1}
+                output[alias] = f"${value_key}"
+                continue
+            arg = str(aggregate.get("arg_text") or "").strip()
+            if "/" not in arg:
+                raise NotImplementedError("Path-based aggregate functions require a full AQL path argument.")
+            source = await self._resolve_aggregate_projection_source(arg, fanout)
+            if not source:
+                raise NotImplementedError(f"Unable to resolve aggregate source path '{arg}'.")
+            source_key = self._aggregate_source_key(source)
+            if source_key not in sources:
+                hidden = f"__aggregate_source_{len(sources)}"
+                while hidden in fields:
+                    hidden += "_"
+                fields[hidden] = self._build_aggregate_values_array_expr(source)
+                sources[source_key] = f"${hidden}"
+            values = sources[source_key]
+            if aggregate.get("distinct"):
+                group[value_key] = {"$push": values}
+                output[alias] = {"$size": {"$reduce": {
+                    "input": f"${value_key}", "initialValue": [],
+                    "in": {"$setUnion": ["$$value", "$$this"]},
+                }}}
+            elif function == "COUNT":
+                group[value_key] = {"$sum": {"$size": values}}
+                output[alias] = f"${value_key}"
+            elif function in {"MIN", "MAX"}:
+                operator = "$" + function.lower()
+                group[value_key] = {operator: {operator: values}}
+                output[alias] = {"$ifNull": [f"${value_key}", None]}
+            else:
+                numeric = {"$filter": {"input": values, "as": "value", "cond": {"$isNumber": "$$value"}}}
+                group[value_key] = {"$sum": {"$sum": numeric}}
+                group[count_key] = {"$sum": {"$size": numeric}}
+                total = f"${value_key}" if function == "SUM" else {"$divide": [f"${value_key}", f"${count_key}"]}
+                output[alias] = {"$cond": [{"$gt": [f"${count_key}", 0]}, total, None]}
+        stages = [{"$group": group}, {"$project": output}]
+        if project_stage is None:
+            stages.insert(0, {"$project": {"_id": 0, **fields}})
+        return stages
+
     async def build_aggregate_stages(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
         """
         Constructs aggregation stages for SELECT clauses composed entirely of supported aggregate functions.
 
         Supported aggregate queries must project only aggregate functions.
-        MIN/MAX/SUM/AVG currently require a shared source path across all selected aggregates.
+        Different source paths are summarized independently within each binding.
         """
         aggregate_columns = self._parse_aggregate_columns(ast)
         if not aggregate_columns:
@@ -1811,9 +1874,7 @@ class PipelineBuilder:
             ]
 
         if row_count_aggregates:
-            raise NotImplementedError(
-                "COUNT(*) cannot be mixed with path-based aggregate functions yet."
-            )
+            return await self._build_independent_aggregate_stages(ast, aggregate_columns)
 
         first_aggregate = value_aggregates[0]
         first_arg = str(first_aggregate.get("arg_text") or "").strip()
@@ -1837,9 +1898,7 @@ class PipelineBuilder:
                 )
             other_source = await self._resolve_aggregate_projection_source(arg_text, await self._get_row_fanout_spec(ast))
             if not other_source or self._aggregate_source_key(other_source) != source_key:
-                raise NotImplementedError(
-                    "Aggregate projections over different source paths are not supported yet."
-                )
+                return await self._build_independent_aggregate_stages(ast, aggregate_columns)
 
         aggregate_values_field = "__aggregate_values"
         group_stage = {"$group": {"_id": None}}
@@ -1878,15 +1937,12 @@ class PipelineBuilder:
         if not self._has_non_aggregate_projection(ast):
             return []
 
-        unsupported = [aggregate for aggregate in aggregate_columns if aggregate["function_name"] != "COUNT"]
-        if unsupported:
-            raise NotImplementedError(
-                "Mixed MIN/MAX/SUM/AVG projections are not supported yet."
-            )
-
         group_id = {field: f"${field}" for field in projected_fields if field != "_id"}
         if not group_id:
             return []
+
+        if any(aggregate["function_name"] != "COUNT" for aggregate in aggregate_columns):
+            return await self._build_independent_aggregate_stages(ast, aggregate_columns, project_stage, group_id)
 
         group_stage = {"$group": {"_id": group_id}}
         for index, aggregate in enumerate(aggregate_columns):

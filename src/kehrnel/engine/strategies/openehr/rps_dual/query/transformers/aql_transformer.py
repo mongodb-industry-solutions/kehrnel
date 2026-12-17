@@ -233,6 +233,7 @@ class AQLtoMQLTransformer:
                 {"$facet": {"__aggregate_result": rows}},
                 {"$replaceWith": {"$ifNull": [{"$first": "$__aggregate_result"}, {"$literal": empty}]}},
             ])
+            pipeline.extend(self._pagination_stages())
             return pipeline
 
         # 5. Cache repeated node filters only when the expected scan savings justify it.

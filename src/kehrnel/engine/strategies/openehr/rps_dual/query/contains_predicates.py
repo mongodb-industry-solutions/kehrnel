@@ -127,6 +127,10 @@ async def build_contains_filter(builder, ast, spec):
 
     async def exists(node, *, parent=None, bound=False):
         nonlocal serial
+        if node.get("children"):
+            return {"$" + node["operator"].lower(): [
+                await exists(child, parent=parent) for child in node["children"].values()
+            ]}
         variable = f"contains{serial}"
         serial += 1
         selector = node.get("predicate")
