@@ -112,6 +112,118 @@ async def test_boolean_precedence_and_parentheses(database, patient):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("separator", [":", ".", "/", "|", "~"])
 @pytest.mark.parametrize("patient", [False, True])
+async def test_positive_siblings_bind_independent_occurrences(database, separator, patient):
+    await seeded(database, separator)
+    root = FROM.split(" CONTAINS OBSERVATION", 1)[0]
+    observation = "OBSERVATION {}[openEHR-EHR-OBSERVATION.blood_pressure.v1]"
+    source = root + " CONTAINS (" + observation.format("a") + " AND " + observation.format("b") + ")"
+    left, right = P.replace("o/", "a/", 1), P.replace("o/", "b/", 1)
+    scope = "e/ehr_id/value='ehr-1' AND " if patient else ""
+    assert await results(database, f"SELECT COUNT(*) AS n {source}", separator) == [{"n":9}]
+    query = f"SELECT {left} AS a, {right} AS b {source} WHERE {scope}{left}>{right}"
+    assert await results(database, query, separator) == [{"a":150,"b":100},{"a":150,"b":100}]
+    assert await results(database, query + " LIMIT 1 OFFSET 1", separator) == [{"a":150,"b":100}]
+    assert await results(database, query.replace("SELECT ", "SELECT DISTINCT "), separator) == [{"a":150,"b":100}]
+    assert await results(database, f"SELECT c/uid/value AS id {source} WHERE {scope}{left}>{right}", separator) == [{"id":"comp-1"},{"id":"comp-1"}]
+    assert await results(database, f"SELECT COUNT(*) AS n, COUNT(a) AS na, AVG({left}) AS mean, SUM({right}) AS total {source} WHERE {scope}{left}>{right}", separator) == [{"n":2,"na":2,"mean":150.0,"total":200}]
+    assert await results(database, f"SELECT {left} AS a, COUNT(*) AS n {source} WHERE {scope}{left}>{right}", separator) == [{"a":150,"n":2}]
+    assert await results(database, f"SELECT {left} AS a, {right} AS b {source} WHERE {scope}{left}=100 AND {right}=150", separator) == [{"a":100,"b":150},{"a":100,"b":150}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("separator", [":", ".", "/", "|", "~"])
+async def test_nested_siblings_and_or_preserve_complete_parent_bindings(database, separator):
+    await seeded(database, separator)
+    await database['_codes'].update_one({"_id":"ar_code"}, {"$set":{"openEHR-EHR-CLUSTER":{
+        "device":{"v1":60},"sensor":{"v1":61},"marker":{"v1":62},
+    }}})
+    def node(parts, pi, name):
+        return {"p":separator.join(map(str, parts)),"pi":pi,"data":{"ani":parts[0],"n":{"v":name},"v":{"magnitude":len(name)}}}
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$push":{"cn":{"$each":[
+        node([60,31,24],[0,0,-1],"D0"),
+        node([60,31,24],[1,0,-1],"D1"),
+        node([61,60,31,24],[0,0,0,-1],"Sensor"),
+        node([60,31,24],[0,1,-1],"Partial"),
+        node([62,31,24],[0,1,-1],"Marker"),
+        node([62,31,24],[1,1,-1],"Marker2"),
+        node([61,31,24],[0,2,-1],"Lone"),
+    ]}}})
+    device, sensor, marker = [f"CLUSTER {alias}[openEHR-EHR-CLUSTER.{kind}.v1]" for alias,kind in (("d","device"),("s","sensor"),("m","marker"))]
+    source = f"{FROM} CONTAINS ({device} AND {sensor})"
+    assert await results(database, f"SELECT {Q} AS dia, d/name/value AS device, s/name/value AS sensor {source} ORDER BY d/name/value", separator) == [
+        {"dia":70,"device":"D0","sensor":"Sensor"}, {"dia":70,"device":"D1","sensor":"Sensor"},
+    ]
+    source = f"{FROM} CONTAINS (({device} CONTAINS {sensor}) OR {marker})"
+    assert await results(database, f"SELECT {Q} AS dia, d/name/value AS device, s/name/value AS sensor, m/name/value AS marker {source} ORDER BY m/name/value", separator) == [
+        {"dia":70,"device":"D0","sensor":"Sensor","marker":None},
+        {"dia":90,"device":None,"sensor":None,"marker":"Marker"},
+        {"dia":90,"device":None,"sensor":None,"marker":"Marker2"},
+    ]
+    assert await results(database, f"SELECT COUNT(*) AS n, COUNT(d) AS d, COUNT(s) AS s, COUNT(m) AS m {source}", separator) == [{"n":3,"d":1,"s":1,"m":2}]
+    assert await results(database, f"SELECT {Q} AS dia, COUNT(*) AS n, COUNT(d) AS d {source} ORDER BY {Q}", separator) == [{"dia":70,"n":1,"d":1},{"dia":90,"n":2,"d":0}]
+    assert await results(database, f"SELECT {Q} AS dia, COUNT(*) AS n, COUNT(d) AS d, AVG(d/value/magnitude) AS device_mean, AVG(m/value/magnitude) AS marker_mean {source} ORDER BY {Q}", separator) == [
+        {"dia":70,"n":1,"d":1,"device_mean":2.0,"marker_mean":None},
+        {"dia":90,"n":2,"d":0,"device_mean":None,"marker_mean":6.5},
+    ]
+    assert await results(database, f"SELECT m/name/value AS marker {source} WHERE NOT EXISTS d/name/value ORDER BY m/name/value", separator) == [{"marker":"Marker"},{"marker":"Marker2"}]
+    source = f"{FROM} CONTAINS (({device} NOT CONTAINS {sensor}) AND {marker})"
+    assert await results(database, f"SELECT d/name/value AS device, m/name/value AS marker {source} ORDER BY m/name/value", separator) == [{"device":"Partial","marker":"Marker"},{"device":"Partial","marker":"Marker2"}]
+    # Anonymous sibling parents must receive distinct path-resolution contexts.
+    await database.compositions_rps.update_one({"_id":"comp-1"}, {"$push":{"cn":
+        node([61,62,31,24],[0,0,1,-1],"Marker sensor"),
+    }})
+    source = f"{FROM} CONTAINS (({device.replace(' d[', '[')} CONTAINS {sensor}) OR ({marker.replace(' m[', '[')} CONTAINS {sensor.replace(' s[', ' t[')}))"
+    assert await results(database, f"SELECT {Q} AS dia, s/name/value AS s, t/name/value AS t {source} ORDER BY {Q}", separator) == [
+        {"dia":70,"s":"Sensor","t":None}, {"dia":90,"s":None,"t":"Marker sensor"},
+    ]
+
+
+@pytest.mark.asyncio
+async def test_optional_sibling_paths_prepared_bindings_and_composition_isolation(database):
+    await seeded(database, ":")
+    for offset,name in ((1,"Home"),(4,"$Clinic"),(7,"Home")):
+        await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{f"cn.{offset}.data.n":{"v":name}}})
+    document = await database.compositions_rps.find_one({"_id":"comp-1"})
+    document.update({"_id":"comp-2","comp_id":"comp-2","ehr_id":"ehr-2"})
+    await database.compositions_rps.insert_one(document)
+    root = FROM.split(" CONTAINS OBSERVATION", 1)[0]
+    observation = "OBSERVATION {}[openEHR-EHR-OBSERVATION.blood_pressure.v1, {}]"
+    source = root + " CONTAINS (" + observation.format("a","$left") + " OR " + observation.format("b","$right") + ")"
+    left,right = P.replace("o/","a/",1), P.replace("o/","b/",1)
+    query = f"SELECT e/ehr_id/value AS patient, {left} AS a, {right} AS b {source} WHERE e/ehr_id/value=$patient ORDER BY {left}, {right}"
+    ctx = StrategyContext(environment_id="prepared-siblings", config=deepcopy(MANIFEST.default_config),
+        adapters={"storage":Storage(database)}, manifest=MANIFEST.model_copy(deep=True), meta={})
+    strategy = RPSDualStrategy()
+    prepared = await strategy.prepare_query(ctx, {"aql":query,"parameterTypes":{"left":"string","right":"string","patient":"identifier"}})
+    for a,b,expected in (
+        ("Home","$Clinic",[{"patient":"ehr-1","a":150,"b":100}]*2),
+        ("Home","Missing",[{"patient":"ehr-1","a":150,"b":None}]*2),
+        ("Missing","$Clinic",[{"patient":"ehr-1","a":None,"b":100}]),
+        ("Missing","Absent",[]),
+    ):
+        parameters={"left":a,"right":b,"patient":"ehr-1"}
+        for plan in (await strategy.compile_prepared_query(ctx,{"preparedQueryId":prepared["preparedQueryId"],"parameters":parameters}),
+                     await strategy.compile_query(ctx,"openEHR",{"raw_aql":query,"parameters":parameters})):
+            assert await database[plan.plan["collection"]].aggregate(plan.plan["pipeline"]).to_list(None) == expected
+    all_source = source.replace(", $left", "").replace(", $right", "").replace(" OR ", " AND ")
+    assert await results(database, f"SELECT COUNT(*) AS n {all_source}") == [{"n":18}]
+    assert await results(database, f"SELECT e/ehr_id/value AS patient, COUNT(*) AS n {all_source} ORDER BY e/ehr_id/value") == [{"patient":"ehr-1","n":9},{"patient":"ehr-2","n":9}]
+    # OR must null the entire failed AND branch; distributing optional joins
+    # through that branch would leak Home observations and duplicate the row.
+    a = observation.format("a", "'Home'")
+    b = observation.format("b", "'Missing'")
+    d = observation.format("d", "'$Clinic'")
+    d_path = P.replace("o/","d/",1)
+    for branches, expected in (
+        (f"(({a} AND {b}) OR {d})", [{"a":None,"b":None,"d":100}]),
+        (f"({a} AND ({b} OR {d}))", [{"a":150,"b":None,"d":100}]*2),
+    ):
+        assert await results(database, f"SELECT {left} AS a, {right} AS b, {d_path} AS d {root} CONTAINS {branches} WHERE e/ehr_id/value='ehr-1'") == expected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("separator", [":", ".", "/", "|", "~"])
+@pytest.mark.parametrize("patient", [False, True])
 async def test_independent_and_grouped_aggregates(database, separator, patient):
     await seeded(database, separator)
     # One bound observation has two systolic measurements, but one diastolic.
@@ -276,8 +388,7 @@ async def test_not_contains_is_scoped_to_each_parent_occurrence(database, separa
         await compile_query(database,f"SELECT d/name/value {negative}",separator)
     with pytest.raises(NotImplementedError, match="negative binding"):
         await compile_query(database,f"SELECT s/name/value {compound}",separator)
-    with pytest.raises(NotImplementedError, match="Branched CONTAINS"):
-        await compile_query(database,f"SELECT COUNT(*) {FROM} CONTAINS ({device} AND {sensor})",separator)
+    assert await results(database,f"SELECT COUNT(*) AS n {FROM} CONTAINS ({device} AND {sensor})",separator) == [{"n":2}]
 
 
 @pytest.mark.asyncio
@@ -459,3 +570,10 @@ async def test_public_api_service_uses_exact_base_store(database, monkeypatch):
     ast = AQLToASTParser(f"SELECT COUNT(*) AS n {negative}").parse()
     response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode="extended")
     assert response["rows"] == [{"n":1}]
+    siblings = FROM.split(" CONTAINS OBSERVATION",1)[0] + " CONTAINS (OBSERVATION a[openEHR-EHR-OBSERVATION.blood_pressure.v1] AND OBSERVATION b[openEHR-EHR-OBSERVATION.blood_pressure.v1])"
+    left,right=P.replace("o/","a/",1),P.replace("o/","b/",1)
+    ast=AQLToASTParser(f"SELECT {left} AS a, {right} AS b {siblings} WHERE {left}>{right}").parse()
+    with pytest.raises(NotImplementedError, match="extended"):
+        await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database)
+    response=await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode="extended")
+    assert response["rows"] == [{"a":150,"b":100},{"a":150,"b":100}]

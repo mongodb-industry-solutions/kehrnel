@@ -41,6 +41,11 @@ Legacy IBM writes remain compatible; new IBM collections can explicitly use
 - Positive linear CONTAINS aliases bind occurrences even for composition-ID-only
   projections and COUNT(*). Exact WHERE checks run on those rows before aggregate
   evaluation, DISTINCT or pagination. Unconstrained COMPOSITION roots work.
+- Positive AND/OR sibling branches bind independently within one composition,
+  including separate aliases for the same archetype. AND combines matching
+  occurrences under the same parent. OR combines optional complete branches,
+  with nulls for absent operands, and requires at least one matching operand.
+  COUNT(alias) ignores null bindings; COUNT(*) counts the resulting tuples.
 - Projections and reusable node lookups preserve occurrence identity. An object
   keyed only by `p` cannot safely represent repeated nodes.
 - COUNT(DISTINCT path) deduplicates values, including grouped COUNT projections.
@@ -64,7 +69,7 @@ Legacy IBM writes remain compatible; new IBM collections can explicitly use
   branch is tested against the same parent's complete ancestry and `pi` chain,
   including node predicates. Negative aliases cannot be projected or referenced
   in WHERE/ORDER BY outside that subtree, even after a second negative edge.
-- Unsupported positive branched/recursive CONTAINS, version
+- Unsupported cross-composition joins, recursive same-archetype CONTAINS, version
   history predicates and Search sequence-token pagination fail explicitly.
   LIMIT/OFFSET operates after the query's row expansion or aggregation.
 - Flat internal IR no longer invents sample-specific archetypes or aliases.
@@ -87,7 +92,23 @@ that observation. Replacing AND with OR excludes it when either exists.
 `o NOT CONTAINS (CLUSTER d[device_id] NOT CONTAINS CLUSTER s[sensor_id])`
 keeps observations with no device lacking a sensor, including observations with
 no device at all. Here `device_id` and `sensor_id` stand for fixed archetype IDs.
-These are existence tests; positive sibling aliases still need row bindings.
+These are existence tests; positive sibling aliases instead generate rows.
+
+For example, `c CONTAINS (EVALUATION a[risk_id] AND EVALUATION b[risk_id])`
+binds two independent evaluations under that composition. Three matching
+evaluations yield nine tuples before WHERE; a comparison of `a` and `b` values
+filters those tuples before projection, DISTINCT, aggregation and pagination.
+There is no implicit rule that the two aliases must identify different objects.
+
+Nested OR operands are isolated: in `(a CONTAINS b) OR d`, an `a` with no `b`
+does not leak into a row supplied by `d`. Both `a` and `b` are null for that
+missing branch. The join interpretation follows EHRbase's public
+[containment construction](https://github.com/ehrbase/ehrbase/blob/1dd88e143051cfab939ce8e63009fb47d17fef09/aql-engine/src/main/java/org/ehrbase/openehr/aqlengine/asl/AslFromCreator.java);
+the MongoDB tests verify results locally, not against a running vendor CDR.
+Branched evaluation currently materializes per-composition binding combinations.
+Large products can reach MongoDB expression/document memory limits; LIMIT is
+applied after binding and does not bound that work. Performance and streaming
+optimizations are deferred to the next performance pass.
 
 CONTAINS node comparisons currently cover `name/value`,
 `name/defining_code/code_string`, `name/defining_code/terminology_id/value`,

@@ -163,17 +163,17 @@ Status legend:
 | `FROM EHR e CONTAINS COMPOSITION c` | <span className="badge badge--success">Supported</span> | Supported | Standard root shape for direct Kehrnel and facade AQL. |
 | `CONTAINS VERSION v CONTAINS COMPOSITION c` | <span className="badge badge--success">Supported</span> | Used by Kehrnel beyond the main sibling parity lane | Supports `v/commit_audit/time_committed/value` filtering, projection, and ordering. |
 | Linear nested `CONTAINS` chains | <span className="badge badge--success">Supported</span> | Upstream supports this class | Optimized structural matching is strongest for archetype-predicate chains such as `COMPOSITION -> SECTION -> EVALUATION -> CLUSTER`. |
-| Compound sibling `CONTAINS` aliases | Not supported | Standard AQL capability; implementation boundary | Rejected until independent alias-row bindings are implemented. Earlier compile-only coverage did not establish correct repeated-instance results. |
+| Compound sibling `CONTAINS` aliases | Supported within one composition | Standard AQL; MongoDB results verified locally | AND combines independent occurrences; OR preserves absent complete branches as nulls. Same-archetype siblings, nested branches, name predicates and negative subtrees retain full parent `pi` correlation. Cross-composition joins remain unsupported. |
 | Archetype predicates in `CONTAINS` | <span className="badge badge--success">Supported</span> | Supported | Shortened-path execution resolves archetype IDs through the codes dictionary. |
 | `CONTAINS` name predicates | Partially supported | Standard AQL capability; result-tested locally | Names, coded names, language/encoding comparisons and compound AND/OR conditions preserve occurrence identity. Fixed archetype selectors and full `pi` are required for clinical aliases. |
-| `NOT CONTAINS` | Partially supported | Official AQL syntax; result-tested locally | Extended mode supports nested negative edges and AND/OR groups inside an excluded subtree. Each existence test retains parent ancestry and full `pi`. Positive branched aliases and recursive same-archetype bindings remain unsupported. |
+| `NOT CONTAINS` | Partially supported | Official AQL syntax; result-tested locally | Extended mode supports nested negative edges and AND/OR groups inside an excluded subtree, including exclusions within positive branches. Each existence test retains parent ancestry and full `pi`. Recursive same-archetype bindings remain unsupported. |
 | Patient-scoped queries | <span className="badge badge--success">Supported</span> | Parity-covered | An explicit EHR id uses the composition collection and `$match`. |
 | Cohort / cross-patient queries | Supported | Exact-store baseline | Uses the complete base store by default. Indexed execution requires a certified immutable snapshot. |
 | Search table / sidecar execution | Partially supported | Explicit snapshot contract | Requires ready coverage and an actual matching index; cached and prepared execution recheck admission. No live Atlas conformance claim. |
 | Query parameters (`$name`) | <span className="badge badge--success">Supported</span> | Parity-covered | Missing parameters fail before execution. |
 | Literal comparisons (`=`, `!=`, `>`, `<`, `>=`, `<=`) | <span className="badge badge--success">Supported</span> | Parity-covered | Handles EHR-level, composition metadata, version commit-time, and node-value predicates. |
-| Path-to-path comparisons | Partially supported | Official AQL syntax; upstream parity varies | Extended mode retains the public compatibility gate. Supported linear-bound paths use exact occurrence correlation; branched aliases are rejected. |
-| Adverse-reaction sibling comparison query | Not supported | Independent alias-row binding is pending | Rejected explicitly rather than returning an uncorrelated pair. |
+| Path-to-path comparisons | Partially supported | Official AQL syntax; upstream parity varies | Extended mode retains the public compatibility gate. Linear and sibling-bound paths use exact occurrence correlation within one composition. |
+| Adverse-reaction sibling comparison query | Supported shape | Vendor comparison pending | Independent evaluation aliases can compare their code/value paths in extended mode. Compilation and repeated-occurrence result tests cover this binding mechanism. |
 | `AND` / `OR` | <span className="badge badge--success">Supported</span> | Parity-covered; precedence result-tested locally | AND binds before OR; parentheses override precedence. Includes mixed EHR-level and composition-level `OR` branches. |
 | `LIKE` | <span className="badge badge--success">Supported</span> | Parity-covered | Uses AQL wildcards: `*` for zero-or-more characters and `?` for one character. |
 | `MATCHES {...}` | <span className="badge badge--success">Supported</span> | Parity-covered | Current scope is literal value-set matching, not terminology-service expansion. |
@@ -190,13 +190,18 @@ The [official AQL specification](https://specifications.openehr.org/releases/QUE
 includes path-to-path comparisons and NOT CONTAINS. The existing `extended` flag
 is a Kehrnel compatibility policy, not a definition of standard AQL syntax.
 
-Positive branched/recursive aliases, unsupported node predicate
+Cross-composition joins, recursive same-archetype aliases, unsupported node predicate
 paths, VERSION history predicates and Search sequence-token paging currently
 fail explicitly. Supported CONTAINS name/code predicates preserve the full
 occurrence chain and accept ordinary/prepared string parameters. COUNT(DISTINCT path)
 is supported. Filtering precedes aggregation and pagination on the bound rows.
 Aggregates over repeated descendant paths preserve the existing per-binding
 value model; compare these cardinalities with Better/EHRbase before claiming parity.
+Sibling bindings require shortened storage with full `pi`. COUNT(alias) excludes
+null OR operands; COUNT(*) includes every resulting tuple. Large sibling products
+are currently materialized within each composition and can reach MongoDB memory
+limits; LIMIT does not cap the work needed to construct them. Performance work
+is deferred; no speedup is claimed for this functionality pass.
 See [model integrity and rollout](https://github.com/mongodb-industry-solutions/kehrnel/blob/codex/aql-integrity/docs/openehr-model-integrity.md).
 
 ### Current Parity Snapshot
@@ -218,6 +223,8 @@ The Kehrnel unit and MongoDB result suites now additionally cover:
 
 - grouped COUNT/MIN/MAX/SUM/AVG, independent paths, null groups and weighted AVG
 - nested NOT CONTAINS and boolean groups under a negative edge
+- independent same-archetype siblings, nested AND/OR joins, nullable counts,
+  parent/composition isolation, prepared binding and public API comparisons
 - AND/OR precedence and pagination after aggregation
 - deterministic string projection functions: `LENGTH`, `SUBSTRING`, and `CONCAT`
 
@@ -233,8 +240,8 @@ Growth areas visible in that parity workspace:
 
 1. **Promote extension coverage into the product parity suite.** Add the
    adverse-reaction sibling-comparison query as an `extended` case in
-   `ehrbase-mongodb`, with a default-mode rejection assertion and an
-   extended-mode unsupported assertion until independent alias-row binding is implemented.
+   `ehrbase-mongodb`, with a default-mode rejection assertion and exact expected
+   rows in extended mode. Compare nested AND/OR, null branches and tuple counts.
 2. **Validate negative containment parity.** Compare nested negative edges and
    compound exclusions against repeated-instance fixtures in Better/EHRbase.
 3. **Validate grouped aggregates at scale.** Compare independent path counts,

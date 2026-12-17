@@ -18,6 +18,12 @@ class ContextMapper:
         for reconstructing hierarchical paths for querying.
         """
         self.context_map = {}
+        self._anonymous_index = 0
+        def aliases(node):
+            if not isinstance(node, dict):
+                return set()
+            return {node.get("alias")} | aliases(node.get("contains")) | set().union(*(aliases(child) for child in (node.get("children") or {}).values()))
+        self._reserved_aliases = aliases(ast.get("contains")) | {ast.get("from", {}).get("alias")}
         
         from_alias = ast.get("from", {}).get("alias")
         if from_alias:
@@ -41,7 +47,12 @@ class ContextMapper:
 
         alias = node.get("alias")
         # Some nodes like SECTION might not have an alias
-        current_alias = alias if alias else f"_{parent_alias}_child" 
+        current_alias = alias
+        while not current_alias:
+            self._anonymous_index += 1
+            candidate = f"__anonymous_{self._anonymous_index}"
+            if candidate not in self._reserved_aliases:
+                current_alias = candidate
 
         predicate = node.get("predicate")
         archetype_id = predicate.get("value") if predicate else None

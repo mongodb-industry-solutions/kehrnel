@@ -122,7 +122,7 @@ def test_search_pipeline_builder_wraps_sn_child_predicates_for_atlas_embedded_do
 
 
 @pytest.mark.asyncio
-async def test_compile_query_rejects_unbound_sibling_path_comparison():
+async def test_compile_query_binds_sibling_path_comparison():
     db = _FakeDb(
         {
             "_codes": _FakeCollection(
@@ -190,12 +190,14 @@ async def test_compile_query_rejects_unbound_sibling_path_comparison():
         != ar2/data[at0001]/items[at0002]/value/defining_code/code_string
     """
 
-    with pytest.raises(NotImplementedError, match="Branched CONTAINS"):
-        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+    plan = await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+    assert {"$unwind":"$__binding_nodes"} in plan.plan["pipeline"]
+    assert "__binding_nodes.b1" in str(plan.plan["pipeline"])
+    assert "__binding_nodes.b2" in str(plan.plan["pipeline"])
 
 
 @pytest.mark.asyncio
-async def test_compile_query_rejects_branched_adverse_reaction_query():
+async def test_compile_query_binds_branched_adverse_reaction_query():
     db = _FakeDb(
         {
             "_codes": _FakeCollection(
@@ -279,8 +281,9 @@ async def test_compile_query_rejects_branched_adverse_reaction_query():
             != ar2/data[at0001]/items[at0002]/value/defining_code/code_string
     """
 
-    with pytest.raises(NotImplementedError, match="Branched CONTAINS"):
-        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+    plan = await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+    assert {"$unwind":"$__binding_nodes"} in plan.plan["pipeline"]
+    assert any("$group" in stage for stage in plan.plan["pipeline"])
 
 
 @pytest.mark.asyncio

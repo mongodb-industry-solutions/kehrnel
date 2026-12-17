@@ -603,6 +603,9 @@ class PipelineBuilder:
         }
 
     async def _get_row_fanout_spec(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        from ..bindings import has_positive_branches, build_binding_spec
+        if has_positive_branches(ast.get("contains")):
+            return await build_binding_spec(self, ast)
         if self.format != "shortened":
             return None
         return await build_shortened_row_fanout_spec(
@@ -746,6 +749,9 @@ class PipelineBuilder:
     async def build_row_fanout_stages(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
         from ..contains_predicates import build_contains_filter
         spec = await self._get_row_fanout_spec(ast)
+        if spec and spec.get("mode") == "bindings":
+            from ..bindings import build_binding_stages
+            return build_binding_stages(self, spec)
         contains_filter = await build_contains_filter(self, ast, spec or {})
         if not spec:
             return [contains_filter] if contains_filter else []
@@ -933,6 +939,16 @@ class PipelineBuilder:
     ) -> Optional[Dict[str, Any]]:
         if not self._supports_exact_row_correlation():
             return None
+
+        if spec.get("mode") == "bindings":
+            from ..bindings import ancestry_match
+            slot = spec["slots"].get(variable_alias)
+            if slot is None:
+                return None
+            ref = f"$__binding_nodes.{slot}"
+            return ancestry_match(self, candidate_path_expr, candidate_instance_expr,
+                                  f"{ref}.{self.schema_config['path_field']}",
+                                  f"{ref}.{self.schema_config.get('path_instance_field', 'pi')}")
 
         alias_index = spec.get("alias_index") or {}
         target_alias = spec.get("target_alias")
@@ -1170,13 +1186,18 @@ class PipelineBuilder:
             return None
 
         selector_codes = await self.format_resolver.get_selector_codes(aql_path)
-        if variable == spec["target_alias"] and not selector_codes:
+        if spec.get("mode") == "bindings" and not selector_codes:
+            return {"kind":"direct", "expr":{"$ifNull":[f"$__binding_nodes.{spec['slots'][variable]}.{data_path}",None]}}
+        if variable == spec.get("target_alias") and not selector_codes:
             return {
                 "kind": "direct",
                 "expr": f"$__fanout_nodes.{data_path}",
             }
 
-        regex_expr = self._build_fanout_regex_expr(f"$__fanout_paths.{variable}", selector_codes)
+        # A missing OR operand has no anchor. Use a nonmatching string while
+        # the occurrence predicate independently excludes every candidate.
+        anchor = {"$ifNull":[f"$__fanout_paths.{variable}", ""]} if spec.get("mode") == "bindings" else f"$__fanout_paths.{variable}"
+        regex_expr = self._build_fanout_regex_expr(anchor, selector_codes)
         return {
             "kind": "filtered",
             "nodes_expr": {"$filter": {
@@ -1297,10 +1318,13 @@ class PipelineBuilder:
         source = await self._resolve_projection_source(aql_path, fanout_spec)
         if not source:
             return None
-        return self._projection_expr_from_source(
+        expression = self._projection_expr_from_source(
             source,
             projection_cache_plan=projection_cache_plan,
         )
+        if (fanout_spec or {}).get("mode") == "bindings":
+            return {"$ifNull":[expression, None]}
+        return expression
 
     async def _build_value_projection_expr(
         self,
@@ -1455,6 +1479,12 @@ class PipelineBuilder:
                 "name_predicates": source.get("name_predicates"),
             }
         )
+
+    def _row_count_value(self, aggregate: Dict[str, Any], spec: Optional[Dict[str, Any]]) -> Any:
+        slot = (spec or {}).get("slots", {}).get(aggregate.get("arg_text"))
+        if slot:
+            return {"$cond":[{"$ne":[{"$ifNull":[f"$__binding_nodes.{slot}",None]},None]},1,0]}
+        return 1
 
     async def _resolve_aggregate_projection_source(
         self,
@@ -1801,7 +1831,14 @@ class PipelineBuilder:
             alias, function = aggregate["alias"], aggregate["function_name"]
             value_key, count_key = f"a{index}", f"n{index}"
             if self._is_row_count_aggregate(aggregate):
-                group[value_key] = {"$sum": 1}
+                # Mixed projections remove private binding fields before
+                # grouping, so preserve optional alias presence in that row.
+                hidden = f"__aggregate_presence_{index}"
+                while hidden in fields:
+                    hidden += "_"
+                presence = self._row_count_value(aggregate, fanout)
+                fields[hidden] = {"$literal":1} if presence == 1 else presence
+                group[value_key] = {"$sum": f"${hidden}"}
                 output[alias] = f"${value_key}"
                 continue
             arg = str(aggregate.get("arg_text") or "").strip()
@@ -1861,8 +1898,9 @@ class PipelineBuilder:
 
         if not value_aggregates:
             group_stage = {"$group": {"_id": None}}
+            fanout = await self._get_row_fanout_spec(ast)
             for aggregate in row_count_aggregates:
-                group_stage["$group"][aggregate["alias"]] = {"$sum": 1}
+                group_stage["$group"][aggregate["alias"]] = {"$sum": self._row_count_value(aggregate, fanout)}
             return [
                 group_stage,
                 {
@@ -1941,7 +1979,8 @@ class PipelineBuilder:
         if not group_id:
             return []
 
-        if any(aggregate["function_name"] != "COUNT" for aggregate in aggregate_columns):
+        fanout = await self._get_row_fanout_spec(ast)
+        if (fanout or {}).get("mode") == "bindings" or any(aggregate["function_name"] != "COUNT" for aggregate in aggregate_columns):
             return await self._build_independent_aggregate_stages(ast, aggregate_columns, project_stage, group_id)
 
         group_stage = {"$group": {"_id": group_id}}

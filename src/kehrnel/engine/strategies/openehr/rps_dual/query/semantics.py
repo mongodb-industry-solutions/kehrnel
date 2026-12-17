@@ -3,17 +3,26 @@ import re
 
 def validate_semantics(ast):
     negative_aliases = set()
-    def walk(node, ancestor_archetypes=frozenset(), negated=False):
+    aliases = {(ast.get("from") or {}).get("alias")}
+    def walk(node, ancestor_archetypes=frozenset(), negated=False, in_composition=False):
         if not isinstance(node, dict):
             return
         if node.get("children"):
-            if not negated:
-                raise NotImplementedError("Branched CONTAINS requires independent alias-row bindings; it is not yet supported.")
+            if not in_composition:
+                raise NotImplementedError("Cross-composition CONTAINS joins are not supported; bind siblings beneath one COMPOSITION")
             if node.get("operator") not in {"AND", "OR"}:
-                raise NotImplementedError("Negative CONTAINS groups require AND or OR")
+                raise NotImplementedError("CONTAINS groups require AND or OR")
             for child in node["children"].values():
-                walk(child, ancestor_archetypes, negated=True)
+                walk(child, ancestor_archetypes, negated, in_composition)
             return
+        alias = node.get("alias")
+        if alias:
+            if alias in aliases:
+                raise ValueError(f"Duplicate FROM/CONTAINS alias '{alias}'")
+            aliases.add(alias)
+        if in_composition and node.get("rmType") in {"COMPOSITION", "VERSION", "EHR"}:
+            raise NotImplementedError("Nested COMPOSITION/VERSION/EHR bindings are not supported")
+        in_composition = in_composition or node.get("rmType") == "COMPOSITION"
         if negated and node.get("alias"):
             negative_aliases.add(node["alias"])
         if node.get("containsNegated") and node.get("rmType") == "VERSION":
@@ -35,7 +44,7 @@ def validate_semantics(ast):
                 if value in ancestor_archetypes:
                     raise NotImplementedError("Recursive CONTAINS bindings of the same archetype require depth-aware ancestry matching; they are not yet supported.")
                 ancestor_archetypes = ancestor_archetypes | {value}
-        walk(node.get("contains"), ancestor_archetypes, negated or bool(node.get("containsNegated")))
+        walk(node.get("contains"), ancestor_archetypes, negated or bool(node.get("containsNegated")), in_composition)
     walk(ast.get("contains"))
     from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
     parser = AQLToASTParser("")

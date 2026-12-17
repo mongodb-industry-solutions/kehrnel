@@ -35,6 +35,8 @@ def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None, *, 
     seen_composition = False
 
     while isinstance(current, dict) and current:
+        if current.get("children"):
+            return None
         rm_type = str(current.get("rmType") or "").upper()
         predicate = current.get("predicate")
         if not _is_supported_contains_predicate(predicate):
