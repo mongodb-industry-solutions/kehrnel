@@ -3,6 +3,8 @@
 from typing import Dict, Any, List, Optional
 import json
 import re
+from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
+from ..scalar_functions import is_function_condition, scalar_function
 from .condition_processor import ConditionProcessor
 from ..contains_clause import (
     build_shortened_contains_condition,
@@ -75,7 +77,7 @@ class PipelineBuilder:
                 children = [c for c in children if c]
                 return {"$" + op.lower(): children} if children else {}
             # Negative array predicates are only safe after binding an instance.
-            if op in {"NOT", "NOT EXISTS", "!=", "<>", "MATCHES"} or self._path_operand_path(node.get("value")):
+            if is_function_condition(node) or op in {"NOT", "NOT EXISTS", "!=", "<>", "MATCHES"} or self._path_operand_path(node.get("value")):
                 return {}
             path = node.get("path")
             if not path:
@@ -287,6 +289,10 @@ class PipelineBuilder:
 
     @staticmethod
     def _string_expr(expr: Any) -> Any:
+        if isinstance(expr, dict) and set(expr) == {"$literal"}:
+            literal = expr["$literal"]
+            if isinstance(literal, str) and not literal.startswith("$"):
+                return literal
         if isinstance(expr, str) and not expr.startswith("$"):
             return expr
         return {
@@ -343,29 +349,15 @@ class PipelineBuilder:
         tail = "".join(current).strip()
         if tail:
             args.append(tail)
+        if (args and not tail) or any(not arg for arg in args) or depth or quote:
+            raise ValueError("Malformed scalar function arguments.")
         return args
 
     def _parse_function_arg(self, arg_text: str) -> Dict[str, Any]:
         arg = str(arg_text or "").strip()
-        if re.fullmatch(r"(['\"]).*\1", arg):
-            return {"type": "literal", "value": arg[1:-1]}
-        if re.fullmatch(r"-?\d+", arg):
-            return {"type": "literal", "value": int(arg)}
-        if re.fullmatch(r"-?\d+\.\d+", arg):
-            return {"type": "literal", "value": float(arg)}
-
-        nested_function = re.match(r"^(\w+)\s*\((.*)\)$", arg, re.IGNORECASE)
-        if nested_function:
-            return {
-                "type": "functionCall",
-                "path": arg,
-                "function": {
-                    "name": nested_function.group(1),
-                    "args": nested_function.group(2).strip(),
-                },
-            }
-
-        return {"type": "dataMatchPath", "path": arg}
+        if arg.startswith("$"):
+            raise NotImplementedError("Parameters inside scalar function arguments are not supported yet.")
+        return AQLToASTParser("")._parse_column_value(arg)
 
     def _first_matching_node_value(
         self,
@@ -1034,6 +1026,8 @@ class PipelineBuilder:
         operator = str(condition.get("operator") or "").upper()
         if not isinstance(path, str) or not operator:
             return None
+        if is_function_condition(condition):
+            return await self._build_function_condition_expr(condition, spec)
         rhs = self._path_operand_path(condition.get("value"))
         if rhs is not None:
             return await self._build_path_comparison_expr(path, rhs, operator, spec, nodes_expr)
@@ -1130,8 +1124,35 @@ class PipelineBuilder:
 
         return await self._build_leaf_row_match_expr(node, spec, nodes_expr=nodes_expr)
 
+    async def _build_function_condition_expr(self, condition, spec):
+        operator = str(condition.get("operator") or "").upper()
+        mongo_op = {"=": "$eq", "!=": "$ne", "<>": "$ne", ">": "$gt", ">=": "$gte", "<": "$lt", "<=": "$lte"}.get(operator)
+        if not mongo_op:
+            raise NotImplementedError("Scalar function predicates require a comparison operator.")
+        left_spec = AQLToASTParser("")._parse_column_value(condition["path"])
+        right_spec = condition.get("value")
+        if not isinstance(right_spec, dict):
+            right_spec = {"type": "literal", "value": right_spec}
+        left = await self._build_value_projection_expr(left_spec, spec)
+        right = await self._build_value_projection_expr(right_spec, spec)
+        # MongoDB orders unlike BSON types. AQL function predicates must not
+        # turn a missing value or a string-vs-number comparison into a match.
+        return {"$let": {"vars": {"lhs": left, "rhs": right}, "in": {"$and": [
+            {"$ne": [{"$ifNull": ["$$lhs", None]}, None]},
+            {"$ne": [{"$ifNull": ["$$rhs", None]}, None]},
+            {"$or": [
+                {"$and": [{"$isNumber": "$$lhs"}, {"$isNumber": "$$rhs"}]},
+                {"$eq": [{"$type": "$$lhs"}, {"$type": "$$rhs"}]},
+            ]},
+            {mongo_op: ["$$lhs", "$$rhs"]},
+        ]}}}
+
     async def build_row_exact_match_stage(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if not self._supports_exact_row_correlation():
+            def has_function(node):
+                return isinstance(node, dict) and (is_function_condition(node) or any(has_function(c) for c in self._iter_where_children(node)))
+            if has_function(ast.get("where")):
+                raise NotImplementedError("Scalar function predicates require shortened storage with full occurrence identity.")
             return None
 
         spec = await self._get_row_fanout_spec(ast)
@@ -1140,7 +1161,7 @@ class PipelineBuilder:
         def needs_exact(node):
             if not isinstance(node, dict):
                 return False
-            if node.get('operator') in {'NOT', 'NOT EXISTS', '!=', '<>'}:
+            if is_function_condition(node) or node.get('operator') in {'NOT', 'NOT EXISTS', '!=', '<>'}:
                 return True
             path = node.get('path')
             return (isinstance(path, str) and self._resolve_row_match_direct_field_expr(path) is None) or any(needs_exact(c) for c in self._iter_where_children(node))
@@ -1335,7 +1356,8 @@ class PipelineBuilder:
     ) -> Any:
         value_type = value_spec.get("type")
         if value_type == "literal":
-            return self.value_formatter.format_value(value_spec.get("value"))
+            value = value_spec.get("value")
+            return {"$literal": value} if isinstance(value, str) else value
         if value_type == "dataMatchPath":
             aql_path = value_spec.get("path")
             if not aql_path:
@@ -1351,7 +1373,7 @@ class PipelineBuilder:
                 fanout_spec,
                 projection_cache_plan=projection_cache_plan,
             )
-        return None
+        raise NotImplementedError(f"Scalar operand type '{value_type}' is not supported.")
 
     async def _build_function_projection_expr(
         self,
@@ -1382,6 +1404,24 @@ class PipelineBuilder:
                 raise ValueError("CONCAT expects at least one argument.")
             return {"$concat": [self._string_expr(expr) for expr in arg_exprs]}
 
+        if function_name in {"CONTAINS", "POSITION"}:
+            if len(arg_exprs) != 2:
+                raise ValueError(f"{function_name} expects two arguments.")
+            values = [self._string_expr(expr) for expr in arg_exprs]
+            index = {"$indexOfCP": values if function_name == "CONTAINS" else values[::-1]}
+            return {"$gte": [index, 0]} if function_name == "CONTAINS" else {"$add": [index, 1]}
+
+        if function_name == "CONCAT_WS":
+            if len(arg_exprs) < 2:
+                raise ValueError("CONCAT_WS expects a separator and at least one value.")
+            separator, *values = [self._string_expr(expr) for expr in arg_exprs]
+            pieces = []
+            for value in values:
+                if pieces:
+                    pieces.append(separator)
+                pieces.append(value)
+            return {"$concat": pieces}
+
         if function_name == "SUBSTRING":
             if len(arg_exprs) not in {2, 3}:
                 raise ValueError("SUBSTRING expects two or three arguments.")
@@ -1395,7 +1435,7 @@ class PipelineBuilder:
             length_expr = self._numeric_expr(arg_exprs[2]) if len(arg_exprs) == 3 else {"$strLenCP": string_expr}
             return {"$substrCP": [string_expr, start_expr, length_expr]}
 
-        raise NotImplementedError(f"Function '{function_name or 'UNKNOWN'}' is not supported yet.")
+        return scalar_function(function_name, arg_exprs)
 
     def _parse_aggregate_columns(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
         columns = ast.get("select", {}).get("columns", {})
@@ -1637,7 +1677,7 @@ class PipelineBuilder:
             if value_type == "literal":
                 if not alias:
                     alias = "literal"
-                projection[alias] = {"$literal": self.value_formatter.format_value(value_spec.get("value"))}
+                projection[alias] = {"$literal": value_spec.get("value")}
                 continue
             
             # Handle regular path-based columns

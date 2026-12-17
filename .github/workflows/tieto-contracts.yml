@@ -44,6 +44,7 @@ jobs:
           tests/integration/test_aql_integrity.py
           tests/unit/test_aql_model_safety.py
           tests/unit/test_aql_boolean_semantics.py
+          tests/unit/test_aql_scalar_functions.py
           tests/unit/test_rps_dual_nested_contains_compile.py
           tests/unit/test_rps_dual_ibm_strategy.py
           tests/unit/test_openehr_simplified_formats.py

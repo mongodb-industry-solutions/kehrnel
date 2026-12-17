@@ -55,6 +55,76 @@ async def results(db, query, separator=":"):
     plan=await compile_query(db,query,separator)
     return await db[plan.plan["collection"]].aggregate(plan.plan["pipeline"]).to_list(None)
 
+
+@pytest.mark.asyncio
+async def test_core_scalar_functions_return_spec_examples_and_unicode(database):
+    await seeded(database, ':')
+    expressions = [
+        ("LENGTH('A😀é')", 3), ("CONTAINS('A😀é','😀')", True),
+        ("CONTAINS('abc','z')", False), ("POSITION('é','A😀é')", 3),
+        ("POSITION('z','abc')", 0), ("SUBSTRING('A😀é',2,1)", '😀'),
+        ("SUBSTRING('A😀é',2)", '😀é'), ("CONCAT('a', '  b', '$field')", 'a  b$field'),
+        ("CONCAT_WS('|','','a','')", '|a|'), ("ABS(-.5)", .5), ("MOD(-7,3)", -1),
+        ("CEIL(-1.7)", -1), ("FLOOR(-1.7)", -2), ("ROUND(2.5)", 2.0),
+        ("ROUND(3.5)", 4.0), ("ROUND(125,-1)", 120), ("ROUND(1.234,2)", 1.23),
+        ("MOD(3,0)", None), ("ABS(NULL)", None), ("ABS('2')", None),
+        ("ROUND(2,1.5)", None), ("ROUND(2,100)", None), ("ABS(-9223372036854775808)", None),
+        ("'007'", '007'), ("'2026-12-17'", '2026-12-17'), ("'$field'", '$field'),
+        ("true", True), ("NULL", None), ("1e2", 100.0),
+        ("CONCAT(' FROM WHERE ', 'ORDER BY LIMIT')", ' FROM WHERE ORDER BY LIMIT'),
+    ]
+    select = ', '.join(f'{expression} AS v{i}' for i, (expression, _) in enumerate(expressions))
+    rows = await results(database, f'SELECT {select} FROM EHR e CONTAINS COMPOSITION c')
+    assert rows == [{f'v{i}': expected for i, (_, expected) in enumerate(expressions)}]
+    assert isinstance(rows[0]['v11'], int) and isinstance(rows[0]['v12'], int)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('patient', [False, True])
+async def test_function_predicates_filter_bound_rows_before_aggregation_and_paging(database, patient):
+    await seeded(database, ':')
+    scope = "e/ehr_id/value='ehr-1' AND " if patient else ''
+    assert await results(database, f'SELECT {Q} AS dia {FROM} WHERE {scope}ABS({P})>140 AND MOD({Q},30)=0 LIMIT 1') == [{'dia':90}]
+    assert await results(database, f'SELECT COUNT(*) AS n {FROM} WHERE {scope}ABS({P})>ABS({Q})') == [{'n':3}]
+    assert await results(database, f'SELECT {P} AS sys {FROM} WHERE {scope}{P}=ABS(100)') == [{'sys':100}]
+    assert await results(database, f"SELECT {P} AS sys {FROM} WHERE {scope}ABS({P})>'2'") == []
+    assert await results(database, f"SELECT {P} AS sys {FROM} WHERE {scope}ABS(NULL)<>0") == []
+    assert await results(database, f"SELECT COUNT(*) AS n {FROM} WHERE {scope}CONTAINS('x = LIKE MATCHES', '= LIKE')=true") == [{'n':3}]
+    # Scalar-only predicates must run even when no clinical binding fans out.
+    assert await results(database, "SELECT c/uid/value AS id FROM EHR e CONTAINS COMPOSITION c WHERE LENGTH('x')=2") == []
+
+
+@pytest.mark.asyncio
+async def test_functions_preserve_independent_sibling_bindings(database):
+    await seeded(database, ':')
+    observation = 'OBSERVATION o[openEHR-EHR-OBSERVATION.blood_pressure.v1]'
+    source = FROM.replace(observation, f'({observation} AND {observation.replace(" o[", " b[")})')
+    assert await results(database, f'SELECT COUNT(*) AS n {source} WHERE ABS({P})>ABS({P.replace("o/", "b/")})') == [{'n':2}]
+
+
+@pytest.mark.asyncio
+async def test_prepared_scalars_rebind_and_clock_is_execution_time(database):
+    import re
+    await seeded(database, ':')
+    ctx = StrategyContext(environment_id='prepared-scalars', config=deepcopy(MANIFEST.default_config),
+                          adapters={'storage':Storage(database)}, manifest=MANIFEST.model_copy(deep=True), meta={})
+    strategy = RPSDualStrategy()
+    prepared = await strategy.prepare_query(ctx, {'aql':f'SELECT {P} AS sys, NOW() AS now, CURRENT_DATE_TIME() AS timestamp, CURRENT_DATE() AS date, CURRENT_TIME() AS time, CURRENT_TIMEZONE() AS zone {FROM} WHERE ABS({P})>$minimum', 'parameterTypes':{'minimum':'number'}})
+    instants = []
+    for minimum, count in [(140,2), (90,3)]:
+        plan = await strategy.compile_prepared_query(ctx, {'preparedQueryId':prepared['preparedQueryId'], 'parameters':{'minimum':minimum}})
+        rows = await database[plan.plan['collection']].aggregate(plan.plan['pipeline']).to_list(None)
+        assert len(rows) == count
+        assert len({row['now'] for row in rows}) == 1
+        for row in rows:
+            assert row['now'] == row['timestamp']
+            assert re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+00:00', row['now'])
+            assert row['date'] == row['now'][:10] and row['time'] == row['now'][11:19]
+            assert row['zone'] == '+00:00'
+        instants.append(rows[0]['now'])
+        await asyncio.sleep(.02)
+    assert instants[0] != instants[1]
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("separator", [":", ".", "/", "|", "~"])
 @pytest.mark.parametrize("patient", [False, True])
@@ -549,6 +619,10 @@ async def test_public_api_service_uses_exact_base_store(database, monkeypatch):
     response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database)
     assert response["rows"] == [{"sys":150,"dia":70}]
     assert response["meta"]["strategy"] == "match"
+    for feature_mode in ('parity', 'extended'):
+        ast = AQLToASTParser(f"SELECT MOD({P},100) AS remainder, CURRENT_TIMEZONE() AS zone {FROM} WHERE ABS({P})>ROUND(140.1) AND {Q}<ABS(80)").parse()
+        response = await service.execute_aql_query_payload(ast_query=ast, request_url="http://test", db=database, feature_mode=feature_mode)
+        assert response['rows'] == [{'remainder':50, 'zone':'+00:00'}]
     await database.compositions_rps.update_one({"_id":"comp-1"}, {"$set":{"cn.4.data.n":{"v":"Clinic"}}})
     named = FROM.replace("blood_pressure.v1]", "blood_pressure.v1, 'Clinic']")
     ast = AQLToASTParser(f"SELECT {P} AS sys {named}").parse()

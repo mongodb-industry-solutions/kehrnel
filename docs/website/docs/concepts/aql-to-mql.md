@@ -31,4 +31,5 @@ This page is concept-only. Concrete compilers belong to strategy/domain docs.
 
 Current implementation examples:
 - [openEHR RPS Dual Query Translation](/docs/strategies/openehr/rps-dual/query-translation)
+- [openEHR AQL Support Matrix](/docs/strategies/openehr/rps-dual/aql-support)
 - [openEHR Domain API](/docs/api/domains/openehr)

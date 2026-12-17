@@ -6,6 +6,14 @@ This change repairs query semantics and ingestion coordination without rewriting
 stored compositions. It is a release candidate, not a claim of complete AQL
 conformance or a measured production speedup.
 
+The Docusaurus [AQL 1.1.0 support matrix](website/docs/strategies/openehr/rps-dual/aql-support.md)
+is the source-release inventory of language coverage and remaining gaps. The
+December 17 specification pass adds the remaining core string functions,
+numeric functions and execution-time UTC clocks, scalar comparisons in WHERE,
+and quote-aware literal/comment parsing. Prepared compilation has a new revision
+so existing cached plans cannot retain the earlier semantics. The manual is built
+and delivered with the backend; its source update does not itself deploy a service.
+
 ## Encoded ancestry, not a navigable path
 
 `p` is a leaf-first encoded ancestry key. For example, `-4:-3:31:24` identifies

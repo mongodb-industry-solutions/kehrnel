@@ -13,3 +13,8 @@
 - `DELETE /api/domains/openehr/query/{name}`
 
 This family covers AQL execution, compilation helpers, AST tooling, and stored queries.
+
+See the [AQL 1.1.0 support matrix](../../strategies/openehr/rps-dual/aql-support.md)
+for the implemented syntax, functions, compatibility modes and remaining gaps.
+The matrix describes the corresponding source release; confirm that your
+environment has deployed it before relying on newly added capabilities.

@@ -16,6 +16,7 @@ from kehrnel.persistence import PersistenceStrategy, get_default_strategy
 from kehrnel.api.bridge.app.core.config import settings
 import logging
 import re
+from ..scalar_functions import is_function_condition
 
 logger = logging.getLogger(__name__)
 
@@ -1678,6 +1679,8 @@ class SearchPipelineBuilder:
         return None
 
     async def _handle_direct_condition_search(self, condition: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        if is_function_condition(condition):
+            return None  # Hydrate candidates and evaluate the exact expression.
         op = str(condition.get("operator") or "").upper()
         # Negation must run against the bound RM instance, not the entire array.
         if op in {"NOT", "NOT EXISTS", "!=", "<>"}:

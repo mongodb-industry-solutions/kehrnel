@@ -5,6 +5,7 @@ separate eventual-consistency contract, never inferred from an index existing.
 """
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint
+from .scalar_functions import is_function_condition
 
 COVERAGE_COLLECTION = "_rps_search_coverage"
 
@@ -38,6 +39,8 @@ async def require_search_coverage(db, cfg, ast):
     def check(node):
         if not isinstance(node, dict):
             return
+        if is_function_condition(node):
+            return  # No candidate exclusion; evaluated only after base-store hydration.
         path = node.get("path")
         if isinstance(path, str) and path not in metadata and path.split("/", 1)[-1] not in covered:
             reject("The Search snapshot does not cover every clinical predicate; use exact queryPolicy.")

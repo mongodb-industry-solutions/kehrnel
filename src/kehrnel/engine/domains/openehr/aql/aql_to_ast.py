@@ -84,9 +84,38 @@ class AQLToASTParser:
     
     def _clean_query(self, aql: str) -> str:
         """Clean and normalize the AQL query string"""
-        # Replace multiple whitespace with single space
-        cleaned = re.sub(r'\s+', ' ', aql)
-        return cleaned.strip()
+        # Whitespace and '-- ' comments outside literals are insignificant.
+        # Whitespace, keywords and comment markers *inside* strings are data.
+        output, quote, escaped, index = [], None, False, 0
+        while index < len(aql):
+            char = aql[index]
+            if quote:
+                if char in "\r\n":
+                    raise ParseError("Line breaks are not allowed in AQL string literals")
+                output.append(char)
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+            elif char in {"'", '"'}:
+                quote = char
+                output.append(char)
+            elif aql.startswith("--", index) and (index + 2 == len(aql) or aql[index + 2].isspace()):
+                while index < len(aql) and aql[index] not in "\r\n":
+                    index += 1
+                output.append(" ")
+                continue
+            elif char.isspace():
+                if output and output[-1] != " ":
+                    output.append(" ")
+            else:
+                output.append(char)
+            index += 1
+        if quote:
+            raise ParseError("Unterminated AQL string literal")
+        return "".join(output).strip()
     
     def _extract_main_clauses(self, aql: str) -> Dict[str, str]:
         """Extract main AQL clauses (SELECT, FROM, WHERE, etc.)"""
@@ -98,30 +127,18 @@ class AQLToASTParser:
             "limit": ""
         }
         
-        # Match SELECT clause
-        select_match = re.search(r'SELECT\s+(.*?)(?=\s+FROM\s+|$)', aql, re.IGNORECASE | re.DOTALL)
-        if select_match:
-            clauses["select"] = select_match.group(1).strip()
-        
-        # Match FROM clause
-        from_match = re.search(r'FROM\s+(.*?)(?=\s+WHERE\s+|\s+ORDER\s+BY|\s+LIMIT\s+|$)', aql, re.IGNORECASE | re.DOTALL)
-        if from_match:
-            clauses["from"] = from_match.group(1).strip()
-        
-        # Match WHERE clause
-        where_match = re.search(r'WHERE\s+(.*?)(?=\s+ORDER\s+BY|\s+LIMIT\s+|$)', aql, re.IGNORECASE | re.DOTALL)
-        if where_match:
-            clauses["where"] = where_match.group(1).strip()
-        
-        # Match ORDER BY clause
-        order_by_match = re.search(r'ORDER\s+BY\s+(.*?)(?=\s+LIMIT\s+|$)', aql, re.IGNORECASE | re.DOTALL)
-        if order_by_match:
-            clauses["orderBy"] = order_by_match.group(1).strip()
-        
-        # Match LIMIT clause
-        limit_match = re.search(r'LIMIT\s+(.*?)$', aql, re.IGNORECASE | re.DOTALL)
-        if limit_match:
-            clauses["limit"] = limit_match.group(1).strip()
+        names = [("SELECT", "select"), ("FROM", "from"), ("WHERE", "where"), ("ORDER BY", "orderBy"), ("LIMIT", "limit")]
+        positions = [(self._find_top_level_keyword(aql, keyword), keyword, name) for keyword, name in names]
+        present = [(position, keyword, name) for position, keyword, name in positions if position >= 0]
+        if positions[0][0] != 0 or positions[1][0] < 0:
+            raise ParseError("AQL requires SELECT followed by FROM")
+        if present != sorted(present):
+            raise ParseError("AQL clauses are out of order")
+        for index, (position, keyword, name) in enumerate(present):
+            end = present[index + 1][0] if index + 1 < len(present) else len(aql)
+            clauses[name] = aql[position + len(keyword):end].strip()
+            if not clauses[name]:
+                raise ParseError(f"Empty {keyword} clause")
         
         return clauses
     
@@ -199,12 +216,8 @@ class AQLToASTParser:
             }
         
         # If it's a literal (starts with number or quote)
-        if re.match(r"^(['\"]).+\1$", text) or re.match(r"^-?\d+(\.\d+)?$", text):
-            value = text
-            if re.match(r"^(['\"]).+\1$", text):
-                value = text[1:-1]  # Remove quotes
-            else:
-                value = float(text) if "." in text else int(text)
+        if text.startswith(("'", '"')) or text.lower() in {"true", "false", "null"} or re.fullmatch(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?", text):
+            value = self._parse_set_literal(text)
             return {
                 "type": "literal",
                 "path": text,
@@ -540,12 +553,13 @@ class AQLToASTParser:
             }
         
         # MATCHES with array
-        matches_match = re.search(r'(.*?)\s+MATCHES\s+\{(.*?)\}', text, re.IGNORECASE)
+        matches_index = self._find_top_level_keyword(text, "MATCHES")
+        matches_match = re.fullmatch(r'\{(.*)\}', text[matches_index + 7:].strip()) if matches_index != -1 else None
         if matches_match:
-            path = matches_match.group(1).strip()
+            path = text[:matches_index].strip()
             
             # Parse the comma-separated values, handling quotes
-            values_text = matches_match.group(2)
+            values_text = matches_match.group(1)
             value_array = self._split_by_commas(values_text)
             value_array = [self._parse_set_literal(v.strip()) for v in value_array]
             
@@ -559,10 +573,10 @@ class AQLToASTParser:
             }
         
         # LIKE operator
-        like_match = re.search(r'(.*?)\s+LIKE\s+(.*)', text, re.IGNORECASE)
-        if like_match:
-            path = like_match.group(1).strip()
-            raw_value = like_match.group(2).strip()
+        like_index = self._find_top_level_keyword(text, "LIKE")
+        if like_index != -1:
+            path = text[:like_index].strip()
+            raw_value = text[like_index + 4:].strip()
             is_quoted = len(raw_value) >= 2 and raw_value[0] in {"'", '"'} and raw_value[-1] == raw_value[0]
             value = raw_value[1:-1] if is_quoted else raw_value
             
@@ -574,39 +588,34 @@ class AQLToASTParser:
             }
         
         # Standard comparison operators (=, !=, >, <, >=, <=)
-        comparison_match = re.search(r'(.*?)\s*([=!<>]=?|!=)\s*(.*)', text)
+        comparison_match = self._split_comparison(text)
         if comparison_match:
-            path = comparison_match.group(1).strip()
-            operator = comparison_match.group(2)
-            raw_value = comparison_match.group(3).strip()
+            path, operator, raw_value = comparison_match
             
             # Check if the original value was quoted
             is_quoted = (raw_value.startswith("'") and raw_value.endswith("'")) or \
                        (raw_value.startswith('"') and raw_value.endswith('"'))
             
             # Remove quotes if present
-            value = raw_value.strip('\'"')
+            value = self._parse_set_literal(raw_value) if is_quoted else raw_value
             value_operand: Any = value
             
             # Only attempt numeric conversion for unquoted values
             # Quoted values should always be preserved as strings to maintain
             # leading zeros and other string semantics (e.g., '01817273', '007')
             if not is_quoted:
-                if value.lower() in {"true", "false"}:
-                    value_operand = value.lower() == "true"
+                if re.fullmatch(r"[A-Za-z_]\w*\s*\(.*\)", value, re.DOTALL):
+                    value_operand = self._parse_column_value(value)
+                elif value.lower() in {"true", "false", "null"}:
+                    value_operand = self._parse_set_literal(value)
                 elif self._looks_like_data_path(value):
                     value_operand = {
                         "type": "dataMatchPath",
                         "path": value,
                     }
                 else:
-                    try:
-                        if '.' in value:
-                            value_operand = float(value)
-                        else:
-                            value_operand = int(value)
-                    except ValueError:
-                        value_operand = value  # Keep as string
+                    if re.fullmatch(r"[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?", value):
+                        value_operand = self._parse_set_literal(value)
             
             return {
                 "path": path,
@@ -621,13 +630,46 @@ class AQLToASTParser:
     @staticmethod
     def _parse_set_literal(value):
         if len(value) >= 2 and value[0] in {"'", '"'} and value[-1] == value[0]:
-            return value[1:-1]
+            import ast as python_ast
+            try:
+                return python_ast.literal_eval(value)
+            except (ValueError, SyntaxError):
+                raise ParseError("Invalid quoted AQL literal") from None
         if value.lower() in {"true", "false"}:
             return value.lower() == "true"
+        if value.lower() == "null":
+            return None
         try:
-            return float(value) if any(c in value.lower() for c in ".e") else int(value)
+            import math
+            result = float(value) if any(c in value.lower() for c in ".e") else int(value)
+            if (isinstance(result, int) and not -(2**63) <= result < 2**63) or (isinstance(result, float) and not math.isfinite(result)):
+                raise ParseError("Numeric literal exceeds supported BSON range")
+            return result
         except ValueError:
             raise ParseError("MATCHES requires literal set members")
+
+    @staticmethod
+    def _split_comparison(text):
+        depth, quote, escaped = 0, None, False
+        for index, char in enumerate(text):
+            if quote:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+            elif char in {"'", '"'}:
+                quote = char
+            elif char in "([{":
+                depth += 1
+            elif char in ")]}" and depth:
+                depth -= 1
+            elif depth == 0 and char in "=!<>":
+                operator = next((op for op in (">=", "<=", "!=", "<>", "=", ">", "<") if text.startswith(op, index)), None)
+                if operator:
+                    return text[:index].strip(), operator, text[index + len(operator):].strip()
+        return None
 
     def _looks_like_data_path(self, value: Any) -> bool:
         """Return true for unquoted RHS operands that look like AQL identified paths."""
@@ -731,8 +773,9 @@ class AQLToASTParser:
             
             if depth == 0 and upper_text[i:i + keyword_length] == keyword:
                 # Check word boundaries
-                if (i == 0 or not text[i-1].isalnum()) and \
-                   (i + keyword_length >= len(text) or not text[i + keyword_length].isalnum()):
+                # A keyword inside an identifier, parameter or RM path is data.
+                if (i == 0 or not (text[i-1].isalnum() or text[i-1] in "_/$")) and \
+                   (i + keyword_length >= len(text) or not (text[i + keyword_length].isalnum() or text[i + keyword_length] in "_/")):
                     return i
         
         return -1
