@@ -225,9 +225,11 @@ are required. There is no fallback to partially updating related collections.
 Publication replaces a composition's prior facts, activity, source reference and
 receipt and updates composition-count deltas in one bounded transaction. Removed
 fields/facts disappear on reprocessing. An exact retry has no count effect. A
-changed payload at the same source version is rejected. Concurrent advancement of
-source and rules in opposite directions stops the job so it can reread the latest
-source under an appropriate revision; it does not acknowledge a silently lost update.
+changed clinical payload at the same source version is rejected. Source version
+orders publication first; rule epochs order reprocessing of the same live source
+version. A deletion wins a same-version tie. See the
+[Python event contract](openehr-analytics-events.md) for deletes, patient merges,
+per-composition errors and upgrading existing projection receipts.
 Source version ordering supports positive **linear** openEHR version numbers;
 branched version-tree reconciliation is outside v1.
 
@@ -236,8 +238,9 @@ only after acknowledged publication. Call it on ordered finite event batches wit
 an exact versioned full document and stable accepted time. `mongo_events()` adapts
 MongoDB events opened with `full_document="required"`; source update post-images
 must be enabled by the source operator. `updateLookup` is deliberately not used
-because it can return a later version than the event. Hard deletes need an explicit
-versioned tombstone from the source integration, not an invented version number.
+because it can return a later version than the event. MongoDB hard-delete events
+alone do not establish source ordering. The event client accepts the explicit
+CatSalut versioned or unversioned deletion contract; it never invents a version.
 
 Leases prevent cooperative workers sharing one job/stream concurrently. If a worker
 loses its lease after publication, the next worker safely replays from the previous
