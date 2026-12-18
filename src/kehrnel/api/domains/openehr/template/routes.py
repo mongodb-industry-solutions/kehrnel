@@ -8,7 +8,10 @@ from kehrnel.api.domains.openehr.template.service import create_template, retrie
 from kehrnel.api.domains.openehr.template.api_responses import create_template_responses, get_template_responses, list_templates_responses
 from kehrnel.api.domains.openehr.template.models import TemplateFormat, TemplateSummary
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     prefix = "/definition/template",
     tags = ["Definition - Template"]
 )

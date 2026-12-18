@@ -1,3 +1,4 @@
+from kehrnel.api.domains.openehr.identity import system_id as creating_system_id
 #ehr/service.py
 
 import uuid
@@ -141,10 +142,10 @@ async def _create_ehr_logic(
     Shared business logic for creating an EHR.
     """
     time_created = datetime.now(timezone.utc)
-    system_id = "my-openehr-server"
+    system_id = creating_system_id()
 
-    if initial_status:
-        # Check for conflic by subject ID
+    if initial_status and initial_status.subject.external_ref:
+        # Check for conflict by subject ID
         subject_id = initial_status.subject.external_ref["id"]["value"]
         subject_namespace = initial_status.subject.external_ref["namespace"]
 
@@ -153,6 +154,8 @@ async def _create_ehr_logic(
                 status_code = status.HTTP_409_CONFLICT,
                 detail = f"An EHR with subjectId '{subject_id}' already exists"
             )
+        subject = initial_status.subject
+    elif initial_status:
         subject = initial_status.subject
     else:
         # Create default subject
@@ -173,6 +176,7 @@ async def _create_ehr_logic(
     ehr_status = EHRStatus(
         uid=ObjectVersionID(value=ehr_status_uid_val),
         subject=subject,
+        **({key: getattr(initial_status, key) for key in ("name", "archetype_node_id", "other_details", "links", "archetype_details", "feeder_audit")} if initial_status else {}),
         is_modifiable=initial_status.is_modifiable if initial_status else True,
         is_queryable=initial_status.is_queryable if initial_status else True,
     )

@@ -135,9 +135,23 @@ def _extract_env_id(request: Request) -> Optional[str]:
         or request.headers.get("x-environment-id")
         or request.query_params.get("env_id")
         or request.query_params.get("environment")
+        or request.query_params.get("env")
         or request.path_params.get("env_id")
     )
-    return (env_id or "").strip() or None
+    explicit = (env_id or "").strip()
+    if explicit:
+        return explicit
+    # Infer only an unambiguous credential scope; never share mutable session
+    # selection between callers or choose the first of several environments.
+    api_key = (request.headers.get("x-api-key") or "").strip()
+    if api_key:
+        for key, scope in _parse_api_key_env_scopes().items():
+            if secrets.compare_digest(api_key, str(key)) and isinstance(scope, list):
+                candidates = {str(value).strip() for value in scope if str(value).strip()}
+                if len(candidates) == 1:
+                    return next(iter(candidates))
+                break
+    return (_default_env_id() or "").strip() or None
 
 
 def _default_env_id() -> Optional[str]:

@@ -413,6 +413,9 @@ def _extract_columns_from_ast(ast_query: Dict[str, Any]) -> List[Dict[str, Any]]
 
 
 def _convert_datetime_objects(obj: Any) -> Any:
+    from datetime import datetime, timezone
+    if isinstance(obj, datetime) and obj.tzinfo is None:
+        obj = obj.replace(tzinfo=timezone.utc)
     if isinstance(obj, dict):
         return {k: _convert_datetime_objects(v) for k, v in obj.items()}
     if isinstance(obj, list):

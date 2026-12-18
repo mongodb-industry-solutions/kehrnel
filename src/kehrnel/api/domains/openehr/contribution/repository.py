@@ -1,6 +1,7 @@
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Optional
 from datetime import datetime
+import re
 from kehrnel.api.bridge.app.core.config import settings
 
 
@@ -75,7 +76,7 @@ async def find_contributions_for_versioned_object(versioned_object_uid: str, db:
         "versions": {
             "$elemMatch": {
                 "uid.value": {
-                    "$regex": f"^{versioned_object_uid}::"
+                    "$regex": f"^{re.escape(versioned_object_uid)}::"
                 }
             }
         }
@@ -99,7 +100,7 @@ async def find_latest_contribution_by_vo_uid(
         "versions": {
             "$elemMatch": {
                 "uid.value": {
-                    "$regex": f"^{versioned_object_uid}::"
+                    "$regex": f"^{re.escape(versioned_object_uid)}::"
                 }
             }
         }

@@ -775,7 +775,7 @@ async def test_ibm_legacy_li_rejects_queries_requiring_full_correlation():
 
 
 @pytest.mark.asyncio
-async def test_ibm_raw_aql_unresolved_archetyped_path_fails_instead_of_root_projection():
+async def test_ibm_raw_aql_absent_archetype_uses_empty_match_instead_of_root_projection():
     shortcuts = _ibm_shortcuts()
     db = _FakeDb(
         {
@@ -833,15 +833,11 @@ async def test_ibm_raw_aql_unresolved_archetyped_path_fails_instead_of_root_proj
         c/archetype_details/template_id/value = 'IBM_TEMPLATE'
     """
 
-    with pytest.raises(KehrnelError, match="Unable to resolve archetyped AQL path"):
-        await strategy.compile_query(
-            ctx,
-            "openEHR",
-            {
-                "raw_aql": raw_aql,
-                "debug": True,
-            },
-        )
+    result = await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True})
+    # A valid but absent archetype is an empty selection. It must never fall
+    # through to projecting the composition root, which contains unrelated data.
+    assert "(?!)" in str(result.plan["pipeline"])
+    assert "ProcesId" in str(result.plan["pipeline"])
 
 
 @pytest.mark.asyncio

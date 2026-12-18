@@ -363,6 +363,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     app = FastAPI(
         title="Kehrnel Runtime",
         version="0.0.0",
+        root_path=os.getenv("KEHRNEL_ROOT_PATH", ""),
         docs_url=None,
         redoc_url=None,
         swagger_ui_parameters={"favicon_url": "/favicon.ico"},
@@ -684,6 +685,10 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         # Defense-in-depth: avoid leaking credentials / filesystem internals in exception messages.
         message = redact_sensitive(message) or message
         return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, "details": details}})
+    from kehrnel.api.domains.openehr.rest import build_rest_router
+    from kehrnel.api.domains.openehr.identity import system_id
+    system_id()  # Validate creating-system identity before accepting writes.
+    app.include_router(build_rest_router())
     runtime_routers = [
         admin_router,
         ops_domain_router,

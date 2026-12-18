@@ -1,3 +1,4 @@
+from kehrnel.api.domains.openehr.identity import system_id as creating_system_id
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
 import uuid
 import logging
@@ -7,7 +8,7 @@ from dateutil.parser import isoparse
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Optional, Dict, Any, List
 from fastapi import HTTPException, status
-from pymongo.errors import PyMongoError
+from pymongo.errors import PyMongoError, DuplicateKeyError, OperationFailure
 
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.unflattener import CompositionUnflattener
@@ -136,7 +137,7 @@ async def _prepare_new_composition_artifacts(
     contribution = Contribution(
         ehr_id=ehr_id,
         audit=AuditDetails(
-            system_id="my-openehr-server",
+            system_id=creating_system_id(),
             committer_name=committer_name,
             time_committed=time_committed,
             change_type=change_type,
@@ -201,7 +202,7 @@ async def add_composition(
     
     time_created = datetime.now(timezone.utc)
     composition_object_id = str(uuid.uuid4())
-    composition_uid = f"{composition_object_id}::my-openehr-server::1"
+    composition_uid = f"{composition_object_id}::{creating_system_id()}::1"
     artifacts = await _prepare_new_composition_artifacts(
         ehr_id=ehr_id,
         composition_create=composition_create,
@@ -286,7 +287,7 @@ async def bulk_add_compositions(
                 default_time=time_committed.isoformat(),
             )
             composition_object_id = str(uuid.uuid4())
-            composition_uid = f"{composition_object_id}::my-openehr-server::1"
+            composition_uid = f"{composition_object_id}::{creating_system_id()}::1"
             artifacts = await _prepare_new_composition_artifacts(
                 ehr_id=ehr_id,
                 composition_create=composition_create,
@@ -353,7 +354,8 @@ async def retrieve_composition(
     ehr_id: str,
     uid_based_id: str,
     db: AsyncIOMotorDatabase,
-    config: CompositionCollectionNames
+    config: CompositionCollectionNames,
+    include_deleted: bool = False,
 ) -> Composition:
     """
     Retrieves a version of a Composition based on a UID.
@@ -384,6 +386,16 @@ async def retrieve_composition(
             detail=f"EHR with id '{ehr_id}' not found"
         )
     
+    base_uid = uid_based_id.split("::")[0]
+    audit_head = None
+    if not include_deleted:
+        audit_head = (await find_contribution_by_version_uid(uid_based_id, db) if "::" in uid_based_id
+                      else await find_latest_contribution_by_vo_uid(base_uid, db))
+        if audit_head and audit_head.get("ehr_id") == ehr_id:
+            version_head = next((v for v in audit_head.get("versions", []) if v.get("uid", {}).get("value", "").split("::")[0] == base_uid), {})
+            if version_head.get("_type") == "DELETED":
+                raise HTTPException(410, "The requested composition version was deleted")
+
     composition_doc = None
     # Case 1: A specific version is requested (contains '::')
     if "::" in uid_based_id:
@@ -411,10 +423,15 @@ async def retrieve_composition(
     composition_refs = ehr_doc.get("compositions", [])
 
     is_linked = any(
-        ref.get("id", {}).get("value", "").startswith(versioned_object_uid_from_doc)
+        ref.get("id", {}).get("value", "").split("::")[0] == versioned_object_uid_from_doc
         for ref in composition_refs
     )
 
+    if not is_linked and composition_doc.get("ehr_id") != ehr_id:
+        historical_audit = audit_head or await find_contribution_by_version_uid(composition_doc["_id"], db)
+        is_linked = bool(historical_audit and historical_audit.get("ehr_id") == ehr_id)
+    else:
+        is_linked = True
     if not is_linked:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -541,7 +558,7 @@ async def retrieve_and_unflatten_composition(
         raise HTTPException(status_code=500, detail="Malformed UID in database.")
 
     if not any(
-        ref.get("id", {}).get("value", "").startswith(versioned_object_uid)
+        ref.get("id", {}).get("value", "").startswith(versioned_object_uid + "::")
         for ref in ehr_doc.get("compositions", [])
     ):
         raise HTTPException(
@@ -605,14 +622,18 @@ async def update_composition(
         The newly created composition object (the new version)
     """
 
-    # Concurrency and consistency check
     expected_uid = if_match.strip('"')
-    if expected_uid != preceding_version_uid:
-        raise HTTPException(
-            status_code = status.HTTP_400_BAD_REQUEST,
-            detail = f"The If-Match header ('{expected_uid}') does not match the preceding_version_uid in the URL ('{preceding_version_uid}')."
-        )
-    
+    parts = expected_uid.split("::")
+    if len(parts) != 3 or not parts[0] or not parts[1] or not parts[2].isdigit() or int(parts[2]) < 1:
+        raise HTTPException(400, "If-Match must identify a committed composition version")
+    if preceding_version_uid not in {expected_uid, parts[0]}:
+        raise HTTPException(400, "If-Match does not identify the composition in the URL")
+    if "::" not in preceding_version_uid:
+        supplied_uid = new_composition_data.content.get("uid", {}).get("value")
+        if supplied_uid and supplied_uid.split("::")[0] != preceding_version_uid:
+            raise HTTPException(400, "Composition uid does not match the URL")
+    preceding_version_uid = expected_uid
+
     # Fetch the composition being updated to ensure it exists
     existing_composition = await retrieve_composition(
         ehr_id = ehr_id,
@@ -673,7 +694,7 @@ async def update_composition(
     contribution = Contribution(
         ehr_id = ehr_id,
         audit = AuditDetails(
-            system_id = "my-openehr-server",
+            system_id = creating_system_id(),
             committer_name = committer_name,
             time_committed = time_committed,
             change_type = "modification"
@@ -681,7 +702,8 @@ async def update_composition(
         versions = [{
             "_type": "COMPOSITION",
             "uid": {"value": new_uid, "_type": "OBJECT_VERSION_ID"},
-            "template_id": new_composition_data.template_id
+            "template_id": new_composition_data.template_id,
+            "preceding_version_uid": preceding_version_uid,
         }]
     )
 
@@ -696,8 +718,13 @@ async def update_composition(
             flattened_base_doc = flattened_base_doc,
             flattened_search_doc = flattened_search_doc,
             merge_search_docs = merge_search_docs,
+            preceding_version_uid=preceding_version_uid,
         )
+    except DuplicateKeyError as e:
+        raise HTTPException(412, "The composition was concurrently updated") from e
     except PyMongoError as e:
+        if isinstance(e, OperationFailure) and e.has_error_label("TransientTransactionError"):
+            raise HTTPException(412, "The composition was concurrently updated") from e
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = f"Could not update Composition due to a database error: {e}"
@@ -731,7 +758,10 @@ async def delete_composition_by_preceding_uid(
         A dictionary containing the UID of the new deletion audit entry and its creation time
     """
     # Cncurrency and consistency check
-    expected_uid = if_match.strip('"')
+    parts = preceding_version_uid.split("::")
+    if len(parts) != 3 or not parts[2].isdigit() or int(parts[2]) < 1:
+        raise HTTPException(400, "Deletion requires the latest full version UID")
+    expected_uid = (if_match or preceding_version_uid).strip('"')
     if expected_uid != preceding_version_uid:
         raise HTTPException(
             status_code = status.HTTP_412_PRECONDITION_FAILED,
@@ -782,7 +812,7 @@ async def delete_composition_by_preceding_uid(
     contribution = Contribution(
         ehr_id = ehr_id,
         audit = AuditDetails(
-            system_id = "my-openehr-server",
+            system_id = creating_system_id(),
             committer_name = committer_name,
             time_committed = time_committed,
             change_type = "deleted"
@@ -809,7 +839,7 @@ async def delete_composition_by_preceding_uid(
     return {
         "new_audit_uid": new_audit_uid,
         "time_committed": time_committed,
-        "versioned_object_locator": f"{object_id}::{system_id}"
+        "versioned_object_locator": new_audit_uid
     }
 
 
@@ -910,7 +940,7 @@ async def bulk_delete_compositions(
         contribution = Contribution(
             ehr_id=ehr_id,
             audit=AuditDetails(
-                system_id="my-openehr-server",
+                system_id=creating_system_id(),
                 committer_name=committer_name,
                 time_committed=time_committed,
                 change_type="deleted"
@@ -970,7 +1000,7 @@ async def retrieve_revision_history(
     # Validate that the EHR exists and contains the composition to prevent data leakage
     # Reuse the logic from retrieve_composition by fetching the latest version
 
-    await retrieve_composition(ehr_id=ehr_id, uid_based_id=versioned_object_uid, db=db, config=config)
+    await retrieve_composition(ehr_id=ehr_id, uid_based_id=versioned_object_uid, db=db, config=config, include_deleted=True)
 
     # Fetch all the relevant contribution from the repository
     contribution_docs = await find_contributions_for_versioned_object(versioned_object_uid, db)
@@ -987,14 +1017,14 @@ async def retrieve_revision_history(
         # Find the specific version entry within the contribution that matches the composition
         matching_version = next(
             (v for v in contrib_doc.get("versions", []) 
-             if v.get("uid", {}).get("value", "").startswith(versioned_object_uid)),
+             if v.get("uid", {}).get("value", "").startswith(versioned_object_uid + "::")),
             None
         )
 
         if matching_version:
             item = RevisionHistoryItem(
                 versionId=ObjectVersionID.model_validate(matching_version["uid"]),
-                audit=AuditDetails.model_validate(contrib_doc["audit"])
+                audit=AuditDetails.model_validate(matching_version.get("commit_audit") or contrib_doc["audit"])
             )
             history_items.append(item)
     return RevisionHistory(items=history_items)
@@ -1028,7 +1058,7 @@ async def retrieve_versioned_composition(
     # Reuse the retrieve_composition, which already performs the check
     # If the check fails, it will raise a 404, which is the correct behavior
 
-    await retrieve_composition(ehr_id=ehr_id, uid_based_id=versioned_object_uid, db=db, config=config)
+    await retrieve_composition(ehr_id=ehr_id, uid_based_id=versioned_object_uid, db=db, config=config, include_deleted=True)
 
     # Fetch the first version of the composition to get its creation time
     first_composition_doc = await find_first_composition_by_object_id(versioned_object_uid, db, config)
@@ -1079,7 +1109,7 @@ async def retrieve_composition_version(
     # Validate that the EHR exists and contains this versioned composition.
     # It will raise 404 if not found, which is the correct behavior
 
-    await retrieve_composition(ehr_id=ehr_id, uid_based_id=versioned_object_uid, db=db, config=config)
+    await retrieve_composition(ehr_id=ehr_id, uid_based_id=versioned_object_uid, db=db, config=config, include_deleted=True)
 
     at_time_datetime: Optional[datetime] = None
     if version_at_time:
@@ -1104,17 +1134,11 @@ async def retrieve_composition_version(
         )
     
     
-    # If the found contribution is a deletion marker, no version was extant.
-    if contribution_doc["audit"]["change_type"] == "deleted":
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Composition '{versioned_object_uid}' was deleted at or before the specified time."
-        )
     
     # Extract composition version info from the contribution's 'versions' array.
     version_info = next(
         (v for v in contribution_doc.get("versions", [])
-         if v.get("uid", {}).get("value", "").startswith(versioned_object_uid)),
+         if v.get("uid", {}).get("value", "").startswith(versioned_object_uid + "::")),
         None
     )
     
@@ -1129,7 +1153,7 @@ async def retrieve_composition_version(
 
     # Fetch the actual composition data document.
     composition_doc = await find_composition_by_uid(composition_version_uid, db, config)
-    if not composition_doc:
+    if not composition_doc and version_info.get("_type") != "DELETED":
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Inconsistent data: Version referenced in contribution not found."
@@ -1138,8 +1162,11 @@ async def retrieve_composition_version(
     response = OriginalVersionResponse(
         uid=ObjectVersionID.model_validate(version_info["uid"]),
         preceding_version_uid=ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None,
-        data=composition_doc["data"],
-        commit_audit=AuditDetails.model_validate(contribution_doc["audit"]),
+        data=composition_doc["data"] if composition_doc else None,
+        lifecycle_state=version_info.get("lifecycle_state") or {
+            "_type":"DV_CODED_TEXT", "value":"deleted" if version_info.get("_type") == "DELETED" else "complete",
+            "defining_code":{"terminology_id":{"value":"openehr"}, "code_string":"523" if version_info.get("_type") == "DELETED" else "532"}},
+        commit_audit=AuditDetails.model_validate(version_info.get("commit_audit") or contribution_doc["audit"]),
         contribution=ObjectRef(
             id=HierObjectID(value=contribution_doc["_id"]),
             type="CONTRIBUTION"
@@ -1200,7 +1227,7 @@ async def retrieve_composition_version_by_uid(
     preceding_uid_val = version_info.get("preceding_version_uid")
 
     composition_doc = await find_composition_by_uid(version_uid, db, config)
-    if not composition_doc:
+    if not composition_doc and version_info.get("_type") != "DELETED":
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Inconsistent data: Version referenced in contribution not found.",
@@ -1209,8 +1236,11 @@ async def retrieve_composition_version_by_uid(
     return OriginalVersionResponse(
         uid=ObjectVersionID.model_validate(version_info["uid"]),
         preceding_version_uid=ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None,
-        data=composition_doc["data"],
-        commit_audit=AuditDetails.model_validate(contribution_doc["audit"]),
+        data=composition_doc["data"] if composition_doc else None,
+        lifecycle_state=version_info.get("lifecycle_state") or {
+            "_type":"DV_CODED_TEXT", "value":"deleted" if version_info.get("_type") == "DELETED" else "complete",
+            "defining_code":{"terminology_id":{"value":"openehr"}, "code_string":"523" if version_info.get("_type") == "DELETED" else "532"}},
+        commit_audit=AuditDetails.model_validate(version_info.get("commit_audit") or contribution_doc["audit"]),
         contribution=ObjectRef(
             id=HierObjectID(value=contribution_doc["_id"]),
             type="CONTRIBUTION",
