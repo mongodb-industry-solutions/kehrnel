@@ -1,3 +1,5 @@
+from kehrnel.engine.domains.openehr.temporal import to_bson
+
 # src/kehrnel/api/compatibility/v1/ingest/repository.py
 
 from typing import Any, Dict, Optional
@@ -76,7 +78,7 @@ class IngestionRepository:
         if self.store_canonical and self.canonical_coll and raw_canonical_doc:
             canonical_doc = dict(raw_canonical_doc)
             canonical_doc["_id"] = new_id
-        
+
         async with await self.client.start_session() as session:
             async with session.start_transaction():
                 try:
@@ -89,10 +91,11 @@ class IngestionRepository:
 
                     # 3. Optionally store canonical
                     if canonical_doc:
-                        await self.canonical_coll.insert_one(canonical_doc, session=session)
+                        await self.canonical_coll.insert_one(
+                            to_bson(canonical_doc), session=session
+                        )
                 except PyMongoError as e:
                     logger.error(f"Flattened composition insertion transaction failed: {e}")
                     # Re-raise for the service layer to handle
                     raise
         return str(new_id)
-        

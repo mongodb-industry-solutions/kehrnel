@@ -1,6 +1,7 @@
 """openEHR REST URLs and representations alongside the existing domain API."""
 
 from __future__ import annotations
+from kehrnel.engine.domains.openehr.temporal import milliseconds
 
 import json
 import os
@@ -66,7 +67,14 @@ class ResourceRoute(APIRoute):
         handler = super().get_route_handler()
 
         async def serve(request: Request):
-            response = await handler(request)
+            try:
+                response = await handler(request)
+            except HTTPException as exc:
+                if exc.headers and "Location" in exc.headers:
+                    exc.headers["Location"] = resource_location(
+                        request, exc.headers["Location"]
+                    )
+                raise
             if "location" in response.headers:
                 response.headers["Location"] = resource_location(
                     request, response.headers["location"]
@@ -82,14 +90,40 @@ class StandardRoute(ResourceRoute):
 
         async def serve(request: Request):
             request.state.openehr_standard = True
-            if any(
-                header in request.headers
-                for header in ("openehr-item-tag", "openehr-version-item-tag")
-            ):
-                raise HTTPException(
-                    400,
-                    "Inline item-tag headers are not implemented; use the ITEM_TAG resource endpoints",
-                )
+            from .validation import request_schema, validate_rm
+
+            relative_path = self.path.removeprefix(base_path())
+            schema = request_schema(request.method, relative_path)
+            request_media = (
+                request.headers.get("content-type", "application/json")
+                .split(";", 1)[0]
+                .strip()
+                .lower()
+            )
+            if schema and request_media in {
+                "application/json",
+                "application/openehr.wt.flat+json",
+                "application/openehr.wt.structured+json",
+            }:
+                raw_body = await request.body()
+                if raw_body:
+                    try:
+
+                        def reject_constant(value):
+                            raise ValueError("Nonfinite JSON number")
+
+                        body = json.loads(raw_body, parse_constant=reject_constant)
+                    except (ValueError, UnicodeDecodeError) as exc:
+                        raise HTTPException(
+                            400, "Request body must be valid JSON"
+                        ) from exc
+                    # Representation-specific composition validation is shared
+                    # with the legacy endpoints and contribution commits.
+                    if schema != "Composition" and request_media == "application/json":
+                        validate_rm(body, schema, status_code=400)
+            from .inline_tags import read_inline_tags, format_tag_header
+
+            inline_tags = read_inline_tags(request)
             composition_representation = (
                 "/composition" in self.path
                 and "/versioned_composition" not in self.path
@@ -156,7 +190,28 @@ class StandardRoute(ResourceRoute):
                 ] + [(b"prefer", b"return=representation")]
                 if hasattr(request, "_headers"):
                     del request._headers
-            response = await handler(request)
+            from fastapi.exceptions import RequestValidationError
+
+            try:
+                response = await handler(request)
+            except RequestValidationError as exc:
+                raise HTTPException(400, "Invalid request parameters or body") from exc
+            except HTTPException as exc:
+                if exc.status_code == 410 and request.method == "GET":
+                    if composition_representation or self.path.endswith("/directory"):
+                        return Response(status_code=204, headers=exc.headers)
+                    if "/directory/" in self.path:
+                        raise HTTPException(
+                            404, "Directory version has been deleted"
+                        ) from exc
+                raise
+            if (
+                response.status_code < 400
+                and request.method in {"POST", "PUT"}
+                and (composition_representation or self.path.endswith("/ehr_status"))
+            ):
+                for name, tags in inline_tags.items():
+                    response.headers[name] = format_tag_header(tags)
             if response.status_code >= 400 or not getattr(response, "body", None):
                 if response.status_code < 400 and request.method in {"POST", "PUT"}:
                     response.headers["Preference-Applied"] = preference
@@ -261,7 +316,7 @@ def query_representation(result, request: Request, *, resultset=False):
             "_href": str(request.url),
             "_type": "RESULTSET",
             "_schema_version": "1.0.3",
-            "_created": datetime.now(timezone.utc).isoformat(),
+            "_created": milliseconds(datetime.now(timezone.utc)).isoformat(),
             "_generator": "Kehrnel",
             "_executed_aql": result.meta.executed_aql,
         },
@@ -310,6 +365,21 @@ def build_rest_router():
             "return=minimal",
             alias="Prefer",
             description="return=minimal, return=representation or return=identifier",
+        ),
+        template_header: str | None = Header(
+            None,
+            alias="openehr-template-id",
+            description="Registered template identifier for a Simplified composition",
+        ),
+        item_tags: str | None = Header(
+            None,
+            alias="openehr-item-tag",
+            description='Replace object tags: key="category",value="final"',
+        ),
+        version_tags: str | None = Header(
+            None,
+            alias="openehr-version-item-tag",
+            description='Replace version tags: key="reviewed",value="true"',
         ),
     ):
         pass
@@ -360,7 +430,7 @@ def build_rest_router():
             methods=list(route.methods),
             response_model=model,
             response_model_by_alias=route.response_model_by_alias,
-            response_model_exclude_none=route.response_model_exclude_none,
+            response_model_exclude_none=True,
             status_code=route.status_code,
             tags=route.tags,
             summary=route.summary,

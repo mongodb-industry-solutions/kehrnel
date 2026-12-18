@@ -1,6 +1,8 @@
 """Public REST contracts and clinical timestamp preservation."""
 
 from copy import deepcopy
+from pathlib import Path
+from unittest.mock import AsyncMock
 from datetime import datetime, timezone
 from types import SimpleNamespace
 import json
@@ -88,14 +90,14 @@ async def test_creation_preserves_clinical_time_and_uses_separate_audit_time(
         service, "insert_composition_contribution_and_update_ehr", insert
     )
     monkeypatch.setenv("KEHRNEL_OPENEHR_SYSTEM_ID", "cdr.example.org")
-    payload = {
-        "_type": "COMPOSITION",
-        "archetype_details": {"template_id": {"value": "clinical-example"}},
-        "context": {"start_time": {"_type": "DV_DATE_TIME", "value": timestamp}},
-        "content": [
-            {"data": {"origin": {"_type": "DV_DATE_TIME", "value": timestamp}}}
-        ],
-    }
+    from kehrnel.api.domains.openehr.composition import serialization
+    from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec
+
+    fixtures = Path(__file__).parents[1] / "fixtures/openehr_rest"
+    codec = SimplifiedCompositionCodec.from_opt((fixtures / "vitals.opt").read_text())
+    monkeypatch.setattr(serialization, "load_codec", AsyncMock(return_value=codec))
+    payload = json.loads((fixtures / "composition.json").read_text())
+    payload["context"]["start_time"]["value"] = timestamp
     original = deepcopy(payload)
     before = datetime.now(timezone.utc)
     created = await service.add_composition(

@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from copy import deepcopy
 from types import SimpleNamespace
+from pathlib import Path
+from unittest.mock import AsyncMock
+import json
 
 import pytest
 
@@ -51,23 +54,24 @@ class _SummaryDb:
         return self._collections[name]
 
 
+@pytest.fixture(autouse=True)
+def registered_template(monkeypatch):
+    from kehrnel.api.domains.openehr.composition import serialization
+    from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec
+
+    fixture = Path(__file__).parents[1] / "fixtures/openehr_rest/vitals.opt"
+    codec = SimplifiedCompositionCodec.from_opt(fixture.read_text())
+    monkeypatch.setattr(serialization, "load_codec", AsyncMock(return_value=codec))
+
+
 def _composition_payload(uid_value: str) -> dict:
-    return {
-        "_type": "COMPOSITION",
-        "uid": {
-            "_type": "OBJECT_VERSION_ID",
-            "value": uid_value,
-        },
-        "archetype_details": {
-            "template_id": {
-                "value": "test-template",
-            }
-        },
-        "name": {
-            "_type": "DV_TEXT",
-            "value": "Example composition",
-        },
-    }
+    value = json.loads(
+        (
+            Path(__file__).parents[1] / "fixtures/openehr_rest/composition.json"
+        ).read_text()
+    )
+    value["uid"] = {"_type": "OBJECT_VERSION_ID", "value": uid_value}
+    return value
 
 
 @pytest.mark.asyncio
