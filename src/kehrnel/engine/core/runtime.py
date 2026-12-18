@@ -345,6 +345,16 @@ class StrategyRuntime:
         return removed
 
     async def dispatch(self, env_id: str, op: str, payload: dict):
+        runner = getattr(self, "synthetic_job_runner", None)
+        job_op = str(payload.get("op") or "").lower() if isinstance(payload, dict) else ""
+        if runner and op.lower() == "op" and job_op in {"synthetic_generate_batch", "rebuild_slim_search_collection"}:
+            if payload.get("bindings"):
+                raise KehrnelError(code="PLAINTEXT_BINDINGS_FORBIDDEN", status=400, message="Per-request bindings are not allowed")
+            domain = str(payload.get("domain") or "").lower()
+            if not domain:
+                active = self.registry.get_activation(env_id)
+                domain = active.domain if active else ""
+            return await runner(env_id=env_id, domain=domain, op=job_op, payload=payload.get("payload") or {})
         activation = None
         requested_domain = None
         allow_mismatch = False

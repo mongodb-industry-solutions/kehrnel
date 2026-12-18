@@ -42,6 +42,7 @@ jobs:
           python -m pytest
           tests/unit/test_query_artifacts.py
           tests/integration/test_aql_integrity.py
+          tests/integration/test_synthetic_worker_mongo.py
           tests/unit/test_aql_model_safety.py
           tests/unit/test_aql_boolean_semantics.py
           tests/unit/test_aql_scalar_functions.py
@@ -55,6 +56,8 @@ jobs:
           tests/unit/test_rps_dual_raw_aql_strategy_compile.py
           tests/unit/test_rps_dual_uuidbin_values.py
           tests/unit/test_runtime_adapter_loop_scope.py
+          tests/unit/test_synthetic_worker.py
+          tests/unit/test_synthetic_job_ordering.py
           tests/unit/test_composition_service_version_uid.py
           tests/contract/rps_dual
           -q --disable-warnings

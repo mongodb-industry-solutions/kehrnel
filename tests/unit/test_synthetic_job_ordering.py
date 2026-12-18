@@ -21,6 +21,11 @@ class BlockingStore:
         pass
 
 
+class TestExecutor:
+    async def run(self, runtime, **options):
+        return await runtime.dispatch(options["env_id"], "op", options["payload"]), {}
+
+
 class RecordingRuntime:
     def __init__(self):
         self.started = threading.Event()
@@ -34,7 +39,7 @@ class RecordingRuntime:
 async def test_worker_waits_for_queued_job_persistence():
     store = BlockingStore()
     runtime = RecordingRuntime()
-    manager = SyntheticJobManager(runtime, store=store)
+    manager = SyntheticJobManager(runtime, store=store, executor=TestExecutor())
     creating = asyncio.create_task(
         manager.create_job(env_id="env", domain="openehr", op="synthetic_generate_batch", payload={"patient_count": 1})
     )
