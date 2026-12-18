@@ -21,6 +21,10 @@ class SearchCollectionCfg(BaseModel):
     name: str = "compositions_search"
     encodingProfile: str = "profile.search_shortcuts"
     enabled: bool = True
+    # Exact queries never depend on asynchronous, curated Search projections.
+    # Indexed mode requires a verified immutable projection generation.
+    queryPolicy: Literal["exact", "indexed"] = "exact"
+    coverageGeneration: Optional[str] = None
     atlasIndex: Optional[AtlasIndexCfg] = None
 
 

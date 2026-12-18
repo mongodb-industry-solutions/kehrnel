@@ -107,6 +107,16 @@ class IBMCompositionUnflattener:
         if not isinstance(nodes, list):
             return {}
 
+        if self.li_field.lower() != "li":
+            from kehrnel.engine.strategies.openehr.rps_dual.ingest.unflattener import CompositionUnflattener
+            prepared = {**base_doc, self.nodes_field: [
+                {**node, self.data_field: self._restore_archetype_details(self._expand_value_shortcuts(node.get(self.data_field) or {}))}
+                for node in nodes
+            ]}
+            return CompositionUnflattener(codec=self.codec, shortcuts=self.shortcuts,
+                nodes_field=self.nodes_field, path_field=self.path_field, data_field=self.data_field,
+                kp_field=self.kp_field, pi_field=self.li_field).unflatten(prepared)
+
         instances_by_path: Dict[str, List[Dict[str, Any]]] = {}
         root_obj: Optional[Dict[str, Any]] = None
 
@@ -155,4 +165,6 @@ class IBMCompositionUnflattener:
 
             instances_by_path.setdefault(path_val, []).append(data)
 
-        return root_obj or {}
+        from kehrnel.engine.strategies.openehr.rps_dual.ingest.unflattener import CompositionUnflattener
+        restorer = CompositionUnflattener(codec=self.codec, shortcuts={})
+        return restorer._restore_rm_values(root_obj) if root_obj else {}

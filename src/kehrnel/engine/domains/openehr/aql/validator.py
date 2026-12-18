@@ -54,7 +54,7 @@ class AQLValidator:
                 
                 # Determine overall success
                 success = len(self.errors) == 0
-                message = "Valid AQL query ✅" if success else "AQL validation failed"
+                message = "AQL parsed; compile against the active strategy to check runtime support" if success else "AQL validation failed"
                 
                 return self._build_validation_result(success, message)
                 
@@ -73,72 +73,10 @@ class AQLValidator:
             self.errors.append("Query is empty")
             return False
         
-        # Check for required SELECT clause
-        if not re.search(r'\bSELECT\b', aql_query, re.IGNORECASE):
-            self.errors.append("Missing SELECT clause")
-            return False
-        
-        # Check for required FROM clause
-        if not re.search(r'\bFROM\b', aql_query, re.IGNORECASE):
-            self.errors.append("Missing FROM clause")
-            return False
-        
-        # Check for balanced parentheses
-        if not self._check_balanced_parentheses(aql_query):
-            self.errors.append("Unbalanced parentheses")
-            return False
-        
-        # Check for balanced square brackets
-        if not self._check_balanced_brackets(aql_query):
-            self.errors.append("Unbalanced square brackets")
-            return False
-        
-        # Check for common typos in keywords
-        self._check_keyword_typos(aql_query)
-        
+        # Clause extraction and delimiter validation belong to the parser:
+        # raw character counts misclassify quoted values and comments.
         return True
-    
-    def _check_balanced_parentheses(self, text: str) -> bool:
-        """Check if parentheses are balanced"""
-        depth = 0
-        for char in text:
-            if char == '(':
-                depth += 1
-            elif char == ')':
-                depth -= 1
-                if depth < 0:
-                    return False
-        return depth == 0
-    
-    def _check_balanced_brackets(self, text: str) -> bool:
-        """Check if square brackets are balanced"""
-        depth = 0
-        for char in text:
-            if char == '[':
-                depth += 1
-            elif char == ']':
-                depth -= 1
-                if depth < 0:
-                    return False
-        return depth == 0
-    
-    def _check_keyword_typos(self, aql_query: str):
-        """Check for common keyword typos and add warnings"""
-        
-        # Common typos
-        typos = {
-            r'\bSELCT\b': 'SELECT',
-            r'\bFORM\b': 'FROM',
-            r'\bWHERE\b(?=\s+[^A-Z])': 'WHERE (check syntax)',
-            r'\bCONTAINS\b(?=\s+[^A-Z])': 'CONTAINS (check syntax)',
-            r'\bORDER\s+BT\b': 'ORDER BY',
-            r'\bLIMTE\b': 'LIMIT'
-        }
-        
-        for pattern, suggestion in typos.items():
-            if re.search(pattern, aql_query, re.IGNORECASE):
-                self.warnings.append(f"Possible typo detected, did you mean '{suggestion}'?")
-    
+
     def _semantic_validation(self, ast: Dict[str, Any]):
         """Perform semantic validation on the AST"""
         
@@ -211,7 +149,7 @@ class AQLValidator:
         
         if isinstance(condition, dict):
             # Check for operator with null value (except EXISTS)
-            if condition.get("operator") and condition.get("value") is None:
+            if condition.get("path") and "value" in condition and condition.get("value") is None:
                 if condition["operator"] not in ["EXISTS", "NOT EXISTS"]:
                     self.warnings.append(f"Condition with {condition['operator']} has null value")
             
@@ -235,11 +173,11 @@ class AQLValidator:
         """Validate LIMIT and OFFSET values"""
         
         if limit is not None:
-            if not isinstance(limit, int) or limit <= 0:
+            if not (isinstance(limit, dict) and limit.get("type") == "parameter") and (not isinstance(limit, int) or limit <= 0):
                 self.errors.append("LIMIT must be a positive integer")
         
         if offset is not None:
-            if not isinstance(offset, int) or offset < 0:
+            if not (isinstance(offset, dict) and offset.get("type") == "parameter") and (not isinstance(offset, int) or offset < 0):
                 self.errors.append("OFFSET must be a non-negative integer")
             
             if limit is None:

@@ -22,10 +22,10 @@ class PathCodec:
     """
 
     def __init__(self, ar_codes: Dict[str, int] | None = None, at_codes: Dict[str, int] | None = None, separator: str = ":", shortcuts: Dict[str, str] | None = None):
-        self.ar_codes = ar_codes or {}
-        self.at_codes = at_codes or {}
+        self.ar_codes = ar_codes if ar_codes is not None else {}
+        self.at_codes = at_codes if at_codes is not None else {}
         self.separator = separator or ":"
-        self.shortcuts = shortcuts or {}
+        self.shortcuts = shortcuts if shortcuts is not None else {}
 
     def encode_path_from_chain(self, chain: List[str] | List[int], profile: Optional[str]) -> str:
         """
@@ -33,6 +33,8 @@ class PathCodec:
         """
         self._require_supported_profile(profile)
         codes = [self._selector_to_code(seg) for seg in chain]
+        if any(self.separator in str(code) for code in codes if code is not None):
+            raise ValueError("Encoded path token contains the configured delimiter; select an unambiguous encoding")
         return self.separator.join([str(c) for c in codes if c is not None])
 
     def encode_path_from_string(self, path: str, profile: Optional[str]) -> str:
@@ -43,7 +45,7 @@ class PathCodec:
         if self.separator and self.separator in raw:
             parts = raw.split(self.separator)
         else:
-            parts = raw.split(".")
+            parts = [raw]
         return self.encode_path_from_chain(parts, profile)
 
     def decode_path(self, path: str, profile: Optional[str]) -> List[str]:

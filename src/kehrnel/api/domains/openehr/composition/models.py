@@ -1,6 +1,6 @@
 # src/kehrnel/api/compatibility/v1/composition/models.py
 
-from pydantic import BaseModel, Field, RootModel, model_validator
+from pydantic import BaseModel, Field, RootModel, model_validator, PrivateAttr, model_serializer
 from datetime import datetime
 from typing import Optional, List, Literal, Any, Dict
 
@@ -12,12 +12,20 @@ class CompositionCreate(RootModel[Dict[str, Any]]):
     A model that accepts a raw dictionary as its payload, which is expected
     to be a valid openEHR canonical COMPOSITION object.
     """
+    _source_metadata: Optional[Dict[str, Any]] = PrivateAttr(default=None)
+
+    @property
+    def source_metadata(self) -> Optional[Dict[str, Any]]:
+        return self._source_metadata
+
     @model_validator(mode="after")
     def check_composition_structure(self):
         v = self.root
         if "_type" not in v or v["_type"] != "COMPOSITION":
             raise ValueError("Request body must be a valid openEHR COMPOSITION with _type: 'COMPOSITION'")
-        if "archetype_details" not in v or "template_id" not in v["archetype_details"]:
+        details = v.get("archetype_details")
+        template = details.get("template_id") if isinstance(details, dict) else None
+        if not isinstance(template, dict) or not isinstance(template.get("value"), str) or not template["value"].strip():
             raise ValueError("COMPOSITION must have archetype_details with a template_id")
         return self
     
@@ -34,6 +42,14 @@ class Composition(BaseModel):
     uid: str = Field(..., alias="_id")
     time_created: datetime
     data: Dict[str, Any]
+    source_metadata: Optional[Dict[str, Any]] = None
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler):
+        result = handler(self)
+        if self.source_metadata is None:
+            result.pop("source_metadata", None)
+        return result
 
     class Config:
         populate_by_name = True
@@ -65,6 +81,8 @@ class BulkCompositionDeleteResult(BaseModel):
 
 class BulkCompositionCreateItem(BaseModel):
     composition: Dict[str, Any]
+    format: Literal["CANONICAL", "STRUCTURED", "FLAT"] = "CANONICAL"
+    template_id: Optional[str] = Field(None, alias="templateId")
 
 
 class BulkCompositionCreateRequest(BaseModel):

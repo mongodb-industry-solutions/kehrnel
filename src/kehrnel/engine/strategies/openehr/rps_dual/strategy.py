@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
+
 import copy
 import inspect
 import json
@@ -11,6 +13,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict
 
+from fastapi import HTTPException
+from kehrnel.api.domains.openehr.composition.serialization import canonicalize
 from kehrnel.engine.core.plugin import StrategyPlugin
 from kehrnel.engine.core.types import ApplyPlan, ApplyResult, TransformResult, QueryPlan, QueryResult, StrategyContext
 from kehrnel.engine.core.manifest import StrategyManifest
@@ -80,6 +84,10 @@ _INGEST_CONTROL_KEYS = {
     "source",
     "strategy",
     "strategy_id",
+    "strategy_protocol",
+    "format",
+    "templateId",
+    "source_metadata",
 }
 
 
@@ -101,9 +109,30 @@ def _dictionary_bootstrap_modes(strategy_cfg: RPSDualConfig, payload: Dict[str, 
 
 def _bind_query_params(node: Any, params: Dict[str, Any], missing: set[str]) -> Any:
     if isinstance(node, dict):
+        if node.get("type") == "parameter":
+            name = node["name"]
+            if name not in params:
+                missing.add(name)
+                return node
+            from datetime import datetime
+            import math
+            value = params[name]
+            if value is not None and not isinstance(value, (str, int, float, bool, datetime)):
+                raise ValueError(f"Expression parameter '{name}' must be a scalar")
+            if isinstance(value, float) and not math.isfinite(value) or isinstance(value, int) and not -(2**63) <= value < 2**63:
+                raise ValueError(f"Expression parameter '{name}' exceeds supported BSON range")
+            return {"type": "literal", "value": value}
         bound = {}
         for key, value in node.items():
-            if key == "value" and isinstance(value, str) and value.startswith("$"):
+            if key in {"limit", "offset"} and isinstance(value, dict) and value.get("type") == "parameter":
+                name = value["name"]
+                if name not in params:
+                    missing.add(name)
+                    bound[key] = value
+                else:
+                    bound[key] = params[name]
+                continue
+            if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                 name = value[1:]
                 if name in params:
                     bound[key] = params[name]
@@ -221,10 +250,15 @@ class RPSDualStrategy(StrategyPlugin):
         self.manifest.default_config = self.defaults
         self.normalized_config: RPSDualConfig | None = None
         self.normalized_bulk_config: BulkConfig | None = None
-        self._query_compile_caches: Dict[str, Dict[str, Any]] = {}
+        self._query_compile_caches: Dict[Any, Dict[str, Any]] = {}
 
-    def _compile_cache_for_context(self, ctx: StrategyContext) -> Dict[str, Any]:
-        env_id = getattr(ctx, "environment_id", None) or "default"
+    def _compile_cache_for_context(self, ctx: StrategyContext, revision: str | None = None) -> Dict[str, Any]:
+        import asyncio
+        # Resolvers hold MongoDB adapters: isolate event loops and rotated clients.
+        storage = (ctx.adapters or {}).get("storage")
+        db = getattr(storage, "db", None)
+        env_id = (asyncio.get_running_loop(), id(db) if db is not None else id(storage),
+                  revision or getattr(ctx, "environment_id", None) or "default")
         cache = self._query_compile_caches.get(env_id)
         if isinstance(cache, dict):
             return cache
@@ -754,6 +788,9 @@ class RPSDualStrategy(StrategyPlugin):
                 "time_created": payload.get("time_created"),
                 "canonicalJSON": comp_obj,
                 "_source_envelope": source_envelope,
+                "_input_format": payload.get("format", "CANONICAL"),
+                "_input_template_id": payload.get("templateId"),
+                "source_metadata": payload.get("source_metadata"),
             }
         return {
             "_id": "comp-1",
@@ -777,20 +814,46 @@ class RPSDualStrategy(StrategyPlugin):
 
         if file_path:
             loaded = _load_ingest_documents_from_path(str(file_path))
-            return "batch", "file", [cls._build_raw_ingest_document(item) for item in loaded]
+            return "batch", "file", [cls._build_raw_ingest_document({**{k: payload[k] for k in ("format", "templateId") if k in payload}, **item}) for item in loaded]
 
         if documents is not None:
             if not isinstance(documents, list) or not documents:
                 raise ValueError("payload.documents must be a non-empty list of documents")
             if not all(isinstance(item, dict) for item in documents):
                 raise ValueError("Every item in payload.documents must be an object")
-            return "batch", "documents", [cls._build_raw_ingest_document(item) for item in documents]
+            return "batch", "documents", [cls._build_raw_ingest_document({**{k: payload[k] for k in ("format", "templateId") if k in payload}, **item}) for item in documents]
 
         return "single", "payload", [cls._build_raw_ingest_document(payload)]
+
+    async def _normalize_input_documents(self, ctx: StrategyContext, documents: list[dict]) -> None:
+        db = getattr((ctx.adapters or {}).get("storage"), "db", None)
+        for document in documents:
+            source_format = document.pop("_input_format", "CANONICAL")
+            template_id = document.pop("_input_template_id", None)
+            if source_format == "CANONICAL":
+                continue
+            if db is None:
+                raise KehrnelError(
+                    code="OPENEHR_TEMPLATE_STORAGE_UNAVAILABLE", status=503,
+                    message="Simplified Formats require the active environment's registered OPT.",
+                )
+            try:
+                model = await canonicalize(
+                    document["canonicalJSON"], db=db, format=source_format,
+                    template_id=template_id,
+                )
+            except HTTPException as exc:
+                raise KehrnelError(
+                    code="OPENEHR_SIMPLIFIED_INPUT_REJECTED", status=exc.status_code,
+                    message=str(exc.detail),
+                ) from exc
+            document["canonicalJSON"] = model.content
+            document["source_metadata"] = model.source_metadata
 
     async def transform(self, ctx: StrategyContext, payload: Dict[str, Any]) -> TransformResult:
         flattener = await self._build_flattener_for_context(ctx)
         raw_doc = self._build_raw_ingest_document(payload)
+        await self._normalize_input_documents(ctx, [raw_doc])
         base_doc, search_doc = flattener.transform_composition(raw_doc)
 
         return TransformResult(base=base_doc, search=search_doc, meta={})
@@ -798,10 +861,11 @@ class RPSDualStrategy(StrategyPlugin):
     async def ingest(self, ctx: StrategyContext, payload: Dict[str, Any]) -> Dict[str, Any]:
         flattener = await self._build_flattener_for_context(ctx)
         mode, source, raw_docs = self._expand_ingest_payload(payload)
+        await self._normalize_input_documents(ctx, raw_docs)
 
         transformed: list[TransformResult] = []
         for raw_doc in raw_docs:
-            base_doc, search_doc = flattener.transform_composition(raw_doc)
+            base_doc, search_doc = await prepare_persistence(flattener, raw_doc)
             transformed.append(TransformResult(base=base_doc, search=search_doc, meta={}))
 
         storage = (ctx.adapters or {}).get("storage")
@@ -840,11 +904,6 @@ class RPSDualStrategy(StrategyPlugin):
                         await storage.insert_one(search_name, doc)
             inserted["search"] = search_name
             inserted_counts["search"] = len(search_docs)
-        flush_codes = getattr(flattener, "flush_codes_to_db", None)
-        if callable(flush_codes):
-            maybe_coro = flush_codes()
-            if inspect.isawaitable(maybe_coro):
-                await maybe_coro
         if mode == "single":
             tf = transformed[0]
             return {"inserted": inserted, "base": tf.base, "search": tf.search}
@@ -884,15 +943,127 @@ class RPSDualStrategy(StrategyPlugin):
         base_doc = payload.get("base") if isinstance(payload, dict) else payload
         if not isinstance(base_doc, dict):
             raise ValueError("Payload must include flattened base document under 'base'")
-        return {"composition": unflattener.unflatten(base_doc)}
+        result = {"composition": unflattener.unflatten(base_doc)}
+        if base_doc.get("source_metadata") is not None:
+            result["source_metadata"] = deepcopy(base_doc["source_metadata"])
+        return result
+
+    def _query_scope(self, ctx):
+        from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint, COMPILER_REVISION
+        meta = ctx.meta or {}
+        storage = (ctx.adapters or {}).get("storage")
+        db = getattr(storage, "db", None)
+        return fingerprint({
+            "compiler": COMPILER_REVISION, "mode": "rps_dual",
+            "environment": ctx.environment_id,
+            "activation": meta.get("activation_id"),
+            "config": meta.get("config_hash") or ctx.config,
+            "manifest": meta.get("manifest_digest") or getattr(ctx.manifest, "version", None),
+            "bundles": meta.get("bundle_refs"), "stores": meta.get("store_profiles"),
+            "target": meta.get("data_target_digest") or [ctx.bindings, id(db) if db is not None else id(storage)],
+            "dictionary_epoch": meta.get("query_cache_epoch", 0),
+        })
+
+    async def _query_environment(self, ctx):
+        from dataclasses import replace
+        from kehrnel.engine.domains.openehr.query_cache.cache import artifacts_for, fingerprint
+        artifacts = artifacts_for(self)
+        scope = self._query_scope(ctx)
+        async def load():
+            cfg = normalize_config(ctx.config)
+            # Re-read mutable dictionaries when the metadata TTL expires. This
+            # private snapshot does not mutate the runtime's dictionary cache.
+            fresh = replace(ctx, meta={**(ctx.meta or {}), "dict_cache": {}})
+            shortcuts = await get_shortcuts(fresh)
+            codes = await get_codes(fresh)
+            definition = await self._resolve_search_index_definition(fresh, cfg)
+            revision = fingerprint([scope, shortcuts.get("items"), codes.get("items"), definition])
+            return {"cfg": cfg, "shortcuts": shortcuts, "codes": codes,
+                    "revision": revision}
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        try:
+            metadata, status = await artifacts.metadata.get_or_build(scope, load)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        return artifacts, scope, metadata, status
 
     async def compile_query(self, ctx: StrategyContext, domain: str, query: Dict[str, Any]) -> QueryPlan:
+        from time import perf_counter
+        from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint
+        from kehrnel.engine.domains.openehr.aql.aql_to_ast import ParseError
+        started = perf_counter()
+        artifacts, scope, metadata, metadata_status = await self._query_environment(ctx)
+        metadata_ms = (perf_counter() - started) * 1000
+        if not isinstance(query, dict) or not isinstance(query.get("raw_aql"), str):
+            return await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata)
+        raw = query["raw_aql"]
+        try:
+            ast = artifacts.parse(raw, lambda text: AQLToASTParser(text).parse(), "rps_dual")
+        except (ParseError, ValueError, TypeError) as exc:
+            raise KehrnelError(code="INVALID_AQL", status=400, message=str(exc)) from exc
+        compile_ms = 0.0
+        async def compile():
+            nonlocal compile_ms
+            compiling = perf_counter()
+            plan = await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata, parsed_ast=ast)
+            compile_ms = (perf_counter() - compiling) * 1000
+            return plan.plan
+        key = fingerprint([metadata["revision"], query])
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        try:
+            plan, status = await artifacts.plans.get_or_build(key, compile)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        explain = plan.setdefault("explain", {})
+        explain["query_cache"] = {"plan": status, "metadata": metadata_status}
+        explain.setdefault("timings", {}).update({"kehrnel_metadata_ms": round(metadata_ms, 3),
+            "kehrnel_compile_ms": round(compile_ms, 3), "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
+        return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
+
+    async def prepare_query(self, ctx, payload):
+        from kehrnel.engine.domains.openehr.aql.aql_to_ast import ParseError
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        artifacts, scope, metadata, _ = await self._query_environment(ctx)
+        raw = payload.get("aql")
+        types = payload.get("parameterTypes", {})
+        try:
+            ast = artifacts.parse(raw, lambda text: AQLToASTParser(text).parse(), "rps_dual")
+            async def compile(parameters):
+                plan = await self._compile_query_uncached(ctx, "openehr", {"raw_aql": raw, "params": parameters},
+                                                         query_metadata=metadata, parsed_ast=ast)
+                return plan.plan
+            return await artifacts.prepare(scope=scope, revision=metadata["revision"], ast=ast,
+                                           types=types, compile=compile)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        except (ParseError, ValueError, TypeError) as exc:
+            raise KehrnelError(code="INVALID_AQL", status=400, message="Cannot prepare this AQL query") from exc
+
+    async def compile_prepared_query(self, ctx, payload):
+        from time import perf_counter
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        started = perf_counter()
+        artifacts, scope, metadata, status = await self._query_environment(ctx)
+        try:
+            plan, _ = artifacts.bind(payload.get("preparedQueryId"), scope=scope,
+                                     revision=metadata["revision"], parameters=payload.get("parameters", {}))
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        explain = plan.setdefault("explain", {})
+        explain["query_cache"] = {"plan": "prepared", "metadata": status}
+        explain.setdefault("timings", {}).update({"kehrnel_compile_ms": 0.0,
+            "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
+        return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
+
+    async def _compile_query_uncached(self, ctx: StrategyContext, domain: str, query: Dict[str, Any], *, query_metadata=None, parsed_ast=None) -> QueryPlan:
         debug = False
         query_payload = query
-        cfg_model = normalize_config(ctx.config)
+        if query_metadata is None:
+            _, _, query_metadata, _ = await self._query_environment(ctx)
+        cfg_model = query_metadata["cfg"]
         explain_domain = (getattr(ctx.manifest, "domain", None) or domain or "").lower() or None
-        shortcuts_res = await get_shortcuts(ctx)
-        codes_res = await get_codes(ctx)
+        shortcuts_res = query_metadata["shortcuts"]
+        codes_res = query_metadata["codes"]
         warnings = []
         if shortcuts_res.get("missing"):
             warnings.append({"code": "dict_missing_shortcuts", "message": "Shortcuts dictionary missing", "details": {"source": shortcuts_res.get("source")}})
@@ -901,7 +1072,7 @@ class RPSDualStrategy(StrategyPlugin):
         runtime_strategy = build_runtime_strategy(cfg_model)
         storage = (ctx.adapters or {}).get("storage") if ctx else None
         motor_db = getattr(storage, "db", None) if storage else None
-        compile_cache = self._compile_cache_for_context(ctx)
+        compile_cache = self._compile_cache_for_context(ctx, query_metadata["revision"])
 
         def _execution_contract(stage_name: str, schema_cfgs: Dict[str, Any]) -> tuple[str, str | None]:
             if stage_name == "$search":
@@ -915,7 +1086,7 @@ class RPSDualStrategy(StrategyPlugin):
             if isinstance(raw_aql, str) and raw_aql.strip():
                 params = query.get("params") or query.get("parameters") or {}
                 try:
-                    raw_ast = AQLToASTParser(raw_aql).parse()
+                    raw_ast = deepcopy(parsed_ast) if parsed_ast is not None else AQLToASTParser(raw_aql).parse()
                 except Exception as exc:
                     raise KehrnelError(
                         code="INVALID_AQL",
@@ -950,7 +1121,7 @@ class RPSDualStrategy(StrategyPlugin):
                 pagination_info = builder_info.get("pagination") or {}
                 warnings.extend(pagination_info.get("warnings") or [])
                 scope = builder_info.get("scope") or "patient"
-                if scope == "cross_patient":
+                if stage0 == "$search":
                     post_match = [stage for stage in pipeline[1:] if "$match" in stage]
                     if post_match:
                         warnings.append({"code": "partial_pushdown", "message": "Some predicates evaluated after $search", "details": {"post_match_stages": len(post_match)}})
@@ -964,6 +1135,8 @@ class RPSDualStrategy(StrategyPlugin):
                 plan_dict["pagination"] = {
                     key: value for key, value in pagination_info.items() if key != "warnings"
                 }
+                if stage0 == "$search":
+                    plan_dict["coverage_ast"] = ast_doc
                 plan_dict["dicts"] = {
                     "codes": {"source": codes_res.get("source"), "missing": codes_res.get("missing", False)},
                     "shortcuts": {"source": shortcuts_res.get("source"), "missing": shortcuts_res.get("missing", False)},
@@ -1016,7 +1189,7 @@ class RPSDualStrategy(StrategyPlugin):
         )
         pagination_info = builder_info.get("pagination") or {}
         warnings.extend(pagination_info.get("warnings") or [])
-        if ir.scope == "cross_patient":
+        if stage0 == "$search":
             post_match = [stage for stage in pipeline[1:] if "$match" in stage]
             if post_match:
                 warnings.append({"code": "partial_pushdown", "message": "Some predicates evaluated after $search", "details": {"post_match_stages": len(post_match)}})
@@ -1029,6 +1202,8 @@ class RPSDualStrategy(StrategyPlugin):
         plan_dict["pagination"] = {
             key: value for key, value in pagination_info.items() if key != "warnings"
         }
+        if stage0 == "$search":
+            plan_dict["coverage_ast"] = ast_doc
         plan_dict["dicts"] = {
             "codes": {"source": codes_res.get("source"), "missing": codes_res.get("missing", False)},
             "shortcuts": {"source": shortcuts_res.get("source"), "missing": shortcuts_res.get("missing", False)},
@@ -1235,33 +1410,48 @@ class RPSDualStrategy(StrategyPlugin):
                 await progress_cb(progress=2, phase="preparing", stats={"collection": search_coll_name})
             if _is_canceled(should_cancel):
                 raise KehrnelError(code="JOB_CANCELED", status=499, message="Search rebuild canceled")
-            if clear_existing:
-                if progress_cb:
-                    await progress_cb(progress=5, phase="clearing", stats={"collection": search_coll_name})
-                if hasattr(storage, "delete_many"):
-                    await storage.delete_many(search_coll_name, {})
-                elif getattr(storage, "db", None) is not None:
-                    await storage.db[search_coll_name].delete_many({})
-                else:
-                    warnings = ["storage adapter cannot clear existing search documents"]
-                    return {"ok": False, "warnings": warnings}
             if progress_cb:
                 await progress_cb(progress=10, phase="loading", stats={"batch_size": batch_size})
-            docs = await storage.aggregate(comp_coll, [{"$limit": batch_size}])
+            if batch_size < 1:
+                raise KehrnelError(code="INVALID_INPUT", status=400, message="batch_size must be positive")
+            # Never remove sidecars outside the bounded source batch.
+            docs = await storage.aggregate(comp_coll, [{"$limit": batch_size + (1 if clear_existing else 0)}])
+            if clear_existing and len(docs) > batch_size:
+                raise KehrnelError(
+                    code="SEARCH_REBUILD_INCOMPLETE", status=422,
+                    message="Clearing requires the entire source collection; increase batch_size or disable clear_existing.",
+                )
+            delete_many = getattr(storage, "delete_many", None)
+            if not callable(delete_many) and getattr(storage, "db", None) is not None:
+                async def delete_many(collection, query):
+                    return await storage.db[collection].delete_many(query)
+            if clear_existing and not callable(delete_many):
+                raise KehrnelError(code="SEARCH_REBUILD_UNSUPPORTED", status=422,
+                                   message="Storage adapter cannot remove stale search documents.")
             warnings = []
             flattener = None
             try:
                 flattener = await self._build_flattener_for_context(ctx)
             except Exception as exc:
                 warnings.append(f"analytics rebuild unavailable, falling back to bundle projection: {exc}")
-            # Get bundle reference from search collection seed if available.
-            # This remains as a legacy fallback for older bundle-only setups.
+            # A file:// definition describes an Atlas Search index, not a
+            # transformation bundle. Bare IDs remain a legacy fallback.
             bundle_id = None
-            seed_ref = strategy_cfg.collections.search.atlasIndex
-            if seed_ref and isinstance(seed_ref.definition, str):
-                bundle_id = seed_ref.definition
+            index_config = strategy_cfg.collections.search.atlasIndex
+            if index_config and isinstance(index_config.definition, str):
+                definition_ref = index_config.definition.strip()
+                if definition_ref and "://" not in definition_ref:
+                    bundle_id = definition_ref
             bundle = await self._maybe_load_bundle(bundle_id, ctx)
+            if flattener is None and not bundle:
+                raise KehrnelError(
+                    code="SEARCH_REBUILD_SOURCE_UNAVAILABLE",
+                    status=422,
+                    message="No analytics mapping or legacy bundle is available for the search rebuild.",
+                    details={"warnings": warnings},
+                )
             inserted = 0
+            projections = []
             total_docs = len(docs)
             for idx, doc in enumerate(docs, start=1):
                 if _is_canceled(should_cancel):
@@ -1288,10 +1478,14 @@ class RPSDualStrategy(StrategyPlugin):
                             stats={"processed": idx, "inserted": inserted, "total": total_docs},
                         )
                     continue
-                if "_id" not in search_doc and isinstance(doc, dict) and doc.get("_id") is not None:
-                    search_doc["_id"] = doc["_id"]
-                await storage.insert_one(search_coll_name, search_doc)
-                inserted += 1
+                if search_doc.get("_id") is None:
+                    search_doc["_id"] = doc.get(strategy_cfg.fields.document.comp_id)
+                    if search_doc["_id"] is None:
+                        search_doc["_id"] = doc.get("_id")
+                if search_doc.get("_id") is None:
+                    raise KehrnelError(code="SEARCH_REBUILD_INVALID_ID", status=422,
+                                       message="A source composition has no identity for its search projection.")
+                projections.append(search_doc)
                 if progress_cb and (idx == total_docs or idx % 250 == 0):
                     progress = 10 + int((idx / max(total_docs, 1)) * 80)
                     await progress_cb(
@@ -1299,6 +1493,33 @@ class RPSDualStrategy(StrategyPlugin):
                         phase="projecting",
                         stats={"processed": idx, "inserted": inserted, "total": total_docs},
                     )
+            if not projections:
+                raise KehrnelError(
+                    code="SEARCH_REBUILD_NO_PROJECTIONS",
+                    status=422,
+                    message="No search projections were generated from the source compositions.",
+                    details={"processed": total_docs, "warnings": warnings},
+                )
+            if clear_existing and len(projections) != total_docs:
+                raise KehrnelError(code="SEARCH_REBUILD_INCOMPLETE", status=422,
+                                   message="Clearing requires a valid projection for every source composition.")
+            # Validate before writing; replace current identities before removing
+            # stale ones. Projection, cancellation and write failures never clear
+            # the collection. Refresh is not a transaction across compositions.
+            for search_doc in projections:
+                if _is_canceled(should_cancel):
+                    raise KehrnelError(code="JOB_CANCELED", status=499, message="Search rebuild canceled")
+                if callable(getattr(storage, "replace_one", None)):
+                    await storage.replace_one(search_coll_name, {"_id": search_doc["_id"]}, search_doc, upsert=True)
+                elif getattr(storage, "db", None) is not None:
+                    await storage.db[search_coll_name].replace_one({"_id": search_doc["_id"]}, search_doc, upsert=True)
+                else:
+                    await storage.insert_one(search_coll_name, search_doc)
+                inserted += 1
+            if clear_existing:
+                if _is_canceled(should_cancel):
+                    raise KehrnelError(code="JOB_CANCELED", status=499, message="Search rebuild canceled")
+                await delete_many(search_coll_name, {"_id": {"$nin": [doc["_id"] for doc in projections]}})
             atlas_idx = strategy_cfg.collections.search.atlasIndex
             if atlas and atlas_idx and atlas_idx.name:
                 if progress_cb:
@@ -1720,8 +1941,16 @@ class RPSDualStrategy(StrategyPlugin):
                     )
 
                 if sample_docs:
-                    samples_by_template[template_id] = sample_docs
-                    continue
+                    normalized_samples = []
+                    for source_doc in sample_docs:
+                        if not _extract_canonical_composition(source_doc):
+                            continue
+                        normalized = self._build_raw_ingest_document(source_doc)
+                        await self._normalize_input_documents(ctx, [normalized])
+                        normalized_samples.append(normalized)
+                    if normalized_samples:
+                        samples_by_template[template_id] = normalized_samples
+                        continue
 
                 if prefer_models:
                     model_doc = spec.get("catalog") or {}
@@ -1779,6 +2008,10 @@ class RPSDualStrategy(StrategyPlugin):
                     "template_id": template_id,
                     "canonicalJSON": canonical_probe,
                 }
+                if template_id in samples_by_template:
+                    source_metadata = samples_by_template[template_id][0].get("source_metadata")
+                    if source_metadata is not None:
+                        probe_doc["source_metadata"] = copy.deepcopy(source_metadata)
                 probe_base, probe_search = flattener.transform_composition(probe_doc)
                 avg_docs_for_template = max(1, patient_count * ((spec["min"] + spec["max"]) // 2))
                 if store_canonical and canonical_probe:
@@ -1893,9 +2126,14 @@ class RPSDualStrategy(StrategyPlugin):
                             "template_id": template_id,
                             "canonicalJSON": canonical,
                         }
+                        if template_id in samples_by_template and src_doc.get("source_metadata") is not None:
+                            raw_doc["source_metadata"] = copy.deepcopy(src_doc["source_metadata"])
                         if not dry_run and store_canonical and canonical_collection:
                             canonical_batch.append(raw_doc)
-                        transformed_base, transformed_search = flattener.transform_composition(raw_doc)
+                        if dry_run:
+                            transformed_base, transformed_search = flattener.transform_composition(raw_doc)
+                        else:
+                            transformed_base, transformed_search = await prepare_persistence(flattener, raw_doc)
                         if not dry_run and comp_collection and transformed_base:
                             base_batch.append(transformed_base)
                         if not dry_run and search_enabled and transformed_search and _has_search_nodes(transformed_search):

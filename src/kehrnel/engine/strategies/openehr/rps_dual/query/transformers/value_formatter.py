@@ -15,30 +15,14 @@ class ValueFormatter:
     @staticmethod
     def format_value(value: Any) -> Any:
         """Converts string value from AST to appropriate Python type for MongoDB."""
+        from kehrnel.engine.domains.openehr.query_cache.parameters import _Marker, format_marker
+        if isinstance(value, _Marker):
+            return format_marker(value)
         if not isinstance(value, str):
             return value
         
-        # Handle boolean string representations
-        if value.lower() == "true":
-            return True
-        elif value.lower() == "false":
-            return False
-        
-        # Handle numeric strings
-        # Check for integer
-        if value.isdigit() or (value.startswith('-') and value[1:].isdigit()):
-            return int(value)
-        
-        # Check for float
-        try:
-            float_val = float(value)
-            # Only return as float if it actually contains a decimal point
-            # This prevents integers from being converted to floats
-            if '.' in value:
-                return float_val
-        except ValueError:
-            pass
-        
+        # The parser and prepared-parameter contract already preserve scalar
+        # types. Re-coercing quoted codes such as '007' changes AQL semantics.
         # Check if it's a date string and format it appropriately for MongoDB
         if ValueFormatter._is_iso_date_string(value):
             # Convert to a BSON date-compatible datetime for MongoDB comparisons.
@@ -68,6 +52,9 @@ class ValueFormatter:
     @staticmethod
     def format_id_value(value: Any, encoding: str | None) -> Any:
         """Coerce top-level identifiers to the same representation used at ingest time."""
+        from kehrnel.engine.domains.openehr.query_cache.parameters import _Marker, format_marker
+        if isinstance(value, _Marker):
+            return format_marker(value, encoding=encoding or "string")
         policy = str(encoding or "string").strip().lower()
 
         if policy == "string":

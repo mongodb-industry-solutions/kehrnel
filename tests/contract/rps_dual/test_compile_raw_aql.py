@@ -59,7 +59,7 @@ async def test_compile_query_accepts_unfiltered_cross_patient_inventory(tmp_path
     count_aql = "SELECT COUNT(c) AS compositions FROM EHR e CONTAINS COMPOSITION c"
     count_plan = (await rt.dispatch("env", "compile_query", {"domain": "openEHR", "aql": count_aql}))["plan"]
     assert count_plan["pipeline"][0] == {"$match": {}}
-    assert any("$group" in stage for stage in count_plan["pipeline"])
+    assert any("$group" in stage for stage in next(s["$facet"]["__aggregate_result"] for s in count_plan["pipeline"] if "$facet" in s))
 
 
 @pytest.mark.asyncio

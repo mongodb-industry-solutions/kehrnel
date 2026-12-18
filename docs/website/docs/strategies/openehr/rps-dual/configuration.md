@@ -52,7 +52,8 @@ The current default activation baseline is:
       "atlasIndex": {
         "name": "search_nodes_index",
         "definition": "file://bundles/searchIndex/searchIndex.json"
-      }
+      },
+      "queryPolicy": "exact"
     },
     "codes": {
       "name": "_codes",
@@ -68,7 +69,7 @@ The current default activation baseline is:
     "composition_id": "objectid"
   },
   "paths": {
-    "separator": "."
+    "separator": ":"
   },
   "fields": {
     "document": {
@@ -89,6 +90,10 @@ The current default activation baseline is:
   },
   "transform": {
     "apply_shortcuts": true,
+    "envelope": {
+      "base": {},
+      "search": {}
+    },
     "coding": {
       "arcodes": {
         "strategy": "sequential"
@@ -142,7 +147,7 @@ The main supported override areas are:
 
 Current consistency boundary:
 
-- `paths.separator` is fixed to `.` in the current strategy surface.
+- `paths.separator` defaults to `:`; preserve the existing encoding for existing collections.
 - `collections.compositions.encodingProfile` and
   `collections.search.encodingProfile` are restricted to
   `profile.codedpath` or `profile.search_shortcuts`.

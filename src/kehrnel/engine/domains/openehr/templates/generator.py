@@ -113,6 +113,7 @@ class kehrnelGenerator:
 
         # Current archetype context during processing
         self.current_archetype_id = None
+        self.current_terms = {}
         self._ordinal_by_code = self._build_ordinal_lookup()
         
     def _build_archetype_term_maps(self) -> Dict[str, Dict[str, str]]:
@@ -127,7 +128,7 @@ class kehrnelGenerator:
                 
                 # Build term map for this archetype
                 archetype_term_map = {}
-                for term_def in archetype_root.findall(".//opt:term_definitions", self.NS):
+                for term_def in archetype_root.findall("opt:term_definitions", self.NS):
                     code = term_def.get("code", "")
                     for item in term_def.findall("opt:items", self.NS):
                         if item.get("id") == "text" and item.text:
@@ -155,7 +156,7 @@ class kehrnelGenerator:
         # Find template-level term definitions only
         template_def = self.tree.find(".//opt:definition", self.NS)
         if template_def is not None:
-            for term_def in template_def.findall(".//opt:term_definitions", self.NS):
+            for term_def in template_def.findall("opt:term_definitions", self.NS):
                 code = term_def.get("code", "")
                 for item in term_def.findall("opt:items", self.NS):
                     if item.get("id") == "text" and item.text:
@@ -202,6 +203,9 @@ class kehrnelGenerator:
         if not node_id or not self._rm_type_has_name(rm_type):
             return None
             
+        if node_id in self.current_terms:
+            return self.current_terms[node_id]
+
         # First check current archetype terms
         if self.current_archetype_id and self.current_archetype_id in self.archetype_terms:
             if node_id in self.archetype_terms[self.current_archetype_id]:
@@ -261,6 +265,13 @@ class kehrnelGenerator:
         is_archetype_root = node.get(f"{{{self.NS['xsi']}}}type") == "C_ARCHETYPE_ROOT"
         
         old_archetype_id = self.current_archetype_id
+        old_terms = self.current_terms
+        if archetype_id:
+            self.current_terms = {
+                term.get("code"): next((item.text.strip() for item in term.findall("opt:items", self.NS)
+                                        if item.get("id") == "text" and item.text), "")
+                for term in node.findall("opt:term_definitions", self.NS)
+            }
         if archetype_id:
             self.current_archetype_id = archetype_id
             if depth < 4:
@@ -397,6 +408,7 @@ class kehrnelGenerator:
         
         # Restore archetype context
         self.current_archetype_id = old_archetype_id
+        self.current_terms = old_terms
         
         return result
     

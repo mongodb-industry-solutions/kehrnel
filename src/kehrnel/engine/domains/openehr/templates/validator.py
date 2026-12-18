@@ -157,20 +157,9 @@ class kehrnelValidator:
                 )
             )
         
-        # 2. Validate mandatory category
-        category_code = composition.get("category", {}).get("defining_code", {}).get("code_string")
-        if category_code != "433":
-            issues.append(
-                ValidationIssue(
-                    "/category/defining_code/code_string",
-                    'Category must be "433" (event)',
-                    Severity.ERROR,
-                    "VAL_CATEGORY",
-                    expected="433",
-                    found=category_code
-                )
-            )
-        
+        # Category is constrained by this OPT, including persistent (431)
+        # compositions. Do not impose the event category on every template.
+
         # 3. Validate structure recursively
         root_def = self.tpl.tree.find(".//opt:definition", self.tpl.NS)
         if root_def is not None:
@@ -474,10 +463,7 @@ class kehrnelValidator:
         issues: List[ValidationIssue] = []
 
         # collect the constraint elements (skip cardinality / existence nodes)
-        child_constraints: List[ET.Element] = [
-            c for c in attr
-            if not any(tag in c.tag for tag in ("cardinality", "existence", "match_negated"))
-        ]
+        child_constraints = attr.findall("opt:children", self.tpl.NS)
 
         # Keep track of which constraint matched which item
         matched_constraints: List[Optional[ET.Element]] = []
@@ -517,7 +503,8 @@ class kehrnelValidator:
 
         hits = Counter(m for m in matched_constraints if m is not None)
 
-        for constraint, seen in hits.items():
+        for constraint in child_constraints:
+            seen = hits[constraint]
             occ = constraint.find("opt:occurrences", self.tpl.NS)
             if occ is None:
                 continue
@@ -571,6 +558,15 @@ class kehrnelValidator:
         item_type = item.get("_type")
         item_archetype_id = item.get("archetype_details", {}).get("archetype_id", {}).get("value", "")
         
+        # Reused archetypes may have distinct names at different template
+        # locations. Resolve that constraint before matching the archetype ID.
+        expected_name = self._name_constraints.get(constraint)
+        actual_name = (item.get("name") or {}).get("value")
+        if expected_name and actual_name != expected_name:
+            return False
+        if rm_type and item_type and not self._types_match(rm_type, item_type, ""):
+            return False
+
         # Priority 1: If both have node_id and they match exactly
         if node_id and item_node_id and node_id == item_node_id:
             return True
