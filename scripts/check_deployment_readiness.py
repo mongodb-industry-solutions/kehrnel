@@ -2,6 +2,7 @@
 import argparse
 import http.client
 import json
+import math
 import time
 import urllib.request
 
@@ -12,8 +13,8 @@ REQUIRED_ROUTES = {
 
 
 def wait_for_readiness(base_url, expected_sha, timeout=180, interval=2):
-    if timeout <= 0 or interval <= 0:
-        raise ValueError("Timeout and interval must be positive")
+    if not all(math.isfinite(value) and value > 0 for value in (timeout, interval)):
+        raise ValueError("Timeout and interval must be finite and positive")
     deadline = time.monotonic() + timeout
     last_failure = "no response"
 

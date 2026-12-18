@@ -14,6 +14,13 @@ spec.loader.exec_module(probe)
 
 
 class ReadinessTests(unittest.TestCase):
+    def test_rejects_nonfinite_or_nonpositive_wait_settings(self):
+        for setting in ("timeout", "interval"):
+            for value in (float("nan"), float("inf"), float("-inf"), 0, -1):
+                with self.subTest(setting=setting, value=value):
+                    with self.assertRaisesRegex(ValueError, "finite and positive"):
+                        probe.wait_for_readiness("http://127.0.0.1:0", "new", **{setting: value})
+
     def server(self, replies):
         calls = []
 
