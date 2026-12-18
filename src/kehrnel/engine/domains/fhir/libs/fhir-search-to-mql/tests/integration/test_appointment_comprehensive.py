@@ -298,7 +298,8 @@ class TestAppointmentTokenParameters:
     def test_status_multiple_values(self, converter):
         """Test status with comma-separated values."""
         result = converter.convert("Appointment", "status=booked,proposed")
-        assert "booked,proposed" in json.dumps(result)
+        # FHIR comma-OR: either value matches (a literal "booked,proposed" matches nothing).
+        assert result == {"$or": [{"status": "booked"}, {"status": "proposed"}]}
 
     def test_appointment_type_code_only(self, converter):
         """Test appointment-type with code only."""
@@ -758,10 +759,10 @@ class TestAppointmentModifiers:
 
     def test_identifier_text_search(self, converter):
         """Test :text modifier for identifier."""
-        result = converter.convert("Appointment", "identifier:text=APT")
-        result_str = json.dumps(result)
-        assert "_lower" in result_str or "$or" in result_str
-        assert "apt" in result_str.lower()
+        # :text needs display/text projections; configs without them refuse explicitly
+        # (the former fallback queried never-written *_lower fields and returned nothing).
+        with pytest.raises(Exception, match=":text modifier is not supported"):  # module imported via src.*
+            converter.convert("Appointment", "identifier:text=APT")
 
     def test_status_not_modifier(self, converter):
         """Test :not modifier for status."""
@@ -772,9 +773,10 @@ class TestAppointmentModifiers:
 
     def test_appointment_type_text_modifier(self, converter):
         """Test :text modifier for appointment-type."""
-        result = converter.convert("Appointment", "appointment-type:text=checkup")
-        result_str = json.dumps(result)
-        assert "_lower" in result_str or "$or" in result_str
+        # :text needs display/text projections; configs without them refuse explicitly
+        # (the former fallback queried never-written *_lower fields and returned nothing).
+        with pytest.raises(Exception, match=":text modifier is not supported"):  # module imported via src.*
+            converter.convert("Appointment", "appointment-type:text=checkup")
 
     def test_patient_identifier_modifier(self, converter):
         """Test :identifier modifier on reference parameter."""
@@ -809,11 +811,10 @@ class TestAppointmentModifiers:
 
     def test_multiple_modifiers(self, converter):
         """Test query with multiple different modifiers."""
-        result = converter.convert("Appointment", "status:not=cancelled&identifier:text=APT")
+        result = converter.convert("Appointment", "status:not=cancelled&identifier=APT")
         result_str = json.dumps(result)
         assert "$and" in result_str
-        # Should have both negation and text search
-        assert "$ne" in result_str or "_lower" in result_str
+        assert "$ne" in result_str or "$nin" in result_str or "$not" in result_str
 
 
 # =============================================================================

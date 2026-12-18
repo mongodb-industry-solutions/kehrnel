@@ -226,8 +226,8 @@ def _validate_blueprint(blueprint: Any) -> None:
     if not isinstance(genders, dict) or not genders or sum(float(v) for v in genders.values()) <= 0:
         raise _invalid("A cohort blueprint requires a positive gender distribution", blueprint_id=blueprint_id)
     releases = blueprint.get("fhir_releases")
-    if not isinstance(releases, list) or not releases or any(release not in {"R5", "R6"} for release in releases):
-        raise _invalid("Cohort blueprints currently support R5 and R6", blueprint_id=blueprint_id)
+    if not isinstance(releases, list) or not releases or any(release not in {"R4", "R5", "R6"} for release in releases):
+        raise _invalid("Cohort blueprints support R4, R5 and R6", blueprint_id=blueprint_id)
     rules = blueprint.get("clinical_rules")
     if not isinstance(rules, list):
         raise _invalid("clinical_rules must be an array", blueprint_id=blueprint_id)

@@ -133,6 +133,25 @@ def _fill_encounter_diagnosis(
     return {"condition": {"reference": "Condition/unknown"}}
 
 
+@_register_backbone("Linkage_Item")
+def _fill_linkage_item(
+    t: SpecialTypeGenerator,
+    store: ReferenceStore,
+    rng: random.Random,
+) -> dict[str, Any]:
+    # Linkage.item (1..*) needs both type and resource; ``resource`` has no
+    # name-based reference target, so the generic engine leaves it empty.
+    for candidate in ("Patient", "Practitioner", "Organization"):
+        if store.has(candidate):
+            ref = store.get_reference(candidate, rng)
+            if ref:
+                return {
+                    "type": rng.choice(["source", "alternate", "historical"]),
+                    "resource": ref,
+                }
+    return {}
+
+
 @_register_backbone("Procedure_FocalDevice")
 def _fill_procedure_focal_device(
     t: SpecialTypeGenerator,
@@ -298,9 +317,9 @@ def _generate_for_ref(
 ) -> Any:
     rtype = resource.get("resourceType")
     if ref is None:
-        return t.p.gen_string(
-            max_length=120, resource_type=rtype, field_name=field_name
-        )
+        # An unresolved schema union is not safely representable as arbitrary
+        # text. Leave optional content absent instead of emitting invalid JSON.
+        return None
 
     if ref in t.p.PRIMITIVE_TYPES:
         ctx = {"resource_type": rtype, "field_name": field_name}

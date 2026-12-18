@@ -34,7 +34,7 @@ def test_environment_registry_crud_and_activation_fallback(tmp_path):
         json={
             "strategy_id": "fhir.resource_store",
             "version": "0.1.0",
-            "config": {},
+            "config": {"database": "kehrnel_contract_test"},
             "domain": "fhir",
             "bindings": {},
             "allow_plaintext_bindings": True,

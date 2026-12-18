@@ -18,7 +18,7 @@
   "glossary": {
     "fhir_resource": {
       "term": "FHIR Resource<T>",
-      "definition": "A canonical FHIR JSON resource whose concrete shape T is selected by the `resourceType` discriminator and activated release. R4 currently exposes a minimal Patient/Observation contract; R5/R6 are package-backed."
+      "definition": "A canonical FHIR JSON resource whose concrete shape T is selected by the `resourceType` discriminator and activated release. R4 (with US Core), R5 and R6 are package-backed."
     },
     "logical_identity": {
       "term": "Logical identity",

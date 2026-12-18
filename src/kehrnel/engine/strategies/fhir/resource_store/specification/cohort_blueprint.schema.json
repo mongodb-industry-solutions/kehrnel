@@ -28,7 +28,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": {"enum": ["R5", "R6"]}
+      "items": {"enum": ["R4", "R5", "R6"]}
     },
     "tags": {"type": "array", "items": {"type": "string"}},
     "defaults": {

@@ -30,5 +30,5 @@ def setup_test_app(registry_path: Path, fixture_dir: Path):
             "dict_cache": {},
         }
 
-    asyncio.get_event_loop().run_until_complete(_activate())
+    asyncio.run(_activate())  # Python 3.12: no implicit event loop
     return app, client, runtime, manifest, env_id

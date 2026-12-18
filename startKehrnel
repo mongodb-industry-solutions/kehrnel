@@ -588,6 +588,22 @@ if [[ "$LOCAL_DB" == "1" || "$LOCAL_DB" == "true" ]]; then
   log "Local database mode: all MongoDB connections use $LOCAL_MONGO_URI (rate limit: ${KEHRNEL_RATE_LIMIT:-0}, 0 = off)"
 fi
 
+# Environments, activations and activation history live in MongoDB
+# (database kehrnel_registry) instead of .kehrnel_registry.json; the JSON file is
+# imported once when the registry database is empty. KEHRNEL_REGISTRY_BACKEND=file
+# keeps the file registry.
+export KEHRNEL_REGISTRY_BACKEND="${KEHRNEL_REGISTRY_BACKEND:-mongodb}"
+if [[ "$KEHRNEL_REGISTRY_BACKEND" == "mongodb" ]]; then
+  export KEHRNEL_REGISTRY_MONGODB_URI="${KEHRNEL_REGISTRY_MONGODB_URI:-${CORE_MONGODB_URL:-${MONGODB_URI:-}}}"
+  export KEHRNEL_REGISTRY_DATABASE="${KEHRNEL_REGISTRY_DATABASE:-kehrnel_registry}"
+  if [[ -z "$KEHRNEL_REGISTRY_MONGODB_URI" ]]; then
+    log "WARNING: no MongoDB URI for the registry; falling back to the file registry"
+    export KEHRNEL_REGISTRY_BACKEND=file
+  else
+    log "Activation registry: MongoDB database $KEHRNEL_REGISTRY_DATABASE"
+  fi
+fi
+
 export KEHRNEL_AUTH_ENABLED="${KEHRNEL_AUTH_ENABLED:-false}"
 export KEHRNEL_INIT_INGESTION_RUNTIME="${KEHRNEL_INIT_INGESTION_RUNTIME:-false}"
 export KEHRNEL_API_PORT="$RUN_PORT"

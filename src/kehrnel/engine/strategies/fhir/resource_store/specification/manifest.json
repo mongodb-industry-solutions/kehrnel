@@ -50,7 +50,7 @@
     "status_message": "Ready for guided evaluation, migration acceleration, development, and partner extension. The active CapabilityStatement and support matrix are the authoritative contract for each release and environment; production programs should add the security, conformance, history, and operational controls their requirements demand.",
     "docs": "/guide/docs/strategies/fhir/resource-store",
     "story": "The FHIR Resource Store is designed for organizations that need to bring FHIR data into their own MongoDB environment, expose familiar FHIR APIs, and keep the complete storage and query behavior open to inspection. It is especially valuable when a team is migrating from a managed healthcare API, consolidating resources from integration engines, building a clinical data platform, or creating a partner solution that needs an extensible FHIR foundation.\n\nCanonical FHIR resources remain recognizable, while a collection family creates one MongoDB collection for every resource type enabled by the active capability contract. Mandatory search and compartment projections make supported FHIR queries efficient and explainable. Healthcare Data Lab exposes the complete working journey: choose the release, add optional implementation guides and profiles, import or generate data, compile FHIR Search to MQL, execute it against the tenant database, and inspect the resulting documents and indexes.\n\nTeams can start with the supported FHIR Core baseline and add the validation, terminology, semantic enrichment, security, history, and operational services required by their project. The result is a portable resource-store accelerator that customers and partners can extend and productize while retaining control of their infrastructure and data.",
-    "how_it_works": "Activation selects a FHIR release tier: a deliberately minimal R4 Patient/Observation baseline, or a package-backed R5/R6 FHIR Core baseline. No implementation guide or profile is required to begin. Optional local FHIR NPM packages can be staged and inspected before activation, then compiled into checksum-addressed locks, catalogs, search plans, and evidence. Active profile URLs are selected from those packages; enforcement is an independent opt-in through a configured validation adapter. The CapabilityStatement is generated from the active runtime capabilities and is therefore an output, not an uploaded configuration artifact.\n\nThe import boundary accepts a resource, Bundle, or NDJSON batch; requires an active search projection contract for writes; removes client-supplied operational fields; validates at the selected supported level; optionally enforces active profiles; and computes mandatory `_search` and `_compartments` projections through fhir-mql. Bounded imports support interactive loading and evaluation. For larger existing FHIR datasets, an optional resumable migration workflow adds ordered chunks, checkpoints, idempotent replay, progress, cancellation, and bounded reports. Both routes use the same persistence boundary, and migration retains orchestration metadata rather than a second copy of the clinical source payload.\n\nSynthetic generation is always explicit after activation. Flat recipes serve load/schema tests; versioned cohort blueprints provide deterministic patient graphs, longitudinal rules, previews, and measured quality evidence. Every generated resource passes a fail-closed release-schema guard before the normal persistence boundary. Recipes remain examples, not a write allowlist, and R4 does not claim synthetic generation.\n\nCanonical JSON stays at the document root. `_search` and `_compartments` remain directly indexable siblings, while `_kehrnel` owns control metadata and `_custom` / `_enrichments` reserve customer and partner data that survives canonical FHIR updates. Standard FHIR Search is compiled to normal MongoDB filters and uses ordinary MongoDB indexes; it does not require Atlas Search. Optional semantic pipelines are a separate capability: they select FHIR paths, profiles, chunking, model metadata, and sidecar storage, and explicit semantic search can use Atlas Vector Search when the required adapters are configured. Activation validates those declarations but never sends clinical text to an embedding provider.\n\nAt query time, the compiler resolves the search parameters supported for the selected release and resource type and returns the MongoDB collection, filter, sort, limit, and offset. Unknown or unsupported parameters fail closed. Capability, package, index, profile, cohort, and semantic manifests report independent facts instead of one inflated support claim.",
+    "how_it_works": "Activation selects a FHIR release tier: R4 (with the US Core profile pack), R5 or R6, each a package-backed FHIR Core baseline; an environment can hold several activations (for example R5 and R4 + US Core), each with its own database. No implementation guide or profile is required to begin. Optional local FHIR NPM packages can be staged and inspected before activation, then compiled into checksum-addressed locks, catalogs, search plans, and evidence. Active profile URLs are selected from those packages; enforcement is an independent opt-in through a configured validation adapter. The CapabilityStatement is generated from the active runtime capabilities and is therefore an output, not an uploaded configuration artifact.\n\nThe import boundary accepts a resource, Bundle, or NDJSON batch; requires an active search projection contract for writes; removes client-supplied operational fields; validates at the selected supported level; optionally enforces active profiles; and computes mandatory `_search` and `_compartments` projections through fhir-mql. Bounded imports support interactive loading and evaluation. For larger existing FHIR datasets, an optional resumable migration workflow adds ordered chunks, checkpoints, idempotent replay, progress, cancellation, and bounded reports. Both routes use the same persistence boundary, and migration retains orchestration metadata rather than a second copy of the clinical source payload.\n\nSynthetic generation is always explicit after activation. Flat recipes serve load/schema tests; versioned cohort blueprints provide deterministic patient graphs, longitudinal rules, previews, and measured quality evidence. Every generated resource passes a fail-closed release-schema guard before the normal persistence boundary. Recipes (built-in or defined per activation) remain examples, not a write allowlist; R4 generation covers the schema-valid R4 resource types and US Core cohorts.\n\nCanonical JSON stays at the document root. `_search` and `_compartments` remain directly indexable siblings, while `_kehrnel` owns control metadata and `_custom` / `_enrichments` reserve customer and partner data that survives canonical FHIR updates. Standard FHIR Search is compiled to normal MongoDB filters and uses ordinary MongoDB indexes; it does not require Atlas Search. Optional semantic pipelines are a separate capability: they select FHIR paths, profiles, chunking, model metadata, and sidecar storage, and explicit semantic search can use Atlas Vector Search when the required adapters are configured. Activation validates those declarations but never sends clinical text to an embedding provider.\n\nAt query time, the compiler resolves the search parameters supported for the selected release and resource type and returns the MongoDB collection, filter, sort, limit, and offset. Unknown or unsupported parameters fail closed. Capability, package, index, profile, cohort, and semantic manifests report independent facts instead of one inflated support claim.",
     "benefits": [
       "Canonical FHIR JSON remains readable and round-trippable; a narrow, documented operational projection is removed from FHIR-facing responses.",
       "The per-resource-type collection family matches FHIR identity and allows search projections and indexes to evolve independently by resource type.",
@@ -204,6 +204,74 @@
       "output_schema": { "type": "object", "additionalProperties": true }
     },
     {
+      "name": "fhir_synthetic_source_stage",
+      "kind": "transform",
+      "summary": "Stage (replace) a bounded FHIR source set used as templates for source-driven synthetic generation",
+      "input_schema": {
+        "type": "object",
+        "required": ["source_id"],
+        "properties": {
+          "source_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+          "label": { "type": "string" },
+          "kind": { "type": "string", "enum": ["datalab", "import"] },
+          "description": { "type": "string" },
+          "bundle": { "type": "object" },
+          "resources": { "type": "array", "items": { "type": "object" } },
+          "ndjson": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": { "type": "object", "additionalProperties": true }
+    },
+    {
+      "name": "fhir_synthetic_source_list",
+      "kind": "inspect",
+      "summary": "List staged synthetic source sets in the active tenant FHIR database",
+      "input_schema": {
+        "type": "object",
+        "properties": { "kind": { "type": "string", "enum": ["datalab", "import"] } },
+        "additionalProperties": false
+      },
+      "output_schema": { "type": "object", "additionalProperties": true }
+    },
+    {
+      "name": "fhir_synthetic_source_delete",
+      "kind": "transform",
+      "summary": "Delete a staged synthetic source set",
+      "input_schema": {
+        "type": "object",
+        "required": ["source_id"],
+        "properties": { "source_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" } },
+        "additionalProperties": false
+      },
+      "output_schema": { "type": "object", "additionalProperties": true }
+    },
+    {
+      "name": "fhir_map_tabular",
+      "kind": "transform",
+      "summary": "Map CSV, HL7 v2 or C-CDA/XML sources to FHIR resources with a declarative template; validate always, persist only when requested",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "csv": { "type": "string" },
+          "hl7v2": { "type": "string" },
+          "xml": { "type": "string" },
+          "text": { "type": "string" },
+          "format": { "type": "string", "enum": ["csv", "hl7v2", "ccda", "xml", "rows"] },
+          "identify_only": { "type": "boolean", "default": false },
+          "row_per": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{2}$" },
+          "delimiter": { "type": "string", "maxLength": 1 },
+          "rows": { "type": "array", "items": { "type": "object" }, "maxItems": 5000 },
+          "mapping": { "type": "object" },
+          "persist": { "type": "boolean", "default": false },
+          "validation_level": { "type": "string" },
+          "sample_limit": { "type": "integer", "minimum": 1, "maximum": 50 }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": { "type": "object", "additionalProperties": true }
+    },
+    {
       "name": "fhir_migration_get",
       "kind": "inspect",
       "summary": "Read a migration run, checkpoint, and its bounded chunk reports",
@@ -238,8 +306,8 @@
         "type": "object",
         "properties": {
           "run_id": { "type": "string" },
-          "resource_types": { "type": "array", "items": { "type": "string" } },
-          "max_resources": { "type": "integer", "minimum": 1, "maximum": 100000 },
+          "resource_types": { "examples": [["Observation"]], "type": "array", "items": { "type": "string" } },
+          "max_resources": { "examples": [100], "type": "integer", "minimum": 1, "maximum": 100000 },
           "max_findings": { "type": "integer", "minimum": 1, "maximum": 10000 }
         },
         "additionalProperties": false
@@ -282,7 +350,12 @@
           "scenarios": { "type": "array" },
           "include_sample": { "type": "boolean", "default": false },
           "sample_limit": { "type": "integer", "minimum": 1, "maximum": 100, "default": 25 },
-          "denormalize_after": { "type": "boolean", "const": true, "default": true }
+          "denormalize_after": { "type": "boolean", "const": true, "default": true },
+          "generation_mode": { "type": "string", "enum": ["model", "from_source"], "default": "model" },
+          "source_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$" },
+          "patient_count": { "type": "integer", "minimum": 1, "maximum": 10000 },
+          "schema_version": { "type": "string", "enum": ["R4", "R5", "R6"] },
+          "profile_pack": { "type": "string", "enum": ["us_core", "us-core"] }
         },
         "additionalProperties": true
       },
@@ -325,7 +398,7 @@
       "input_schema": {
         "type": "object",
         "properties": {
-          "cohort": { "type": "object" },
+          "cohort": { "examples": [{"blueprint_id": "cardiometabolic-monitoring", "patients": 2}], "type": "object" },
           "blueprint_id": { "type": "string" },
           "blueprint": { "type": "object" },
           "patients": { "type": "integer", "minimum": 1, "maximum": 10000 },
@@ -472,11 +545,11 @@
         "type": "object",
         "required": ["resource_type"],
         "properties": {
-          "resource_type": { "type": "string" },
+          "resource_type": { "examples": ["Patient"], "type": "string" },
           "filter": { "type": "object" },
           "projection": { "type": ["object", "null"] },
           "sort": { "type": "object" },
-          "limit": { "type": "integer", "minimum": 1, "maximum": 200, "default": 20 },
+          "limit": { "examples": [5], "type": "integer", "minimum": 1, "maximum": 200, "default": 20 },
           "skip": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 0 },
           "include_operational": { "type": "boolean", "default": false }
         },
@@ -497,7 +570,7 @@
         "properties": {
           "resource_type": { "type": "string" },
           "criteria": { "type": "object", "additionalProperties": true },
-          "fhir_search": { "type": "string" },
+          "fhir_search": { "examples": ["Patient?_count=5"], "type": "string" },
           "explain_only": { "type": "boolean" },
           "limit": { "type": "integer", "minimum": 1 },
           "_count": { "type": "integer", "minimum": 0 },
@@ -536,7 +609,7 @@
         "type": "object",
         "required": ["resource_type"],
         "properties": {
-          "resource_type": { "type": "string" }
+          "resource_type": { "examples": ["Patient"], "type": "string" }
         }
       },
       "output_schema": {
@@ -686,6 +759,260 @@
           "gaps": { "type": "object" }
         }
       }
+    },
+    {
+      "name": "fhir_everything",
+      "kind": "query",
+      "summary": "Patient/$everything from the patient record (plus referenced shared resources)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string"
+          },
+          "include_shared": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      },
+      "examples": [
+        {
+          "patient_id": "<patient id>"
+        }
+      ]
+    },
+    {
+      "name": "patient_record_get",
+      "kind": "query",
+      "summary": "Read one patient record (resources grouped by type, all buckets)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "patient_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "patient_id"
+        ]
+      },
+      "examples": [
+        {
+          "patient_id": "<patient id>"
+        }
+      ]
+    },
+    {
+      "name": "patient_record_rebuild",
+      "kind": "maintenance",
+      "summary": "Rebuild patient records for all patients or a list of patient ids",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "patient_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "examples": [
+        {}
+      ]
+    },
+    {
+      "name": "patient_record_stats",
+      "kind": "query",
+      "summary": "Patient record statistics: patients, buckets, resources per patient",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "examples": [
+        {}
+      ]
+    },
+    {
+      "name": "view_list",
+      "kind": "query",
+      "summary": "List analytics views (bundled and custom) with columns and row counts (requires analytics views enabled)",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "examples": [
+        {}
+      ]
+    },
+    {
+      "name": "view_get",
+      "kind": "query",
+      "summary": "Read one view definition (requires analytics views enabled)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "examples": [
+        {
+          "name": "observation_values"
+        }
+      ]
+    },
+    {
+      "name": "view_upsert",
+      "kind": "maintenance",
+      "summary": "Create or replace a custom ViewDefinition and materialize it (requires analytics views enabled)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "view"
+        ]
+      },
+      "examples": [
+        {
+          "view": {
+            "name": "female_patients",
+            "resource": "Patient",
+            "where": [
+              {
+                "path": "gender = 'female'"
+              }
+            ],
+            "select": [
+              {
+                "column": [
+                  {
+                    "name": "id",
+                    "path": "id"
+                  },
+                  {
+                    "name": "birth_date",
+                    "path": "birthDate"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "view_delete",
+      "kind": "maintenance",
+      "summary": "Delete a view and its rows (requires analytics views enabled)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "examples": [
+        {
+          "name": "female_patients"
+        }
+      ]
+    },
+    {
+      "name": "view_materialize",
+      "kind": "maintenance",
+      "summary": "Rebuild view rows (all views or a list) (requires analytics views enabled)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "views": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "examples": [
+        {}
+      ]
+    },
+    {
+      "name": "view_query",
+      "kind": "query",
+      "summary": "Query a view: filters (eq/ne/gt/ge/lt/le/in), group_by, aggregates (count/sum/avg/min/max), sort, limit (requires analytics views enabled)",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string"
+          },
+          "filters": {
+            "type": "object"
+          },
+          "group_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aggregates": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sort": {
+            "type": "object"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "view"
+        ]
+      },
+      "examples": [
+        {
+          "view": "observation_values",
+          "group_by": [
+            "code",
+            "display"
+          ],
+          "aggregates": [
+            {
+              "op": "count",
+              "as": "n"
+            },
+            {
+              "op": "avg",
+              "column": "value",
+              "as": "mean"
+            }
+          ],
+          "sort": {
+            "n": "desc"
+          },
+          "limit": 10
+        }
+      ]
     }
   ],
   "adapters": {

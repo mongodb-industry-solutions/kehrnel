@@ -29,7 +29,29 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  agent:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "agent reference (compartment link)"
+    fields:
+      - field: "_search.agentId"
+        referenceType: id
+      - field: "agent.who.reference"
+        referenceType: full
+
+
 denormalization:
+  agent:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: agent
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: agent[*].who.reference
+        target_field: agentId
+        datatype: array[string]
+        extractType: id
+
   type:
     source: type
     target: _search

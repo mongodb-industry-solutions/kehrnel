@@ -59,7 +59,29 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  reporter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "reporter reference (compartment link)"
+    fields:
+      - field: "_search.reporterId"
+        referenceType: id
+      - field: "reporter.reference"
+        referenceType: full
+
+
 denormalization:
+  reporter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: reporter
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: reporter.reference
+        target_field: reporterId
+        datatype: string
+        extractType: id
+
   type:
     source: type
     target: _search

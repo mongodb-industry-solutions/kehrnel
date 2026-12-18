@@ -110,7 +110,7 @@ Target Modules:
 import pytest
 from fhir_search_to_mql import FHIRSearchConverter, ResourceDenormalizer
 from fhir_search_to_mql.compartments import CompartmentResolver
-from fhir_search_to_mql.core.exceptions import UnsupportedParameterError
+from fhir_search_to_mql.core.exceptions import ConversionError, UnsupportedParameterError
 from fhir_search_to_mql.denormalizer.extractors.phonetic import (
     PhoneticExtractor,
     soundex)
@@ -1108,11 +1108,10 @@ class TestPatientModifiers:
     
     def test_identifier_text_modifier(self, converter):
         """Test :text modifier on token parameter (searches display/text)."""
-        query = converter.convert('Patient', 'identifier:text=Medical Record')
-        query_str = str(query)
-        
-        # Should search in text/display fields
-        assert 'medical' in query_str.lower() or 'record' in query_str.lower()
+        # :text needs display/text projections; configs without them refuse explicitly
+        # (the former fallback queried never-written *_lower fields and returned nothing).
+        with pytest.raises(ConversionError, match=":text modifier is not supported"):
+            converter.convert('Patient', 'identifier:text=Medical Record')
     
     def test_active_missing(self, converter):
         """Test :missing modifier on boolean token."""
@@ -1943,7 +1942,7 @@ class TestPatientBuilderEdgeCases:
     def test_all_token_modifiers_combination(self, converter):
         """Test combining different token modifiers."""
         query = converter.convert('Patient', 
-            'gender:not=male&active:missing=false&identifier:text=search')
+            'gender:not=male&active:missing=false&identifier=search')
         
         # Should handle all modifiers correctly
         assert query is not None

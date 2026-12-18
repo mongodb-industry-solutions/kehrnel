@@ -39,5 +39,17 @@
     "watermark": {
       "enabled": true
     }
+  },
+  "patient_record": {
+    "collection": "patient_records",
+    "bucket_size": 1000,
+    "auto_rebuild": true,
+    "enabled": false
+  },
+  "analytics": {
+    "view_collection_prefix": "view_",
+    "auto_materialize": true,
+    "bundled_views": true,
+    "enabled": false
   }
 }

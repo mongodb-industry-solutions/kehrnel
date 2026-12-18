@@ -59,7 +59,50 @@ search_parameters:
       - field: meta.lastUpdated
         type: date
 
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "encounter reference (compartment link)"
+    fields:
+      - field: "_search.encounterId"
+        referenceType: id
+      - field: "encounter.reference"
+        referenceType: full
+
+  source:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "source reference (compartment link)"
+    fields:
+      - field: "_search.sourceId"
+        referenceType: id
+      - field: "source.reference"
+        referenceType: full
+
+
 denormalization:
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: encounter
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: encounter.reference
+        target_field: encounterId
+        datatype: string
+        extractType: id
+
+  source:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: source
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: source.reference
+        target_field: sourceId
+        datatype: string
+        extractType: id
+
   code:
     source: code
     target: _search

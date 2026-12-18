@@ -186,3 +186,61 @@ async def test_follows_expansion_pagination():
     # maxCodes=128 bounds the fan-out even though 150 concepts exist.
     assert result["terminologyResolution"]["conceptCount"] == 128
     assert len(runtime.searched_codes) == 128
+
+
+@pytest.mark.asyncio
+async def test_forwards_the_requested_release_to_the_expansion():
+    """`expansionRequest.version` pins the SNOMED release; it must reach the strategy."""
+    seen: list[dict] = []
+
+    class RecordingRuntime(FakeRuntime):
+        async def dispatch(self, env_id, kind, payload):
+            if kind == "op" and payload.get("op") == "snomed_expand_value_set":
+                seen.append(dict(payload["payload"]))
+            return await super().dispatch(env_id, kind, payload)
+
+    request = _request()
+    request["expansionRequest"] = {**request["expansionRequest"], "version": "hdl-synthetic-2"}
+    await execute_terminology_cohort_query(
+        RecordingRuntime(), "env-1", request, strategy_id="fhir.resource_store"
+    )
+    assert seen and all(call.get("release_id") == "hdl-synthetic-2" for call in seen)
+
+    seen.clear()
+    await execute_terminology_cohort_query(
+        RecordingRuntime(), "env-1", _request(), strategy_id="fhir.resource_store"
+    )
+    assert seen and all("release_id" not in call for call in seen)
+
+
+@pytest.mark.asyncio
+async def test_unactivated_snomed_strategy_reports_an_actionable_error():
+    class NoSnomedRuntime(FakeRuntime):
+        async def dispatch(self, env_id, kind, payload):
+            if kind == "op" and payload.get("op") == "snomed_expand_value_set":
+                raise NotImplementedError("Strategy op 'snomed_expand_value_set' not supported")
+            return await super().dispatch(env_id, kind, payload)
+
+    with pytest.raises(KehrnelError) as exc:
+        await execute_terminology_cohort_query(
+            NoSnomedRuntime(), "env-1", _request(), strategy_id="fhir.resource_store"
+        )
+    assert exc.value.code == "TERMINOLOGY_UNAVAILABLE"
+    assert "not activated" in str(exc.value)
+
+
+@pytest.mark.asyncio
+async def test_returned_subjects_match_the_returned_page():
+    rows_by_code = {
+        "84114007": [
+            {"resourceType": "Condition", "id": f"c{i:02d}", "subject": {"reference": f"Patient/p{i:02d}"}}
+            for i in range(6)
+        ],
+    }
+    result = await execute_terminology_cohort_query(
+        FakeRuntime(rows_by_code=rows_by_code), "env-1", _request(limit=2), strategy_id="fhir.resource_store"
+    )
+    returned = [r["subject"]["reference"] for r in result["result"]["resources"]]
+    assert len(returned) == 2
+    assert result["result"]["returnedSubjectReferences"] == returned
+    assert result["result"]["totalMatchingResources"] == 6

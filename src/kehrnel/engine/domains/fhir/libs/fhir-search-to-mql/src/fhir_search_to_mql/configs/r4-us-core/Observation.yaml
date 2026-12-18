@@ -87,9 +87,11 @@ search_parameters:
   value-quantity:
     type: quantity
     description: "The value of the observation, if the value is a Quantity"
+    # Query the resource's own valueQuantity (as R5 does). The previous
+    # `_search.valueQuantity_*` targets were never written by the projection.
     fields:
-      - field: "_search.valueQuantity_value"
-      - field: "_search.valueQuantity_unit"
+      - field: "valueQuantity"
+        quantityType: full
 
   value-concept:
     type: token
@@ -141,7 +143,29 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  device:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "device reference (compartment link)"
+    fields:
+      - field: "_search.deviceId"
+        referenceType: id
+      - field: "device.reference"
+        referenceType: full
+
+
 denormalization:
+  device:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: device
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: device.reference
+        target_field: deviceId
+        datatype: string
+        extractType: id
+
   category:
     source: category
     target: _search

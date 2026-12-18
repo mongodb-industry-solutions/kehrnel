@@ -759,7 +759,8 @@ def _simple_ancestor_focus_pipeline(
         candidate_expr = {"$concatArrays": [{"$ifNull": ["$inferredAncestorIds", []]}, ["$conceptId"]]}
     return [
         {"$match": {"releaseId": release_id, "active": True, "conceptId": concept_id}},
-        {"$project": {"candidateIds": candidate_expr}},
+        # releaseId must survive the projection: the $lookup below joins on it.
+        {"$project": {"candidateIds": candidate_expr, "releaseId": 1}},
         {
             "$lookup": {
                 "from": concepts_collection,

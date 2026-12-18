@@ -102,7 +102,18 @@ def enrich_MedicationRequest(
         r["requester"] = store.get_reference("Practitioner", rng)
         r["recorder"] = store.get_reference("Practitioner", rng)
     r["authoredOn"] = t.p.gen_dateTime(min_year=2023, max_year=2024)
-    r["dosageInstruction"] = [t.gen_Dosage()]
+    from ...schema.registry import SchemaRegistry
+
+    schema_registry = getattr(t, "schema_registry", None) or SchemaRegistry.get()
+    dosage_field = schema_registry.definition("MedicationRequest").fields.get(
+        "dosageInstruction"
+    )
+    if dosage_field and dosage_field.is_array:
+        r["dosageInstruction"] = [t.gen_Dosage()]
+    else:
+        r["dosageInstruction"] = {
+            "renderedInstruction": "Take medication as directed."
+        }
     r["dispenseRequest"] = {
         "validityPeriod": t.gen_Period(),
         "numberOfRepeatsAllowed": rng.randint(0, 5),
@@ -131,10 +142,25 @@ def enrich_MedicationAdministration(
     if store.has("Encounter"):
         r["encounter"] = store.get_reference("Encounter", rng)
     if store.has("Practitioner"):
-        r["performer"] = [{"actor": store.get_reference("Practitioner", rng)}]
+        r["performer"] = [{
+            "actor": {"reference": store.get_reference("Practitioner", rng)}
+        }]
     if store.has("MedicationRequest"):
         r["basedOn"] = [store.get_reference("MedicationRequest", rng)]
-    r["occurredDateTime"] = t.p.gen_dateTime(min_year=2023, max_year=2024)
+    from ...schema.registry import SchemaRegistry
+
+    schema_registry = getattr(t, "schema_registry", None) or SchemaRegistry.get()
+    ma_fields = schema_registry.definition("MedicationAdministration").fields
+    # R4: effective[x] (1..1); R5 ballot: occurence[x]; R5/R6: occurrence[x].
+    date_field = next(
+        name
+        for name in ("occurrenceDateTime", "effectiveDateTime", "occurenceDateTime")
+        if name in ma_fields or name == "occurenceDateTime"
+    )
+    for key in list(r):
+        if key.startswith(("occurrence", "occurence", "effective")):
+            r.pop(key, None)
+    r[date_field] = t.p.gen_dateTime(min_year=2023, max_year=2024)
     route = random_code("dosage_routes", rng)
     r["dosage"] = {
         "route": t.gen_CodeableConcept(
@@ -202,10 +228,8 @@ def enrich_MedicationKnowledge(
     med = random_code("rxnorm_medications", rng)
     r["code"] = _rxnorm_concept(t, med)
     status = random_code("medication_status", rng)
-    r["status"] = t.gen_CodeableConcept(
-        system=get_system("medication_status"),
-        code=status["code"] if status else "active",
-    )
+    # MedicationKnowledge.status is a ``code`` (not CodeableConcept) in R4/R5.
+    r["status"] = status["code"] if status else "active"
     r["doseForm"] = t.gen_CodeableConcept(
         system="http://snomed.info/sct",
         code="385055001",

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from . import clinical, financial, medication, specialized, workflow
+from . import clinical, financial, medication, r4, specialized, workflow
 
 ENRICHERS: dict[str, Callable[..., dict[str, Any]]] = {
     **clinical.ENRICHERS,
@@ -12,6 +12,7 @@ ENRICHERS: dict[str, Callable[..., dict[str, Any]]] = {
     **workflow.ENRICHERS,
     **financial.ENRICHERS,
     **specialized.ENRICHERS,
+    **r4.ENRICHERS,
 }
 
 __all__ = [
@@ -19,6 +20,7 @@ __all__ = [
     "clinical",
     "financial",
     "medication",
+    "r4",
     "specialized",
     "workflow",
 ]

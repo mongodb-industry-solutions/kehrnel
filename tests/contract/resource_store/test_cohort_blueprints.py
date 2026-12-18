@@ -105,14 +105,13 @@ def test_cohort_plan_applies_population_distribution_and_rule_overrides():
     assert result["clinical_rules"][-1]["fraction"] == 1.0
 
 
-def test_cohort_plan_rejects_r4_until_generator_support_exists():
-    with pytest.raises(KehrnelError) as exc:
-        fhir_cohort_plan(
-            _ctx(release="R4"),
-            {"blueprint_id": "cardiometabolic-monitoring"},
-        )
-
-    assert exc.value.code == "FHIR_COHORT_RELEASE_UNSUPPORTED"
+def test_cohort_plan_supports_r4_now_that_the_generator_covers_it():
+    # R4 generation conformance is covered by test_r4_us_core_cohorts.py.
+    plan = fhir_cohort_plan(
+        _ctx(release="R4"),
+        {"blueprint_id": "cardiometabolic-monitoring"},
+    )
+    assert plan["release"] == "R4"
 
 
 def test_inline_blueprint_must_satisfy_the_public_contract():

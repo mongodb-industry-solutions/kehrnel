@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextvars
 import asyncio
 import json
 import os
@@ -10,7 +11,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
-from fastapi import APIRouter, Body, HTTPException, Query, Request
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 
 from kehrnel.api.bridge.app.core.database import (
@@ -86,9 +87,34 @@ def _operation_outcome_response(exc: Exception) -> JSONResponse:
     )
 
 
+from kehrnel.engine.core.activation import activation_slot
+
+from .hierarchy_search import expand_hierarchy_modifiers
+from .terminology_cohort import terminology_slot
+
 router = APIRouter(prefix="/api/domains/fhir", tags=["FHIR"])
 
 FHIR_DOMAIN = "fhir"
+
+# Several FHIR activations per environment: a request selects one with
+# `X-Kehrnel-Variant: r4-us-core` (or `?variant=`); without it the default slot
+# ("fhir") is used, so single-activation environments are unchanged.
+_FHIR_SLOT: contextvars.ContextVar[str] = contextvars.ContextVar("fhir_activation_slot", default=FHIR_DOMAIN)
+
+
+async def _bind_fhir_variant(request: Request) -> None:
+    raw = request.headers.get("x-kehrnel-variant") or request.query_params.get("variant") or ""
+    try:
+        _FHIR_SLOT.set(activation_slot(FHIR_DOMAIN, raw))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def _fhir_slot() -> str:
+    return _FHIR_SLOT.get()
+
+
+router.dependencies.append(Depends(_bind_fhir_variant))
 DEFAULT_STRATEGY_ID = os.getenv("KEHRNEL_FHIR_STRATEGY_ID", "fhir.resource_store")
 
 
@@ -114,14 +140,26 @@ def resolve_active_env_id(request: Request) -> str:
     return env_id
 
 
+def _is_fhir_strategy(runtime: Any, strategy_id: str) -> bool:
+    """Any strategy whose manifest belongs to the FHIR domain can serve the FHIR API.
+
+    Each FHIR strategy implements the operations it supports (``fhir_search``,
+    ``fhir_import``…); an unsupported operation is refused by the strategy itself.
+    """
+    if strategy_id == DEFAULT_STRATEGY_ID:
+        return True
+    manifest = runtime.registry.get_manifest(strategy_id) if strategy_id else None
+    return bool(manifest) and str(getattr(manifest, "domain", "") or "").strip().lower() == "fhir"
+
+
 def _require_fhir_activation(request: Request, env_id: str):
-    runtime, activation = _get_activation(request, env_id, FHIR_DOMAIN)
+    runtime, activation = _get_activation(request, env_id, _fhir_slot())
     strategy_id = (getattr(activation, "strategy_id", None) or "").strip()
-    if strategy_id != DEFAULT_STRATEGY_ID:
+    if not _is_fhir_strategy(runtime, strategy_id):
         raise HTTPException(
             status_code=409,
             detail=(
-                f"FHIR domain requires strategy {DEFAULT_STRATEGY_ID!r}; "
+                f"The FHIR API requires a FHIR-domain strategy; "
                 f"active activation is {strategy_id!r}."
             ),
         )
@@ -141,12 +179,14 @@ def to_strategy_query(payload: FhirSearchRequest) -> dict[str, Any]:
     }
     if payload.fhir_search:
         query["fhir_search"] = payload.fhir_search
-        query["default_count"] = payload.limit
+        if payload.limit is not None:
+            query["default_count"] = payload.limit
         if payload.offset:
             query["default_offset"] = payload.offset
     else:
         # Structured criteria form: limit/offset are the explicit selection.
-        query["_count"] = payload.limit
+        if payload.limit is not None:
+            query["_count"] = payload.limit
         if payload.offset:
             query["_offset"] = payload.offset
     return query
@@ -312,7 +352,7 @@ async def fhir_capability_statement(request: Request):
         capabilities = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": FHIR_DOMAIN, "op": "fhir_capabilities", "payload": {}},
+            {"domain": _fhir_slot(), "op": "fhir_capabilities", "payload": {}},
         )
         if not isinstance(capabilities, dict):
             raise KehrnelError(
@@ -661,6 +701,12 @@ async def search_fhir(request: Request, payload: FhirSearchRequest = Body(...)):
         runtime, activation = _require_fhir_activation(request, env_id)
 
         strategy_query = to_strategy_query(payload)
+        # code:below / code:above on SNOMED CT codes -> resolved by the terminology strategy.
+        hierarchy_expansions: list = []
+        if strategy_query.get("fhir_search"):
+            strategy_query["fhir_search"], hierarchy_expansions = await expand_hierarchy_modifiers(
+                runtime, env_id, strategy_query["fhir_search"]
+            )
         prefer = _prefer_handling(request)  # Prefer header wins over body field
         if prefer:
             strategy_query["handling"] = prefer
@@ -669,7 +715,7 @@ async def search_fhir(request: Request, payload: FhirSearchRequest = Body(...)):
             env_id,
             "query",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "query": strategy_query,
             },
         )
@@ -681,6 +727,8 @@ async def search_fhir(request: Request, payload: FhirSearchRequest = Body(...)):
                 message="Unexpected query result shape from strategy runtime",
             )
 
+        if hierarchy_expansions and isinstance(result.get("explain"), dict):
+            result["explain"]["hierarchy_expansions"] = hierarchy_expansions
         rows = result.get("rows") or []
         if not isinstance(rows, list):
             rows = []
@@ -719,11 +767,16 @@ async def explain_fhir_search(request: Request, payload: dict[str, Any] = Body(.
         runtime, _activation = _require_fhir_activation(request, env_id)
         compile_payload = dict(payload or {})
         compile_payload["explain_only"] = True
+        hierarchy_expansions: list = []
+        if compile_payload.get("fhir_search"):
+            compile_payload["fhir_search"], hierarchy_expansions = await expand_hierarchy_modifiers(
+                runtime, env_id, compile_payload["fhir_search"]
+            )
         result = await runtime.dispatch(
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_search",
                 "payload": compile_payload,
             },
@@ -734,6 +787,8 @@ async def explain_fhir_search(request: Request, payload: dict[str, Any] = Body(.
                 status=500,
                 message="Unexpected explain result shape from strategy runtime",
             )
+        if hierarchy_expansions:
+            result["hierarchy_expansions"] = hierarchy_expansions
         return JSONResponse(content=_json_safe(result))
     except Exception as exc:
         return _operation_outcome_response(exc)
@@ -756,7 +811,7 @@ async def execute_native_fhir_query(
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_native_query",
                 "payload": dict(payload or {}),
             },
@@ -792,12 +847,14 @@ async def explain_execute_fhir_search(
         # Never honour caller-supplied privilege markers.
         for reserved in ("__privileged", "privileged", "debug", "explain_only"):
             search_payload.pop(reserved, None)
+        if search_payload.get("fhir_search"):
+            search_payload["fhir_search"], _ = await expand_hierarchy_modifiers(runtime, env_id, search_payload["fhir_search"])
 
         result = await runtime.dispatch(
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_search",
                 "payload": search_payload,
                 # Server-set marker: enables real Mongo executionStats collection.
@@ -855,7 +912,7 @@ async def get_fhir_index_manifest(request: Request):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_index_manifest",
                 "payload": {},
             },
@@ -883,7 +940,7 @@ async def get_fhir_runtime_capabilities(
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_capabilities",
                 "payload": {"resource_type": resource_type} if resource_type else {},
             },
@@ -906,7 +963,7 @@ async def get_fhir_support_matrix(request: Request):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_support_matrix",
                 "payload": {"include_parameters": include_parameters},
             },
@@ -935,7 +992,7 @@ async def get_fhir_store_stats(request: Request):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_stats",
                 "payload": {"summary_only": True} if summary_only else {},
             },
@@ -955,11 +1012,23 @@ async def get_fhir_search_parameters(request: Request, resource_type: str):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_list_search_params",
                 "payload": {"resource_type": resource_type},
             },
         )
+        # With a SNOMED CT terminology strategy linked, token parameters also
+        # accept :below / :above (hierarchy resolved by terminology routing).
+        try:
+            linked_slot = terminology_slot(runtime, env_id)
+        except KehrnelError:
+            linked_slot = None
+        if isinstance(result, dict) and linked_slot and runtime.registry.get_activation(env_id, linked_slot):
+            for parameter in result.get("parameters") or []:
+                if isinstance(parameter, dict) and parameter.get("type") == "token":
+                    modifiers = list(parameter.get("modifiers") or [])
+                    parameter["modifiers"] = modifiers + [m for m in ("below", "above") if m not in modifiers]
+            result["hierarchy_modifiers"] = {"system": "http://snomed.info/sct", "via": "snomedct"}
         return JSONResponse(content=_json_safe(result))
     except Exception as exc:
         return _operation_outcome_response(exc)
@@ -974,7 +1043,7 @@ async def get_fhir_resource_catalog(request: Request):
         result = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": FHIR_DOMAIN, "op": "fhir_resource_catalog", "payload": {}},
+            {"domain": _fhir_slot(), "op": "fhir_resource_catalog", "payload": {}},
         )
         return JSONResponse(content=_json_safe(result))
     except Exception as exc:
@@ -991,9 +1060,122 @@ async def get_fhir_resource_definition(request: Request, resource_type: str):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_resource_catalog",
                 "payload": {"resource_type": resource_type},
+            },
+        )
+        return JSONResponse(content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+async def _dispatch_fhir_op(request: Request, op: str, payload: dict[str, Any]):
+    env_id = resolve_active_env_id(request)
+    runtime, _activation = _require_fhir_activation(request, env_id)
+    return await runtime.dispatch(
+        env_id, "op", {"domain": _fhir_slot(), "op": op, "payload": payload}
+    )
+
+
+@router.post("/operations/denormalize")
+async def run_fhir_denormalize(request: Request, payload: dict[str, Any] = Body(default={})):
+    """Rebuild mandatory _search/_compartments projections (dry_run supported)."""
+    try:
+        result = await _dispatch_fhir_op(request, "fhir_denormalize", payload or {})
+        return JSONResponse(content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+@router.post("/operations/ensure-indexes")
+async def run_fhir_ensure_indexes(request: Request, payload: dict[str, Any] = Body(default={})):
+    """Create the MongoDB indexes declared by the index manifest (dry_run supported)."""
+    try:
+        result = await _dispatch_fhir_op(request, "fhir_ensure_indexes", payload or {})
+        return JSONResponse(content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+@router.post("/reference-integrity")
+async def run_fhir_reference_integrity(request: Request, payload: dict[str, Any] = Body(default={})):
+    """Report unresolved relative references for the given resource types (informational)."""
+    try:
+        result = await _dispatch_fhir_op(request, "fhir_reference_integrity", payload or {})
+        return JSONResponse(content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+@router.post("/mapping/tabular")
+async def run_fhir_tabular_mapping(request: Request, payload: dict[str, Any] = Body(...)):
+    """Map CSV / tabular rows to FHIR (validate; persist only when payload.persist is true)."""
+    try:
+        result = await _dispatch_fhir_op(request, "fhir_map_tabular", payload or {})
+        return JSONResponse(content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+@router.post("/implementation-guides/compile")
+async def compile_fhir_implementation_guides(request: Request):
+    """Compile configured local FHIR NPM packages into package locks and profile catalogs."""
+    try:
+        result = await _dispatch_fhir_op(request, "fhir_compile_implementation_guides", {})
+        return JSONResponse(content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+@router.get("/synthetic/sources")
+async def list_fhir_synthetic_sources(request: Request):
+    """List staged source sets used by source-driven synthetic generation."""
+    try:
+        env_id = resolve_active_env_id(request)
+        runtime, _activation = _require_fhir_activation(request, env_id)
+        payload: dict[str, Any] = {}
+        if request.query_params.get("kind"):
+            payload["kind"] = request.query_params["kind"]
+        result = await runtime.dispatch(
+            env_id,
+            "op",
+            {"domain": _fhir_slot(), "op": "fhir_synthetic_source_list", "payload": payload},
+        )
+        return JSONResponse(content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+@router.post("/synthetic/sources")
+async def stage_fhir_synthetic_source(request: Request, payload: dict[str, Any] = Body(...)):
+    """Stage (replace) a bounded FHIR source set in the tenant database."""
+    try:
+        env_id = resolve_active_env_id(request)
+        runtime, _activation = _require_fhir_activation(request, env_id)
+        result = await runtime.dispatch(
+            env_id,
+            "op",
+            {"domain": _fhir_slot(), "op": "fhir_synthetic_source_stage", "payload": payload},
+        )
+        return JSONResponse(status_code=201, content=_json_safe(result))
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
+@router.delete("/synthetic/sources/{source_id}")
+async def delete_fhir_synthetic_source(request: Request, source_id: str):
+    """Delete a staged source set."""
+    try:
+        env_id = resolve_active_env_id(request)
+        runtime, _activation = _require_fhir_activation(request, env_id)
+        result = await runtime.dispatch(
+            env_id,
+            "op",
+            {
+                "domain": _fhir_slot(),
+                "op": "fhir_synthetic_source_delete",
+                "payload": {"source_id": source_id},
             },
         )
         return JSONResponse(content=_json_safe(result))
@@ -1014,7 +1196,7 @@ async def get_fhir_cohort_catalog(request: Request):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_cohort_catalog",
                 "payload": {"include_blueprints": include_blueprints},
             },
@@ -1034,7 +1216,7 @@ async def plan_fhir_cohort(request: Request, payload: dict[str, Any] = Body(...)
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_cohort_plan",
                 "payload": payload,
             },
@@ -1090,7 +1272,7 @@ async def preview_fhir_cohort(request: Request, payload: dict[str, Any] = Body(.
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "synthetic_generate_batch",
                 "payload": preview_payload,
             },
@@ -1123,7 +1305,7 @@ async def stage_fhir_implementation_guide(
         runtime = getattr(request.app.state, "strategy_runtime", None)
         if runtime is None:
             raise HTTPException(status_code=503, detail="Strategy runtime is not available.")
-        activation = runtime.registry.get_activation(env_id, FHIR_DOMAIN)
+        activation = runtime.registry.get_activation(env_id, _fhir_slot())
         configured_release = str(
             ((getattr(activation, "config", None) or {}).get("schema_version"))
             or ""
@@ -1287,7 +1469,7 @@ async def import_fhir_resources(request: Request):
         result = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": FHIR_DOMAIN, "op": "fhir_import_resources", "payload": payload},
+            {"domain": _fhir_slot(), "op": "fhir_import_resources", "payload": payload},
         )
         status = 200 if result.get("ok") or result.get("committed") else 422
         return JSONResponse(status_code=status, content=_json_safe(result))
@@ -1306,7 +1488,7 @@ async def create_fhir_migration_run(
         result = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": FHIR_DOMAIN, "op": "fhir_migration_start", "payload": payload},
+            {"domain": _fhir_slot(), "op": "fhir_migration_start", "payload": payload},
         )
         return JSONResponse(status_code=201, content=_json_safe(result))
     except Exception as exc:
@@ -1334,7 +1516,7 @@ async def list_fhir_migration_runs(request: Request):
         result = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": FHIR_DOMAIN, "op": "fhir_migration_list", "payload": payload},
+            {"domain": _fhir_slot(), "op": "fhir_migration_list", "payload": payload},
         )
         return JSONResponse(content=_json_safe(result))
     except Exception as exc:
@@ -1351,7 +1533,7 @@ async def get_fhir_migration_run(request: Request, run_id: str):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_migration_get",
                 "payload": {"run_id": run_id, "include_chunks": True},
             },
@@ -1379,7 +1561,7 @@ async def import_fhir_migration_chunk(request: Request, run_id: str, chunk_index
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_migration_import_chunk",
                 "payload": payload,
             },
@@ -1399,7 +1581,7 @@ async def cancel_fhir_migration_run(request: Request, run_id: str):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_migration_cancel",
                 "payload": {"run_id": run_id},
             },
@@ -1421,7 +1603,7 @@ async def inspect_fhir_migration_references(
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_reference_integrity",
                 "payload": {**payload, "run_id": run_id},
             },
@@ -1481,7 +1663,7 @@ async def preview_fhir_semantic_projection(request: Request):
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_semantic_preview",
                 "payload": payload,
             },
@@ -1503,7 +1685,7 @@ async def materialize_fhir_semantic_projection(
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_semantic_materialize",
                 "payload": payload,
             },
@@ -1525,7 +1707,7 @@ async def search_fhir_semantic_projection(
             env_id,
             "op",
             {
-                "domain": FHIR_DOMAIN,
+                "domain": _fhir_slot(),
                 "op": "fhir_semantic_search",
                 "payload": payload,
             },
@@ -1597,7 +1779,7 @@ async def _write_one(
         result = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": FHIR_DOMAIN, "op": "fhir_import_resources", "payload": payload},
+            {"domain": _fhir_slot(), "op": "fhir_import_resources", "payload": payload},
         )
         if not result.get("committed"):
             return _write_validation_failure(result)

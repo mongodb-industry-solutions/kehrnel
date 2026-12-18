@@ -35,7 +35,50 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  actor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "actor reference (compartment link)"
+    fields:
+      - field: "_search.actorId"
+        referenceType: id
+      - field: "participant.actor.reference"
+        referenceType: full
+
+  supporting-info:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "supporting-info reference (compartment link)"
+    fields:
+      - field: "_search.supportingInfoId"
+        referenceType: id
+      - field: "supportingInformation.reference"
+        referenceType: full
+
+
 denormalization:
+  actor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: participant
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: participant[*].actor.reference
+        target_field: actorId
+        datatype: array[string]
+        extractType: id
+
+  supporting-info:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: supportingInformation
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: supportingInformation[*].reference
+        target_field: supportingInfoId
+        datatype: array[string]
+        extractType: id
+
   date:
     source: $resource
     target: _search

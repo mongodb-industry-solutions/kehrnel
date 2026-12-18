@@ -322,6 +322,7 @@ def _generation_recipes(state: dict[str, Any]) -> list[dict[str, Any]]:
         result.append(
             {
                 "name": str(name),
+                "label": str(recipe.get("label") or str(name).replace("_", " ").capitalize()),
                 "description": str(recipe.get("description") or ""),
                 "resource_count": len(supported),
                 "document_count": sum(supported.values()),

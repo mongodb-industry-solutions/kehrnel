@@ -193,3 +193,112 @@ def test_profile_registry_lists_us_core():
     spec = get_pack("us_core")
     assert spec.fhir_version == "R4"
     assert "us.core" in spec.ig_name
+
+
+# ── R4 release adaptation (enrichers are written against the R5 model) ───────
+
+@pytest.fixture
+def r4_us_core(r4_registry):
+    from fhir_gen.config import settings
+    previous = settings.profile_pack
+    settings.profile_pack = "us_core"
+    yield
+    settings.profile_pack = previous
+
+
+def _r4_enum(resource_type: str, field: str) -> list[str]:
+    from fhir_gen.schema.registry import SchemaRegistry
+    props = SchemaRegistry.get().parser()._defs[resource_type]["properties"]
+    return props[field]["enum"]
+
+
+def test_r4_every_enriched_type_generates_conforming(r4_us_core):
+    """Every enricher type present in R4 must generate without a conformance failure."""
+    from fhir_gen import ResourceGenerator
+    from fhir_gen.generators.resources import ENRICHERS
+    from fhir_gen.schema.registry import SchemaRegistry
+    known = set(SchemaRegistry.get().all_resources())
+    gen = ResourceGenerator(seed=3)
+    failures = {}
+    for resource_type in sorted(t for t in ENRICHERS if t in known):
+        try:
+            gen.generate(resource_type, count=2)
+        except ValueError as exc:
+            failures[resource_type] = str(exc)[:200]
+    assert not failures, failures
+    # status is 1..1 wherever R4 defines it; the HL7 JSON schema cannot express
+    # that, so a dropped status would silently produce an invalid resource.
+    removed = gen.conformance_report()["removals_by_path"]
+    dropped_status = [
+        path for path in removed
+        if path.count(".") == 1 and path.endswith(".status")
+        and "status" in SchemaRegistry.get().definition(path.split(".")[0]).fields
+    ]
+    assert not dropped_status, dropped_status
+
+
+def test_r4_status_codes_mapped_to_r4_value_sets(r4_us_core):
+    """R5-only status codes (e.g. Encounter 'completed') are mapped, not dropped."""
+    from fhir_gen import ResourceGenerator
+    gen = ResourceGenerator(seed=5)
+    for resource_type in ("Encounter", "Consent", "Composition"):
+        allowed = _r4_enum(resource_type, "status")
+        for doc in gen.generate(resource_type, count=10):
+            assert doc.get("status") in allowed, (resource_type, doc.get("status"))
+
+
+def test_r4_codeable_reference_unwrapped(r4_us_core):
+    """R4 has no CodeableReference: concept arms must become CodeableConcepts."""
+    from fhir_gen import ResourceGenerator
+    gen = ResourceGenerator(seed=8)
+    sr = gen.generate("ServiceRequest", 1)[0]
+    assert "concept" not in sr["code"] and sr["code"]["coding"]
+    allergy = gen.generate("AllergyIntolerance", 1)[0]
+    manifestation = allergy["reaction"][0]["manifestation"][0]
+    assert "concept" not in manifestation and manifestation["coding"]
+    substance = gen.generate("Substance", 1)[0]
+    assert substance["code"]["coding"]
+
+
+def test_r4_required_elements_use_r4_names(r4_us_core):
+    from fhir_gen import ResourceGenerator
+    gen = ResourceGenerator(seed=13)
+    coverage = gen.generate("Coverage", 1)[0]
+    assert coverage["payor"][0]["reference"].startswith("Organization/")
+    assert "insurer" not in coverage
+    assert isinstance(coverage["class"][0]["value"], str)
+    subject = gen.generate("ResearchSubject", 1)[0]
+    assert subject["individual"]["reference"].startswith("Patient/")
+    admin = gen.generate("MedicationAdministration", 1)[0]
+    assert "effectiveDateTime" in admin
+    procedure = gen.generate("Procedure", 1)[0]
+    assert "performedDateTime" in procedure
+    assert not any(k.startswith("occurrence") for k in procedure)
+    notice = gen.generate("PaymentNotice", 1)[0]
+    assert notice["payment"]["identifier"]["value"]
+
+
+def test_r4_us_core_contact_shapes(r4_us_core):
+    """US Core Organization/Location must-support telecom/address directly in R4."""
+    from fhir_gen import ResourceGenerator
+    gen = ResourceGenerator(seed=21)
+    org = gen.generate("Organization", 1)[0]
+    assert org["telecom"] and org["address"]
+    assert org["meta"]["profile"] == [
+        "http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization"
+    ]
+    location = gen.generate("Location", 1)[0]
+    assert location["telecom"] and "physicalType" in location
+    assert "form" not in location
+
+
+def test_release_adapter_is_noop_for_r5():
+    from fhir_gen.schema.registry import SchemaRegistry
+    from fhir_gen.schema.release_adapter import ReleaseAdapter
+    resource = {
+        "resourceType": "ServiceRequest",
+        "code": {"concept": {"coding": [{"system": "http://snomed.info/sct", "code": "1"}]}},
+    }
+    adapter = ReleaseAdapter(SchemaRegistry.get())
+    assert adapter.enabled is False
+    assert adapter.adapt(dict(resource)) == resource

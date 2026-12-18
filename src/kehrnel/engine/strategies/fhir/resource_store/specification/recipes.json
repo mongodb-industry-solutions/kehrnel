@@ -1,6 +1,6 @@
 {
   "clinical_dev": {
-    "description": "Small clinical dev corpus — 10 resource types (~535 documents). See FHIR_STRATEGIES_DOCUMENT.md §3.1.",
+    "description": "Core clinical record: 10 resource types, about 535 documents. Good for a first look and quick demos.",
     "resources": {
       "Patient": 50,
       "Practitioner": 20,
@@ -12,10 +12,11 @@
       "MedicationRequest": 30,
       "DiagnosticReport": 25,
       "AllergyIntolerance": 20
-    }
+    },
+    "label": "Clinical starter set"
   },
   "clinical_full84": {
-    "description": "All 52 fhir.resource_store-owned searchable types for soak/regression. Vertical types (Schedule, Claim, …) are optional add-ons.",
+    "description": "Every searchable clinical type this strategy stores (52 types). Use for soak and regression testing; specialised types such as Schedule or Claim can be added.",
     "resources": {
       "Patient": 50,
       "Person": 10,
@@ -69,6 +70,7 @@
       "Basic": 5,
       "GenomicStudy": 5,
       "MedicationAdministration": 20
-    }
+    },
+    "label": "Full clinical coverage"
   }
 }

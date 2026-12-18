@@ -64,7 +64,50 @@ search_parameters:
     fields:
       - field: "meta.profile"
 
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "encounter reference (compartment link)"
+    fields:
+      - field: "_search.encounterId"
+        referenceType: id
+      - field: "encounter.reference"
+        referenceType: full
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "performer reference (compartment link)"
+    fields:
+      - field: "_search.performerId"
+        referenceType: id
+      - field: "performer.actor.reference"
+        referenceType: full
+
+
 denormalization:
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: encounter
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: encounter.reference
+        target_field: encounterId
+        datatype: string
+        extractType: id
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: performer
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: performer[*].actor.reference
+        target_field: performerId
+        datatype: array[string]
+        extractType: id
+
   vaccineCode:
     source: vaccineCode
     target: _search

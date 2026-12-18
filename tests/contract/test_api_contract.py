@@ -25,7 +25,7 @@ def _activate_with_fixture(runtime: StrategyRuntime, manifest, fixture_dir: Path
         domain = getattr(manifest, "domain", "default")
         await runtime.activate(env_id, manifest.id, manifest.version, cfg, bindings, allow_plaintext_bindings=True, domain=domain)
 
-    asyncio.get_event_loop().run_until_complete(_act())
+    asyncio.run(_act())  # Python 3.12: no implicit event loop
     runtime._env_cache[env_id] = {
         "adapters": {"storage": FixtureStorage(fixture_dir)},
         "dict_cache": {},

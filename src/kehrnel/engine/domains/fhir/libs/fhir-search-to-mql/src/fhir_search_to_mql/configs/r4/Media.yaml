@@ -67,7 +67,29 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  operator:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "operator reference (compartment link)"
+    fields:
+      - field: "_search.operatorId"
+        referenceType: id
+      - field: "operator.reference"
+        referenceType: full
+
+
 denormalization:
+  operator:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: operator
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: operator.reference
+        target_field: operatorId
+        datatype: string
+        extractType: id
+
   type:
     source: type
     target: _search

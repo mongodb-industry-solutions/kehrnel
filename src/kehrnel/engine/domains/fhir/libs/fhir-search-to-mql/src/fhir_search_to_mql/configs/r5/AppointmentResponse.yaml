@@ -29,7 +29,29 @@ search_parameters:
       - field: meta.lastUpdated
         type: date
 
+  actor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "actor reference (compartment link)"
+    fields:
+      - field: "_search.actorId"
+        referenceType: id
+      - field: "actor.reference"
+        referenceType: full
+
+
 denormalization:
+  actor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: actor
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: actor.reference
+        target_field: actorId
+        datatype: string
+        extractType: id
+
   date:
     source: $resource
     target: _search

@@ -31,7 +31,7 @@
       "type": "string",
       "enum": ["R4", "R5", "R6"],
       "default": "R5",
-      "description": "FHIR release. R4 is currently a minimal Patient/Observation interoperability baseline; R5 and R6 are package-backed."
+      "description": "FHIR release. R4, R5 and R6 are package-backed; R4 activates the US Core profile pack for search and cohort generation."
     },
     "collection_prefix": {
       "title": "Collection prefix",
@@ -159,6 +159,7 @@
           }
         },
         "profile_validation": {
+          "title": "Profile validation",
           "type": "object",
           "description": "Optional fail-closed profile enforcement through a configured validation adapter.",
           "properties": {
@@ -262,6 +263,7 @@
           "description": "Enables declared extraction pipelines. Activation does not generate embeddings; preview and materialization remain explicit operations."
         },
         "pipelines": {
+          "title": "Semantic pipelines",
           "type": "array",
           "default": [],
           "description": "Optional semantic extraction pipelines. Start from the clinical-note example, then review every resource type and path before activation.",
@@ -379,8 +381,9 @@
       "description": "Defaults and named recipes used only when a user explicitly starts synthetic generation after activation.",
       "x-ui": { "hidden": true },
       "properties": {
-        "seed": { "type": "integer", "description": "Default random seed for reproducible synthetic generation." },
+        "seed": { "title": "Generation seed", "type": "integer", "description": "Default random seed for reproducible synthetic generation." },
         "use_enrichers": {
+          "title": "Use clinical enrichers",
           "type": "boolean",
           "default": true,
           "description": "Apply fhir-gen enrichers when generating resources"
@@ -391,6 +394,7 @@
           "additionalProperties": {
             "type": "object",
             "properties": {
+              "label": { "type": "string", "description": "Short display name shown in generation screens." },
               "description": { "type": "string", "description": "Human-readable purpose and intended use of the recipe." },
               "resources": {
                 "type": "object",
@@ -414,6 +418,7 @@
           "description": "Marks generated resources so synthetic data can be identified after persistence.",
           "properties": {
             "enabled": {
+              "title": "Synthetic watermark",
               "type": "boolean",
               "default": true,
               "description": "Add a synthetic provenance meta.tag and extension before MongoDB save."
@@ -431,12 +436,14 @@
       "x-ui": { "hidden": true },
       "properties": {
         "max_count": {
+          "title": "Maximum page size",
           "type": "integer",
           "minimum": 1,
           "default": 1000,
           "description": "Server maximum result count enforced across all input forms (URL _count, structured, internal ops)."
         },
         "default_count": {
+          "title": "Default page size",
           "type": "integer",
           "minimum": 1,
           "default": 1000,
@@ -444,6 +451,72 @@
         }
       },
       "additionalProperties": false
+    },
+    "patient_record": {
+      "type": "object",
+      "title": "Patient record",
+      "additionalProperties": false,
+      "description": "Patient-centric record documents (one per patient, split into buckets).",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "title": "Patient records",
+          "description": "Keep one (bucketed) record document per patient for Patient/$everything and patient reads."
+        },
+        "collection": {
+          "type": "string",
+          "default": "patient_records",
+          "title": "Record collection",
+          "description": "MongoDB collection holding the patient record documents."
+        },
+        "bucket_size": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 50000,
+          "default": 1000,
+          "title": "Bucket size",
+          "description": "Maximum resources per record document; larger patient graphs are split into several buckets."
+        },
+        "auto_rebuild": {
+          "type": "boolean",
+          "default": true,
+          "title": "Rebuild after writes",
+          "description": "Rebuild affected patient records after imports, migration chunks and generation jobs."
+        }
+      }
+    },
+    "analytics": {
+      "type": "object",
+      "title": "Analytics views",
+      "additionalProperties": false,
+      "description": "SQL-on-FHIR view materialization.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "title": "Analytics views",
+          "description": "Flatten resources into SQL-on-FHIR style analytics views for cohort counts and dashboards."
+        },
+        "view_collection_prefix": {
+          "type": "string",
+          "default": "view_",
+          "title": "View collection prefix",
+          "description": "Prefix of the MongoDB collections holding view rows."
+        },
+        "auto_materialize": {
+          "type": "boolean",
+          "default": true,
+          "title": "Refresh after writes",
+          "description": "Refresh views whose resource types changed after imports and generation."
+        },
+        "bundled_views": {
+          "type": "boolean",
+          "default": true,
+          "title": "Bundled views",
+          "description": "Offer the bundled demographics, observation, condition, encounter and medication views."
+        }
+      }
     }
   },
   "required": ["database", "schema_version"],

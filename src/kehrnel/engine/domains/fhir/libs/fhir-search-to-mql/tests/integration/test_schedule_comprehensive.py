@@ -524,7 +524,7 @@ class TestScheduleCombinations:
         )
         s = str(q)
         assert "cardiology" in s.lower()
-        assert "$gte" in s
+        assert "$regex" in s and "$gt" in s
 
     def test_actor_and_date_range(self, converter):
         q = converter.convert(

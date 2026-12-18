@@ -210,7 +210,8 @@ def _strategy_paths() -> list[Path]:
     paths = [Path(__file__).resolve().parents[1] / "engine" / "strategies"]
     extra = os.getenv("KEHRNEL_STRATEGY_PATHS")
     if extra:
-        for sep in (":", ","):
+        # os.pathsep (";" on Windows, ":" elsewhere) so drive letters such as D:\ survive.
+        for sep in (os.pathsep, ","):
             if sep in extra:
                 extra_paths = [p for p in extra.split(sep) if p]
                 break
@@ -388,8 +389,23 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     bundle_store = BundleStore(bundle_dir)
     _seed_default_bundles(bundle_store)
     bindings_resolver = load_bindings_resolver_from_env()
+    # Registry backend: "mongodb" persists environments / activations / history in
+    # MongoDB (KEHRNEL_REGISTRY_MONGODB_URI, KEHRNEL_REGISTRY_DATABASE); the JSON
+    # file at reg_path is imported once when the MongoDB registry is empty.
+    backend = (os.getenv("KEHRNEL_REGISTRY_BACKEND") or "file").strip().lower()
+    registry_uri = os.getenv("KEHRNEL_REGISTRY_MONGODB_URI") or os.getenv("CORE_MONGODB_URL") or ""
+    if backend == "mongodb" and registry_uri and not registry_path:
+        from kehrnel.engine.core.registry_mongo import MongoActivationRegistry
+
+        registry = MongoActivationRegistry(
+            registry_uri,
+            os.getenv("KEHRNEL_REGISTRY_DATABASE") or "kehrnel_registry",
+            import_from=Path(reg_path),
+        )
+    else:
+        registry = FileActivationRegistry(Path(reg_path))
     runtime = StrategyRuntime(
-        FileActivationRegistry(Path(reg_path)),
+        registry,
         bundle_store=bundle_store,
         bindings_resolver=bindings_resolver,
     )
@@ -512,13 +528,25 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         schema = deepcopy(app.openapi())
         paths = schema.get("paths", {}) or {}
         strategy_paths = {path: spec for path, spec in paths.items() if path.startswith(prefix)}
+        description = f"Strategy-specific API documentation for {full_strategy_id}."
+        if not strategy_paths:
+            # Strategies such as fhir.resource_store serve their REST API through the
+            # domain routes (/api/domains/<domain>/...: search, read, import,
+            # terminology operations). Document those instead of returning nothing.
+            domain_prefix = f"/api/domains/{domain_norm}/"
+            strategy_paths = {path: spec for path, spec in paths.items() if path.startswith(domain_prefix)}
+            description = (
+                f"{full_strategy_id} is served through the {domain_norm} domain API "
+                f"({domain_prefix}...). Select an activation variant with the "
+                "X-Kehrnel-Variant header."
+            )
         if not strategy_paths:
             raise HTTPException(status_code=404, detail=f"No API paths found for strategy: {full_strategy_id}")
         schema["paths"] = strategy_paths
         schema["info"] = {
             **(schema.get("info") or {}),
             "title": f"Kehrnel Strategy API - {full_strategy_id}",
-            "description": f"Strategy-specific API documentation for {full_strategy_id}.",
+            "description": description,
         }
         return schema
 

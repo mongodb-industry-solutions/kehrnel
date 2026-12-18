@@ -66,7 +66,50 @@ search_parameters:
     fields:
       - field: "meta.profile"
 
+  policy-holder:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "policy-holder reference (compartment link)"
+    fields:
+      - field: "_search.policyHolderId"
+        referenceType: id
+      - field: "policyHolder.reference"
+        referenceType: full
+
+  subscriber:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "subscriber reference (compartment link)"
+    fields:
+      - field: "_search.subscriberId"
+        referenceType: id
+      - field: "subscriber.reference"
+        referenceType: full
+
+
 denormalization:
+  policy-holder:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: policyHolder
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: policyHolder.reference
+        target_field: policyHolderId
+        datatype: string
+        extractType: id
+
+  subscriber:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: subscriber
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: subscriber.reference
+        target_field: subscriberId
+        datatype: string
+        extractType: id
+
   beneficiary:
     source: beneficiary
     target: _search

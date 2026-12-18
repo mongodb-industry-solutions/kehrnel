@@ -182,6 +182,7 @@ class StrategyRuntime:
         replace_reason: str | None = None,
         bindings_ref: str | None = None,
     ):
+        self.ensure_environment_enabled(env_id)
         manifest = self.registry.get_manifest(strategy_id)
         if not manifest:
             raise ValueError(f"Strategy {strategy_id} not registered")
@@ -190,7 +191,39 @@ class StrategyRuntime:
         if not chosen_domain:
             raise ValueError("Domain required for activation")
         chosen_domain = str(chosen_domain).strip().lower()
+        # Slot keys ("fhir:r4-us-core") allow several activations of one domain;
+        # the base domain must still be the strategy's own domain.
+        from .activation import VARIANT_PATTERN, parse_slot
+
+        slot_domain, slot_variant = parse_slot(chosen_domain)
+        manifest_domain = str(getattr(manifest, "domain", "") or "").strip().lower()
+        # Enforced for variant slots only: default-slot activation keeps its
+        # historical behaviour (and the FHIR routes' own wrong-strategy guard).
+        if slot_variant is not None and manifest_domain and slot_domain != manifest_domain:
+            raise KehrnelError(
+                code="ACTIVATION_DOMAIN_MISMATCH",
+                status=400,
+                message=f"Strategy {strategy_id} serves domain {manifest_domain!r}, not {slot_domain!r}",
+                details={"slot": chosen_domain, "strategy_domain": manifest_domain},
+            )
+        if slot_variant is not None and not VARIANT_PATTERN.match(slot_variant):
+            raise KehrnelError(
+                code="ACTIVATION_VARIANT_INVALID",
+                status=400,
+                message="Variant must be 1-40 lowercase letters, digits or '-'",
+                details={"slot": chosen_domain},
+            )
         env_record = self.registry.get_environment(env_id)
+        if env_record is not None and hasattr(env_record, "allows_domain") and not env_record.allows_domain(slot_domain):
+            raise KehrnelError(
+                code="ENVIRONMENT_DOMAIN_MISMATCH",
+                status=409,
+                message=(
+                    f"Environment {env_id} is a {env_record.domain!r} environment; "
+                    f"strategy {strategy_id} serves {slot_domain!r}"
+                ),
+                details={"environment_domain": env_record.domain, "strategy_domain": slot_domain},
+            )
         if env_record and not bindings_ref and getattr(env_record, "bindings_ref", None):
             bindings_ref = env_record.bindings_ref
         existing = self.registry.get_activation(env_id, chosen_domain)
@@ -324,6 +357,9 @@ class StrategyRuntime:
                     bindings_ref=bindings_ref,
                     created_at=getattr(env_record, "created_at", None) if env_record else None,
                     updated_at=now,
+                    domain=getattr(env_record, "domain", None) if env_record else None,
+                    supporting_domains=list(getattr(env_record, "supporting_domains", None) or []) if env_record else [],
+                    domains=list(getattr(env_record, "domains", None) or []) if env_record else [],
                 )
             )
         return activation
@@ -393,6 +429,23 @@ class StrategyRuntime:
     def get_environment(self, env_id: str) -> Optional[EnvironmentRecord]:
         return self.registry.get_environment(env_id)
 
+    def ensure_environment_enabled(self, env_id: str) -> None:
+        """Refuse runtime use of an environment its owner disabled (metadata.status).
+
+        A disabled environment keeps its activations and data, but no strategy operation,
+        activation or domain API call may use them until it is enabled again. Admin
+        endpoints (read, update metadata, delete) stay available.
+        """
+        env = self.registry.get_environment(env_id)
+        status = str(((getattr(env, "metadata", None) or {}).get("status") or "")).strip().lower()
+        if status == "disabled":
+            raise KehrnelError(
+                code="ENVIRONMENT_DISABLED",
+                status=423,
+                message=f"Environment {env_id} is disabled; enable it to use its strategies and data",
+                details={"env_id": env_id},
+            )
+
     def upsert_environment(
         self,
         env_id: str,
@@ -401,8 +454,42 @@ class StrategyRuntime:
         description: str | None = None,
         metadata: dict | None = None,
         bindings_ref: str | None = None,
+        domain: str | None = None,
+        supporting_domains: list | None = None,
+        domains: list | None = None,
     ) -> EnvironmentRecord:
         existing = self.registry.get_environment(env_id)
+        new_domain = str(domain).strip().lower() if domain else None
+        old_domain = getattr(existing, "domain", None)
+        if domain == "":
+            # Explicitly clear the former single-domain lock.
+            old_domain = None
+        if domains is not None:
+            allowed = {str(d).strip().lower() for d in domains if str(d).strip()}
+            outside = [
+                slot for slot in (self.registry.list_activations(env_id) or {})
+                if str(slot).partition(":")[0] not in allowed
+            ]
+            if outside:
+                raise KehrnelError(
+                    code="ENVIRONMENT_DOMAIN_CHANGE_BLOCKED",
+                    status=409,
+                    message=f"Environment {env_id} has activations outside {sorted(allowed)}; remove them first",
+                    details={"activations": outside},
+                )
+        if new_domain:
+            keep = {new_domain, *[str(d).lower() for d in (supporting_domains or getattr(existing, "supporting_domains", None) or ["snomedct"])]}
+            others = [
+                slot for slot in (self.registry.list_activations(env_id) or {})
+                if str(slot).partition(":")[0] not in keep
+            ]
+            if others and new_domain != old_domain:
+                raise KehrnelError(
+                    code="ENVIRONMENT_DOMAIN_CHANGE_BLOCKED",
+                    status=409,
+                    message=f"Environment {env_id} has activations outside {new_domain!r}; deactivate them first",
+                    details={"activations": others},
+                )
         return self.registry.upsert_environment(
             EnvironmentRecord(
                 env_id=env_id,
@@ -412,6 +499,13 @@ class StrategyRuntime:
                 bindings_ref=bindings_ref if bindings_ref is not None else getattr(existing, "bindings_ref", None),
                 created_at=getattr(existing, "created_at", None),
                 updated_at=datetime.utcnow().isoformat(),
+                domain=new_domain if new_domain is not None else old_domain,
+                supporting_domains=[str(d).strip().lower() for d in supporting_domains]
+                if supporting_domains is not None
+                else list(getattr(existing, "supporting_domains", None) or []),
+                domains=[str(d).strip().lower() for d in domains if str(d).strip()]
+                if domains is not None
+                else list(getattr(existing, "domains", None) or []),
             )
         )
 
@@ -426,6 +520,7 @@ class StrategyRuntime:
         return removed
 
     async def dispatch(self, env_id: str, op: str, payload: dict):
+        self.ensure_environment_enabled(env_id)
         activation = None
         requested_domain = None
         allow_mismatch = False

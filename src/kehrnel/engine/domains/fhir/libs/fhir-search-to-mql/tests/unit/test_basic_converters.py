@@ -47,12 +47,20 @@ class TestStringConverter:
         """Test default case-insensitive PREFIX match."""
         query = converter.convert("Smith")
         
-        assert 'name_lower' in query
-        assert '$gte' in query['name_lower']
-        assert query['name_lower']['$gte'] == 'smith'
-        assert '$lt' in query['name_lower']
-        assert query['name_lower']['$lt'] == 'smith\uffff'
-    
+        assert query == {'name_lower': {'$regex': '^smith'}}
+
+    def test_prefix_match_is_per_array_element(self, converter):
+        """A $gte/$lt range on an array projection matched when different elements
+        satisfied each bound (['esparza', 'madden'] matched family=lu); the anchored
+        regex is evaluated per element."""
+        import re as _re
+        pattern = _re.compile(converter.convert('lu')['name_lower']['$regex'])
+        assert not any(pattern.match(v) for v in ['esparza', 'madden'])
+        assert any(pattern.match(v) for v in ['luna', 'mann'])
+
+    def test_prefix_input_is_escaped(self, converter):
+        assert converter.convert('a.b*')['name_lower']['$regex'] == '^' + __import__('re').escape('a.b*')
+
     def test_exact_modifier(self, converter):
         """Test :exact modifier for case-sensitive exact match."""
         query = converter.convert("Smith", modifier='exact')
@@ -178,11 +186,10 @@ class TestTokenConverter:
         assert '$ne' in str(query) or '$nor' in str(query)
     
     def test_text_modifier(self, converter):
-        """Test :text modifier for display text search."""
-        query = converter.convert("blood pressure", modifier='text')
-        
-        # Should search lowercase with prefix match
-        assert '_lower' in str(query) or '$gte' in str(query)
+        """:text needs display/text projections; a code-only config must refuse
+        instead of prefix-matching the codes (wrong or empty results)."""
+        with pytest.raises(ConversionError):
+            converter.convert("blood pressure", modifier='text')
     
     def test_boolean_token(self):
         """Test boolean value token."""

@@ -31,6 +31,8 @@ from kehrnel.engine.strategies.fhir.resource_store.scripts import (
     import_resources,
     indexes,
     migration_runs,
+    synthetic_sources,
+    tabular_mapping,
     native_query,
     profile_validation,
     terminology_validation,
@@ -84,19 +86,36 @@ _KNOWN_OPS = frozenset(
         "fhir_semantic_preview",
         "fhir_semantic_materialize",
         "fhir_semantic_search",
+        "fhir_synthetic_source_stage",
+        "fhir_synthetic_source_list",
+        "fhir_synthetic_source_delete",
+        "fhir_map_tabular",
     }
 )
 
 
 class FHIRResourceStoreStrategy(StrategyPlugin):
-    """Canonical per-resource-type FHIR storage with fhir-gen / fhir-mql integration."""
+    """Canonical per-resource-type FHIR storage with fhir-gen / fhir-mql integration.
+
+    Every FHIR strategy is this contract plus optional features (patient records,
+    analytics views; see ``fhir/features.py``). ``PRESET`` is the template's default
+    feature selection; the configuration (``<feature>.enabled``) decides at run time.
+    """
+
+    PRESET: Dict[str, bool] = {}
 
     def __init__(self, manifest: StrategyManifest = MANIFEST):
+        from kehrnel.engine.strategies.fhir import features
+
         self.manifest = manifest
         if SCHEMA_PATH.exists():
-            self.manifest.config_schema = _load_json(SCHEMA_PATH)
+            self.manifest.config_schema = features.unified_schema(_load_json(SCHEMA_PATH))
         if DEFAULTS_PATH.exists():
-            self.manifest.default_config = bridge.load_pack_defaults()
+            # Same defaults as manifest discovery (defaults.json). Bundled recipes are merged
+            # at run time by bridge.resolve_strategy_config; folding them in here changed the
+            # activation config (and its hash) once the plugin was loaded, so re-activating
+            # identical settings was never recognised as already active.
+            self.manifest.default_config = features.preset_defaults(_load_json(DEFAULTS_PATH), self.PRESET)
 
     async def validate_config(self, ctx: StrategyContext | Dict[str, Any]) -> bool:
         raw_config = ctx.config if isinstance(ctx, StrategyContext) else ctx
@@ -206,6 +225,13 @@ class FHIRResourceStoreStrategy(StrategyPlugin):
             )
 
     async def apply(self, ctx: StrategyContext, plan: ApplyPlan) -> ApplyResult:
+        from kehrnel.engine.strategies.fhir import features
+
+        result = await self._apply_store(ctx, plan)
+        features.after_apply(ctx, self.PRESET)
+        return result
+
+    async def _apply_store(self, ctx: StrategyContext, plan: ApplyPlan) -> ApplyResult:
         """Ensure MongoDB indexes for all FHIR resource types discovered in plan()."""
         # plan arrives as a plain dict when called via runtime dispatch (_to_dict conversion)
         if isinstance(plan, dict):
@@ -287,6 +313,18 @@ class FHIRResourceStoreStrategy(StrategyPlugin):
     async def run_op(
         self, ctx: StrategyContext, op: str, payload: Dict[str, Any]
     ) -> Dict[str, Any]:
+        from kehrnel.engine.strategies.fhir import features
+
+        payload = payload or {}
+        feature_result = features.feature_op(ctx, op, payload, self.PRESET)
+        if feature_result is not None:
+            return feature_result
+        result = await self._run_store_op(ctx, op, payload)
+        return features.after_op(ctx, op, payload, result, self.PRESET, self.manifest.id)
+
+    async def _run_store_op(
+        self, ctx: StrategyContext, op: str, payload: Dict[str, Any]
+    ) -> Dict[str, Any]:
         if op not in _KNOWN_OPS:
             raise ValueError(f"Strategy op '{op}' not supported")
 
@@ -365,6 +403,20 @@ class FHIRResourceStoreStrategy(StrategyPlugin):
 
         if op == "fhir_migration_list":
             return await migration_runs.fhir_migration_list(ctx, payload)
+
+        if op == "fhir_synthetic_source_stage":
+            return await synthetic_sources.fhir_synthetic_source_stage(ctx, payload)
+
+        if op == "fhir_synthetic_source_list":
+            return await synthetic_sources.fhir_synthetic_source_list(ctx, payload)
+
+        if op == "fhir_synthetic_source_delete":
+            return await synthetic_sources.fhir_synthetic_source_delete(ctx, payload)
+
+        if op == "fhir_map_tabular":
+            return await tabular_mapping.fhir_map_tabular(
+                ctx, payload, progress_cb=progress_cb, should_cancel=should_cancel
+            )
 
         if op == "fhir_migration_get":
             return await migration_runs.fhir_migration_get(ctx, payload)

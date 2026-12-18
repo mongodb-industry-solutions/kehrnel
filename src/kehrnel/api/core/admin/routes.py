@@ -365,11 +365,15 @@ def _sync_bridge_openehr_settings_from_activation(rt, activation) -> None:
         if contrib_name:
             bridge_settings.EHR_CONTRIBUTIONS_COLL = contrib_name
 
-        # DB selection priority: bindings(db.name) > strategy config database > unchanged
-        db_name = None
-        db_bindings = (getattr(activation, "bindings", None) or {}).get("db") or {}
-        if isinstance(db_bindings, dict):
-            db_name = db_bindings.get("name")
+        # DB selection priority: strategy config database > bindings(db.name) > unchanged.
+        # The strategy-owned database is mandatory at activation; a connection binding's
+        # default database (often the environment's working or platform database) must not
+        # receive clinical data.
+        db_name = cfg.get("database") if isinstance(cfg.get("database"), str) and cfg.get("database").strip() else None
+        if not db_name:
+            db_bindings = (getattr(activation, "bindings", None) or {}).get("db") or {}
+            if isinstance(db_bindings, dict):
+                db_name = db_bindings.get("name")
         if not db_name and getattr(activation, "bindings_ref", None) and getattr(rt, "resolver", None):
             try:
                 resolved = rt.resolver.resolve(
@@ -383,8 +387,6 @@ def _sync_bridge_openehr_settings_from_activation(rt, activation) -> None:
                 db_name = ((resolved or {}).get("db") or {}).get("name")
             except Exception:
                 db_name = None
-        if not db_name:
-            db_name = cfg.get("database")
         if db_name:
             bridge_settings.MONGODB_DB = db_name
     except Exception:
@@ -1379,6 +1381,9 @@ def _serialize_environment(rt, env_id: str, env=None) -> Dict[str, Any] | None:
         "description": record.description or "",
         "metadata": record.metadata or {},
         "bindings_ref": record.bindings_ref,
+        "domain": getattr(record, "domain", None),
+        "supporting_domains": list(getattr(record, "supporting_domains", None) or []),
+        "domains": list(getattr(record, "domains", None) or []),
         "created_at": record.created_at,
         "updated_at": record.updated_at,
         "activation_domains": sorted(activations.keys()),
@@ -1444,6 +1449,9 @@ async def create_environment(request: Request, body: Dict[str, Any] = Body(defau
             description=body.get("description"),
             metadata=_normalize_environment_metadata(body.get("metadata")),
             bindings_ref=body.get("bindings_ref") or body.get("bindingsRef"),
+            domain=body.get("domain"),
+            supporting_domains=body.get("supporting_domains") or body.get("supportingDomains"),
+            domains=body.get("domains") if isinstance(body.get("domains"), list) else None,
         )
         return {"ok": True, "created": existing is None, "environment": _serialize_environment(rt, env_id, env)}
     except Exception as exc:
@@ -1472,6 +1480,11 @@ async def update_environment(env_id: str, request: Request, body: Dict[str, Any]
             bindings_ref=(body.get("bindings_ref") if "bindings_ref" in body else body.get("bindingsRef"))
             if ("bindings_ref" in body or "bindingsRef" in body)
             else existing.bindings_ref,
+            domain=body.get("domain") if "domain" in body else None,
+            domains=body.get("domains") if isinstance(body.get("domains"), list) else None,
+            supporting_domains=(body.get("supporting_domains") or body.get("supportingDomains"))
+            if ("supporting_domains" in body or "supportingDomains" in body)
+            else None,
         )
         return {"ok": True, "environment": _serialize_environment(rt, env_id, env)}
     except Exception as exc:

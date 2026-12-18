@@ -164,10 +164,35 @@ def validate_request(payload: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
+def terminology_slot(runtime: Any, env_id: str) -> str:
+    """SNOMED CT activation the environment's FHIR workspace is linked to.
+
+    ``metadata.terminology.fhir`` holds ``"snomedct"`` / ``"snomedct:<variant>"``;
+    an empty value means the FHIR workspace is explicitly not linked. Environments
+    without the setting keep the historical default (the default SNOMED CT slot).
+    """
+    record = runtime.registry.get_environment(env_id) if hasattr(runtime, "registry") else None
+    links = (getattr(record, "metadata", None) or {}).get("terminology") if record else None
+    if isinstance(links, dict) and "fhir" in links:
+        slot = str(links.get("fhir") or "").strip().lower()
+        if not slot:
+            raise KehrnelError(
+                code="TERMINOLOGY_NOT_LINKED",
+                status=409,
+                message=(
+                    "The FHIR workspace of this environment is not linked to a SNOMED CT workspace; "
+                    "link it in Strategy Studio to use terminology features."
+                ),
+            )
+        return slot
+    return "snomedct"
+
+
 async def _expand_terminology(
     runtime: Any, env_id: str, expansion: dict[str, Any]
 ) -> dict[str, Any]:
     """Resolve the ECL expression against the activated SNOMED release."""
+    slot = terminology_slot(runtime, env_id)
     # The expansion op PAGINATES. Its page size is controlled by ``limit`` (not
     # ``count``, which it silently ignores while still reporting hasMore), so a
     # single unpaged call truncates the value set and under-counts the cohort
@@ -184,12 +209,15 @@ async def _expand_terminology(
                 env_id,
                 "op",
                 {
-                    "domain": "snomedct",
+                    "domain": slot,
                     "op": "snomed_expand_value_set",
                     "payload": {
                         "expression": expansion["expression"],
                         "limit": page_size,
                         "offset": offset,
+                        # The request contract pins a SNOMED release via `version`;
+                        # without forwarding it the strategy's default release is used.
+                        **({"release_id": expansion["version"]} if expansion.get("version") else {}),
                     },
                 },
             )
@@ -200,7 +228,10 @@ async def _expand_terminology(
                 code="TERMINOLOGY_UNAVAILABLE",
                 status=503,
                 message=(
-                    "The activated SNOMED CT terminology could not expand the requested "
+                    "The SNOMED CT strategy is not activated for this environment; activate "
+                    "snomedct.mongodb before running terminology-driven cohorts."
+                    if "not supported" in str(exc)
+                    else "The activated SNOMED CT terminology could not expand the requested "
                     f"expression: {exc}"
                 ),
             ) from exc
@@ -455,6 +486,14 @@ async def execute_terminology_cohort_query(
     # Deterministic order, then the caller's window.
     resources.sort(key=lambda item: str(item.get("id") or ""))
     window = resources[request["offset"] : request["offset"] + request["limit"]]
+    # Subjects of the returned page only: the field name promises "returned".
+    subject_refs = []
+    returned_subjects: set[str] = set()
+    for row in window:
+        reference = (row.get("subject") or {}).get("reference")
+        if reference and reference not in returned_subjects:
+            returned_subjects.add(reference)
+            subject_refs.append(str(reference))
 
     compiled_query = {
         "resourceType": resource_type,

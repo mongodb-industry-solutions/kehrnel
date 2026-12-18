@@ -81,7 +81,11 @@ _PATIENTS = [
 @pytest.fixture
 def seeded_db():
     client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=6000)
-    client.admin.command("ping")
+    try:
+        client.admin.command("ping")
+    except pymongo.errors.PyMongoError as exc:  # configured cluster unreachable from this machine
+        client.close()
+        pytest.skip(f"integration MongoDB is not reachable: {type(exc).__name__}")
     db = client[TENANT_DB]
     patient_coll = f"{PREFIX}Patient"
     _assert_test_collection(patient_coll)

@@ -51,7 +51,50 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  request:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "request reference (compartment link)"
+    fields:
+      - field: "_search.requestId"
+        referenceType: id
+      - field: "request.reference"
+        referenceType: full
+
+  requestor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "requestor reference (compartment link)"
+    fields:
+      - field: "_search.requestorId"
+        referenceType: id
+      - field: "requestor.reference"
+        referenceType: full
+
+
 denormalization:
+  request:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: request
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: request.reference
+        target_field: requestId
+        datatype: string
+        extractType: id
+
+  requestor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: requestor
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: requestor.reference
+        target_field: requestorId
+        datatype: string
+        extractType: id
+
   type:
     source: type
     target: _search
