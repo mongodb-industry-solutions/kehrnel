@@ -36,7 +36,7 @@ def base_path() -> str:
         )
     if value.startswith(
         ("/docs", "/redoc", "/guide", "/openapi/", "/strategies/")
-    ) or value in {"/health", "/openapi.json"}:
+    ) or value in {"/health", "/openapi.json", "/openapi", "/strategies"}:
         raise ValueError(
             "The openEHR REST base path must not overlap a public documentation or health path"
         )
