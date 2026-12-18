@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+from collections import OrderedDict
 import logging
 import os
 import json
@@ -363,7 +365,6 @@ async def _ensure_legacy_openehr_ingestion_runtime(
     if not _is_rps_dual_activation(activation):
         return
 
-    runtime_state = getattr(request.app.state, "legacy_openehr_runtime", {}) or {}
     signature = {
         "env_id": getattr(activation, "env_id", None),
         "activation_id": getattr(activation, "activation_id", None),
@@ -373,13 +374,20 @@ async def _ensure_legacy_openehr_ingestion_runtime(
         "flat_collection": synced.get("flat_collection"),
         "search_collection": synced.get("search_collection"),
     }
-
-    if (
-        getattr(request.app.state, "flattener", None) is not None
-        and getattr(request.app.state, "unflattener", None) is not None
-        and runtime_state == signature
-    ):
+    # Hold the resolved runtime on the request. A different environment may warm
+    # the application cache while this request awaits dictionary/database IO.
+    signature["client_identity"] = id(getattr(target_db, "client", target_db))
+    cache_key = json.dumps(signature, sort_keys=True, default=str)
+    cache = getattr(request.app.state, "openehr_ingestion_cache", None)
+    if cache is None:
+        cache = OrderedDict()
+        request.app.state.openehr_ingestion_cache = cache
+    if cache_key in cache:
+        state = cache.pop(cache_key)
+        cache[cache_key] = state
+        request.state.openehr_ingestion = state
         return
+    state = SimpleNamespace()
 
     strategy_cfg = normalize_config(activation.config or {})
     mappings_content = None
@@ -398,12 +406,12 @@ async def _ensure_legacy_openehr_ingestion_runtime(
         coding_opts=coding_opts,
     )
 
-    request.app.state.flattener = flattener
-    request.app.state.unflattener = CompositionUnflattener.from_flattener(flattener)
-    request.app.state.db = target_db
-    request.app.state.target_db = target_db
-    request.app.state.source_db = target_db
-    request.app.state.config = {
+    state.flattener = flattener
+    state.unflattener = CompositionUnflattener.from_flattener(flattener)
+    state.db = target_db
+    state.target_db = target_db
+    state.source_db = target_db
+    state.config = {
         "apply_shortcuts": strategy_cfg.transform.apply_shortcuts,
         "source": {
             "canonical_compositions_collection": synced.get("canonical_collection"),
@@ -416,18 +424,23 @@ async def _ensure_legacy_openehr_ingestion_runtime(
             "shortcuts_collection": synced.get("shortcuts_collection") or strategy_cfg.collections.shortcuts.name,
             "rebuilt_collection": synced.get("flat_collection"),
             "database_name": database_name,
-            "search_compositions_merge": settings.search_config.search_compositions_merge,
+            "search_compositions_merge": _DEFAULT_SEARCH_COMPOSITIONS_MERGE,
         },
     }
-    request.app.state.mappings_path = str(_DEFAULT_MAPPINGS_PATH)
-    request.app.state.ingest_options = {
+    state.mappings_path = str(_DEFAULT_MAPPINGS_PATH)
+    state.ingest_options = {
         "store_canonical": bool((activation.config or {}).get("store_canonical", False)),
         "canonical_collection": synced.get("canonical_collection"),
         "search_enabled": bool(synced.get("search_enabled", True)),
         "atlas_index_name": synced.get("search_index_name"),
     }
-    request.app.state.strategy_raw = activation.config or {}
-    request.app.state.legacy_openehr_runtime = signature
+    state.strategy_raw = activation.config or {}
+    state.legacy_openehr_runtime = signature
+
+    request.state.openehr_ingestion = state
+    cache[cache_key] = state
+    while len(cache) > 16:
+        cache.popitem(last=False)
 
     logger.info(
         "Initialized legacy openEHR ingestion runtime for env_id=%s activation_id=%s",
@@ -504,9 +517,9 @@ async def ensure_active_openehr_dictionaries(
     _mark_dictionary_ready_cached(request, readiness_signature)
 
     # Force the request-scoped flattener/unflattener to reload freshly bootstrapped dictionaries.
-    request.app.state.flattener = None
-    request.app.state.unflattener = None
-    request.app.state.legacy_openehr_runtime = {}
+    # Cached codecs may have loaded the previously absent dictionaries.
+    request.app.state.openehr_ingestion_cache = OrderedDict()
+    request.state.openehr_ingestion = None
 
     if context.get("ingestion_ready"):
         await _ensure_legacy_openehr_ingestion_runtime(

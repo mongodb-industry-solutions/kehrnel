@@ -260,6 +260,7 @@ def _get_or_create_shared_archetype_resolver(
         composition_collection=(schema_cfgs.get("composition") or {}).get("collection"),
         separator=(schema_cfgs.get("composition") or {}).get("separator"),
         atcode_strategy=(schema_cfgs.get("composition") or {}).get("atcode_strategy"),
+        compact_prefix_convention=(schema_cfgs.get("composition") or {}).get("compact_prefix_convention", "legacy"),
         code_items=code_items,
     )
     _remember_cached_value(bucket, cache_key, resolver, limit=_SHARED_RESOLVER_CACHE_LIMIT)

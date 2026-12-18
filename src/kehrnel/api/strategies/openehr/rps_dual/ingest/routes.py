@@ -87,31 +87,17 @@ async def get_ingestion_service(request: Request) -> IngestionService | None:
 
     Returns None if config is not available (preview mode can still work).
     """
-    # Use explicit None checks - MongoDB objects don't support bool()
-    target_db = getattr(request.app.state, "target_db", None)
-    if target_db is None:
-        target_db = getattr(request.app.state, "db", None)
-    source_db = getattr(request.app.state, "source_db", None)
-    if source_db is None:
-        source_db = target_db
-    config = getattr(request.app.state, "config", None)
-    options = getattr(request.app.state, "ingest_options", None) or {}
-    flattener = getattr(request.app.state, "flattener", None)
-
-    if request is not None:
-        try:
-            context = await resolve_active_openehr_context(request, ensure_ingestion=False)
-            await ensure_active_openehr_dictionaries(request, context=context)
-            context = await resolve_active_openehr_context(request, ensure_ingestion=True)
-            target_db = getattr(request.app.state, "target_db", target_db)
-            source_db = getattr(request.app.state, "source_db", source_db) or target_db
-            config = getattr(request.app.state, "config", config)
-            options = getattr(request.app.state, "ingest_options", options) or {}
-            flattener = getattr(request.app.state, "flattener", None)
-        except HTTPException:
-            raise
-        except Exception:
-            logger.debug("No request-scoped openEHR activation available for ingestion bootstrap", exc_info=True)
+    context = await resolve_active_openehr_context(request, ensure_ingestion=False)
+    await ensure_active_openehr_dictionaries(request, context=context)
+    await resolve_active_openehr_context(request, ensure_ingestion=True)
+    state = getattr(request.state, "openehr_ingestion", None)
+    if state is None:
+        raise HTTPException(503, "Request ingestion runtime is unavailable")
+    target_db = state.target_db
+    source_db = state.source_db
+    config = state.config
+    options = state.ingest_options
+    flattener = state.flattener
 
     # If config is None, we can't create a full repository - return None
     # Preview mode will handle this gracefully
@@ -365,8 +351,10 @@ DEFAULT_FLATTENER_CONFIG = {
 
 # Helper: create per-request flattener with runtime overrides
 async def get_runtime_flattener(request: Request, runtime_config: dict | None):
-    # Get base config from existing flattener, or use default if not initialized
-    base_flattener = getattr(request.app.state, "flattener", None)
+    # Preview inherits only this request's environment, never another caller's.
+    await resolve_active_openehr_context(request, ensure_ingestion=True)
+    state = getattr(request.state, "openehr_ingestion", None)
+    base_flattener = getattr(state, "flattener", None)
     if base_flattener is not None and hasattr(base_flattener, "config"):
         base_cfg = base_flattener.config
     else:
@@ -397,9 +385,9 @@ async def get_runtime_flattener(request: Request, runtime_config: dict | None):
     merged.setdefault("target", DEFAULT_FLATTENER_CONFIG["target"])
 
     # Get database - use explicit None check (MongoDB objects don't support bool())
-    db = getattr(request.app.state, "target_db", None)
+    db = getattr(state, "target_db", None)
     if db is None:
-        db = getattr(request.app.state, "db", None)
+        db = getattr(state, "db", None)
 
     logger.debug("Preview mode: creating flattener with config keys: %s", list(merged.keys()))
 

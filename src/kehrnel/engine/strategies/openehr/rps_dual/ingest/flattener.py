@@ -78,6 +78,7 @@ class CompositionFlattener:
             or "ar_code"
         )
         self.at_strategy = (self.coding_opts.get("atcodes") or {}).get("strategy", "negative_int")
+        self.compact_prefix_convention = (self.coding_opts.get("atcodes") or {}).get("compact_prefix_convention", "legacy")
         self.ar_strategy = (self.coding_opts.get("arcodes") or {}).get("strategy", "sequential")
         pr = (self.coding_opts.get("arcodes") or {}).get("prefix_replace")
         if isinstance(pr, dict):
@@ -884,7 +885,7 @@ class CompositionFlattener:
         return code
 
     def _encode_at_compact(self, s: str) -> str:
-        if self.path_separator == "/":
+        if self.compact_prefix_convention == "significant_digits" or (self.compact_prefix_convention == "legacy" and self.path_separator == "/"):
             digits = s[2:] if s.startswith("at") else s
             significant = digits.lstrip("0") or "0"
             if len(significant) == 1:

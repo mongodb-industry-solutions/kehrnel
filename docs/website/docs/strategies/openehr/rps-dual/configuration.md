@@ -320,3 +320,7 @@ Change the stored field labels:
 Start with defaults, verify that baseline, then introduce one variant at a time.
 That makes it much easier to see whether a change affects ingest, search-side
 projection, query compilation, or planned indexes.
+
+## Changing stored path encoding
+
+Use the [reverse-path migration procedure](./path-migration.md) before changing an existing environment's delimiter or dictionary. It covers shadow collections, compact AT conventions, Search indexes, validation and rollback.

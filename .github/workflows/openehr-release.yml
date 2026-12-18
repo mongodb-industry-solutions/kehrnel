@@ -58,6 +58,9 @@ jobs:
           tests/unit/test_rps_dual_ibm_strategy.py
           tests/unit/test_openehr_simplified_formats.py
           tests/unit/test_ingest_runtime_fast_path.py
+          tests/unit/test_ingestion_environment_isolation.py
+          tests/unit/test_rps_path_migration.py
+          tests/integration/test_rps_path_migration_integration.py
           tests/unit/test_aql_feature_modes.py
           tests/unit/test_aql_bridge_rps_dual_dictionaries.py
           tests/unit/test_rps_dual_raw_aql_strategy_compile.py

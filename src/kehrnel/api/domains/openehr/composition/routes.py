@@ -74,11 +74,11 @@ router = APIRouter(
 
 async def get_flattener(request: Request) -> CompositionFlattener:
     """
-    Dependency to retrieve the globally initialized CompositionFlattener
+    Dependency to retrieve the request-scoped CompositionFlattener
     """
     context = await resolve_active_openehr_context(request, ensure_ingestion=True)
     await ensure_active_openehr_dictionaries(request, context=context)
-    flattener = getattr(request.app.state, "flattener", None)
+    flattener = getattr(getattr(request.state, "openehr_ingestion", None), "flattener", None)
     if flattener is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -88,9 +88,9 @@ async def get_flattener(request: Request) -> CompositionFlattener:
 
 
 async def get_unflattener(request: Request) -> CompositionUnflattener:
-    """Dependency to retrieve the globally initialized CompositionUnflattener."""
+    """Dependency to retrieve the request-scoped CompositionUnflattener."""
     await resolve_active_openehr_context(request, ensure_ingestion=True)
-    unflattener = getattr(request.app.state, "unflattener", None)
+    unflattener = getattr(getattr(request.state, "openehr_ingestion", None), "unflattener", None)
     if unflattener is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
