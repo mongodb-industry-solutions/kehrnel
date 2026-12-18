@@ -18,6 +18,7 @@ from kehrnel.engine.domains.openehr.analytics.connections import (
     connect,
 )
 from kehrnel.engine.domains.openehr.analytics.stream import process_events
+from kehrnel.analytics import AnalyticsClient
 
 ROOT = Path(__file__).resolve().parents[3]
 AT = datetime(2026, 11, 18, tzinfo=timezone.utc)
@@ -126,7 +127,7 @@ def test_transaction_retry_update_removal_and_counts(mongo, specimen):
     assert store.write(p)["decision"] == "stale"
 
 
-def test_mixed_batch_rollback(mongo, specimen):
+def test_mixed_batch_isolates_content_conflicts(mongo, specimen):
     store, rules, _ = mongo
     a = deepcopy(specimen)
     b = deepcopy(specimen)
@@ -135,9 +136,10 @@ def test_mixed_batch_rollback(mongo, specimen):
     old = projection(rules, b)
     store.write(old)
     b["provider_id"] = "Changed without version"
-    with pytest.raises(ValueError, match="content changed"):
-        store.write_batch([projection(rules, a), projection(rules, b)])
-    assert store.collection("activity").find_one({"_id": a["_id"]}) is None
+    results = store.write_batch([projection(rules, a), projection(rules, b)])
+    assert [r["decision"] for r in results] == ["write", "conflict"]
+    assert store.collection("activity").find_one({"_id": a["_id"]}) is not None
+    assert store.collection("projection_state").find_one({"_id": b["_id"]})["source_fingerprint"] == old.source_fingerprint
 
 
 def test_historical_rule_removes_no_longer_selected_fact(mongo, specimen):
@@ -370,3 +372,195 @@ def test_actual_atlas_search_definition_and_bounded_query(mongo, specimen):
     assert result['selection']['engine']=='search'
     assert result['admission']['state']=='admitted'
     assert result['rows']
+
+
+def test_same_version_minimal_delete_and_unversioned_delete(mongo, specimen):
+    store, rules, _ = mongo
+    specimen['_id'] = 'deletion-' + uuid4().hex
+    c = converter(rules)
+    live = c.convert(specimen, accepted_at=AT)
+    store.write(live)
+    tombstone = c.convert({'_id': specimen['_id'], 'composition_version': specimen['composition_version']},
+                          accepted_at=AT, deleted=True)
+    assert store.write(tombstone)['decision'] == 'write'
+    assert store.write(tombstone)['decision'] == 'unchanged'
+    assert store.write(live)['decision'] == 'stale'
+    for key in ('facts', 'activity', 'source_refs'):
+        query = {'context.composition_id': specimen['_id']} if key == 'facts' else {'_id': specimen['_id']}
+        assert store.collection(key).count_documents(query) == 0
+    assert store.collection('projection_state').find_one({'_id': specimen['_id']})['status'] == 'deleted'
+    specimen['composition_version'] = 5
+    assert store.write(c.convert(specimen, accepted_at=AT))['decision'] == 'write'
+    unversioned = c.convert({'_id': specimen['_id']}, accepted_at=AT, deleted=True)
+    assert store.write(unversioned)['decision'] == 'write'
+    state = store.collection('projection_state').find_one({'_id': specimen['_id']})
+    assert state['source_version'] == 5
+    assert store.write(unversioned)['decision'] == 'unchanged'
+    assert store.write(live)['decision'] == 'stale'
+    empty = c.convert({'_id': 'absent-' + uuid4().hex}, accepted_at=AT, deleted=True)
+    assert store.write(empty)['decision'] == 'write'
+    assert store.collection('projection_state').find_one({'_id': empty.composition_id})['source_version'] == 0
+
+
+def test_delete_activity_without_any_approved_rule(mongo, specimen):
+    store, _, _ = mongo
+    specimen['_id'] = 'no-rule-' + uuid4().hex
+    c = converter(RuleSet.compile([]))
+    p = c.convert(specimen, accepted_at=AT)
+    assert p.status == 'needs_rules'
+    store.write(p)
+    assert store.write(c.convert({'_id': specimen['_id']}, accepted_at=AT, deleted=True))['decision'] == 'write'
+    assert store.collection('activity').find_one({'_id': specimen['_id']}) is None
+
+
+def test_merge_moves_owner_preserves_related_subject_and_metadata(mongo, specimen):
+    store, rules, _ = mongo
+    source, target, baby = ('patient-' + uuid4().hex for _ in range(3))
+    specimen.update(_id='merge-' + uuid4().hex, ehr_id=source)
+    c = converter(rules)
+    p = c.convert(specimen, accepted_at=AT)
+    p.facts[0]['context']['subject_id'] = baby
+    store.write(p)
+    target_metadata = {'_id': target, 'snapshot': {'as_of': AT, 'name': 'Synthetic survivor'}}
+    store.upsert_patient(target_metadata)
+    counts = list(store.collection('activity_rollups').find({}))
+    refs = store.collection('source_refs').find_one({'_id': specimen['_id']})
+    result = store.merge_patients(source, target, batch_size=1)
+    assert result['facts'] == 4 and result['activity'] == result['compositions'] == 1
+    assert store.collection('patients').find_one({'_id': source}) is None
+    assert store.collection('patients').find_one({'_id': target}) == target_metadata
+    assert list(store.collection('activity_rollups').find({})) == counts
+    assert store.collection('source_refs').find_one({'_id': specimen['_id']}) == refs
+    facts = list(store.collection('facts').find({'context.composition_id': specimen['_id']}))
+    assert {f['context']['patient_id'] for f in facts} == {target}
+    assert baby in {f['context']['subject_id'] for f in facts}
+    assert source not in {f['context']['subject_id'] for f in facts}
+    repeated = store.merge_patients(source, target)
+    assert repeated['facts'] == repeated['activity'] == repeated['patients'] == 0
+    specimen['ehr_id'] = target
+    assert store.write(c.convert(specimen, accepted_at=AT))['decision'] == 'unchanged'
+    assert store.write(c.convert({'_id': specimen['_id'], 'composition_version': specimen['composition_version']},
+                                accepted_at=AT, deleted=True))['decision'] == 'write'
+
+
+def test_merge_resumes_after_partial_failure(mongo, specimen, monkeypatch):
+    store, rules, _ = mongo
+    source, target = 'source-' + uuid4().hex, 'target-' + uuid4().hex
+    specimen.update(_id='partial-' + uuid4().hex, ehr_id=source)
+    store.write(projection(rules, specimen))
+    original = store.collection
+    class FailActivity:
+        def __getattr__(self, name):
+            return getattr(original('activity'), name)
+        def update_many(self, *args, **kwargs):
+            raise RuntimeError('crash after moving facts')
+    with monkeypatch.context() as patch:
+        patch.setattr(store, 'collection', lambda key: FailActivity() if key == 'activity' else original(key))
+        with pytest.raises(RuntimeError, match='crash'):
+            store.merge_patients(source, target, batch_size=1)
+    assert original('facts').count_documents({'context.patient_id': source}) == 0
+    resumed = store.merge_patients(source, target, batch_size=1)
+    assert resumed['facts'] == 0 and resumed['activity'] == 1
+    assert original('patients').find_one({'_id': target}) is not None
+    assert original('projection_state').find_one({'_id': specimen['_id']})['patient_id'] == target
+
+
+def test_legacy_receipt_migrates_on_exact_replay_before_merge(mongo, specimen):
+    store, rules, _ = mongo
+    specimen.update(_id='legacy-' + uuid4().hex, ehr_id='legacy-owner-' + uuid4().hex)
+    c = converter(rules)
+    p = c.convert(specimen, accepted_at=AT)
+    store.write(p)
+    store.collection('projection_state').update_one({'_id': p.composition_id}, {
+        '$set': {'source_fingerprint': p.legacy_fingerprint},
+        '$unset': {'fingerprint_version': '', 'patient_id': ''}})
+    with pytest.raises(ValueError, match='Replay legacy'):
+        store.merge_patients(specimen['ehr_id'], 'survivor')
+    assert store.write(p)['decision'] == 'write'
+    assert store.collection('projection_state').find_one({'_id': p.composition_id})['fingerprint_version'] == 2
+    assert store.merge_patients(specimen['ehr_id'], 'survivor')['activity'] == 1
+    specimen['ehr_id'] = 'survivor'
+    assert store.write(c.convert(specimen, accepted_at=AT))['decision'] == 'unchanged'
+
+
+def test_public_batch_keeps_successes_and_returns_per_composition_errors(mongo, specimen):
+    store, rules, _ = mongo
+    client = AnalyticsClient(converter(rules), store)
+    doc = {**specimen, '_id': 'batch-' + uuid4().hex}
+    good = {**specimen, '_id': 'batch-good-' + uuid4().hex}
+    client.process_event({'method': 'CREATE', 'composition': doc, 'accepted_at': AT})
+    results = client.process_batch([
+        {'method': 'UPDATE', 'composition': {**doc, 'provider_id': 'changed'}, 'accepted_at': AT},
+        {'method': 'CREATE', 'composition': good, 'accepted_at': AT},
+        {'method': 'CREATE', 'composition': {'_id': 'broken'}, 'accepted_at': AT},
+        {'method': 'HARD_DELETE', 'composition': {'_id': good['_id']}, 'accepted_at': AT},
+        {'method': 'MERGE', 'ehrId': 'a', 'targetEhrId': 'b'},
+    ])
+    assert [r['decision'] for r in results] == ['conflict', 'write', 'error', 'write', 'error']
+    assert [r['index'] for r in results] == list(range(5))
+    assert store.collection('projection_state').find_one({'_id': good['_id']})['status'] == 'deleted'
+
+
+def test_concurrent_workers_shared_patient_and_rollup(mongo, specimen):
+    from concurrent.futures import ThreadPoolExecutor
+    store, rules, _ = mongo
+    patient = 'concurrent-' + uuid4().hex
+    docs = [{**deepcopy(specimen), '_id': 'concurrent-' + uuid4().hex, 'ehr_id': patient} for _ in range(20)]
+    before = sum(r['metrics']['compositions'] for r in store.collection('activity_rollups').find({}))
+    def publish(doc):
+        worker = MongoProjectionStore(store.db, source_namespace=store.namespace,
+                                      prefix=store.names['facts'][:-len('facts')])
+        return worker.write(projection(rules, doc))
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(publish, docs))
+    assert all(r['decision'] == 'write' for r in results)
+    assert store.collection('activity').count_documents({'context.patient_id': patient}) == 20
+    after = sum(r['metrics']['compositions'] for r in store.collection('activity_rollups').find({}))
+    assert after - before == 20
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+def test_resolved_merge_chains_and_late_events(mongo, specimen, reverse):
+    store, rules, _ = mongo
+    a, b, c = ('chain-' + uuid4().hex for _ in range(3))
+    doc_a = {**specimen, '_id': 'chain-doc-' + uuid4().hex, 'ehr_id': a}
+    doc_b = {**specimen, '_id': 'chain-doc-' + uuid4().hex, 'ehr_id': b}
+    convert = converter(rules)
+    store.write_batch([convert.convert(doc, accepted_at=AT) for doc in (doc_a, doc_b)])
+    if reverse:
+        store.merge_patients(b, c)
+        store.merge_patients(a, c)  # Integrator resolves A->B through its B->C map.
+    else:
+        store.merge_patients(a, b)
+        store.merge_patients(b, c)
+    for doc in (doc_a, doc_b):
+        doc['ehr_id'] = c
+        assert store.write(convert.convert(doc, accepted_at=AT))['decision'] == 'unchanged'
+    assert store.collection('activity').count_documents({'context.patient_id': c}) == 2
+    assert store.merge_patients(a, c)['compositions'] == 0
+    absent = store.merge_patients('absent-' + uuid4().hex, c)
+    assert absent['facts'] == absent['activity'] == absent['patients'] == 0
+
+
+def test_conflicting_stream_event_does_not_advance_token(mongo, specimen):
+    store, rules, _ = mongo
+    doc = {**specimen, '_id': 'checkpoint-' + uuid4().hex}
+    stream_id = uuid4().hex
+    c = converter(rules)
+    process_events([{'token': 1, 'document': doc, 'accepted_at': AT}], store, c, stream_id=stream_id)
+    with pytest.raises(ValueError, match='content changed'):
+        process_events([{'token': 2, 'document': {**doc, 'provider_id': 'changed'}, 'accepted_at': AT}],
+                       store, c, stream_id=stream_id)
+    assert store.collection('streams').find_one({'_id': stream_id})['token'] == 1
+
+
+def test_public_client_constructed_from_worker_configuration(mongo, specimen):
+    store, rules, _ = mongo
+    config = json.loads((ROOT / 'examples/openehr_analytics/config.canonical.json').read_text())
+    config.update(database=store.db.name, source_namespace=store.namespace,
+                  collection_prefix=store.names['facts'][:-len('facts')])
+    client = AnalyticsClient.from_config(config, store.db)
+    doc = {**specimen, '_id': 'configured-' + uuid4().hex}
+    result = client.process_event({'method': 'CREATE', 'composition': doc, 'accepted_at': AT},
+                                  rule_revision=next(iter(rules.by_revision)))
+    assert result['decision'] == 'write' and result['facts'] == 4

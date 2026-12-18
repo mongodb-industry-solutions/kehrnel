@@ -21,29 +21,34 @@ COLLECTIONS = (
 
 
 def decide(current, incoming):
-    """Componentwise ordering prevents a stale rule or stale source overwriting newer work."""
+    """Source version wins; deletion wins ties; rules order a live version's replay."""
     if current is None:
         return "write"
     source_order = incoming["source_version"] - current["source_version"]
+    deleted = incoming["status"] == "deleted"
+    was_deleted = current["status"] == "deleted"
+    if deleted and incoming.get("unversioned_delete"):
+        return "unchanged" if was_deleted else "write"
+    if source_order < 0:
+        return "stale"
+    if deleted:
+        return "unchanged" if was_deleted and source_order == 0 else "write"
+    if was_deleted:
+        return "write" if source_order > 0 else "stale"
     same_template = incoming["template"] == current["template"]
     rule_order = incoming["rule_epoch"] - current["rule_epoch"] if same_template else 0
-    if source_order * rule_order < 0:
-        raise ValueError(
-            "Concurrent source/rule advancement: reread the latest source and pin at least the stored rule epoch"
-        )
-    if source_order < 0 or rule_order < 0:
+    if (same_template and rule_order == 0
+            and incoming["rule_revision"] != current["rule_revision"]):
+        raise ValueError("A rule epoch was reused with different immutable contents")
+    if source_order > 0:
+        return "write"
+    if rule_order < 0:
         return "stale"
     if (
         source_order == 0
         and incoming["source_fingerprint"] != current["source_fingerprint"]
     ):
         raise ValueError("Source content changed without a new composition version")
-    if (
-        same_template
-        and rule_order == 0
-        and incoming["rule_revision"] != current["rule_revision"]
-    ):
-        raise ValueError("A rule epoch was reused with different immutable contents")
     if source_order == 0 and rule_order == 0:
         if incoming["decoder_revision"] != current["decoder_revision"]:
             raise ValueError(
@@ -51,6 +56,8 @@ def decide(current, incoming):
             )
         if incoming["status"] != current["status"]:
             raise ValueError("Outcome changed without a source/rule version change")
+        if incoming.get("patient_id") != current.get("patient_id"):
+            return "write"
         return "unchanged"
     return "write"
 
@@ -90,11 +97,13 @@ class MongoProjectionStore:
             raise ValueError("Use a simple analytics collection prefix")
         if database is not None:
             from bson.binary import UuidRepresentation
+            from pymongo.write_concern import WriteConcern
 
             database = database.with_options(
                 codec_options=database.codec_options.with_options(
                     tz_aware=True, uuid_representation=UuidRepresentation.STANDARD
-                )
+                ),
+                write_concern=WriteConcern("majority"),
             )
         self.db = database
         self.namespace = source_namespace
@@ -193,6 +202,10 @@ class MongoProjectionStore:
             ],
             "projection_state": [
                 {
+                    "keys": [("patient_id", 1), ("_id", 1)],
+                    "name": "patient_owner",
+                },
+                {
                     "keys": [("status", 1), ("template", 1), ("_id", 1)],
                     "name": "mapping_coverage",
                 }
@@ -258,7 +271,10 @@ class MongoProjectionStore:
         return self.names
 
     def write(self, projection):
-        return self.write_batch([projection])[0]
+        result = self.write_batch([projection])[0]
+        if result["decision"] == "conflict":
+            raise ValueError(result["error"])
+        return result
 
     def write_bounded(self, projections):
         """Split an iterator by count AND BSON bytes; each composition remains atomic.
@@ -361,7 +377,27 @@ class MongoProjectionStore:
             for p in rows:
                 old = current.get(p.composition_id)
                 state = p.state()
-                decision = decide(old, state)
+                if p.unversioned_delete and old:
+                    state["source_version"] = old["source_version"]
+                # Upgrade old receipts only after proving the exact old source image.
+                # A pre-upgrade patient must be replayed before it can be merged.
+                comparison = old
+                migrated = False
+                if (old and old["status"] != "deleted" and p.status != "deleted"
+                        and old.get("fingerprint_version", 1) == 1
+                        and old["source_version"] == state["source_version"]
+                        and old["source_fingerprint"] == p.legacy_fingerprint):
+                    comparison = {**old, "source_fingerprint": state["source_fingerprint"]}
+                    migrated = True
+                try:
+                    decision = decide(comparison, state)
+                except ValueError as exc:
+                    results.append({"composition_id": p.composition_id,
+                                    "decision": "conflict", "status": p.status,
+                                    "facts": 0, "error": str(exc)})
+                    continue
+                if migrated and decision == "unchanged":
+                    decision = "write"
                 results.append(
                     {
                         "composition_id": p.composition_id,
@@ -442,6 +478,84 @@ class MongoProjectionStore:
             except DuplicateKeyError:
                 if attempt == 2:
                     raise
+
+    def merge_patients(self, source_id, target_id, *, batch_size=500):
+        """Move already projected ownership, with no clinical/version changes.
+
+        The caller resolves its persistent merge map and serializes merges after
+        ALL stream/backfill writers have drained. Each update is atomic per document;
+        readers may observe partial progress. Retrying selects only remaining rows.
+        Counts describe this invocation, not work committed by an earlier attempt.
+        """
+        from .converter import source_id as normalize_id
+
+        source_id, target_id = normalize_id(source_id), normalize_id(target_id)
+        if type(batch_size) is not int or not 1 <= batch_size <= 10000:
+            raise ValueError("Use a merge batch size of 1–10000")
+        result = {"source_id": source_id, "target_id": target_id,
+                  "compositions": 0, "facts": 0, "activity": 0, "patients": 0}
+        if source_id == target_id:
+            return result
+        self.ensure_binding()
+        owner = {"context.patient_id": source_id}
+        # A legacy full-image hash cannot prove that a changed patient is the only
+        # changed field. Require verified replay before moving any old receipts.
+        cursor = self.collection("activity").find(owner, {"_id": 1})
+        pending = []
+        def check_legacy(ids):
+            if self.collection("projection_state").find_one({
+                "_id": {"$in": ids}, "fingerprint_version": {"$ne": 2}
+            }):
+                raise ValueError("Replay legacy projections with this wheel before merging patients")
+        for row in cursor:
+            pending.append(row["_id"])
+            if len(pending) == batch_size:
+                check_legacy(pending)
+                pending = []
+        if pending:
+            check_legacy(pending)
+        exists = (self.collection("patients").find_one({"_id": source_id})
+                  or self.collection("activity").find_one(owner, {"_id": 1})
+                  or self.collection("facts").find_one(owner, {"_id": 1}))
+        if not exists:
+            return result
+        # Never overwrite the surviving patient's MPI metadata or copy the losing
+        # patient's metadata to a different identity.
+        self.collection("patients").update_one(
+            {"_id": target_id}, {"$setOnInsert": {"snapshot": {
+                "metadata_available": False, "source": "Awaiting target MPI metadata"}}},
+            upsert=True,
+        )
+        for key in ("facts", "activity"):
+            while True:
+                rows = list(self.collection(key).find(owner, {"_id": 1}).limit(batch_size))
+                if not rows:
+                    break
+                ids = [row["_id"] for row in rows]
+                fields = {"context.patient_id": {"$literal": target_id}}
+                if key == "facts":
+                    fields["context.subject_id"] = {"$cond": [
+                        {"$eq": ["$context.subject_id", {"$literal": source_id}]},
+                        {"$literal": target_id}, "$context.subject_id",
+                    ]}
+                updated = self.collection(key).update_many(
+                    {**owner, "_id": {"$in": ids}}, [{"$set": fields}]
+                )
+                result[key] += updated.modified_count
+        # Receipts hold ownership separately from the clinical fingerprint. A crash
+        # between collections is repaired by the same source-id predicate on retry.
+        while True:
+            rows = list(self.collection("projection_state").find(
+                {"patient_id": source_id}, {"_id": 1}).limit(batch_size))
+            if not rows:
+                break
+            self.collection("projection_state").update_many(
+                {"patient_id": source_id, "_id": {"$in": [r["_id"] for r in rows]}},
+                {"$set": {"patient_id": target_id}},
+            )
+        result["compositions"] = result["activity"]
+        result["patients"] = self.collection("patients").delete_one({"_id": source_id}).deleted_count
+        return result
 
     def upsert_patient(self, document):
         """Patient snapshots are a separate input, never copied into every fact."""
