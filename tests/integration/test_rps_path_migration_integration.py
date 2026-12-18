@@ -42,3 +42,30 @@ def test_shadow_migration_is_lossless_resumable_and_rejects_stale_data():
     finally:
         client.drop_database(db.name)
         client.close()
+
+
+@pytest.mark.asyncio
+async def test_ehr_and_contribution_collections_remain_bound_to_their_request():
+    import asyncio
+    from motor.motor_asyncio import AsyncIOMotorClient
+    from kehrnel.api.bridge.app.core.scoped_database import ScopedOpenEhrDatabase
+    from kehrnel.api.domains.openehr.ehr.service import create_ehr
+    from kehrnel.api.domains.openehr.ehr.repository import find_ehr_by_id
+    from kehrnel.api.domains.openehr.contribution.repository import find_contribution_by_id
+    client = AsyncIOMotorClient(URI, serverSelectionTimeoutMS=3000)
+    native = client['scoped_collections_test_' + uuid4().hex]
+    a = ScopedOpenEhrDatabase(native, {'ehr_collection':'ehr_a','contributions_collection':'contrib_a'})
+    b = ScopedOpenEhrDatabase(native, {'ehr_collection':'ehr_b','contributions_collection':'contrib_b'})
+    try:
+        first, second = await asyncio.gather(create_ehr(a),create_ehr(b))
+        assert await find_ehr_by_id(first.ehr_id.value,a)
+        assert await find_ehr_by_id(first.ehr_id.value,b) is None
+        assert await find_ehr_by_id(second.ehr_id.value,b)
+        contribution = await native.contrib_a.find_one()
+        assert await find_contribution_by_id(contribution['_id'],a)
+        assert await find_contribution_by_id(contribution['_id'],b) is None
+        assert await native.ehr.count_documents({}) == 0
+        assert await native.contributions.count_documents({}) == 0
+    finally:
+        await client.drop_database(native.name)
+        client.close()

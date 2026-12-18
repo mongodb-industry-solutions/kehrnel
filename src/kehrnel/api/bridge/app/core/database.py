@@ -13,6 +13,7 @@ from fastapi import HTTPException, Request
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.errors import ConnectionFailure
 
+from kehrnel.api.bridge.app.core.scoped_database import ScopedOpenEhrDatabase
 from kehrnel.api.bridge.app.core.config import settings
 from kehrnel.api.bridge.app.core.config_manager import initialize_config_manager, close_config_manager
 from kehrnel.engine.core.bindings_resolver import resolve_bindings as resolve_bindings_ref
@@ -296,7 +297,7 @@ async def _needs_dictionary_bootstrap(target_db: AsyncIOMotorDatabase, strategy_
     return False
 
 
-def _sync_legacy_openehr_settings(activation, database_name: str | None = None) -> dict[str, str | bool | None]:
+def _sync_legacy_openehr_settings(activation, database_name: str | None = None, *, update_global: bool = True) -> dict[str, str | bool | None]:
     cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
     collections = cfg.get("collections") if isinstance(cfg, dict) else {}
     collections = collections if isinstance(collections, dict) else {}
@@ -325,20 +326,21 @@ def _sync_legacy_openehr_settings(activation, database_name: str | None = None) 
     ehr_collection = ehr_cfg.get("name") or _DEFAULT_EHR_COLL_NAME
     contributions_collection = contrib_cfg.get("name") or _DEFAULT_EHR_CONTRIBUTIONS_COLL
 
-    settings.COMPOSITIONS_COLL_NAME = canonical_collection
-    settings.FLAT_COMPOSITIONS_COLL_NAME = flat_collection
-    settings.SEARCH_COMPOSITIONS_COLL_NAME = search_collection
-    settings.EHR_COLL_NAME = ehr_collection
-    settings.EHR_CONTRIBUTIONS_COLL = contributions_collection
-    if database_name:
-        settings.MONGODB_DB = database_name
+    if update_global:
+        settings.COMPOSITIONS_COLL_NAME = canonical_collection
+        settings.FLAT_COMPOSITIONS_COLL_NAME = flat_collection
+        settings.SEARCH_COMPOSITIONS_COLL_NAME = search_collection
+        settings.EHR_COLL_NAME = ehr_collection
+        settings.EHR_CONTRIBUTIONS_COLL = contributions_collection
+        if database_name:
+            settings.MONGODB_DB = database_name
 
-    settings.search_config.flatten_collection = flat_collection or _DEFAULT_FLATTEN_COLLECTION
-    settings.search_config.search_collection = search_collection or _DEFAULT_SEARCH_COLLECTION
-    settings.search_config.codes_collection = codes_collection or _DEFAULT_CODES_COLLECTION
-    settings.search_config.shortcuts_collection = shortcuts_collection or _DEFAULT_SHORTCUTS_COLLECTION
-    settings.search_config.search_index_name = search_index_name or _DEFAULT_SEARCH_INDEX_NAME
-    settings.search_config.search_compositions_merge = _DEFAULT_SEARCH_COMPOSITIONS_MERGE
+        settings.search_config.flatten_collection = flat_collection or _DEFAULT_FLATTEN_COLLECTION
+        settings.search_config.search_collection = search_collection or _DEFAULT_SEARCH_COLLECTION
+        settings.search_config.codes_collection = codes_collection or _DEFAULT_CODES_COLLECTION
+        settings.search_config.shortcuts_collection = shortcuts_collection or _DEFAULT_SHORTCUTS_COLLECTION
+        settings.search_config.search_index_name = search_index_name or _DEFAULT_SEARCH_INDEX_NAME
+        settings.search_config.search_compositions_merge = _DEFAULT_SEARCH_COMPOSITIONS_MERGE
 
     return {
         "canonical_collection": canonical_collection,
@@ -614,7 +616,7 @@ async def resolve_active_openehr_context(
 
     client = _get_client_for_uri(str(uri))
     target_db = client[str(database_name)]
-    synced = _sync_legacy_openehr_settings(activation, str(database_name))
+    synced = _sync_legacy_openehr_settings(activation, str(database_name), update_global=False)
 
     context = {
         "domain": domain,
@@ -647,7 +649,7 @@ async def _resolve_customer_db_from_activation(
     domain: str = "openehr",
 ) -> AsyncIOMotorDatabase:
     context = await resolve_active_openehr_context(request, domain=domain, ensure_ingestion=False)
-    return context["db"]
+    return ScopedOpenEhrDatabase(context["db"], context["synced"])
 
 
 async def get_mongodb_ehr_db(request: Request = None) -> AsyncIOMotorDatabase:

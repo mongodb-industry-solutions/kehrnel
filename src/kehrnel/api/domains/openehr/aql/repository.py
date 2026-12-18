@@ -1,3 +1,4 @@
+from kehrnel.api.bridge.app.core.scoped_database import collection_name as scoped_collection_name
 # src/kehrnel/api/compatibility/v1/aql/repository.py
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -34,20 +35,20 @@ def _max_stored_query_list() -> int:
         return 500
 
 
-def _ehr_coll() -> str:
-    return settings.EHR_COLL_NAME
+def _ehr_coll(db) -> str:
+    return scoped_collection_name(db, 'ehr_collection', settings.EHR_COLL_NAME)
 
 
-def _composition_coll() -> str:
-    return settings.COMPOSITIONS_COLL_NAME
+def _composition_coll(db) -> str:
+    return scoped_collection_name(db, 'canonical_collection', settings.COMPOSITIONS_COLL_NAME)
 
 
-def _flatten_coll() -> str:
-    return settings.FLAT_COMPOSITIONS_COLL_NAME
+def _flatten_coll(db) -> str:
+    return scoped_collection_name(db, 'flat_collection', settings.FLAT_COMPOSITIONS_COLL_NAME)
 
 
-def _codes_coll() -> str:
-    return settings.search_config.codes_collection
+def _codes_coll(db) -> str:
+    return scoped_collection_name(db, 'codes_collection', settings.search_config.codes_collection)
 
 
 async def detect_collection_format(
@@ -59,7 +60,7 @@ async def detect_collection_format(
     Returns either 'shortened' or 'full' based on the format found.
     """
     try:
-        sample = await db[collection_name or _flatten_coll()].find_one({})
+        sample = await db[collection_name or _flatten_coll(db)].find_one({})
         if sample and "cn" in sample:
             first = sample["cn"][0] if sample["cn"] else {}
             path = str(first.get("p", ""))
@@ -95,7 +96,7 @@ async def execute_aql_query(
         elif use_search_collection:
             # Use search collection for Atlas Search queries
             from kehrnel.api.bridge.app.core.config import settings
-            collection_name = settings.search_config.search_collection
+            collection_name = scoped_collection_name(db, 'search_collection', settings.search_config.search_collection)
             logger.info(f"Executing search query against collection: {collection_name}")
         else:
             # Use standard collection selection logic
@@ -103,7 +104,7 @@ async def execute_aql_query(
             if collection_format is None:
                 collection_format = await detect_collection_format(db)
 
-            collection_name = _flatten_coll()
+            collection_name = _flatten_coll(db)
 
         safe_max_results = min(max_results or _max_query_results(), _max_query_results())
         cursor = db[collection_name].aggregate(pipeline, maxTimeMS=_max_query_time_ms())

@@ -1,3 +1,4 @@
+from kehrnel.api.bridge.app.core.scoped_database import collection_name
 # repository.py
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -10,24 +11,24 @@ from kehrnel.api.bridge.app.core.config import settings
 # Create a logger instance
 logger = logging.getLogger(__name__)
 
-def _ehr_coll() -> str:
-    return settings.EHR_COLL_NAME
+def _ehr_coll(db) -> str:
+    return collection_name(db, 'ehr_collection', settings.EHR_COLL_NAME)
 
 
-def _contrib_coll() -> str:
-    return settings.EHR_CONTRIBUTIONS_COLL
+def _contrib_coll(db) -> str:
+    return collection_name(db, 'contributions_collection', settings.EHR_CONTRIBUTIONS_COLL)
 
 
-def _composition_coll() -> str:
-    return settings.COMPOSITIONS_COLL_NAME
+def _composition_coll(db) -> str:
+    return collection_name(db, 'canonical_collection', settings.COMPOSITIONS_COLL_NAME)
 
 
-def _flatten_coll() -> str:
-    return settings.FLAT_COMPOSITIONS_COLL_NAME
+def _flatten_coll(db) -> str:
+    return collection_name(db, 'flat_collection', settings.FLAT_COMPOSITIONS_COLL_NAME)
 
 
-def _search_coll() -> str:
-    return settings.SEARCH_COMPOSITIONS_COLL_NAME
+def _search_coll(db) -> str:
+    return collection_name(db, 'search_collection', settings.SEARCH_COMPOSITIONS_COLL_NAME)
 
 
 async def find_ehr_by_subject(subject_id: str, subject_namespace: str, db: AsyncIOMotorDatabase):
@@ -35,7 +36,7 @@ async def find_ehr_by_subject(subject_id: str, subject_namespace: str, db: Async
     Finds an EHR by its subject's external reference ID and namespace.
     The query path is updated to match the new nested structure.
     """
-    return await db[_ehr_coll()].find_one(
+    return await db[_ehr_coll(db)].find_one(
         {
             "ehr_status.subject.external_ref.id.value": subject_id, 
             "ehr_status.subject.external_ref.namespace": subject_namespace
@@ -50,8 +51,8 @@ async def insert_ehr_and_contribution_in_transaction(ehr_doc: dict, contribution
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
-                await db[_ehr_coll()].insert_one(ehr_doc, session=session)
-                await db[_contrib_coll()].insert_one(contribution_doc, session=session)
+                await db[_ehr_coll(db)].insert_one(ehr_doc, session=session)
+                await db[_contrib_coll(db)].insert_one(contribution_doc, session=session)
             except PyMongoError as e:
                 logger.error(f"Database transaction failed: {e}")
                 # The transaction will be automatically aborted by the context manager
@@ -63,7 +64,7 @@ async def find_ehr_by_id(ehr_id: str, db: AsyncIOMotorDatabase):
     """
     Retrieves a single EHR document from the database by its ehr_id.
     """
-    find_ehr_result = await db[_ehr_coll()].find_one({"_id.value": ehr_id})
+    find_ehr_result = await db[_ehr_coll(db)].find_one({"_id.value": ehr_id})
     return find_ehr_result
 
 
@@ -75,7 +76,7 @@ async def find_newest_ehrs(db: AsyncIOMotorDatabase, limit: int = 50):
     # The query finds all documents ({}), sorts them by time_created in
     # descending order (-1), and limits the result set.
 
-    cursor_ehr_result = db[_ehr_coll()].find().sort("time_created.value", -1).limit(limit)
+    cursor_ehr_result = db[_ehr_coll(db)].find().sort("time_created.value", -1).limit(limit)
     if cursor_ehr_result is None:
         logger.warning("No EHRs found in the database.")
         return []
@@ -108,11 +109,11 @@ async def delete_ehr_and_related_documents(
                 if comp_ids:
                     composition_filters.append({"_id": {"$in": comp_ids}})
 
-                await db[_composition_coll()].delete_many(
+                await db[_composition_coll(db)].delete_many(
                     {"$or": composition_filters},
                     session=session,
                 )
-                await db[_flatten_coll()].delete_many(
+                await db[_flatten_coll(db)].delete_many(
                     {"$or": composition_filters},
                     session=session,
                 )
@@ -127,7 +128,7 @@ async def delete_ehr_and_related_documents(
                         ]
                     )
 
-                await db[_search_coll()].delete_many(
+                await db[_search_coll(db)].delete_many(
                     {"$or": search_filters},
                     session=session,
                 )
@@ -136,12 +137,12 @@ async def delete_ehr_and_related_documents(
                 if contrib_ids:
                     contribution_filters.append({"_id": {"$in": contrib_ids}})
 
-                await db[_contrib_coll()].delete_many(
+                await db[_contrib_coll(db)].delete_many(
                     {"$or": contribution_filters},
                     session=session,
                 )
 
-                delete_result = await db[_ehr_coll()].delete_one(
+                delete_result = await db[_ehr_coll(db)].delete_one(
                     {"_id.value": ehr_id},
                     session=session,
                 )

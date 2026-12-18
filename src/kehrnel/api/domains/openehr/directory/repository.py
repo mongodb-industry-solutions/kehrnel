@@ -1,3 +1,4 @@
+from kehrnel.api.bridge.app.core.scoped_database import collection_name
 # src/kehrnel/api/compatibility/v1/directory/repository.py
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -9,12 +10,12 @@ from kehrnel.api.bridge.app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-def _ehr_coll() -> str:
-    return settings.EHR_COLL_NAME
+def _ehr_coll(db) -> str:
+    return collection_name(db, 'ehr_collection', settings.EHR_COLL_NAME)
 
 
-def _contrib_coll() -> str:
-    return settings.EHR_CONTRIBUTIONS_COLL
+def _contrib_coll(db) -> str:
+    return collection_name(db, 'contributions_collection', settings.EHR_CONTRIBUTIONS_COLL)
 
 async def update_ehr_and_insert_contribution_for_directory(
     ehr_id: str,
@@ -39,12 +40,12 @@ async def update_ehr_and_insert_contribution_for_directory(
         async with session.start_transaction():
             try:
                 # 1. Insert the new contribution document
-                await db[_contrib_coll()].insert_one(
+                await db[_contrib_coll(db)].insert_one(
                     contribution_doc, session=session
                 )
 
                 # 2. Update the EHR document
-                result = await db[_ehr_coll()].update_one(
+                result = await db[_ehr_coll(db)].update_one(
                     {
                         "_id.value": ehr_id
                     },
@@ -85,7 +86,7 @@ async def find_folder_in_contribution_by_uid(
         The dictionary of the FOLDER object if found, otherwise None.
     """
     
-    contribution = await db[_contrib_coll()].find_one(
+    contribution = await db[_contrib_coll(db)].find_one(
         {"ehr_id": ehr_id, "versions.uid.value": version_uid}
     )
 
@@ -159,7 +160,7 @@ async def find_folder_in_contribution_at_time(
         }
     ]
 
-    cursor = db[_contrib_coll()].aggregate(pipeline)
+    cursor = db[_contrib_coll(db)].aggregate(pipeline)
     result = await cursor.to_list(length=1)
 
     if not result:
@@ -187,12 +188,12 @@ async def delete_directory_and_insert_contribution(
         async with session.start_transaction():
             try:
                 # 1. Insert the new "deletion" contribution document
-                await db[_contrib_coll()].insert_one(
+                await db[_contrib_coll(db)].insert_one(
                     contribution_doc, session=session
                 )
 
                 # 2. Update the EHR document to remove the directory
-                result = await db[_ehr_coll()].update_one(
+                result = await db[_ehr_coll(db)].update_one(
                     {"_id.value": ehr_id},
                     {
                         "$set": {"directory": None},

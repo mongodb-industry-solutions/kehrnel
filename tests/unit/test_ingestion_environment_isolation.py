@@ -36,3 +36,25 @@ async def test_interleaved_environments_keep_their_own_codec_and_database(monkey
     await warm(first,a,first_db)
     assert first.state.openehr_ingestion is not old
     assert first.state.openehr_ingestion.flattener.config['paths']['separator'] == ':'
+
+
+def test_resolving_request_collections_does_not_mutate_global_settings():
+    before = module.settings.FLAT_COMPOSITIONS_COLL_NAME
+    activation = SimpleNamespace(config={'collections':{'compositions':{'name':'selected_shadow'}}})
+    resolved = module._sync_legacy_openehr_settings(activation, 'selected_database', update_global=False)
+    assert resolved['flat_collection'] == 'selected_shadow'
+    assert module.settings.FLAT_COMPOSITIONS_COLL_NAME == before
+
+
+@pytest.mark.asyncio
+async def test_database_dependency_carries_request_bindings(monkeypatch):
+    from kehrnel.api.bridge.app.core.scoped_database import collection_name
+    first = SimpleNamespace()
+    second = SimpleNamespace()
+    async def context(request, **_):
+        return {'db':request, 'synced':{'flat_collection':'first' if request is first else 'second'}}
+    monkeypatch.setattr(module,'resolve_active_openehr_context',context)
+    a = await module._resolve_customer_db_from_activation(first)
+    b = await module._resolve_customer_db_from_activation(second)
+    assert collection_name(a,'flat_collection','fallback') == 'first'
+    assert collection_name(b,'flat_collection','fallback') == 'second'
