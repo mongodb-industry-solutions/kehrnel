@@ -17,22 +17,26 @@ async def test_compatibility_patient_pipeline_shape():
     ir.scope = "patient"
     ir.select = [
         {
-            "path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string",
+            "path": "c/name/value",
             "alias": "Centro",
             "agg": "first",
         }
     ]
     ir.predicates = [
         {"path": "ehr_id", "op": "eq", "value": "p1"},
-        {"path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string", "op": "eq", "value": "VAL1"},
-        {"path": "med_ac/time/value", "op": "gt", "value": "2020-01-01T00:00:00"},
+        {"path": "c/name/value", "op": "eq", "value": "VAL1"},
+        {"path": "c/context/start_time/value", "op": "gt", "value": "2020-01-01T00:00:00"},
     ]
     plan = await strat.compile_query(ctx, "openehr", ir.to_dict())
     pipeline = plan.plan.get("pipeline", [])
     assert pipeline, "pipeline expected"
     assert "$match" in pipeline[0], "patient pipeline must start with $match"
     match_stage = pipeline[0]["$match"]
-    assert any("$all" in v for v in match_stage.values()), "expected $all with $elemMatch"
+    assert str(match_stage).count("$elemMatch") >= 1
+    exact = next(stage["$match"]["$expr"] for stage in pipeline if "$expr" in stage.get("$match", {}))
+    assert "data.context.start_time.v" in str(exact)
+    assert "2020-01-01T00:00:00" in str(exact)
+    assert "$convert" in str(exact), "temporal predicates must run with contextual type handling"
     project = next((stage for stage in pipeline if "$project" in stage), None)
     assert project is not None
     centro_proj = project["$project"]["Centro"]

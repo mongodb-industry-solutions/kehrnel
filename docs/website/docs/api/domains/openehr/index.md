@@ -29,6 +29,7 @@ Detailed endpoint groups:
 - [openEHR Composition & Directory](/docs/api/endpoints/openehr-composition-directory)
 - [openEHR Versioning](/docs/api/endpoints/openehr-versioning)
 - [openEHR Query](/docs/api/endpoints/openehr-query)
+- [AQL 1.1.0 Support Matrix](/docs/strategies/openehr/rps-dual/aql-support)
 
 ## FHIR Domain (Preview)
 

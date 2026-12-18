@@ -2389,6 +2389,15 @@ def common_map_skeleton(ctx: typer.Context):
     _run_module("kehrnel.cli.map_skeleton", ctx.args)
 
 
+@common_app.command(
+    "convert-openehr",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+)
+def common_convert_openehr(ctx: typer.Context):
+    """Convert canonical, FLAT, or STRUCTURED compositions with an exact OPT."""
+    _run_module("kehrnel.engine.domains.openehr.simplified", ctx.args)
+
+
 @app.command("version")
 def version():
     from kehrnel import __version__

@@ -93,7 +93,10 @@ def test_get_composition_config_prefers_request_scoped_activation(monkeypatch):
     monkeypatch.setattr(
         composition_dependencies,
         "resolve_active_openehr_context",
-        AsyncMock(return_value={"activation": activation, "database_name": "tenant_db"}),
+        AsyncMock(return_value={"activation": activation, "database_name": "tenant_db", "synced": {
+            "canonical_collection":"canonical", "flat_collection":"flat", "search_collection":"search",
+            "contributions_collection":"contributions", "ehr_collection":"ehr",
+        }}),
     )
 
     result = asyncio.run(composition_dependencies.get_composition_config(request=object()))

@@ -146,7 +146,7 @@ async def test_bulk_add_compositions_batches_valid_items_and_reports_invalid_one
         "bulk-comp-2::my-openehr-server::1",
     ]
     assert captured["merge_search_docs"] is True
-    assert flattener.flush_calls == 1
+    assert flattener.flush_calls == 2  # each dictionary is registered before bulk persistence
 
 
 @pytest.mark.asyncio

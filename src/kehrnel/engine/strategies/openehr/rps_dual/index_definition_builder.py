@@ -93,6 +93,8 @@ def _metadata_id_def(strategy_cfg: RPSDualConfig, field_name: str) -> Dict[str, 
     policy = "string"
     if field_name == strategy_cfg.fields.document.ehr_id:
         policy = str(strategy_cfg.ids.ehr_id or "string").strip().lower()
+    elif field_name in {"_id", strategy_cfg.fields.document.comp_id}:
+        policy = str(strategy_cfg.ids.composition_id or "string").strip().lower()
     if policy in {"uuid", "uuidbin", "uuid_bin"}:
         return {"type": "uuid"}
     if policy == "objectid":
@@ -289,6 +291,12 @@ async def build_search_index_definition_from_mappings(
             )
 
     root_fields: Dict[str, Any] = {
+        # Version UIDs can remain strings when an ObjectId policy cannot encode
+        # them. Both representations must participate in inventory candidates.
+        "_id": ([{"type":"objectId"}, {"type":"token"}]
+                if str(strategy_cfg.ids.composition_id).lower() == "objectid"
+                else _metadata_id_def(strategy_cfg, "_id")),
+        strategy_cfg.fields.document.comp_id: _metadata_id_def(strategy_cfg, strategy_cfg.fields.document.comp_id),
         strategy_cfg.fields.document.ehr_id: _metadata_id_def(strategy_cfg, strategy_cfg.fields.document.ehr_id),
         strategy_cfg.fields.document.tid: {"type": "token"},
         strategy_cfg.fields.document.sort_time: {"type": "date"},

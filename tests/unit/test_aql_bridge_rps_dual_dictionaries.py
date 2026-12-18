@@ -2,6 +2,18 @@ from types import SimpleNamespace
 
 import pytest
 
+
+def _conjuncts(node):
+    result = {}
+    for child in node.get("$and", []):
+        for key, value in _conjuncts(child).items():
+            if key in result and isinstance(value, dict) and isinstance(result[key], dict):
+                result[key].update(value)
+            else:
+                result[key] = value
+    result.update({key: value for key, value in node.items() if key != "$and"})
+    return result
+
 import kehrnel.api.domains.openehr.aql.service as aql_service
 from kehrnel.engine.domains.openehr.aql.parser import AQLParser
 from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.ast_validator import ASTValidator
@@ -42,7 +54,7 @@ def test_aql_parser_preserves_quoted_literal_and_nested_version_alias():
     assert ASTValidator.detect_version_alias(ast) == "v"
 
 
-def test_aql_parser_ignores_and_inside_contains_name_predicate():
+def test_aql_parser_preserves_contains_name_predicate():
     query = (
         "SELECT c/uid/value AS uid "
         "FROM EHR e CONTAINS VERSION v CONTAINS COMPOSITION "
@@ -62,9 +74,10 @@ def test_aql_parser_ignores_and_inside_contains_name_predicate():
     observation = ast["contains"]["contains"]["contains"]
     assert observation["rmType"] == "OBSERVATION"
     assert observation["predicate"] == {
-        "path": "archetype_node_id",
-        "operator": "=",
-        "value": "openEHR-EHR-OBSERVATION.probs_base_observation.v0",
+        "operator": "AND", "conditions": {
+            "0": {"path": "archetype_node_id", "operator": "=", "value": "openEHR-EHR-OBSERVATION.probs_base_observation.v0"},
+            "1": {"path": "name/value", "operator": "=", "value": "Nadó/Fetus 1-n"},
+        },
     }
 
 
@@ -179,17 +192,27 @@ async def test_build_aql_pipeline_uses_request_scoped_codes_and_shortcuts(monkey
                 }
             ),
             "database_name": "tenant_db",
+            "synced": {
+                "flat_collection": "compositions_rps",
+                "search_collection": "compositions_search",
+                "codes_collection": "custom_codes",
+                "shortcuts_collection": "custom_shortcuts",
+                "search_index_name": "search_nodes_index",
+                "search_enabled": True,
+            },
         }
 
     monkeypatch.setattr(aql_service, "resolve_active_openehr_context", _fake_context)
 
     pipeline = await aql_service.build_aql_pipeline(ast, db, ehr_id="ehr-1", request=object())
 
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["ehr_id"] == "ehr-1"
     assert match_stage["tid"] == "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS"
-    assert match_stage["time_c"]["$gte"].isoformat() == "1970-01-01T00:00:00+00:00"
-    assert match_stage["time_c"]["$lt"].isoformat() == "2026-04-14T14:46:03.217000+00:00"
+    exact = next(stage["$match"]["$expr"] for stage in pipeline if "$expr" in stage.get("$match", {}))
+    assert "$time_c" in str(exact) and "$convert" in str(exact)
+    assert "1970-01-01T00:00:00" in str(exact)
+    assert "2026-04-14T14:46:03.217" in str(exact)
     assert match_stage["cn"]["$elemMatch"] == {"p": "1", "data.ani": 1}
 
     project_stage = next(stage["$project"] for stage in pipeline if "$project" in stage)

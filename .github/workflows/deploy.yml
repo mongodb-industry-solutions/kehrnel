@@ -64,6 +64,12 @@ jobs:
               'import json,sys; data=json.load(sys.stdin); '
               f'assert data.get("ok") is True and data.get("build_sha") == "{sha}", data'
           )
+          schema_check = (
+              'import json,sys; paths=json.load(sys.stdin).get("paths", {}); '
+              'required={"/api/domains/openehr/query/aql/prepare", '
+              '"/api/domains/openehr/query/prepared/{query_id}/execute"}; '
+              'assert required.issubset(paths), "Prepared-query routes are missing"'
+          )
           commands = [
               'set -eu',
               f'aws ecr get-login-password --region {shlex.quote(region)} | docker login --username AWS --password-stdin {shlex.quote(registry)}',
@@ -71,7 +77,8 @@ jobs:
               f"printf '%s\\n' 'services:' '  kehrnel-api:' {shlex.quote('    image: ' + image)} > /tmp/kehrnel-release-compose.yml",
               f'{compose} pull kehrnel-api',
               f'{compose} up -d --no-build kehrnel-api',
-              f'curl -fsS --retry 12 --retry-delay 2 http://127.0.0.1:8000/health | python3 -c {shlex.quote(health_check)}',
+              f'curl -fsS --retry 60 --retry-delay 2 --retry-connrefused --retry-max-time 180 --connect-timeout 3 --max-time 5 http://127.0.0.1:8000/health | python3 -c {shlex.quote(health_check)}',
+              f'curl -fsS --max-time 10 http://127.0.0.1:8000/openapi.json | python3 -c {shlex.quote(schema_check)}',
           ]
           with open('/tmp/kehrnel-ssm-parameters.json', 'w', encoding='utf-8') as output:
               json.dump({'commands': commands}, output)

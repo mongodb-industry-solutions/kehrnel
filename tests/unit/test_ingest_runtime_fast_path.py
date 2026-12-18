@@ -129,6 +129,11 @@ class _FakeDb:
 
 @pytest.mark.asyncio
 async def test_flattener_flush_codes_skips_noop_writes():
+    from kehrnel.engine.domains.openehr.query_cache.cache import QueryArtifacts
+    artifacts = QueryArtifacts()
+    artifacts.metadata.put("revision", {"old": True})
+    artifacts.plans.put("plan", {"old": True})
+    artifacts.prepared.put("handle", {"old": True})
     db = _FakeDb()
     flattener = CompositionFlattener(
         db=db,
@@ -139,10 +144,14 @@ async def test_flattener_flush_codes_skips_noop_writes():
 
     await flattener.flush_codes_to_db()
     assert db["_codes"].replace_calls == []
+    assert artifacts.metadata.get("revision") == {"old": True}
 
     flattener._alloc_code("ar_code", "openEHR-EHR-OBSERVATION.height.v1")
     await flattener.flush_codes_to_db()
     assert len(db["_codes"].replace_calls) == 1
+    assert artifacts.metadata.get("revision") is None
+    assert artifacts.plans.get("plan") is None
+    assert artifacts.prepared.get("handle") is None
 
     await flattener.flush_codes_to_db()
     assert len(db["_codes"].replace_calls) == 1

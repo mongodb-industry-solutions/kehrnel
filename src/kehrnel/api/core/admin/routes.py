@@ -1184,7 +1184,7 @@ async def run_env_op(env_id: str, request: Request, body: Dict[str, Any] = Body(
             raise KehrnelError(code="INVALID_INPUT", status=400, message="operation is required")
 
         op_key = operation.lower().replace("-", "_")
-        direct_ops = {"plan", "apply", "transform", "ingest", "query", "compile_query"}
+        direct_ops = {"plan", "apply", "transform", "ingest", "query", "compile_query", "prepare_query"}
         payload = body.get("payload") if isinstance(body.get("payload"), dict) else {}
         payload = dict(payload or {})
 
@@ -1201,11 +1201,11 @@ async def run_env_op(env_id: str, request: Request, body: Dict[str, Any] = Body(
         route_scope = "runtime"
 
         if op_key in direct_ops:
-            if op_key in {"query", "compile_query"} and not requested_domain:
+            if op_key in {"query", "compile_query", "prepare_query"} and not requested_domain:
                 activations = rt.registry.list_activations(env_id) or {}
                 if len(activations) == 1:
                     requested_domain = str(next(iter(activations.keys())))
-            if op_key in {"query", "compile_query"} and not requested_domain:
+            if op_key in {"query", "compile_query", "prepare_query"} and not requested_domain:
                 raise KehrnelError(code="DOMAIN_REQUIRED", status=400, message="domain is required for query and compile_query operations")
             if requested_domain and "domain" not in dispatch_payload:
                 dispatch_payload["domain"] = requested_domain

@@ -1,9 +1,11 @@
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
 # src/kehrnel/api/strategies/openehr/rps_dual/ingest/routes.py
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 import copy
+from kehrnel.api.domains.openehr.composition.serialization import normalize_ingest_envelope
 import os
 import logging
 from pathlib import Path
@@ -128,7 +130,7 @@ async def get_ingestion_service(request: Request) -> IngestionService | None:
 @router.post(
     "/body",
     status_code=status.HTTP_201_CREATED,
-    summary="Ingest and Flatten a Canonical Composition from Request Body",
+    summary="Ingest and Flatten an openEHR Composition from Request Body",
     response_model=IngestionSuccessResponse,
     responses=ingest_from_payload_responses
 )
@@ -144,7 +146,15 @@ async def ingest_from_payload(
     This is a custom ingestion endpoint, not part of the standard OpenEHR REST API.
     """
     try:
-        raw_doc = payload.root
+        raw_doc = copy.deepcopy(payload.root)
+        if raw_doc.get("format", "CANONICAL") != "CANONICAL":
+            context = getattr(request.state, "_openehr_context", {}) if request else {}
+            db = context.get("target_db")
+            if db is None:
+                db = context.get("db")
+            if db is None and service is not None:
+                db = getattr(service.repository, "target_db", None)
+            raw_doc = await normalize_ingest_envelope(raw_doc, db=db)
         preview_mode = False
         if request:
             preview_mode = (
@@ -260,7 +270,7 @@ async def ingest_from_payload(
                     context=ctx,
                 )
         else:
-            base_doc, search_doc = flattener.transform_composition(raw_doc)
+            base_doc, search_doc = await prepare_persistence(flattener, raw_doc)
         base_doc, search_doc, path_field = remap_fields_for_config(
             base_doc, search_doc, runtime_config
         )
@@ -270,13 +280,14 @@ async def ingest_from_payload(
             search_doc = None
         meta_doc = build_meta(raw_doc, base_doc)
 
-        # Persist using repository (same as before)
+        # Legacy runtime dispatch may return a synchronous transform. Register
+        # its dictionary before persisting; a stale allocation must fail here.
+        await _maybe_flush_generated_codes(flattener)
         new_comp_id = await service.repository.insert_flattened_composition_in_transaction(
             base_doc,
             search_doc,
             raw_canonical_doc=raw_doc,
         )
-        await _maybe_flush_generated_codes(flattener)
 
         return IngestionSuccessResponse(
             message="Composition from payload ingested and stored.",

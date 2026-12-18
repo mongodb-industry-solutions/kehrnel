@@ -88,37 +88,14 @@ def _detect_version_alias(ir: AqlQueryIR) -> Optional[str]:
 def adapt_ir_to_ast(ir: AqlQueryIR, ehr_alias: str = "e", composition_alias: str = "c") -> Dict[str, Any]:
     ast: Dict[str, Any] = {}
     ast["from"] = {"rmType": "EHR", "alias": ehr_alias}
-    # Emit a contains tree with aliases so ContextMapper can resolve node scopes.
-    # Best-effort composition + two child aliases (admin_salut + med_ac) that appear in the sample AQL.
-    contains_children = {
-        "operator": "AND",
-        "children": {
-            "0": {
-                "rmType": "CLUSTER",
-                "alias": "admin_salut",
-                "predicate": {"path": "archetype_node_id", "operator": "=", "value": "admin_salut"},
-            },
-            "1": {
-                "rmType": "ACTION",
-                "alias": "med_ac",
-                "predicate": {
-                    "path": "archetype_node_id",
-                    "operator": "=",
-                    "value": "openEHR-EHR-ACTION.medication.v1",
-                },
-            },
-        },
-    }
-    ast["contains"] = {
-        "rmType": "COMPOSITION",
-        "alias": composition_alias,
-        "predicate": {
-            "path": "archetype_node_id",
-            "operator": "=",
-            "value": "openEHR-EHR-COMPOSITION.vaccination_list.v0",
-        },
-        "contains": contains_children,
-    }
+    # The flat IR has no CONTAINS bindings. Never invent archetypes or
+    # sample-specific aliases. Clinical alias queries must supply raw AQL.
+    version_alias = _detect_version_alias(ir)
+    paths = [sel.path for sel in ir.select] + [pred.path for pred in ir.predicates] + list(ir.sort or {})
+    for path in paths:
+        if "/" in path and path.split("/", 1)[0] not in {ehr_alias, composition_alias, version_alias}:
+            raise ValueError("Flat query IR cannot bind clinical aliases; supply raw_aql with an explicit CONTAINS clause")
+    ast["contains"] = {"rmType": "COMPOSITION", "alias": composition_alias}
     sel = _adapt_select(ir)
     ast["select"] = sel
     where = _adapt_where(ir, ehr_alias=ehr_alias, comp_alias=composition_alias)
