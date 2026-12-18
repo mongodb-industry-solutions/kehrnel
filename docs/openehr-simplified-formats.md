@@ -57,7 +57,7 @@ Example (replace identifiers and add your normal authorization headers):
 
 ```sh
 curl -X POST \
-  "$BASE/api/domains/openehr/ehr/$EHR_ID/composition?templateId=Clinical measurements template" \
+  "$BASE/api/domains/openehr/ehr/$EHR_ID/composition?templateId=registered-template-id" \
   -H 'Content-Type: application/openehr.wt.structured+json' \
   -H 'Accept: application/openehr.wt.structured+json' \
   --data-binary @composition.json
