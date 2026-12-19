@@ -143,3 +143,9 @@ def test_stow_is_disabled_and_service_description_is_consistent(client):
     assert {op["operationId"] for path in spec["paths"].values() for op in path.values()} >= {
         op["id"] for op in contract.OPERATIONS}
     assert json.dumps(spec)  # serializable
+
+
+def test_env_id_query_parameter_selects_environment_and_is_not_a_qido_key(calls, client):
+    response = client.get(BASE + "/studies?env_id=lab&ModalitiesInStudy=CT", headers={"accept": "application/dicom+json"})
+    assert response.status_code == 200, response.text
+    assert "env_id" not in calls[-1][1]["criteria"]

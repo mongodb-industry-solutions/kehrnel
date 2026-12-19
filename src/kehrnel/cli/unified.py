@@ -25,6 +25,7 @@ from rich.table import Table
 load_dotenv(find_dotenv(".env.local", usecwd=True), override=False)
 load_dotenv(find_dotenv(".env", usecwd=True), override=False)
 
+from kehrnel.cli.dicom import dicom_app
 from kehrnel.cli.state import load_cli_state, save_cli_state, mask_api_key
 
 LOCAL_GUIDE_URL = os.getenv("KEHRNEL_GUIDE_URL", "http://localhost:8080/guide")
@@ -181,6 +182,7 @@ app.add_typer(resource_app, name="resource")
 app.add_typer(ops_app, name="op")
 app.add_typer(terminology_app, name="terminology")
 app.add_typer(fhir_app, name="fhir")
+app.add_typer(dicom_app, name="dicom")
 
 
 @app.callback(invoke_without_command=True)

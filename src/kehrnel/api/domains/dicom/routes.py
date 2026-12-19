@@ -100,7 +100,9 @@ async def _handle(call):
 
 
 def _query(request: Request) -> dict[str, list[str]]:
-    return parse_qs(request.url.query, keep_blank_values=False)
+    query = parse_qs(request.url.query, keep_blank_values=False)
+    query.pop("env_id", None)  # environment selector, not a QIDO attribute
+    return query
 
 
 async def _search(request: Request, level: str, path: dict) -> Response:
