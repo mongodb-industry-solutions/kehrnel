@@ -31,6 +31,11 @@ def _pattern(value: str) -> dict:
     return {"$regex": matching.wildcard_regex(description(value)).removesuffix(".*$")}
 
 
+def _uids(value):
+    """One UID, or a UID list (PS3.4 C.2.2.2.2 list of UID matching)."""
+    return {"$in": value} if isinstance(value, list) else value
+
+
 def _day_range(criteria: dict) -> dict | None:
     start, end = criteria.get("dateFrom"), criteria.get("dateTo")
     if not start and not end:
@@ -65,7 +70,7 @@ async def search(ctx, payload):
 
     if level == "studies":
         if criteria.get("studyUid"):
-            match["_id"] = criteria["studyUid"]
+            match["_id"] = _uids(criteria["studyUid"])
         if criteria.get("modality"):
             match["_kehrnel.seriesFacets.modality"] = criteria["modality"]
         if criteria.get("studyDescription"):
@@ -84,13 +89,13 @@ async def search(ctx, payload):
         return {"ok": True, "level": level, "records": records, "more": more}
 
     if criteria.get("studyUid"):
-        match["_kehrnel.studyUid"] = criteria["studyUid"]
+        match["_kehrnel.studyUid"] = _uids(criteria["studyUid"])
     if criteria.get("modality"):
         match["_kehrnel.modality"] = criteria["modality"]
 
     if level == "series":
         if criteria.get("seriesUid"):
-            match["_id"] = criteria["seriesUid"]
+            match["_id"] = _uids(criteria["seriesUid"])
         if criteria.get("seriesDescription"):
             match["_kehrnel.description"] = _pattern(criteria["seriesDescription"])
         docs, more = await _page(ctx, cfg["collections"]["series"], match, {"_kehrnel.day": 1, "_id": 1}, limit, offset)
@@ -104,11 +109,11 @@ async def search(ctx, payload):
         return {"ok": True, "level": level, "records": records, "more": more}
 
     if criteria.get("seriesUid"):
-        match["_kehrnel.seriesUid"] = criteria["seriesUid"]
+        match["_kehrnel.seriesUid"] = _uids(criteria["seriesUid"])
     if criteria.get("sopUid"):
-        match["_id"] = criteria["sopUid"]
+        match["_id"] = _uids(criteria["sopUid"])
     if criteria.get("sopClassUid"):
-        match["_kehrnel.sopClassUid"] = criteria["sopClassUid"]
+        match["_kehrnel.sopClassUid"] = _uids(criteria["sopClassUid"])
     if criteria.get("instanceNumber") is not None:
         match["_kehrnel.instanceNumber"] = criteria["instanceNumber"]
     sort = {"_kehrnel.seriesUid": 1, "_kehrnel.orderMissing": 1, "_kehrnel.instanceNumber": 1, "_id": 1}

@@ -11,6 +11,7 @@ BASE = "/api/domains/dicom/dicomweb"
 
 LIMITS = {
     "qidoLimit": 100,
+    "uidListLimit": 100,
     "qidoDefaultLimit": 25,
     "qidoMaxOffset": 10_000,
     "metadataInstances": 100,
@@ -25,10 +26,10 @@ QUERY_FIELDS = {
     "StudyDate": ("00080020", "DA", "YYYYMMDD or an inclusive range YYYYMMDD-YYYYMMDD; either end may be open."),
     "Modality": ("00080060", "CS", "Exact modality, for example CT, MR or MG."),
     "ModalitiesInStudy": ("00080061", "CS", "Study-level modality; a study matches when any series has it."),
-    "StudyInstanceUID": ("0020000D", "UI", "Exact Study Instance UID."),
-    "SeriesInstanceUID": ("0020000E", "UI", "Exact Series Instance UID."),
-    "SOPInstanceUID": ("00080018", "UI", "Exact SOP Instance UID."),
-    "SOPClassUID": ("00080016", "UI", "Exact SOP Class UID."),
+    "StudyInstanceUID": ("0020000D", "UI", "Exact Study Instance UID, or a backslash-separated list of up to 100 UIDs."),
+    "SeriesInstanceUID": ("0020000E", "UI", "Exact Series Instance UID, or a backslash-separated list of up to 100 UIDs."),
+    "SOPInstanceUID": ("00080018", "UI", "Exact SOP Instance UID, or a backslash-separated list of up to 100 UIDs."),
+    "SOPClassUID": ("00080016", "UI", "Exact SOP Class UID, or a backslash-separated list of up to 100 UIDs."),
     "StudyDescription": ("00081030", "LO", "Case-insensitive; DICOM wildcards * and ? are supported."),
     "SeriesDescription": ("0008103E", "LO", "Case-insensitive; DICOM wildcards * and ? are supported."),
     "InstanceNumber": ("00200013", "IS", "Exact integer instance number."),
@@ -137,7 +138,7 @@ def openapi() -> dict:
                 {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": LIMITS["qidoLimit"]}},
                 {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0, "maximum": LIMITS["qidoMaxOffset"]}},
                 {"name": "includefield", "in": "query", "schema": {"type": "string"},
-                 "description": "Keyword or tag list; 'all' returns full headers at instance level."},
+                 "description": "Keyword or tag list. 'all' returns the retained header at instance level and every catalog attribute at study and series level."},
             ]
         media = op["media"].split(";")[0]
         paths.setdefault(BASE + op["path"], {})["get"] = {

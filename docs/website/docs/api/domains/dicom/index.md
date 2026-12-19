@@ -28,11 +28,11 @@ Attributes can be given by keyword or tag.
 | StudyDate | 00080020 | `YYYYMMDD` or range `YYYYMMDD-YYYYMMDD`; either end may be open |
 | Modality | 00080060 | Exact |
 | ModalitiesInStudy | 00080061 | Study level; matches when any series has it |
-| StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID, SOPClassUID | 0020000D, 0020000E, 00080018, 00080016 | Exact |
+| StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID, SOPClassUID | 0020000D, 0020000E, 00080018, 00080016 | Exact, or a backslash-separated list of up to 100 UIDs (`2.25.1\2.25.2`) |
 | StudyDescription, SeriesDescription | 00081030, 0008103E | Case-insensitive; `*` and `?` wildcards |
 | InstanceNumber | 00200013 | Exact integer |
 
-Controls: `limit` (default 25, maximum 100), `offset` (maximum 10000), `includefield` (keywords, tags or `all`). Fuzzy matching is not supported; unknown attributes return 400.
+Controls: `limit` (default 25, maximum 100), `offset` (maximum 10000), `includefield` (keywords, tags or `all`). `includefield=all` returns the retained header at instance level and every attribute the catalog holds at study and series level. Fuzzy matching and PatientName are not supported; unknown attributes return 400.
 
 ## Limits and behaviour
 
