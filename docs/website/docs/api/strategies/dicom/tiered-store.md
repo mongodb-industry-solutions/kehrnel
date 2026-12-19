@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Strategy API: DICOM Tiered Store
 
-`/api/strategies/dicom/tiered_store` exposes the `dicom.tiered_store` operations over HTTP. Every route needs `x-active-env` naming an environment whose DICOM activation is `dicom.tiered_store`. A missing environment returns 400, a different DICOM strategy 409, and an environment without a DICOM activation 404. Payloads are validated against the operation's `input_schema` in the manifest.
+`/api/strategies/dicom/tiered_store` exposes the `dicom.tiered_store` operations over HTTP. Every route needs `x-active-env` naming an environment whose DICOM activation is `dicom.tiered_store`. A missing environment returns 400; any other activation returns 409. Payloads are validated against the operation's `input_schema` in the manifest.
 
 | Area | Route | Operation |
 | --- | --- | --- |
