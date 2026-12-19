@@ -57,6 +57,7 @@ status and JSON response shape are checked against that snapshot.
 | Area | Verified behavior |
 | --- | --- |
 | Compositions | Canonical JSON, STRUCTURED and FLAT; template header; required RM fields; registered OPT; template value constraints; identity assignment |
+| Canonical RM types | Omitted discriminators on unambiguous objects such as HISTORY; concrete POINT_EVENT and INTERVAL_EVENT instances under abstract EVENT constraints |
 | Timestamps | BSON dates at ingest; UTC milliseconds internally; original clinical offset and precision on export; no private storage fields on the wire |
 | Writes | Atomic composition, projection, contribution and inline-tag changes; stale and concurrent updates rejected |
 | Versions | Current, historical, revision and tombstone reads; numeric version ordering even when commit timestamps tie |
@@ -66,6 +67,7 @@ status and JSON response shape are checked against that snapshot.
 | Contributions | Atomic multi-resource commits, individual audits, signature and attestation round trips |
 | Tags | Object/version scopes; replacement and removal; inline request and response headers |
 | HTTP | Configurable prefix, Location and ETag, Prefer, media negotiation, editable environment selection in Swagger |
+| AQL integration | UID MATCHES with version identifiers under the default ObjectId policy; timestamp projections follow the configured shortcut storage policy |
 | Migration | Bounded shadow-copy conversion; source retained; BSON verification and faithful JSON export before cutover |
 
 These checks provide executable compatibility evidence. They do not amount to a
@@ -78,6 +80,14 @@ XML is not supported. FLAT and STRUCTURED apply to compositions; the other resou
 groups use canonical JSON. The service retains opaque signature values without
 claiming cryptographic verification. Imported-version replication is not an
 `UPDATE_VERSION` operation in this EHR REST profile.
+
+A local comparison with EHRbase 2.40.0 checks synthetic composition creation,
+retrieval, updates, stale-version rejection and AQL metadata results. Composition
+responses preserve submitted clinical content. AQL scalar timestamps use UTC
+millisecond instants, while canonical composition reads restore the original offset
+and finer precision. Response comparisons account for this temporal representation
+and provider-assigned identifiers. The integration regression runs the normal
+Kehrnel API assembly with a disposable RPS activation.
 
 ## Upgrade and existing data
 
@@ -107,6 +117,7 @@ Set `OPENEHR_REST_TEST_MONGO_URI` to a **disposable local** replica set and run:
 pytest tests/integration/test_openehr_rest_integration.py \
   tests/integration/test_openehr_ehr_operation_contracts.py \
   tests/integration/test_openehr_json_conformance_integration.py \
+  tests/integration/test_openehr_reference_roundtrip.py \
   tests/integration/test_rps_path_migration_integration.py \
   tests/unit/test_openehr_json_conformance.py \
   tests/unit/test_openehr_opt_constraints.py

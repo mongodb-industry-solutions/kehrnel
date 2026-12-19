@@ -66,6 +66,53 @@ async def test_unambiguous_root_type_can_be_omitted(monkeypatch):
     assert value == before
 
 
+@pytest.mark.asyncio
+async def test_unambiguous_history_type_can_be_omitted(monkeypatch):
+    codec = SimplifiedCompositionCodec.from_opt((FIXTURES / "vitals.opt").read_text())
+    monkeypatch.setattr(serialization, "load_codec", AsyncMock(return_value=codec))
+    value = payload()
+    history = value["content"][0]["items"][0]["data"]
+    del history["_type"]
+    before = deepcopy(value)
+    model = await serialization.canonicalize(value, db=object())
+    assert model.content == before
+    assert value == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("event_type", ["POINT_EVENT", "INTERVAL_EVENT"])
+async def test_abstract_event_accepts_concrete_subtypes(monkeypatch, event_type):
+    opt = (FIXTURES / "vitals.opt").read_text().replace("POINT_EVENT", "EVENT")
+    codec = SimplifiedCompositionCodec.from_opt(opt)
+    monkeypatch.setattr(serialization, "load_codec", AsyncMock(return_value=codec))
+    value = payload()
+    event = value["content"][0]["items"][0]["data"]["events"][0]
+    event["_type"] = event_type
+    if event_type == "INTERVAL_EVENT":
+        event["width"] = {"_type": "DV_DURATION", "value": "PT1H"}
+        event["math_function"] = {
+            "_type": "DV_CODED_TEXT",
+            "value": "mean",
+            "defining_code": {
+                "terminology_id": {"value": "openehr"},
+                "code_string": "146",
+            },
+        }
+    model = await serialization.canonicalize(value, db=object())
+    assert model.content == value
+
+
+@pytest.mark.asyncio
+async def test_explicit_incompatible_history_type_is_rejected(monkeypatch):
+    codec = SimplifiedCompositionCodec.from_opt((FIXTURES / "vitals.opt").read_text())
+    monkeypatch.setattr(serialization, "load_codec", AsyncMock(return_value=codec))
+    value = payload()
+    value["content"][0]["items"][0]["data"]["_type"] = "ITEM_TREE"
+    with pytest.raises(HTTPException) as error:
+        await serialization.canonicalize(value, db=object())
+    assert error.value.status_code == 422
+
+
 def test_inline_tag_quoted_delimiters_and_empty_replacement():
     tags = [
         {

@@ -259,11 +259,13 @@ async def _resolve_transformer_inputs_uncached(
     search_schema_config["codes_doc_id"] = codes_doc_id
     search_schema_config["shortcuts_doc_id"] = shortcuts_doc_id
 
-    shortcut_map = await _load_shortcut_map(
-        db,
-        collection=schema_config["shortcuts_collection"],
-        doc_id=shortcuts_doc_id,
-    )
+    shortcut_map = {}
+    if not request_scoped or strategy_cfg.transform.apply_shortcuts:
+        shortcut_map = await _load_shortcut_map(
+            db,
+            collection=schema_config["shortcuts_collection"],
+            doc_id=shortcuts_doc_id,
+        )
     runtime_strategy = build_runtime_strategy(strategy_cfg)
     search_schema_config["query_policy"] = strategy_cfg.collections.search.queryPolicy
     search_schema_config["coverage_config"] = strategy_cfg.model_dump()
