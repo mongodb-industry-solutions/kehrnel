@@ -7,6 +7,8 @@ references. Every read is tenant- and center-scoped.
 """
 from __future__ import annotations
 
+from bson import BSON
+
 import hashlib
 import re
 
@@ -155,7 +157,7 @@ async def metadata(ctx, payload):
     cache, headers, size = {}, [], 0
     for row in rows:
         header = (await original(ctx, cfg, row, cache)).get("header", {})
-        size += len(repr(header))
+        size += len(BSON.encode(header))
         if size > cfg["headers"]["max_response_bytes"]:
             fail("DICOMWEB_RESPONSE_TOO_LARGE", "The selected headers exceed the response budget; narrow the scope.", 413)
         headers.append(header)

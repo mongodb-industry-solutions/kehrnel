@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from datetime import date
 
 from kehrnel.engine.domains.dicom import data_elements, json_model
@@ -30,21 +31,28 @@ def _uid(name: str, value: str) -> str:
     return value
 
 
+@lru_cache(maxsize=1)
+def _keyword_tags() -> dict[str, str]:
+    tags = {element["keyword"]: element["tag"] for element in data_elements.catalog()["elements"]
+            if element.get("keyword")}
+    for keyword, (tag, _, _) in QUERY_FIELDS.items():
+        tags.setdefault(keyword, tag)
+    return tags
+
+
+try:
+    from pydicom.datadict import tag_for_keyword as _pydicom_tag
+except ImportError:  # pydicom is optional; fall back to the strategy catalog only.
+    _pydicom_tag = None
+
+
 def keyword_tag(value: str) -> str:
     """Resolve an includefield entry (keyword or 8-hex tag) to a tag."""
     if re.fullmatch(r"[0-9A-Fa-f]{8}", value):
         return value.upper()
-    for element in data_elements.catalog()["elements"]:
-        if element.get("keyword") == value:
-            return element["tag"]
-    for keyword, (tag, _, _) in QUERY_FIELDS.items():
-        if keyword == value:
-            return tag
-    try:
-        from pydicom.datadict import tag_for_keyword
-    except ImportError:
-        tag_for_keyword = None
-    tag = tag_for_keyword(value) if tag_for_keyword else None
+    if value in _keyword_tags():
+        return _keyword_tags()[value]
+    tag = _pydicom_tag(value) if _pydicom_tag else None
     if isinstance(tag, int):
         return f"{tag:08X}"
     raise DicomWebError(400, f"Unknown DICOM attribute in includefield: {value}.")
