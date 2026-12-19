@@ -1,3 +1,4 @@
+from kehrnel.api.bridge.app.core.scoped_database import collection_name
 # src/kehrnel/api/compatibility/v1/aql/routes.py
 
 from starlette.responses import JSONResponse
@@ -406,15 +407,15 @@ async def get_strategy_info(
     transformer = AQLtoMQLTransformer(
         test_ast, 
         ehr_id=ehr_id,
-        search_index_name=settings.search_config.search_index_name
+        search_index_name=collection_name(db, 'search_index_name', settings.search_config.search_index_name)
     )
     
     would_use_search = transformer.should_use_search_strategy(ehr_id, force_search)
     
     # Get collection counts for diagnostics
     try:
-        flatten_count = await db[settings.search_config.flatten_collection].estimated_document_count()
-        search_count = await db[settings.search_config.search_collection].estimated_document_count()
+        flatten_count = await db[collection_name(db, 'flat_collection', settings.search_config.flatten_collection)].estimated_document_count()
+        search_count = await db[collection_name(db, 'search_collection', settings.search_config.search_collection)].estimated_document_count()
     except Exception as e:
         flatten_count = f"Error: {e}"
         search_count = f"Error: {e}"
@@ -424,9 +425,9 @@ async def get_strategy_info(
         "environment_strategy_authoritative": False,
         "strategy_config": {
             "dual_strategy_enabled": settings.search_config.enable_dual_strategy,
-            "search_collection": settings.search_config.search_collection,
-            "flatten_collection": settings.search_config.flatten_collection,
-            "search_index_name": settings.search_config.search_index_name,
+            "search_collection": collection_name(db, 'search_collection', settings.search_config.search_collection),
+            "flatten_collection": collection_name(db, 'flat_collection', settings.search_config.flatten_collection),
+            "search_index_name": collection_name(db, 'search_index_name', settings.search_config.search_index_name),
             "search_compositions_merge": settings.search_config.search_compositions_merge,
             "force_search_strategy": settings.search_config.force_search_strategy
         },

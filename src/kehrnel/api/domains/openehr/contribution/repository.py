@@ -1,3 +1,4 @@
+from kehrnel.api.bridge.app.core.scoped_database import collection_name
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Optional
 from datetime import datetime
@@ -5,14 +6,14 @@ import re
 from kehrnel.api.bridge.app.core.config import settings
 
 
-def _contrib_coll() -> str:
-    return settings.EHR_CONTRIBUTIONS_COLL
+def _contrib_coll(db) -> str:
+    return collection_name(db, 'contributions_collection', settings.EHR_CONTRIBUTIONS_COLL)
 
 async def find_contribution_by_id(contribution_uid: str, db: AsyncIOMotorDatabase):
     """
     Retrieved a single CONTRIBUTION document from the database by its _id
     """
-    return await db[_contrib_coll()].find_one({"_id": contribution_uid})
+    return await db[_contrib_coll(db)].find_one({"_id": contribution_uid})
 
 
 async def find_contribution_by_version_uid(version_uid: str, db: AsyncIOMotorDatabase):
@@ -20,7 +21,7 @@ async def find_contribution_by_version_uid(version_uid: str, db: AsyncIOMotorDat
     Finds a contribution document by the UID of a version it contains.
     This is used to find the commit time for a specific version of an object
     """
-    return await db[_contrib_coll()].find_one(
+    return await db[_contrib_coll(db)].find_one(
         {"versions.uid.value": version_uid}
     )
 
@@ -32,7 +33,7 @@ async def find_deletion_contribution_for_version(
     """
     Checks if a 'deleted' contribution already exists for a specific version UID
     """
-    return await db[_contrib_coll()].find_one(
+    return await db[_contrib_coll(db)].find_one(
         {
             "audit.change_type": "deleted",
             "versions.preceding_version_uid": preceding_version_uid
@@ -47,7 +48,7 @@ async def find_deletion_contributions_for_versions(
     uids = [uid for uid in preceding_version_uids if isinstance(uid, str) and uid]
     if not uids:
         return []
-    cursor = db[_contrib_coll()].find(
+    cursor = db[_contrib_coll(db)].find(
         {
             "audit.change_type": "deleted",
             "versions.preceding_version_uid": {"$in": uids}
@@ -83,7 +84,7 @@ async def find_contributions_for_versioned_object(versioned_object_uid: str, db:
     }
 
     # Sort by the audit's time_committed to get a chronological history
-    cursor = db[_contrib_coll()].find(filter_criteria).sort("audit.time_committed", 1)
+    cursor = db[_contrib_coll(db)].find(filter_criteria).sort("audit.time_committed", 1)
     return await cursor.to_list(length=None)
 
 
@@ -109,7 +110,7 @@ async def find_latest_contribution_by_vo_uid(
     if timestamp:
         filter_criteria["audit.time_committed"] = {"$lte": timestamp}
     
-    cursor = db[_contrib_coll()].find(filter_criteria).sort("audit.time_committed", -1).limit(1)
+    cursor = db[_contrib_coll(db)].find(filter_criteria).sort("audit.time_committed", -1).limit(1)
     documents = await cursor.to_list(length=1)
 
     if documents:

@@ -134,6 +134,7 @@ class AQLtoMQLTransformer:
                 composition_collection=self.schema_config.get("collection"),
                 separator=self.schema_config.get("separator"),
                 atcode_strategy=self.schema_config.get("atcode_strategy"),
+                compact_prefix_convention=self.schema_config.get("compact_prefix_convention", "legacy"),
             )
         
         # 6. Initialize format resolver with archetype resolver

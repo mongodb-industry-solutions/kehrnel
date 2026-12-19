@@ -254,6 +254,12 @@
                   "type": "boolean",
                   "default": false,
                   "description": "Keep original at-code alongside numeric code"
+                },
+                "compact_prefix_convention": {
+                  "type": "string",
+                  "enum": ["legacy", "leading_zeros", "significant_digits"],
+                  "default": "legacy",
+                  "description": "Pin compact AT token identities independently of the path separator; legacy retains the existing convention."
                 }
               }
             }
