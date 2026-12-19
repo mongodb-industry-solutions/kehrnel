@@ -1,3 +1,4 @@
+from kehrnel.engine.domains.openehr.temporal import milliseconds
 from kehrnel.api.domains.openehr.identity import system_id as creating_system_id
 
 from datetime import datetime, timezone
@@ -279,7 +280,7 @@ async def retrieve_ehr_status_version(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Malformed EHR_STATUS UID found in the database"
         )
-    
+
     # Parse timestamp if provided
     at_time_datetime: Optional[datetime] = None
     if version_at_time:
@@ -290,7 +291,7 @@ async def retrieve_ehr_status_version(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Invalid 'version_at_time' format: {version_at_time}"
             )
-        
+
     # Find the relevant contribution document
     contribution_doc = await find_latest_contribution_by_vo_uid(
         versioned_object_uid=versioned_object_uid,
@@ -303,7 +304,7 @@ async def retrieve_ehr_status_version(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No version of EHR_STATUS for EHR '{ehr_id}' found at the specified time."
         )
-    
+
     # Extract the EHR_STATUS version info form the contribution's 'versions' array
     version_info = next(
         (v for v in contribution_doc.get("versions", [])
@@ -316,22 +317,35 @@ async def retrieve_ehr_status_version(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Inconsistent data: Contribution found but EHR_STATUS version link is missing"
         )
-    
+
     preceding_uid_val = version_info.get("preceding_version_uid")
 
     # Construct the response. The 'data' is the EHR_STATUS object itself, which is already embedded in the contribution document
     response = OriginalVersionResponse(
         uid=ObjectVersionID.model_validate(version_info["uid"]),
-        preceding_version_uid=ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None,
-        data=EHRStatus.model_validate(version_info).model_dump(by_alias=True, exclude_none=True),
-        lifecycle_state=version_info.get("lifecycle_state") or {
-            "_type":"DV_CODED_TEXT", "value":"complete",
-            "defining_code":{"terminology_id":{"value":"openehr"}, "code_string":"532"}},
-        commit_audit=AuditDetails.model_validate(version_info.get("commit_audit") or contribution_doc["audit"]),
+        signature=version_info.get("signature"),
+        attestations=version_info.get("attestations"),
+        preceding_version_uid=(
+            ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None
+        ),
+        data=EHRStatus.model_validate(version_info).model_dump(
+            by_alias=True, exclude_none=True
+        ),
+        lifecycle_state=version_info.get("lifecycle_state")
+        or {
+            "_type": "DV_CODED_TEXT",
+            "value": "complete",
+            "defining_code": {
+                "terminology_id": {"value": "openehr"},
+                "code_string": "532",
+            },
+        },
+        commit_audit=AuditDetails.model_validate(
+            version_info.get("commit_audit") or contribution_doc["audit"]
+        ),
         contribution=ObjectRef(
-            id=HierObjectID(value=contribution_doc["_id"]),
-            type="CONTRIBUTION"
-        )
+            id=HierObjectID(value=contribution_doc["_id"]), type="CONTRIBUTION"
+        ),
     )
 
     return response
@@ -383,16 +397,29 @@ async def retrieve_ehr_status_version_by_uid(
     # Construct and return the response.
     response = OriginalVersionResponse(
         uid=ObjectVersionID.model_validate(version_info["uid"]),
-        preceding_version_uid=ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None,
-        data=EHRStatus.model_validate(version_info).model_dump(by_alias=True, exclude_none=True),
-        lifecycle_state=version_info.get("lifecycle_state") or {
-            "_type":"DV_CODED_TEXT", "value":"complete",
-            "defining_code":{"terminology_id":{"value":"openehr"}, "code_string":"532"}},
-        commit_audit=AuditDetails.model_validate(version_info.get("commit_audit") or contribution_doc["audit"]),
+        signature=version_info.get("signature"),
+        attestations=version_info.get("attestations"),
+        preceding_version_uid=(
+            ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None
+        ),
+        data=EHRStatus.model_validate(version_info).model_dump(
+            by_alias=True, exclude_none=True
+        ),
+        lifecycle_state=version_info.get("lifecycle_state")
+        or {
+            "_type": "DV_CODED_TEXT",
+            "value": "complete",
+            "defining_code": {
+                "terminology_id": {"value": "openehr"},
+                "code_string": "532",
+            },
+        },
+        commit_audit=AuditDetails.model_validate(
+            version_info.get("commit_audit") or contribution_doc["audit"]
+        ),
         contribution=ObjectRef(
-            id=HierObjectID(value=contribution_doc["_id"]),
-            type="CONTRIBUTION"
-        )
+            id=HierObjectID(value=contribution_doc["_id"]), type="CONTRIBUTION"
+        ),
     )
 
     return response
@@ -403,7 +430,8 @@ async def update_ehr_status(
     status_update_request: EHRStatus,
     if_match: str,
     db: AsyncIOMotorDatabase,
-    committer_name: str = "System"
+    committer_name: str = "System",
+    inline_tags: Optional[dict] = None,
 ) -> Tuple[EHRStatus, datetime]:
     """
     Updates the status of an existing EHR.
@@ -426,7 +454,7 @@ async def update_ehr_status(
     current_ehr_doc = await find_ehr_by_id(ehr_id, db)
     if not current_ehr_doc:
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = f"EHR with id '{ehr_id}' not found")
-    
+
     current_status = EHR.model_validate(current_ehr_doc).ehr_status
 
     # 2. Concurrency Check (In case two clients are trying to update the same version of the status simultaneously)
@@ -437,9 +465,9 @@ async def update_ehr_status(
             status_code=status.HTTP_412_PRECONDITION_FAILED,
             detail=f"The provided version UID ('{expected_uid}') doesn't match the latest version ('{current_status.uid.value}'). Get the latest version and try again"
         )
-    
+
     # 3. Prepare the new versioned objects
-    time_committed = datetime.now(timezone.utc)
+    time_committed = milliseconds(datetime.now(timezone.utc))
 
     # Parse the UID to increment the version: {object_id}::{creating_system_id}::{version_tree_id}
     try:
@@ -448,33 +476,37 @@ async def update_ehr_status(
         new_uid_value = f"{object_id}::{system_id}::{new_version}"
     except (ValueError, IndexError):
         raise HTTPException(status_code=500, detail="Couldn't parse the existing version UID")
-    
+
     # Create the new EHRStatus object for storage
-    new_ehr_status = EHRStatus(
-        uid=ObjectVersionID(value=new_uid_value),
-        subject=status_update_request.subject,
-        is_modifiable=status_update_request.is_modifiable,
-        is_queryable=status_update_request.is_queryable
+    new_ehr_status = status_update_request.model_copy(
+        deep=True, update={"uid": ObjectVersionID(value=new_uid_value)}
     )
 
     # Create the new contribution
     contribution = Contribution(
-        ehr_id = ehr_id,
-        audit = AuditDetails(
-            system_id = creating_system_id(),
-            committer_name = committer_name,
-            time_committed = time_committed,
-            change_type = "modification"
+        ehr_id=ehr_id,
+        audit=AuditDetails(
+            system_id=creating_system_id(),
+            committer_name=committer_name,
+            time_committed=time_committed,
+            change_type="modification",
         ),
-        versions = [new_ehr_status.model_dump(by_alias = True)]
+        versions=[
+            {
+                **new_ehr_status.model_dump(by_alias=True, exclude_none=True),
+                "preceding_version_uid": expected_uid,
+            }
+        ],
     )
 
     # 4. Pass to the repository for atomic update
     await update_ehr_status_in_transaction(
-        ehr_id = ehr_id,
-        new_status_doc = new_ehr_status.model_dump(by_alias = True),
-        contribution_doc = contribution.model_dump(by_alias = True),
-        db = db
+        ehr_id=ehr_id,
+        new_status_doc=new_ehr_status.model_dump(by_alias=True, exclude_none=True),
+        contribution_doc=contribution.model_dump(by_alias=True),
+        db=db,
+        preceding_version_uid=expected_uid,
+        inline_tags=inline_tags,
     )
 
     return new_ehr_status, time_committed

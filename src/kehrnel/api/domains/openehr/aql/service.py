@@ -413,13 +413,19 @@ def _extract_columns_from_ast(ast_query: Dict[str, Any]) -> List[Dict[str, Any]]
 
 
 def _convert_datetime_objects(obj: Any) -> Any:
+    from kehrnel.engine.domains.openehr.temporal import from_bson
+
+    return _aware_datetimes(from_bson(obj))
+
+
+def _aware_datetimes(obj: Any) -> Any:
     from datetime import datetime, timezone
     if isinstance(obj, datetime) and obj.tzinfo is None:
         obj = obj.replace(tzinfo=timezone.utc)
     if isinstance(obj, dict):
-        return {k: _convert_datetime_objects(v) for k, v in obj.items()}
+        return {k: _aware_datetimes(v) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [_convert_datetime_objects(item) for item in obj]
+        return [_aware_datetimes(item) for item in obj]
     if isinstance(obj, float):
         if math.isfinite(obj):
             return float(format(obj, ".15g"))

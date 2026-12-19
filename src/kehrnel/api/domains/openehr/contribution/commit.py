@@ -1,5 +1,11 @@
 """Atomic REST contributions containing canonical COMPOSITION, EHR_STATUS and FOLDER versions."""
 
+from ..ehr.repository import ensure_ehr_identity_indexes
+from kehrnel.engine.domains.openehr.temporal import milliseconds
+from ..versioning import latest_contribution
+from kehrnel.engine.domains.openehr.temporal import to_bson
+
+
 from copy import deepcopy
 from datetime import datetime, timezone
 import re
@@ -85,7 +91,12 @@ def reference(uid, kind):
 
 
 async def commit_contribution(ehr_id, payload, db, config, flattener):
-    now = datetime.now(timezone.utc)
+    from ..validation import validate_rm
+
+    validate_rm(
+        payload.model_dump(exclude_none=True), "NewContribution", status_code=400
+    )
+    now = milliseconds(datetime.now(timezone.utc))
     now = now.replace(microsecond=(now.microsecond // 1000) * 1000)
     uid = (payload.uid or {}).get("value") or str(uuid4())
     if not isinstance(uid, str) or not uid or "::" in uid:
@@ -101,10 +112,12 @@ async def commit_contribution(ehr_id, payload, db, config, flattener):
             "data",
             "commit_audit",
             "_type",
+            "signature",
+            "attestations",
         }:
             raise HTTPException(
                 400,
-                "Unsupported UPDATE_VERSION field; signatures and attestations are not accepted",
+                "Unsupported UPDATE_VERSION field",
             )
         lifecycle = code(
             version.get("lifecycle_state"), {"532", "553", "523"}, "lifecycle_state"
@@ -166,9 +179,12 @@ async def commit_contribution(ehr_id, payload, db, config, flattener):
         artifacts = None
         if not deleting:
             if kind == "COMPOSITION":
+                from ..composition.serialization import canonicalize
+
+                composition = await canonicalize(data, db=db)
                 artifacts = await _prepare_new_composition_artifacts(
                     ehr_id,
-                    CompositionCreate.model_validate(data),
+                    composition,
                     flattener,
                     new_uid,
                     str(number),
@@ -205,6 +221,17 @@ async def commit_contribution(ehr_id, payload, db, config, flattener):
             lifecycle_state=deepcopy(version["lifecycle_state"]),
             commit_audit=version_audit,
         )
+        if "signature" in version:
+            stored["signature"] = version["signature"]
+        if "attestations" in version:
+            stored["attestations"] = [
+                {
+                    **deepcopy(attestation),
+                    **audit_details(attestation, now),
+                    "_type": "ATTESTATION",
+                }
+                for attestation in version["attestations"]
+            ]
         prepared.append((kind, prior, new_uid, deleting, data, stored, artifacts))
 
     contribution = {
@@ -213,6 +240,8 @@ async def commit_contribution(ehr_id, payload, db, config, flattener):
         "audit": audit,
         "versions": [item[5] for item in prepared],
     }
+    if any(item[0] == "EHR_STATUS" for item in prepared):
+        await ensure_ehr_identity_indexes(db)
     try:
         async with await db.client.start_session() as session:
             async with session.start_transaction():
@@ -221,31 +250,28 @@ async def commit_contribution(ehr_id, payload, db, config, flattener):
                 )
                 if not ehr:
                     raise HTTPException(404, "EHR not found")
-                if not ehr.get("ehr_status", {}).get("is_modifiable", True):
+                # RM explicitly permits changing EHR_STATUS to reopen an EHR.
+                # A mixed contribution cannot use that exception to write content
+                # while the EHR was inactive at the beginning of the transaction.
+                if not ehr.get("ehr_status", {}).get("is_modifiable", True) and any(
+                    item[0] != "EHR_STATUS" for item in prepared
+                ):
                     raise HTTPException(409, "EHR is not modifiable")
                 for kind, prior, new_uid, deleting, data, stored, artifacts in prepared:
                     if kind == "COMPOSITION" and prior:
                         base = prior.split("::")[0]
-                        cursor = (
-                            db[config.contributions]
-                            .find(
-                                {
-                                    "ehr_id": ehr_id,
-                                    "versions.uid.value": {
-                                        "$regex": "^" + re.escape(base) + "::"
-                                    },
-                                },
-                                session=session,
-                            )
-                            .sort("audit.time_committed", -1)
-                            .limit(1)
+                        latest = await latest_contribution(
+                            db,
+                            config.contributions,
+                            base,
+                            ehr_id=ehr_id,
+                            session=session,
                         )
-                        latest = await cursor.to_list(length=1)
                         head = (
                             next(
                                 (
                                     v
-                                    for v in latest[0]["versions"]
+                                    for v in latest["versions"]
                                     if v.get("uid", {}).get("value", "").split("::")[0]
                                     == base
                                 ),
@@ -299,7 +325,7 @@ async def commit_contribution(ehr_id, payload, db, config, flattener):
                             )
                             document["ehr_id"] = ehr_id
                             await db[config.compositions].insert_one(
-                                document, session=session
+                                to_bson(document), session=session
                             )
                             flat = artifacts["flattened_base_doc"]
                             if flat:
@@ -343,12 +369,15 @@ async def commit_contribution(ehr_id, payload, db, config, flattener):
                         ehr["directory"] = (
                             None if deleting else reference(new_uid, "FOLDER")
                         )
+                contribution["_commit_order"] = len(ehr.get("contributions", []))
                 ehr.setdefault("contributions", []).append(
                     reference(uid, "CONTRIBUTION")
                 )
-                await db[config.contributions].insert_one(contribution, session=session)
+                await db[config.contributions].insert_one(
+                    to_bson(contribution), session=session
+                )
                 await db[config.ehr].replace_one(
-                    {"_id.value": ehr_id}, ehr, session=session
+                    {"_id.value": ehr_id}, to_bson(ehr), session=session
                 )
     except DuplicateKeyError as exc:
         raise HTTPException(
