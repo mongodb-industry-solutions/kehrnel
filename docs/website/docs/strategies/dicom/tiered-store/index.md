@@ -52,6 +52,7 @@ Typical flow: `POST /rules/preview` on sample headers, `POST /rules/compile` to 
 - `POST /ingest`: bounded batches of studies, series and instances (500 documents by default). Instance-only batches never rewrite studies or series.
 - `POST /ingest/receive` then `POST /ingest/process`: durable reception batch, then publication of an immutable generation with the active rules.
 - `POST /ingest/series-summary/refresh`: index-backed instance counts per series.
+- A study re-import is authoritative: series it no longer lists are removed with their instances and research rows (`removedSeries`). A UID cannot move to another parent; that fails with 409 `DICOM_UID_SCOPE_CONFLICT`. Remove the series from the old study first, then import it under the new one.
 
 ## Query
 

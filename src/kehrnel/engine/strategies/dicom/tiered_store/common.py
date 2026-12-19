@@ -108,7 +108,9 @@ async def write(ctx, collection, document, *, preserve_runtime=False):
     except Exception as exc:
         from pymongo.errors import DuplicateKeyError
         if isinstance(exc, DuplicateKeyError):
-            fail("DICOM_UID_SCOPE_CONFLICT", "The source UID already belongs to a different scope.", 409)
+            fail("DICOM_UID_SCOPE_CONFLICT", "The source UID already belongs to a different tenant, center, study or series. "
+                 "Moving a UID to another parent is not supported: re-import the old study without that series "
+                 "(which removes it with its instances), then import it under the new parent.", 409)
         raise
 
 

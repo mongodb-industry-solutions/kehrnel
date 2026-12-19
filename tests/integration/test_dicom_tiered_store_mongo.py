@@ -391,3 +391,23 @@ async def test_study_reimport_removes_dropped_series_with_instances_and_research
 
     again = await strategy.ingest(ctx, {"studies": [study]})
     assert again["removedSeries"] == []
+
+
+@pytest.mark.asyncio
+async def test_moving_a_series_needs_removal_from_the_old_study_first(ctx):
+    strategy = DICOMTieredStoreStrategy()
+    demo = generate({"seriesPerStudy": 2})
+    old_study, new_study = demo["studies"]
+    moved = old_study["se"][1]
+    await strategy.apply(ctx, await strategy.plan(ctx))
+    await strategy.ingest(ctx, {"studies": demo["studies"]})
+    misfiled = {**new_study, "se": [*new_study["se"], {**moved, "ci": new_study["dm"]}]}
+    with pytest.raises(KehrnelError) as error:
+        await strategy.ingest(ctx, {"studies": [misfiled]})
+    assert error.value.code == "DICOM_UID_SCOPE_CONFLICT" and "re-import the old study" in str(error.value)
+
+    removed = await strategy.ingest(ctx, {"studies": [{**old_study, "se": old_study["se"][:1]}]})
+    assert removed["removedSeries"] == [moved["si"]]
+    await strategy.ingest(ctx, {"studies": [misfiled]})
+    series = await ctx.adapters["storage"].db.dicom_series.find_one({"_id": moved["si"]})
+    assert series["_kehrnel"]["studyUid"] == new_study["_id"]
