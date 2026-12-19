@@ -1,0 +1,825 @@
+{
+  "version": "2.0.0-preview.2",
+  "description": "Which DICOM data elements dicom.tiered_store promotes into study summaries, how they are grouped, and the extraction budgets. Element definitions come from engine/domains/dicom/data_elements.json.",
+  "fields": [
+    {
+      "key": "studyDescription",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "seriesDescription",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "protocolName",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "bodyPartExamined",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "patientSex",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "patientAge",
+      "category": "cohort",
+      "default": false
+    },
+    {
+      "key": "patientSize",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "patientWeight",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "patientPosition",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "laterality",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "imageLaterality",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "imageType",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "acquisitionDate",
+      "category": "cohort",
+      "default": false
+    },
+    {
+      "key": "acquisitionTime",
+      "category": "cohort",
+      "default": false
+    },
+    {
+      "key": "acquisitionDateTime",
+      "category": "cohort",
+      "default": false
+    },
+    {
+      "key": "contentDate",
+      "category": "cohort",
+      "default": false
+    },
+    {
+      "key": "contentTime",
+      "category": "cohort",
+      "default": false
+    },
+    {
+      "key": "clinicalTrialSponsorName",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "clinicalTrialProtocolID",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "clinicalTrialProtocolName",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "clinicalTrialSiteID",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "clinicalTrialSubjectID",
+      "category": "cohort",
+      "default": false
+    },
+    {
+      "key": "clinicalTrialTimePointID",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "longitudinalTemporalOffsetFromEvent",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "longitudinalTemporalEventType",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "patientIdentityRemoved",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "deidentificationMethod",
+      "category": "cohort",
+      "default": true
+    },
+    {
+      "key": "manufacturer",
+      "category": "device",
+      "default": true
+    },
+    {
+      "key": "manufacturerModelName",
+      "category": "device",
+      "default": true
+    },
+    {
+      "key": "deviceSerialNumber",
+      "category": "device",
+      "default": false
+    },
+    {
+      "key": "softwareVersions",
+      "category": "device",
+      "default": true
+    },
+    {
+      "key": "stationName",
+      "category": "device",
+      "default": true
+    },
+    {
+      "key": "institutionName",
+      "category": "device",
+      "default": false
+    },
+    {
+      "key": "institutionalDepartmentName",
+      "category": "device",
+      "default": false
+    },
+    {
+      "key": "deviceUID",
+      "category": "device",
+      "default": true
+    },
+    {
+      "key": "gantryID",
+      "category": "device",
+      "default": true
+    },
+    {
+      "key": "rows",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "columns",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "numberOfFrames",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "pixelSpacing",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "imagerPixelSpacing",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "nominalScannedPixelSpacing",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "sliceThickness",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "spacingBetweenSlices",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "imageOrientationPatient",
+      "category": "image",
+      "default": false,
+      "reason": "High cardinality geometry or ordering; retain source and promote only for a defined question."
+    },
+    {
+      "key": "imagePositionPatient",
+      "category": "image",
+      "default": false,
+      "reason": "High cardinality geometry or ordering; retain source and promote only for a defined question."
+    },
+    {
+      "key": "frameOfReferenceUID",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "photometricInterpretation",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "samplesPerPixel",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "bitsAllocated",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "bitsStored",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "highBit",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "pixelRepresentation",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "lossyImageCompression",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "lossyImageCompressionRatio",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "lossyImageCompressionMethod",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "burnedInAnnotation",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "recognizableVisualFeatures",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "rescaleIntercept",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "rescaleSlope",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "rescaleType",
+      "category": "image",
+      "default": true
+    },
+    {
+      "key": "acquisitionNumber",
+      "category": "image",
+      "default": false
+    },
+    {
+      "key": "instanceNumber",
+      "category": "image",
+      "default": false,
+      "reason": "High cardinality geometry or ordering; retain source and promote only for a defined question."
+    },
+    {
+      "key": "kVP",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "exposureTime",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "xRayTubeCurrent",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "exposure",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "exposureInuAs",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "convolutionKernel",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "reconstructionDiameter",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "dataCollectionDiameter",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "distanceSourceToDetector",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "distanceSourceToPatient",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "gantryDetectorTilt",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "tableHeight",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "spiralPitchFactor",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "cTDIvol",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "reconstructionAlgorithm",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "revolutionTime",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "singleCollimationWidth",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "totalCollimationWidth",
+      "category": "ct",
+      "default": true
+    },
+    {
+      "key": "magneticFieldStrength",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "repetitionTime",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "echoTime",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "echoTrainLength",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "inversionTime",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "flipAngle",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "scanningSequence",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "sequenceVariant",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "scanOptions",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "mRAcquisitionType",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "sequenceName",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "receiveCoilName",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "transmitCoilName",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "numberOfAverages",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "pixelBandwidth",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "acquisitionMatrix",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "inPlanePhaseEncodingDirection",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "percentSampling",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "percentPhaseFieldOfView",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "sAR",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "diffusionBValue",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "effectiveEchoTime",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "parallelAcquisition",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "parallelAcquisitionTechnique",
+      "category": "mr",
+      "default": true
+    },
+    {
+      "key": "viewPosition",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "bodyPartThickness",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "compressionForce",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "compressionPressure",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "anodeTargetMaterial",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "filterMaterial",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "filterType",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "organDose",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "entranceDose",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "entranceDoseInmGy",
+      "category": "mg",
+      "default": true
+    },
+    {
+      "key": "units",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "correctedImage",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "decayCorrection",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "decayFactor",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "doseCalibrationFactor",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "reconstructionMethod",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "collimatorType",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "actualFrameDuration",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "frameReferenceTime",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "numberOfSlices",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "numberOfTimeSlices",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "energyWindowVector",
+      "category": "pet",
+      "default": true
+    },
+    {
+      "key": "transducerData",
+      "category": "us",
+      "default": true
+    },
+    {
+      "key": "transducerType",
+      "category": "us",
+      "default": true
+    },
+    {
+      "key": "transducerFrequency",
+      "category": "us",
+      "default": true
+    },
+    {
+      "key": "depthOfScanField",
+      "category": "us",
+      "default": true
+    },
+    {
+      "key": "frameTime",
+      "category": "us",
+      "default": true
+    },
+    {
+      "key": "frameTimeVector",
+      "category": "us",
+      "default": false,
+      "reason": "High cardinality geometry or ordering; retain source and promote only for a defined question."
+    },
+    {
+      "key": "cineRate",
+      "category": "us",
+      "default": true
+    },
+    {
+      "key": "effectiveDuration",
+      "category": "us",
+      "default": true
+    },
+    {
+      "key": "totalPixelMatrixColumns",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "totalPixelMatrixRows",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "totalPixelMatrixFocalPlanes",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "numberOfOpticalPaths",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "imagedVolumeWidth",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "imagedVolumeHeight",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "imagedVolumeDepth",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "focusMethod",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "extendedDepthOfField",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "numberOfFocalPlanes",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "distanceBetweenFocalPlanes",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "containerIdentifier",
+      "category": "wsi",
+      "default": true
+    },
+    {
+      "key": "doseUnits",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "doseType",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "doseSummationType",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "doseGridScaling",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "gridFrameOffsetVector",
+      "category": "rt",
+      "default": false,
+      "reason": "High cardinality geometry or ordering; retain source and promote only for a defined question."
+    },
+    {
+      "key": "rTPlanLabel",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "rTPlanName",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "rTPlanDescription",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "rTPlanGeometry",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "structureSetLabel",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "structureSetName",
+      "category": "rt",
+      "default": true
+    },
+    {
+      "key": "structureSetDescription",
+      "category": "rt",
+      "default": true
+    }
+  ],
+  "semanticExtractors": [
+    "functionalGroups",
+    "radiopharmaceutical",
+    "ultrasoundRegions",
+    "structuredReport",
+    "segments",
+    "presentationText",
+    "roiLabels",
+    "annotationGroups",
+    "opticalPaths",
+    "specimens"
+  ],
+  "limits": {
+    "maxGroups": 64,
+    "maxFacts": 128,
+    "maxSummaryBytes": 98304,
+    "maxExampleSources": 3
+  },
+  "policy": "Typed correlated groups and facts; unsupported or excess detail remains in immutable header source. Coverage is explicit."
+}

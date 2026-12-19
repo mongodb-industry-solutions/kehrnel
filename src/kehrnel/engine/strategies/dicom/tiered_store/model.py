@@ -7,10 +7,10 @@ from datetime import datetime, timezone
 
 from dateutil.parser import isoparse
 
-from .common import bounded_bson, centers, digest, fail, version
+from kehrnel.engine.domains.dicom import json_model
+from kehrnel.engine.domains.dicom.json_model import NUMERIC_VRS
 
-NUMERIC_VRS = {"DS", "IS", "US", "SS", "UL", "SL", "UV", "SV", "FL", "FD"}
-UID_RE = re.compile(r"[0-9]+(?:\.[0-9]+)+")
+from .common import bounded_bson, centers, digest, fail, version
 
 
 def description(value):
@@ -18,18 +18,16 @@ def description(value):
 
 
 def uid(value):
-    if not isinstance(value, str) or len(value) > 64 or not UID_RE.fullmatch(value):
+    if not json_model.is_uid(value):
         fail("DICOM_UID_INVALID", "A valid DICOM UID is required.")
     return value
 
 
 def values(header, tag):
-    node = header.get(tag, {})
-    if not isinstance(node, dict):
+    try:
+        return json_model.values(header, tag)
+    except json_model.DicomJsonError:
         fail("DICOM_ATTRIBUTE_INVALID", "A DICOM attribute must contain a VR and values.")
-    result = node.get("Value", [])
-    # Customer export compatibility: preserve the original scalar representation.
-    return result if isinstance(result, list) else [result]
 
 
 def scalar(header, tag):

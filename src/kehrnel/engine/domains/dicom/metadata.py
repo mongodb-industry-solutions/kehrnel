@@ -8,9 +8,9 @@ import hashlib, json, math, re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
-CLASS_ROOT='1.2.840.10008.5.1.4.1.1.'
-CLASS_FAMILIES={'2':'CT','2.1':'CT','4':'MR','4.1':'MR','4.4':'MR','128':'PT','130':'PT','1.2':'MG','1.2.1':'MG','13.1.3':'MG','6.1':'US','3.1':'US','6.2':'US','77.1.6':'SM','66.4':'SEG','66.7':'SEG','91.1':'ANN','481.2':'RTDOSE','481.3':'RTSTRUCT','481.5':'RTPLAN','20':'NM','67':'RWV','30':'PARAMETRIC','66.1':'REG','1.1':'DX','1.1.1':'DX','1':'CR','12.1':'XA','7':'SC','7.1':'SC','7.2':'SC','7.3':'SC','7.4':'SC'}
-IMAGE_FAMILIES={'CT','MR','PT','MG','US','SM','NM','DX','CR','SC','XA','PARAMETRIC','RTDOSE','SEG'}
+from .json_model import code, first, items, walk
+from .json_model import typed as _typed
+from .sop_classes import CLASS_FAMILIES, IMAGE_FAMILIES, STORAGE_CLASS_ROOT as CLASS_ROOT, applies as _applies, family
 
 def compact(v):
  if isinstance(v,dict):return {k:compact(x) for k,x in v.items() if x is not None and x!='' and x!=[] and x!={}}
@@ -28,39 +28,8 @@ def persisted_types(v,key=''):
 def canonical(v):
  return json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False,default=lambda x:x.isoformat() if isinstance(x,datetime) else str(x)).encode()
 def hash_value(v):return hashlib.sha256(canonical(v)).hexdigest()
-def first(h,tag,default=None):
- vals=h.get(tag,{}).get('Value',[])
- return vals[0] if isinstance(vals,list) and vals else default
-def items(h,tag):return [v for v in h.get(tag,{}).get('Value',[]) if isinstance(v,dict)]
-def walk(h,path=''):
- for tag,element in h.items():
-  if not isinstance(element,dict):continue
-  p=path+'/'+tag;yield p,tag,element
-  if element.get('vr')=='SQ':
-   for i,item in enumerate(items(h,tag)):yield from walk(item,p+f'[{i}]')
-def family(sop):
- suffix=sop.removeprefix(CLASS_ROOT)
- if suffix.startswith('88.'):return 'SR'
- if suffix.startswith('11.'):return 'PR'
- return CLASS_FAMILIES.get(suffix,'OTHER')
-def applicable(field,fam):return 'ALL' in field['appliesTo'] or fam in field['appliesTo'] or 'IMAGE' in field['appliesTo'] and fam in IMAGE_FAMILIES
-def typed(element,field):
- if not element or not element.get('Value'):return None
- if element.get('vr')!=field['vr']:raise ValueError('VR mismatch')
- result=[]
- for x in element['Value']:
-  if x is None or x=='':continue
-  if isinstance(x,(dict,list,bool)):raise ValueError('Scalar or vector value required')
-  if field['type']=='number':
-   n=float(x)
-   if not math.isfinite(n):raise ValueError('Non-finite number')
-   if field['vr'] in {'IS','US','SS','UL','SL','SV','UV'} and not n.is_integer():raise ValueError('Integer VR with fractional value')
-   result.append(int(n) if field['vr'] in {'IS','US','SS','UL','SL','SV','UV'} else n)
-  else:result.append(str(x))
- return result[0] if len(result)==1 else result or None
-def code(h,tag):
- c=next(iter(items(h,tag)),{})
- return compact({'system':first(c,'00080102'),'code':first(c,'00080100',first(c,'00080119',first(c,'00080120'))),'meaning':first(c,'00080104'),'version':first(c,'00080103')})
+def applicable(field,fam):return _applies(field['appliesTo'],fam)
+def typed(element,field):return _typed(element,field['vr'],field['type'])
 def references(h):
  out=[]
  for p,t,e in walk(h):
