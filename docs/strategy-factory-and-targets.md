@@ -1,6 +1,6 @@
 # Strategy factory, configuration releases and targets
 
-Status: **proposal, D1–D3 decided on 2026-12-19, D4 open**. Nothing below is implemented yet. It applies to every MongoDB-backed strategy: `openehr.rps_dual`, `openehr.rps_dual_ibm`, `openehr.analytics`, `fhir.*`, `dicom.tiered_store`, `snomedct`, `cdisc.sdr`.
+Status: **proposal, D1–D4 decided on 2026-12-19**; the user-facing name for a sandbox is still being chosen. Nothing below is implemented yet. It applies to every MongoDB-backed strategy: `openehr.rps_dual`, `openehr.rps_dual_ibm`, `openehr.analytics`, `fhir.*`, `dicom.tiered_store`, `snomedct`, `cdisc.sdr`.
 
 ## Problem
 
@@ -26,6 +26,7 @@ openEHR already solved most of this for Tieto. `POST /strategies/{id}/deployment
 - **D1, database names.** There is no single-database mode. Defaults always propose different database names for the factory and each sandbox. If the user deliberately gives them the same name, that is accepted without an error; collection names must therefore never collide between factory and sandbox.
 - **D2, sandboxes.** Sandboxes are records of the strategy activation (`sandboxes[]`), not separate activations. Activation slots stay for "several strategies of one domain in one environment".
 - **D3, dictionary codes.** Dictionaries (`_codes`, `_shortcuts` and similar) belong to the sandbox. Codes are allocated in the sandbox on ingest, so each sandbox's encoded data and dictionary always live together. The factory holds no dictionary authority; a configuration release may carry a seed dictionary.
+- **D4, production.** Production is a separate environment with its own activation of the strategy, its own configuration and its own sandboxes. Promotion copies a configuration release from one environment's strategy to another's; data never moves. This is how Tieto works today.
 - **Work follows the selection.** Healthcare Data Lab's left panel selects domain, strategy and sandbox (default one of each). Factory actions (synthetic data, ingest, rules, queries) run against that selection without asking for an environment or database again.
 
 ## Model
@@ -138,9 +139,7 @@ Downtime: none for reads. Writes pause per activation during steps 2–4, which 
 
 ## Open decisions
 
-D1–D3 are decided (see Decisions).
-
-- **D4.** Is production also a target of the HDL environment's factory, or a separate environment with its own factory? Tieto today uses the latter: HDL publishes and an external writer applies.
+All four are decided (see Decisions).
 
 ## Delivery order
 
