@@ -74,3 +74,15 @@ def test_domain_elements_hold_only_standard_facts():
 def test_strategy_profile_plus_domain_elements_reproduce_the_pinned_registry():
     pinned = Path("src/kehrnel/engine/domains/dicom/samples/idc-metadata/1.0.0/metadata_registry.json")
     assert metadata_profile.registry() == json.loads(pinned.read_text())
+
+
+def test_wildcard_and_da_matching_helpers():
+    import re
+    from datetime import date, datetime, timezone
+    from kehrnel.engine.domains.dicom import matching
+    regex = matching.wildcard_regex("chest*ct?")
+    assert re.match(regex, "chest abdomen ct1") and not re.match(regex, "chest ct")
+    assert re.match(matching.wildcard_regex("a.b"), "a.b") and not re.match(matching.wildcard_regex("a.b"), "axb")
+    assert matching.da(date(2026, 3, 1)) == "20260301"
+    assert matching.da(datetime(2026, 3, 1, tzinfo=timezone.utc)) == "20260301"
+    assert matching.da("20260301") is None
