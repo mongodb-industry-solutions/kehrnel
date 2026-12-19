@@ -362,3 +362,52 @@ async def test_sdk_example_journey_executes_every_published_example(ctx, mode):
         assert len(response['queries'][scenario['id']]['rows']) == scenario['expectedRows']
     assert response['headers']['page']['available'] == 2
     assert all(set(row['header']) == {'00080070', '00180050', '00200013'} for row in response['headers']['rows'])
+
+
+@pytest.mark.asyncio
+async def test_study_reimport_removes_dropped_series_with_instances_and_research(ctx):
+    strategy = DICOMTieredStoreStrategy()
+    ctx.config["projections"] = {"enabled": True, "refresh_on_ingest": True, "modalities": ["MG", "MR"],
+                                 "tags": [{"tag": "00080070", "type": "string"}]}
+    demo = generate({"seriesPerStudy": 2})
+    study = demo["studies"][0]
+    kept, dropped = study["se"][0]["si"], study["se"][1]["si"]
+    dropped_sops = [x["_id"] for x in demo["instances"] if x["header"]["0020000E"]["Value"][0] == dropped]
+    assert dropped_sops
+    await strategy.apply(ctx, await strategy.plan(ctx))
+    await strategy.ingest(ctx, {"studies": demo["studies"], "instances": demo["instances"]})
+    db = ctx.adapters["storage"].db
+    assert await db.dicom_research.count_documents({"_kehrnel.seriesUid": dropped}) > 0
+
+    study["se"] = [x for x in study["se"] if x["si"] == kept]
+    result = await strategy.ingest(ctx, {"studies": [study]})
+    assert result["removedSeries"] == [dropped]
+    for collection in ("dicom_instances", "dicom_research"):
+        assert await db[collection].count_documents({"_kehrnel.seriesUid": dropped}) == 0
+    assert await db.dicom_series.count_documents({"_id": dropped}) == 0
+    assert await db.dicom_instances.count_documents({"_kehrnel.seriesUid": kept}) > 0
+    header = await strategy.run_op(ctx, "dicom_get_header", {"sopUid": dropped_sops[0]})
+    assert header["status"] == "not_available"
+
+    again = await strategy.ingest(ctx, {"studies": [study]})
+    assert again["removedSeries"] == []
+
+
+@pytest.mark.asyncio
+async def test_moving_a_series_needs_removal_from_the_old_study_first(ctx):
+    strategy = DICOMTieredStoreStrategy()
+    demo = generate({"seriesPerStudy": 2})
+    old_study, new_study = demo["studies"]
+    moved = old_study["se"][1]
+    await strategy.apply(ctx, await strategy.plan(ctx))
+    await strategy.ingest(ctx, {"studies": demo["studies"]})
+    misfiled = {**new_study, "se": [*new_study["se"], {**moved, "ci": new_study["dm"]}]}
+    with pytest.raises(KehrnelError) as error:
+        await strategy.ingest(ctx, {"studies": [misfiled]})
+    assert error.value.code == "DICOM_UID_SCOPE_CONFLICT" and "re-import the old study" in str(error.value)
+
+    removed = await strategy.ingest(ctx, {"studies": [{**old_study, "se": old_study["se"][:1]}]})
+    assert removed["removedSeries"] == [moved["si"]]
+    await strategy.ingest(ctx, {"studies": [misfiled]})
+    series = await ctx.adapters["storage"].db.dicom_series.find_one({"_id": moved["si"]})
+    assert series["_kehrnel"]["studyUid"] == new_study["_id"]

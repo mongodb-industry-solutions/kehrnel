@@ -79,7 +79,9 @@ def test_parse_builds_strategy_criteria_from_keywords_tags_and_path():
     ({"StudyDate": ["20240201-20240101"]}, "after"),
     ({"limit": ["1000"]}, "limit"),
     ({"StudyInstanceUID": ["abc"]}, "UID"),
-    ({"includefield": ["all"]}, "instance level"),
+    ({"includefield": ["all,PatientID"]}, "cannot be combined"),
+    ({"StudyInstanceUID": ["2.25.1\\abc"]}, "UID"),
+    ({"StudyInstanceUID": ["\\".join(f"2.25.{n}" for n in range(101))]}, "at most 100"),
 ])
 def test_parse_rejects_invalid_requests(query, message):
     with pytest.raises(qido.DicomWebError, match=message):
@@ -149,3 +151,17 @@ def test_env_id_query_parameter_selects_environment_and_is_not_a_qido_key(calls,
     response = client.get(BASE + "/studies?env_id=lab&ModalitiesInStudy=CT", headers={"accept": "application/dicom+json"})
     assert response.status_code == 200, response.text
     assert "env_id" not in calls[-1][1]["criteria"]
+
+
+def test_uid_lists_and_includefield_all_at_every_level():
+    parsed = qido.parse("studies", {"StudyInstanceUID": ["2.25.1\\2.25.2\\2.25.1"], "includefield": ["all"]}, {})
+    assert parsed["payload"]["criteria"] == {"studyUid": ["2.25.1", "2.25.2"]}
+    assert parsed["includeAll"] is True and "includeHeaders" not in parsed["payload"]
+    single = qido.parse("instances", {"SOPClassUID": [CT]}, {})
+    assert single["payload"]["criteria"] == {"sopClassUid": CT}
+    scoped = qido.parse("series", {"StudyInstanceUID": [f"{STUDY}\\2.25.9"]}, {"study": STUDY})
+    assert scoped["payload"]["criteria"] == {"studyUid": STUDY}
+    with pytest.raises(qido.DicomWebError, match="agree"):
+        qido.parse("series", {"StudyInstanceUID": ["2.25.8\\2.25.9"]}, {"study": STUDY})
+    record = {"studyUid": STUDY, "patientId": "P1", "modalities": ["CT"]}
+    assert qido.dataset("studies", record, include_all=True) == qido.dataset("studies", record)

@@ -123,6 +123,7 @@ async def get_headers(ctx, payload):
         "byteAccounting": "BSON; JSON transport encoding can be larger"}
     maximum = cfg["headers"]["max_response_bytes"]
     cache = {}
+    estimate = len(BSON.encode(result))
     for index, sop in enumerate(requested):
         if sop not in by_uid:
             continue
@@ -146,9 +147,15 @@ async def get_headers(ctx, payload):
         previous = result["rows"][index]
         result["rows"][index] = row
         # Remaining deferred entries/identities reserve their response budget.
-        if len(BSON.encode(result)) > maximum:
-            result["rows"][index] = previous
-            break
+        # The running estimate adds each row's exact size change; dropping
+        # deferred entries only shrinks the document, so it is an upper bound.
+        # Re-encode the whole response only when the estimate reaches the bound.
+        estimate += len(BSON.encode({"0": row})) - len(BSON.encode({"0": previous}))
+        if estimate > maximum:
+            estimate = len(BSON.encode(result))
+            if estimate > maximum:
+                result["rows"][index] = previous
+                break
         result["page"]["deferredSopUids"].remove(sop)
         result["page"]["available"] += 1
     result["responseBytes"] = len(BSON.encode(result))

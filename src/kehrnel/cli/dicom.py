@@ -1,12 +1,15 @@
-"""``kehrnel dicom``: the DICOMweb domain API from the command line.
+"""``kehrnel dicom``: DICOMweb and the dicom.tiered_store strategy API.
 
-The commands mirror ``/api/domains/dicom/dicomweb`` (QIDO-RS search and
-WADO-RS metadata). Strategy operations such as ingest, rules and synthetic
-data run through ``kehrnel run <op> --domain dicom`` and ``/api/strategies/dicom/tiered_store``.
+``capabilities``, ``search`` and ``metadata`` mirror ``/api/domains/dicom/dicomweb``
+(QIDO-RS search, WADO-RS metadata). ``ingest``, ``synthetic``, ``rules`` and
+``summaries`` are thin wrappers over ``/api/strategies/dicom/tiered_store``. Any
+other operation runs through ``kehrnel run <op> --domain dicom``.
 """
 from __future__ import annotations
 
+import json
 import urllib.parse
+from pathlib import Path
 from typing import List, Optional
 
 import typer
@@ -18,6 +21,10 @@ DICOM_HELP = """DICOMweb (PS3.18) search and metadata for the active environment
   kehrnel dicom search studies -q StudyDate=20260301-20260331 -q ModalitiesInStudy=MR
   kehrnel dicom search instances --study 2.25.1 --include ImageLaterality
   kehrnel dicom metadata 2.25.1 --series 2.25.1.1
+  kehrnel dicom synthetic --modality CT --modality MR --out batch.json
+  kehrnel dicom ingest batch.json
+  kehrnel dicom rules preview profile.json
+  kehrnel dicom summaries query request.json
 """
 
 dicom_app = typer.Typer(help=DICOM_HELP, rich_markup_mode="rich")
@@ -25,23 +32,64 @@ dicom_app = typer.Typer(help=DICOM_HELP, rich_markup_mode="rich")
 LEVELS = ("studies", "series", "instances")
 
 
-def _call(path: str, params: list[tuple[str, str]], environment: Optional[str],
-          runtime_url: Optional[str], api_key: Optional[str]) -> None:
+DICOMWEB = "/api/domains/dicom/dicomweb"
+STRATEGY = "/api/strategies/dicom/tiered_store"
+
+
+def _request(method: str, path: str, environment: Optional[str], runtime_url: Optional[str],
+             api_key: Optional[str], *, params: list[tuple[str, str]] = (), payload: Optional[dict] = None,
+             accept: str = "application/json") -> tuple[int, object, str]:
     from kehrnel.cli import unified as cli
 
     base = cli._resolve_runtime_url(runtime_url)
     if not base:
         raise typer.BadParameter("No runtime URL configured. Set it with `kehrnel setup` or pass --runtime-url.")
     env_id = cli._require_env(environment)
-    query = urllib.parse.urlencode(params)
-    url = f"{base.rstrip('/')}/api/domains/dicom/dicomweb/{path.lstrip('/')}" + (f"?{query}" if query else "")
+    query = urllib.parse.urlencode(list(params))
+    url = f"{base.rstrip('/')}{path}" + (f"?{query}" if query else "")
     status, body, content_type = cli._http_raw(
-        "GET", url, cli._resolve_api_key(api_key), accept="application/dicom+json",
-        headers={"x-active-env": env_id},
+        method, url, cli._resolve_api_key(api_key), accept=accept, headers={"x-active-env": env_id},
+        body=None if payload is None else json.dumps(payload).encode("utf-8"),
+        content_type=None if payload is None else "application/json",
     )
-    cli._emit_json({"status": status, "environment": env_id,
-                    "response": cli._decode_response_body(body, content_type)})
+    return status, cli._decode_response_body(body, content_type), env_id
+
+
+def _emit(status: int, response: object, env_id: str, out: Optional[Path] = None) -> None:
+    from kehrnel.cli import unified as cli
+
+    result = {"status": status, "environment": env_id, "response": response}
+    if out is not None and status < 400:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(response, indent=2, default=str) + "\n", encoding="utf-8")
+        result = {"status": status, "environment": env_id, "output": str(out)}
+    cli._emit_json(result)
     raise typer.Exit(0 if status < 400 else 1)
+
+
+def _call(path: str, params: list[tuple[str, str]], environment: Optional[str],
+          runtime_url: Optional[str], api_key: Optional[str]) -> None:
+    status, response, env_id = _request("GET", f"{DICOMWEB}/{path.lstrip('/')}", environment, runtime_url,
+                                        api_key, params=params, accept="application/dicom+json")
+    _emit(status, response, env_id)
+
+
+def _payload(source: Optional[Path]) -> dict:
+    if source is None:
+        return {}
+    try:
+        data = json.loads(source.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise typer.BadParameter(f"{source} is not valid JSON: {exc}") from exc
+    if not isinstance(data, dict):
+        raise typer.BadParameter(f"{source} must contain a JSON object.")
+    return data
+
+
+def _strategy(method: str, path: str, payload: Optional[dict], environment, runtime_url, api_key,
+              out: Optional[Path] = None) -> None:
+    status, response, env_id = _request(method, STRATEGY + path, environment, runtime_url, api_key, payload=payload)
+    _emit(status, response, env_id, out)
 
 
 def search_path(level: str, study: Optional[str], series: Optional[str]) -> str:
@@ -131,3 +179,98 @@ def metadata(
 ):
     """WADO-RS metadata (DICOM JSON) for a study, series or instance."""
     _call(metadata_path(study, series, instance), [], environment, runtime_url, api_key)
+
+
+# Strategy API wrappers ----------------------------------------------------------
+
+ENV = typer.Option(None, "--env")
+RUNTIME = typer.Option(None, "--runtime-url")
+KEY = typer.Option(None, "--api-key")
+PAYLOAD = typer.Argument(..., exists=True, dir_okay=False, help="JSON request body")
+
+
+def ingest_batches(data: dict, size: int) -> list[dict]:
+    """Studies first, then instances in batches of at most ``size`` documents.
+
+    Other keys (for example the metadata in a ``kehrnel dicom synthetic`` file)
+    are ignored, so generated output can be ingested as is.
+    """
+    if not 1 <= size <= 500:
+        raise typer.BadParameter("--batch-size must be between 1 and 500")
+    studies, instances = data.get("studies") or [], data.get("instances") or []
+    if not studies and not instances:
+        raise typer.BadParameter("The file has no studies or instances.")
+    batches = [{"studies": studies[i:i + size]} for i in range(0, len(studies), size)]
+    return batches + [{"instances": instances[i:i + size]} for i in range(0, len(instances), size)]
+
+
+@dicom_app.command("ingest")
+def ingest(source: Path = PAYLOAD,
+           batch_size: int = typer.Option(500, "--batch-size", help="Documents per request (1-500)"),
+           environment: Optional[str] = ENV, runtime_url: Optional[str] = RUNTIME, api_key: Optional[str] = KEY):
+    """Ingest studies and instances from a JSON file, studies first (dicom_ingest)."""
+    results, env_id = [], None
+    for batch in ingest_batches(_payload(source), batch_size):
+        status, response, env_id = _request("POST", STRATEGY + "/ingest", environment, runtime_url, api_key,
+                                            payload=batch)
+        if status >= 400:
+            _emit(status, {"failedBatch": len(results) + 1, "completedBatches": results, "error": response}, env_id)
+        results.append(response)
+    _emit(200, {"batches": len(results), "results": results}, env_id)
+
+
+@dicom_app.command("synthetic")
+def synthetic(
+    modality: List[str] = typer.Option([], "--modality", help="Repeatable; one study per modality"),
+    instances: Optional[int] = typer.Option(None, "--instances", help="Instances per series"),
+    series: Optional[int] = typer.Option(None, "--series", help="Series per study"),
+    day: Optional[str] = typer.Option(None, "--day", help="Study day, YYYY-MM-DD"),
+    persist: bool = typer.Option(False, "--persist", help="Ingest the generated batch"),
+    out: Optional[Path] = typer.Option(None, "--out", help="Write the generated batch to this file"),
+    environment: Optional[str] = ENV, runtime_url: Optional[str] = RUNTIME, api_key: Optional[str] = KEY,
+):
+    """Generate synthetic studies, series and headers without pixels (dicom_generate_synthetic)."""
+    payload = {key: value for key, value in {
+        "modalities": modality or None, "instances": instances, "seriesPerStudy": series,
+        "day": day, "persist": persist or None}.items() if value is not None}
+    _strategy("POST", "/synthetic", payload, environment, runtime_url, api_key, out)
+
+
+RULE_ACTIONS = {"catalog": ("GET", "/rules/catalog"), "preview": ("POST", "/rules/preview"),
+                "compile": ("POST", "/rules/compile"), "query": ("POST", "/rules/query"),
+                "indexes": ("POST", "/rules/indexes"), "backfill-plan": ("POST", "/rules/backfill-plan")}
+SUMMARY_ACTIONS = {"catalog": ("GET", "/metadata/catalog"), "rules": ("GET", "/metadata/rules"),
+                   **{name: ("POST", f"/metadata/{name}") for name in (
+                       "preview", "source", "publish", "search-plan", "apply-search", "query", "rebuild-series")}}
+
+
+def _action(actions: dict, action: str, source: Optional[Path], environment, runtime_url, api_key) -> None:
+    if action not in actions:
+        raise typer.BadParameter(f"action must be one of {', '.join(actions)}")
+    method, path = actions[action]
+    if method == "GET" and source is not None:
+        raise typer.BadParameter(f"{action} takes no request body")
+    if method == "POST" and source is None:
+        raise typer.BadParameter(f"{action} needs a JSON request body file")
+    _strategy(method, path, _payload(source) if method == "POST" else None, environment, runtime_url, api_key)
+
+
+@dicom_app.command("rules")
+def rules(
+    action: str = typer.Argument(..., help="catalog, preview, compile, query, indexes or backfill-plan"),
+    source: Optional[Path] = typer.Argument(None, exists=True, dir_okay=False, help="JSON request body"),
+    environment: Optional[str] = ENV, runtime_url: Optional[str] = RUNTIME, api_key: Optional[str] = KEY,
+):
+    """Rule profiles by modality: preview projections, compile queries, apply indexes, plan backfills."""
+    _action(RULE_ACTIONS, action, source, environment, runtime_url, api_key)
+
+
+@dicom_app.command("summaries")
+def summaries(
+    action: str = typer.Argument(..., help="catalog, rules, preview, source, publish, search-plan, "
+                                           "apply-search, query or rebuild-series"),
+    source: Optional[Path] = typer.Argument(None, exists=True, dir_okay=False, help="JSON request body"),
+    environment: Optional[str] = ENV, runtime_url: Optional[str] = RUNTIME, api_key: Optional[str] = KEY,
+):
+    """Study and series metadata summaries and their Atlas Search index."""
+    _action(SUMMARY_ACTIONS, action, source, environment, runtime_url, api_key)

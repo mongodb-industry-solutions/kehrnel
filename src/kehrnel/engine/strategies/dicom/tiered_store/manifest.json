@@ -427,18 +427,18 @@
           },
           "modalities": {
             "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
+            "minItems": 1,
+            "maxItems": 9,
             "items": {
               "enum": [
-                "MG",
                 "CT",
                 "MR",
+                "PT",
+                "MG",
                 "US",
-                "OT",
                 "CR",
                 "DX",
-                "PT",
+                "OT",
                 "SR"
               ]
             }
@@ -3250,24 +3250,84 @@
             "additionalProperties": false,
             "properties": {
               "studyUid": {
-                "type": "string",
-                "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
-                "maxLength": 64
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
               },
               "seriesUid": {
-                "type": "string",
-                "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
-                "maxLength": 64
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
               },
               "sopUid": {
-                "type": "string",
-                "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
-                "maxLength": 64
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
               },
               "sopClassUid": {
-                "type": "string",
-                "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
-                "maxLength": 64
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
               },
               "patientId": {
                 "type": "string",

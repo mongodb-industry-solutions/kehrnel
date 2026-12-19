@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from datetime import date
 
 from kehrnel.engine.domains.dicom import data_elements, json_model
@@ -30,21 +31,36 @@ def _uid(name: str, value: str) -> str:
     return value
 
 
+def _uid_list(name: str, value: str):
+    """One UID, or a backslash-separated UID list (PS3.4 C.2.2.2.2)."""
+    uids = list(dict.fromkeys(_uid(name, part) for part in value.split("\\")))
+    if len(uids) > LIMITS["uidListLimit"]:
+        raise DicomWebError(400, f"{name} accepts at most {LIMITS['uidListLimit']} UIDs.")
+    return uids[0] if len(uids) == 1 else uids
+
+
+@lru_cache(maxsize=1)
+def _keyword_tags() -> dict[str, str]:
+    tags = {element["keyword"]: element["tag"] for element in data_elements.catalog()["elements"]
+            if element.get("keyword")}
+    for keyword, (tag, _, _) in QUERY_FIELDS.items():
+        tags.setdefault(keyword, tag)
+    return tags
+
+
+try:
+    from pydicom.datadict import tag_for_keyword as _pydicom_tag
+except ImportError:  # pydicom is optional; fall back to the strategy catalog only.
+    _pydicom_tag = None
+
+
 def keyword_tag(value: str) -> str:
     """Resolve an includefield entry (keyword or 8-hex tag) to a tag."""
     if re.fullmatch(r"[0-9A-Fa-f]{8}", value):
         return value.upper()
-    for element in data_elements.catalog()["elements"]:
-        if element.get("keyword") == value:
-            return element["tag"]
-    for keyword, (tag, _, _) in QUERY_FIELDS.items():
-        if keyword == value:
-            return tag
-    try:
-        from pydicom.datadict import tag_for_keyword
-    except ImportError:
-        tag_for_keyword = None
-    tag = tag_for_keyword(value) if tag_for_keyword else None
+    if value in _keyword_tags():
+        return _keyword_tags()[value]
+    tag = _pydicom_tag(value) if _pydicom_tag else None
     if isinstance(tag, int):
         return f"{tag:08X}"
     raise DicomWebError(400, f"Unknown DICOM attribute in includefield: {value}.")
@@ -81,19 +97,18 @@ def parse(level: str, query: dict[str, list[str]], path: dict[str, str]) -> dict
         raise DicomWebError(400, f"Use limit 1..{LIMITS['qidoLimit']} and offset 0..{LIMITS['qidoMaxOffset']}.")
 
     criteria: dict = {}
-    for key, name in (("study", "StudyInstanceUID"), ("series", "SeriesInstanceUID")):
+    for key, name, field in (("study", "StudyInstanceUID", "studyUid"), ("series", "SeriesInstanceUID", "seriesUid")):
         from_path, from_query = path.get(key), values.get(name)
-        if from_path and from_query and from_path != from_query:
-            raise DicomWebError(400, f"{name} must agree with the resource path.")
-    study = path.get("study") or values.get("StudyInstanceUID")
-    series = path.get("series") or values.get("SeriesInstanceUID")
-    if study:
-        criteria["studyUid"] = _uid("StudyInstanceUID", study)
-    if series:
-        criteria["seriesUid"] = _uid("SeriesInstanceUID", series)
+        if from_query:
+            criteria[field] = _uid_list(name, from_query)
+        if from_path:
+            listed = criteria.get(field)
+            if listed is not None and from_path not in (listed if isinstance(listed, list) else [listed]):
+                raise DicomWebError(400, f"{name} must agree with the resource path.")
+            criteria[field] = _uid(name, from_path)
     for name, key in (("SOPInstanceUID", "sopUid"), ("SOPClassUID", "sopClassUid")):
         if values.get(name):
-            criteria[key] = _uid(name, values[name])
+            criteria[key] = _uid_list(name, values[name])
     if values.get("PatientID"):
         criteria["patientId"] = values["PatientID"]
     modality = values.get("Modality") or values.get("ModalitiesInStudy")
@@ -120,11 +135,13 @@ def parse(level: str, query: dict[str, list[str]], path: dict[str, str]) -> dict
             raise DicomWebError(400, "StudyDate range start is after its end.")
 
     includes = [part for item in query.get("includefield", []) for part in item.split(",") if part]
-    if "all" in includes and (includes != ["all"] or level != "instances"):
-        raise DicomWebError(400, "includefield=all is supported alone, at instance level.")
+    if "all" in includes and includes != ["all"]:
+        raise DicomWebError(400, "includefield=all cannot be combined with other attributes.")
     include_tags = [] if includes == ["all"] else [keyword_tag(item) for item in includes]
     summary_tags = {tag for tag, _ in RESULT_ATTRIBUTES[level].values()}
-    needs_headers = includes == ["all"] or bool(set(include_tags) - summary_tags)
+    # At study and series level, "all" means every attribute the catalog holds
+    # for that level; at instance level it is the retained header.
+    needs_headers = (includes == ["all"] and level == "instances") or bool(set(include_tags) - summary_tags)
     if needs_headers and level != "instances":
         raise DicomWebError(400, "These attributes need instance headers; query at instance level or use WADO-RS metadata.")
     return {
@@ -141,7 +158,7 @@ def attribute(vr: str, value) -> dict:
 def dataset(level: str, record: dict, include_all: bool = False, include_tags: list[str] | None = None) -> dict:
     """DICOM JSON result for one strategy record."""
     header = record.get("header") or {}
-    if include_all:
+    if include_all and level == "instances":
         return header
     result = {}
     for key, (tag, vr) in RESULT_ATTRIBUTES[level].items():

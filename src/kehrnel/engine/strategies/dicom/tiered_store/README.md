@@ -16,7 +16,7 @@ Version 0.5.0. Domain `dicom`. Storage adapter `mongodb`; artifact adapter
 | DICOMweb (QIDO-RS, WADO-RS) HTTP API | `api/domains/dicom/` (`/api/domains/dicom/dicomweb`) |
 | This pack: collections, envelopes, rule profiles, indexes, query compiler | `engine/strategies/dicom/tiered_store/` |
 | Strategy HTTP API (ingest, query, rules, metadata, synthetic) | `api/strategies/dicom/tiered_store/` (`/api/strategies/dicom/tiered_store`) |
-| CLI | `kehrnel dicom ...` (DICOMweb), `kehrnel run <op> --domain dicom --payload file.json` (any pack operation) |
+| CLI | `kehrnel dicom capabilities/search/metadata` (DICOMweb); `kehrnel dicom ingest/synthetic/rules/summaries` (strategy API); `kehrnel run <op> --domain dicom --payload file.json` (any operation) |
 
 Anything defined by the DICOM standard belongs to the domain. This pack holds
 only the MongoDB design.
@@ -42,6 +42,8 @@ keys default from `defaults.json` and are validated by `schema.json`.
 - **Series**: `_id` is the SeriesInstanceUID, the source object in `source`, routing in `_kehrnel`. The series center is kept separately from the study center.
 - **Instances**: `_id` is the SOPInstanceUID; the envelope carries study/series ownership, SOP class, typed InstanceNumber, source revision, and either the inline header or a bundle locator.
 - **Research**: one document per eligible instance with typed `attrs` (tag + value) for the promoted tags; predicates use `$elemMatch`.
+
+A UID cannot move to another parent: re-importing a series under a different study fails with `DICOM_UID_SCOPE_CONFLICT` (409). Re-import the old study without the series first (this removes it with its instances and research rows), then import it under the new study.
 
 [`docs/dicom-tiered-store-strategy.md`](../../../../../../docs/dicom-tiered-store-strategy.md) explains the design decisions and index plan.
 

@@ -8,7 +8,10 @@ references. Every read is tenant- and center-scoped.
 from __future__ import annotations
 
 import hashlib
-import re
+
+from bson import BSON
+
+from kehrnel.engine.domains.dicom import matching
 
 from .common import artifacts, config, fail, storage
 from .headers import original
@@ -25,9 +28,12 @@ def _pattern(value: str) -> dict:
 
     A trailing-``*`` pattern becomes an anchored prefix, which the description indexes serve.
     """
-    normalized = description(value)
-    regex = "^" + re.escape(normalized).replace(r"\*", ".*").replace(r"\?", ".") + "$"
-    return {"$regex": regex.removesuffix(".*$")}
+    return {"$regex": matching.wildcard_regex(description(value)).removesuffix(".*$")}
+
+
+def _uids(value):
+    """One UID, or a UID list (PS3.4 C.2.2.2.2 list of UID matching)."""
+    return {"$in": value} if isinstance(value, list) else value
 
 
 def _day_range(criteria: dict) -> dict | None:
@@ -40,10 +46,6 @@ def _day_range(criteria: dict) -> dict | None:
     if end:
         bounds["$lte"] = end
     return bounds
-
-
-def _da(value) -> str | None:
-    return value.strftime("%Y%m%d") if hasattr(value, "strftime") else None
 
 
 async def _page(ctx, collection, match, sort, limit, offset):
@@ -68,7 +70,7 @@ async def search(ctx, payload):
 
     if level == "studies":
         if criteria.get("studyUid"):
-            match["_id"] = criteria["studyUid"]
+            match["_id"] = _uids(criteria["studyUid"])
         if criteria.get("modality"):
             match["_kehrnel.seriesFacets.modality"] = criteria["modality"]
         if criteria.get("studyDescription"):
@@ -79,7 +81,7 @@ async def search(ctx, payload):
             meta, series = doc["_kehrnel"], [s for s in doc.get("se", []) if isinstance(s, dict)]
             counts = [s.get("ni") for s in series if isinstance(s.get("ni"), int)]
             records.append({
-                "studyUid": doc["_id"], "patientId": meta.get("patientId"), "studyDate": _da(meta.get("studyDate")),
+                "studyUid": doc["_id"], "patientId": meta.get("patientId"), "studyDate": matching.da(meta.get("studyDate")),
                 "studyDescription": doc.get("de"), "modalities": meta.get("modalities", []),
                 "seriesCount": meta.get("seriesCount", len(series)),
                 "instanceCount": sum(counts) if len(counts) == len(series) else None,
@@ -87,19 +89,19 @@ async def search(ctx, payload):
         return {"ok": True, "level": level, "records": records, "more": more}
 
     if criteria.get("studyUid"):
-        match["_kehrnel.studyUid"] = criteria["studyUid"]
+        match["_kehrnel.studyUid"] = _uids(criteria["studyUid"])
     if criteria.get("modality"):
         match["_kehrnel.modality"] = criteria["modality"]
 
     if level == "series":
         if criteria.get("seriesUid"):
-            match["_id"] = criteria["seriesUid"]
+            match["_id"] = _uids(criteria["seriesUid"])
         if criteria.get("seriesDescription"):
             match["_kehrnel.description"] = _pattern(criteria["seriesDescription"])
         docs, more = await _page(ctx, cfg["collections"]["series"], match, {"_kehrnel.day": 1, "_id": 1}, limit, offset)
         records = [{
             "studyUid": doc["_kehrnel"]["studyUid"], "seriesUid": doc["_id"],
-            "patientId": doc["_kehrnel"].get("patientId"), "studyDate": _da(doc["_kehrnel"].get("studyDate")),
+            "patientId": doc["_kehrnel"].get("patientId"), "studyDate": matching.da(doc["_kehrnel"].get("studyDate")),
             "modality": doc["_kehrnel"].get("modality"), "seriesDescription": (doc.get("source") or {}).get("de"),
             "seriesNumber": (doc.get("source") or {}).get("sn"),
             "instanceCount": doc["_kehrnel"].get("sourceReportedCount"),
@@ -107,11 +109,11 @@ async def search(ctx, payload):
         return {"ok": True, "level": level, "records": records, "more": more}
 
     if criteria.get("seriesUid"):
-        match["_kehrnel.seriesUid"] = criteria["seriesUid"]
+        match["_kehrnel.seriesUid"] = _uids(criteria["seriesUid"])
     if criteria.get("sopUid"):
-        match["_id"] = criteria["sopUid"]
+        match["_id"] = _uids(criteria["sopUid"])
     if criteria.get("sopClassUid"):
-        match["_kehrnel.sopClassUid"] = criteria["sopClassUid"]
+        match["_kehrnel.sopClassUid"] = _uids(criteria["sopClassUid"])
     if criteria.get("instanceNumber") is not None:
         match["_kehrnel.instanceNumber"] = criteria["instanceNumber"]
     sort = {"_kehrnel.seriesUid": 1, "_kehrnel.orderMissing": 1, "_kehrnel.instanceNumber": 1, "_id": 1}
@@ -124,7 +126,7 @@ async def search(ctx, payload):
             "studyUid": meta.get("studyUid"), "seriesUid": meta.get("seriesUid"), "sopUid": doc["_id"],
             "sopClassUid": meta.get("sopClassUid"), "instanceNumber": meta.get("instanceNumber"),
             "modality": meta.get("modality"), "patientId": meta.get("patientId"),
-            "studyDate": _da(meta.get("studyDate")),
+            "studyDate": matching.da(meta.get("studyDate")),
         }
         if payload.get("includeHeaders"):
             record["header"] = (await original(ctx, cfg, doc, cache)).get("header", {})
@@ -155,7 +157,7 @@ async def metadata(ctx, payload):
     cache, headers, size = {}, [], 0
     for row in rows:
         header = (await original(ctx, cfg, row, cache)).get("header", {})
-        size += len(repr(header))
+        size += len(BSON.encode(header))
         if size > cfg["headers"]["max_response_bytes"]:
             fail("DICOMWEB_RESPONSE_TOO_LARGE", "The selected headers exceed the response budget; narrow the scope.", 413)
         headers.append(header)

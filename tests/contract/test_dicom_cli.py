@@ -9,6 +9,7 @@ from typer.testing import CliRunner
 
 from kehrnel.api.app import create_app
 from kehrnel.api.domains.dicom import routes
+from kehrnel.api.strategies.dicom.tiered_store import routes as strategy_routes
 from kehrnel.cli import dicom, unified
 
 STUDY = "2.25.100"
@@ -24,13 +25,19 @@ def seen(monkeypatch, tmp_path):
             return {"records": [{"studyUid": STUDY, "modalities": ["MR"]}], "more": False}
         return {"headers": [{"00080018": {"vr": "UI", "Value": ["2.25.300"]}}]}
 
+    async def strategy_run(request, op, payload=None):
+        calls.append((request.headers.get("x-active-env"), op, payload))
+        return {"ok": True, "op": op}
+
     monkeypatch.setattr(routes, "_dispatch", dispatch)
+    monkeypatch.setattr(strategy_routes, "run", strategy_run)
     client = TestClient(create_app(str(tmp_path / "registry.json")))
 
     def http_raw(method, url, api_key=None, *, body=None, content_type=None, accept="application/json", headers=None):
         parts = urllib.parse.urlsplit(url)
-        response = client.request(method, parts.path + (f"?{parts.query}" if parts.query else ""),
-                                  headers={"accept": accept, **(headers or {})})
+        response = client.request(method, parts.path + (f"?{parts.query}" if parts.query else ""), content=body,
+                                  headers={"accept": accept, **({"content-type": content_type} if content_type else {}),
+                                           **(headers or {})})
         return response.status_code, response.content, response.headers.get("content-type", "")
 
     monkeypatch.setattr(unified, "_http_raw", http_raw)
@@ -79,3 +86,39 @@ def test_invalid_scopes():
     with pytest.raises(typer.BadParameter):
         dicom.metadata_path("2.25.1", None, "2.25.3")
     assert dicom.metadata_path("2.25.1", "2.25.2", "2.25.3") == "studies/2.25.1/series/2.25.2/instances/2.25.3/metadata"
+
+
+def test_strategy_wrappers_send_bodies_to_the_strategy_api(seen, tmp_path):
+    batch = tmp_path / "batch.json"
+    batch.write_text(json.dumps({"studies": [{"_id": STUDY}]}))
+    code, out = run("ingest", str(batch))
+    assert code == 0 and seen[-1] == ("mr-lab", "dicom_ingest", {"studies": [{"_id": STUDY}]})
+    generated = tmp_path / "generated.json"
+    generated.write_text(json.dumps({"ok": True, "generatorVersion": "2.0.0", "studies": [{"_id": STUDY}],
+                                     "instances": [{"_id": str(n)} for n in range(5)]}))
+    seen.clear()
+    code, out = run("ingest", str(generated), "--batch-size", "2")
+    assert code == 0 and out["response"]["batches"] == 4
+    assert [list(payload) for _, _, payload in seen] == [["studies"], ["instances"], ["instances"], ["instances"]]
+    code, out = run("rules", "preview", str(batch))
+    assert code == 0 and seen[-1][1] == "dicom_rule_preview"
+    code, out = run("summaries", "search-plan", str(batch))
+    assert code == 0 and seen[-1][1] == "dicom_metadata_search_plan"
+    code, out = run("rules", "catalog")
+    assert code == 0 and seen[-1][1] == "dicom_rule_catalog"
+
+
+def test_synthetic_options_and_output_file(seen, tmp_path):
+    target = tmp_path / "out" / "batch.json"
+    code, out = run("synthetic", "--modality", "CT", "--modality", "PT", "--instances", "3", "--out", str(target))
+    assert code == 0 and out["output"] == str(target)
+    assert seen[-1][1:] == ("dicom_generate_synthetic", {"modalities": ["CT", "PT"], "instances": 3})
+    assert json.loads(target.read_text())["op"] == "dicom_generate_synthetic"
+
+
+def test_strategy_wrapper_argument_errors(seen, tmp_path):
+    body = tmp_path / "body.json"
+    body.write_text("[]")
+    for args in (("rules", "preview"), ("rules", "catalog", str(body)), ("summaries", "nope"), ("ingest", str(body))):
+        result = CliRunner().invoke(unified.app, ["dicom", *args, "--env", "mr-lab"])
+        assert result.exit_code == 2, args

@@ -62,3 +62,30 @@ def test_ingest_then_qido_and_wado(client):
 
     objects = client.get(f"{WEB}/studies/{study}", headers=HEADERS)
     assert objects.status_code == 404 and "metadata only" in objects.json()["error"]
+
+
+def test_cli_synthetic_output_can_be_ingested_then_searched(client, monkeypatch, tmp_path):
+    import json
+    from typer.testing import CliRunner
+    from kehrnel.cli import unified
+
+    def http_raw(method, url, api_key=None, *, body=None, content_type=None, accept="application/json", headers=None):
+        parts = urlparse(url)
+        response = client.request(method, parts.path + (f"?{parts.query}" if parts.query else ""), content=body,
+                                  headers={"accept": accept, **({"content-type": content_type} if content_type else {}),
+                                           **(headers or {})})
+        return response.status_code, response.content, response.headers.get("content-type", "")
+
+    monkeypatch.setattr(unified, "_http_raw", http_raw)
+    monkeypatch.setattr(unified, "_resolve_runtime_url", lambda _=None: "http://runtime")
+    batch = tmp_path / "batch.json"
+    cli = CliRunner()
+    for args in (["synthetic", "--modality", "PT", "--modality", "US", "--modality", "SR", "--instances", "4",
+                  "--day", "2026-06-01", "--out", str(batch)],
+                 ["ingest", str(batch), "--batch-size", "5"]):
+        result = cli.invoke(unified.app, ["dicom", *args, "--env", "dicom-e2e"])
+        assert result.exit_code == 0, result.stdout
+    assert json.loads(result.stdout)["response"]["batches"] == 4
+    result = cli.invoke(unified.app, ["dicom", "search", "studies", "-q", "StudyDate=20260601", "--env", "dicom-e2e"])
+    studies = json.loads(result.stdout)["response"]
+    assert sorted(s["00080061"]["Value"][0] for s in studies) == ["PT", "SR", "US"]

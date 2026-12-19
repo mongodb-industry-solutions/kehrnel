@@ -32,7 +32,8 @@ DICOM_JSON = contract.DICOM_JSON
 
 
 def _auth_enabled() -> bool:
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "false").lower() in ("1", "true", "yes")
+    # Secure by default, like the rest of the API; opt out explicitly.
+    return os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
 
 
 def _error(status: int, message: str) -> JSONResponse:

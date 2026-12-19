@@ -103,3 +103,15 @@ async def test_center_scope_is_enforced(loaded):
     assert [r["studyUid"] for r in studies["records"]] == ["2.25.1001"]
     with pytest.raises(KehrnelError):
         await strategy.run_op(narrowed, "dicomweb_metadata", {"studyUid": "2.25.1002"})
+
+
+@pytest.mark.asyncio
+async def test_uid_list_matching_at_every_level(loaded):
+    strategy, ctx, demo = loaded
+    studies = await search(strategy, ctx, "studies", criteria={"studyUid": ["2.25.1001", "2.25.1002", "2.25.9"]})
+    assert [r["studyUid"] for r in studies["records"]] == ["2.25.1001", "2.25.1002"]
+    series = await search(strategy, ctx, "series", criteria={"seriesUid": ["2.25.2001", "2.25.2002.1"]})
+    assert sorted(r["seriesUid"] for r in series["records"]) == ["2.25.2001", "2.25.2002.1"]
+    sops = [demo["instances"][0]["_id"], demo["instances"][-1]["_id"]]
+    instances = await search(strategy, ctx, "instances", criteria={"sopUid": sops})
+    assert sorted(r["sopUid"] for r in instances["records"]) == sorted(sops)
