@@ -137,7 +137,7 @@ def instance(ctx, cfg, document, series_doc):
         number = None
     metadata = {**envelope(cfg, raw, owner["centerId"]),
                 **{k: owner[k] for k in ("studyUid", "seriesUid", "patientId", "patientKey", "day", "studyDate", "modality")},
-                "sopUid": sop_uid, "instanceNumber": number,
+                "sopUid": sop_uid, "sopClassUid": scalar(header, "00080016"), "instanceNumber": number,
                 "orderMissing": 1 if number is None else 0,
                 "sourceSeriesRevision": owner["source_revision"],
                 "normalizationWarnings": (["scalar_uid_value"] if any(not isinstance(header[t].get("Value", []), list) for t in ("0020000D", "0020000E", "00080018")) else [])}

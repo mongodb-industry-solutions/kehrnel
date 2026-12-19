@@ -330,6 +330,9 @@ class DICOMTieredStoreStrategy(StrategyPlugin):
         if op.startswith("dicom_sample_"):
             from . import sample_runtime
             return await sample_runtime.dispatch(ctx, op, payload)
+        if op.startswith("dicomweb_"):
+            from . import dicomweb
+            return await dicomweb.dispatch(ctx, op, payload)
         if op.startswith("dicom_rule_"):
             return await playground.dispatch(ctx, op, payload)
         if op == "dicom_query":
