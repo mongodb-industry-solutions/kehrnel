@@ -17,6 +17,7 @@ from .manifest_digest import activation_version_compatible, compute_manifest_dig
 from .config import validate_config
 from .activation import EnvironmentActivation, parse_slot
 from .environment import EnvironmentRecord
+from . import config_releases as _releases
 from . import data_stores as _data_stores
 from . import request_scope as _request_scope
 from .registry import ActivationRegistry, FileActivationRegistry
@@ -27,6 +28,7 @@ from kehrnel.strategy_sdk import StrategyHandle, StrategyBindings
 from .types import QueryPlan, QueryResult, ApplyResult, TransformResult, StrategyContext
 from .bindings_resolver import resolve_bindings as _resolve_bindings_ref
 from kehrnel.persistence.mongodb.connection import get_database as _mongo_get_db
+from pymongo.errors import DuplicateKeyError as _DuplicateKeyError
 from kehrnel.persistence.mongodb.storage import MongoStorageAdapter
 from kehrnel.persistence.mongodb.index_admin import MongoIndexAdminAdapter
 from kehrnel.persistence.mongodb.atlas_search import MongoAtlasSearchAdapter
@@ -186,6 +188,7 @@ class StrategyRuntime:
         replace_reason: str | None = None,
         bindings_ref: str | None = None,
         data_stores: list | None = None,
+        factory_database: str | None = None,
     ):
         self.ensure_environment_enabled(env_id)
         manifest = self.registry.get_manifest(strategy_id)
@@ -294,11 +297,13 @@ class StrategyRuntime:
                     and (getattr(existing, "bindings_meta", None) or {}) == bindings_meta
                 )
             digest_matches = bool(existing.manifest_digest and existing.manifest_digest == current_manifest_digest)
+            requested_factory = (factory_database or "").strip() or None
             if (
                 existing.strategy_id == strategy_id
                 and existing_hash == new_config_hash
                 and bindings_match
                 and activation_version_compatible(existing, manifest)
+                and (requested_factory is None or requested_factory == existing.factory_database)
             ):
                 if digest_matches:
                     return replace(
@@ -354,7 +359,11 @@ class StrategyRuntime:
             bundle_refs=bundle_refs,
             store_profiles=store_profiles,
             data_stores=stores,
-            factory_database=getattr(existing, "factory_database", None) if existing else None,
+            factory_database=self._factory_database_for_activation(
+                existing=existing,
+                strategy_database=strategy_database,
+                requested=factory_database,
+            ),
         )
         hist_reason = replace_reason or (reason if existing else reason) or ("replace" if existing else "activate")
         if existing and not hist_reason:
@@ -617,7 +626,10 @@ class StrategyRuntime:
         # else the request's x-kehrnel-data-store, else the only store.
         requested_store = (payload.get("data_store") if isinstance(payload, dict) else None) or scope.data_store_for(activation.domain)
         store = _data_stores.select(self._activation_data_stores(env_id, activation, manifest), requested_store)
-        effective_config = self._config_for_store(activation.config, store)
+        # A store pinned to a configuration release runs that release's
+        # configuration; a store on the activation-config placeholder follows
+        # the activation.
+        effective_config, release = await self._store_config(env_id, activation, manifest, store)
         if op.lower() in ("op", "extensions") and isinstance(payload, dict):
             guarded_op = str(payload.get("op") or "")
             guarded_def = next((o for o in manifest.ops or [] if o.name == guarded_op), None)
@@ -642,6 +654,7 @@ class StrategyRuntime:
             "store_profiles": activation.store_profiles or {},
             "slot": activation.domain,
             "data_store": dict(store) if store else None,
+            "release": release,
         }
         if isinstance(payload, dict):
             if payload.get("__job_id"):
@@ -857,6 +870,26 @@ class StrategyRuntime:
         ]
 
     @staticmethod
+    def _factory_database_for_activation(
+        *,
+        existing: EnvironmentActivation | None,
+        strategy_database: str | None,
+        requested: str | None,
+    ) -> str | None:
+        """The factory database recorded on a new or replaced activation.
+
+        An explicit name wins, then the previous activation's factory, then
+        ``<database>_factory``. Strategies without MongoDB storage have none.
+        """
+        if not strategy_database:
+            return None
+        if requested and str(requested).strip():
+            return _releases.validate_factory_database(requested)
+        if existing and getattr(existing, "factory_database", None):
+            return existing.factory_database
+        return _releases.default_factory_database(strategy_database)
+
+    @staticmethod
     def _adopted_store(database: str, config_hash: str | None) -> Dict[str, Any]:
         """The pre-data-store database, kept in place as a production store.
 
@@ -1033,6 +1066,262 @@ class StrategyRuntime:
             return {"dropped": store["database"], "data_store": recreated, "removed": False}
         self._save_data_stores(env_id, activation, [s for s in stores if s is not store])
         return {"dropped": store["database"], "data_store": store, "removed": True}
+
+    # ------------------------------------------------ factory and releases
+    def _activation_factory_database(
+        self, env_id: str, activation: EnvironmentActivation, manifest: StrategyManifest
+    ) -> str:
+        """The activation's factory, deriving ``<store-1 database>_factory`` for older activations."""
+        if activation.factory_database:
+            return activation.factory_database
+        stores = self._activation_data_stores(env_id, activation, manifest)
+        base = (stores[0].get("database") if stores else None) or self._strategy_database(manifest, activation.config)
+        name = _releases.default_factory_database(base)
+        if not name:
+            raise KehrnelError(code="FACTORY_DATABASE_REQUIRED", status=400, message="This activation has no factory database.")
+        self.registry.update_activation_fields(env_id, activation.domain, factory_database=name)
+        activation.factory_database = name
+        return name
+
+    async def _open_database(
+        self, env_id: str, activation: EnvironmentActivation, manifest: StrategyManifest, database: str, op: str
+    ):
+        """A database on the activation's connection. The caller closes ``db.client``."""
+        bindings = await self._resolve_effective_bindings(env_id, activation, op, {})
+        bindings = self._bind_strategy_database(manifest, {"database": database}, bindings)
+        return _mongo_get_db(self._apply_db_uri_override(bindings))
+
+    def _strategy_plugin(self, manifest: StrategyManifest):
+        mod_path, cls_name = manifest.entrypoint.split(":")
+        return StrategyHandle(manifest, getattr(importlib.import_module(mod_path), cls_name)(manifest))
+
+    async def compile_release(self, env_id: str, slot: str, *, note: str | None = None) -> Dict[str, Any]:
+        """Compile the activation's configuration into an immutable release in the factory.
+
+        Compiling an unchanged configuration returns the existing release.
+        """
+        self.ensure_environment_enabled(env_id)
+        activation, manifest = self._require_activation(env_id, slot)
+        factory = self._activation_factory_database(env_id, activation, manifest)
+        bindings = await self._resolve_effective_bindings(env_id, activation, "compile_release", {})
+        factory_config = self._config_for_store(activation.config, {"database": factory})
+        bound = self._apply_db_uri_override(self._bind_strategy_database(manifest, factory_config, bindings))
+        ctx = StrategyContext(
+            environment_id=env_id,
+            config=factory_config,
+            bindings=bound,
+            adapters=self._build_adapters(env_id, bound),
+            manifest=manifest,
+            meta={"slot": activation.domain, "role": "factory", "factory_database": factory, "dict_cache": {}},
+        )
+        handle = self._strategy_plugin(manifest)
+        await _maybe_await(handle.activate, config=factory_config, bindings=StrategyBindings(**(bound or {})), context=ctx)
+        plugin = handle.plugin
+        validate = getattr(plugin, "validate_config", None)
+        if validate is not None:
+            await _maybe_await(validate, ctx)
+        artifacts: Dict[str, Any] = {}
+        plan = getattr(plugin, "plan", None)
+        if plan is not None:
+            planned = _to_dict(await _maybe_await(plan, ctx))
+            artifacts = (planned or {}).get("artifacts", planned) if isinstance(planned, dict) else {}
+        hook = getattr(plugin, "compile_release", None)
+        contributions = await _maybe_await(hook, ctx) if hook is not None else {}
+        content = _releases.build_content(
+            manifest=manifest, config=activation.config, plan_artifacts=artifacts, contributions=contributions
+        )
+        digest = _releases.content_digest(content)
+        db = await self._open_database(env_id, activation, manifest, factory, "compile_release")
+        try:
+            releases = db[_releases.RELEASES_COLLECTION]
+            existing = await releases.find_one({"_id": digest})
+            if existing:
+                return {"created": False, "factory_database": factory, "release": _releases.summary(_releases.verify(existing))}
+            latest = await releases.find({}, {"digest": 1, "version": 1}).sort("version", -1).limit(1).to_list(1)
+            await releases.create_index("version", unique=True, name="uniq_release_version")
+            document = _releases.release_document(
+                content,
+                version=(latest[0]["version"] + 1) if latest else 1,
+                parent=latest[0]["digest"] if latest else None,
+                note=note,
+                env_id=env_id,
+                slot=activation.domain,
+            )
+            try:
+                await releases.insert_one(document)
+            except _DuplicateKeyError:
+                again = await releases.find_one({"_id": digest})
+                if again:
+                    return {"created": False, "factory_database": factory, "release": _releases.summary(_releases.verify(again))}
+                raise KehrnelError(
+                    code="RELEASE_CONFLICT",
+                    status=409,
+                    message="Another release was compiled at the same time. Compile again.",
+                )
+        finally:
+            db.client.close()
+        return {"created": True, "factory_database": factory, "release": _releases.summary(document)}
+
+    async def list_releases(self, env_id: str, slot: str, *, limit: int = 50) -> Dict[str, Any]:
+        activation, manifest = self._require_activation(env_id, slot)
+        factory = self._activation_factory_database(env_id, activation, manifest)
+        db = await self._open_database(env_id, activation, manifest, factory, "list_releases")
+        try:
+            rows = await (
+                db[_releases.RELEASES_COLLECTION]
+                .find({}, {"config": 0, "plan": 0})
+                .sort("version", -1)
+                .limit(max(1, min(int(limit), 200)))
+                .to_list(None)
+            )
+        finally:
+            db.client.close()
+        stores = self._activation_data_stores(env_id, activation, manifest)
+        return {
+            "factory_database": factory,
+            "releases": [
+                {**_releases.summary(row), "pinnedBy": [s.get("id") for s in stores if s.get("release") == row.get("digest")]}
+                for row in rows
+            ],
+        }
+
+    async def get_release(self, env_id: str, slot: str, release: str) -> Dict[str, Any]:
+        activation, manifest = self._require_activation(env_id, slot)
+        return await self._load_release(env_id, activation, manifest, _releases.validate_digest(release))
+
+    async def _load_release(
+        self,
+        env_id: str,
+        activation: EnvironmentActivation,
+        manifest: StrategyManifest,
+        digest: str,
+        store: Dict[str, Any] | None = None,
+    ) -> Dict[str, Any]:
+        """A verified release from the factory, else from the store's own copy.
+
+        Releases are immutable, so verified documents are cached by digest.
+        """
+        cache = self.__dict__.setdefault("_release_cache", {})
+        if digest in cache:
+            return cache[digest]
+        factory = self._activation_factory_database(env_id, activation, manifest)
+        document = None
+        db = await self._open_database(env_id, activation, manifest, factory, "load_release")
+        try:
+            document = await db[_releases.RELEASES_COLLECTION].find_one({"_id": digest})
+        finally:
+            db.client.close()
+        if document is None and store is not None:
+            db = await self._open_database(env_id, activation, manifest, store["database"], "load_release")
+            try:
+                document = await db[_releases.STORE_RELEASE_COLLECTION].find_one({"_id": digest})
+            finally:
+                db.client.close()
+        document = _releases.verify(document)
+        if document.get("strategy", {}).get("id") != activation.strategy_id:
+            raise KehrnelError(
+                code="RELEASE_STRATEGY_MISMATCH",
+                status=409,
+                message="This configuration release belongs to another strategy.",
+                details={"release": digest, "release_strategy": document.get("strategy", {}).get("id"), "strategy_id": activation.strategy_id},
+            )
+        if len(cache) >= 256:
+            cache.pop(next(iter(cache)))
+        cache[digest] = document
+        return document
+
+    async def _write_store_release(
+        self,
+        env_id: str,
+        activation: EnvironmentActivation,
+        manifest: StrategyManifest,
+        store: Dict[str, Any],
+        release: Dict[str, Any],
+    ) -> None:
+        """Keep a copy of ``release`` in the store and point the store's pin at it."""
+        db = await self._open_database(env_id, activation, manifest, store["database"], "pin_release")
+        try:
+            copies = db[_releases.STORE_RELEASE_COLLECTION]
+            pin = await copies.find_one({"_id": _releases.STORE_PIN_ID})
+            await copies.replace_one({"_id": release["digest"]}, _releases.store_copy(release), upsert=True)
+            if not pin or pin.get("release") != release["digest"]:
+                await copies.replace_one(
+                    {"_id": _releases.STORE_PIN_ID},
+                    _releases.pin_document(
+                        release["digest"],
+                        version=release.get("version"),
+                        previous=(pin or {}).get("release"),
+                        store_id=store["id"],
+                    ),
+                    upsert=True,
+                )
+        finally:
+            db.client.close()
+        self._env_cache.setdefault(env_id, {}).setdefault("release_copies", set()).add((store["database"], release["digest"]))
+
+    async def _store_config(
+        self,
+        env_id: str,
+        activation: EnvironmentActivation,
+        manifest: StrategyManifest,
+        store: Dict[str, Any] | None,
+    ) -> tuple[Dict[str, Any], Dict[str, Any] | None]:
+        """Configuration an operation runs with, and the summary of the store's release."""
+        base = self._config_for_store(activation.config, store)
+        if not store or store.get("release_kind") != _releases.RELEASE_KIND:
+            return base, None
+        release = await self._load_release(env_id, activation, manifest, store["release"], store)
+        copies = self._env_cache.setdefault(env_id, {}).setdefault("release_copies", set())
+        if (store["database"], release["digest"]) not in copies:
+            await self._write_store_release(env_id, activation, manifest, store, release)
+        config = _releases.config_for_database(release, self._config_database_key(activation.config), store["database"])
+        return config, _releases.summary(release)
+
+    async def pin_data_store(
+        self,
+        env_id: str,
+        slot: str,
+        store_id: str,
+        release: str,
+        *,
+        confirm: str | None = None,
+    ) -> Dict[str, Any]:
+        """Pin a data store to a configuration release (promotion within an activation).
+
+        Raw records are not moved or rewritten; rebuild derived projections
+        after a pin. Production stores need the typed store id.
+        """
+        self.ensure_environment_enabled(env_id)
+        activation, manifest = self._require_activation(env_id, slot)
+        stores = self._activation_data_stores(env_id, activation, manifest)
+        store = _data_stores.find(stores, str(store_id).strip().lower())
+        if not store:
+            raise KehrnelError(code="DATA_STORE_NOT_FOUND", status=404, message=f"No data store {store_id!r} in this activation.")
+        digest = _releases.validate_digest(release)
+        document = await self._load_release(env_id, activation, manifest, digest)
+        previous = store.get("release") if store.get("release_kind") == _releases.RELEASE_KIND else None
+        if previous == digest:
+            await self._write_store_release(env_id, activation, manifest, store, document)
+            return {"changed": False, "data_store": store, "previous": previous, "release": _releases.summary(document)}
+        _data_stores.require_confirmation(store, confirm, f"pin it to release {document.get('version')}")
+        await self._write_store_release(env_id, activation, manifest, store, document)
+        updated = {
+            **store,
+            "release": digest,
+            "release_kind": _releases.RELEASE_KIND,
+            "release_version": document.get("version"),
+            "pinned_at": datetime.utcnow().isoformat(),
+        }
+        self._save_data_stores(env_id, activation, [updated if s is store else s for s in stores])
+        self._env_cache.setdefault(env_id, {}).setdefault("release_copies", set()).add((store["database"], digest))
+        return {
+            "changed": True,
+            "data_store": updated,
+            "previous": previous,
+            "release": _releases.summary(document),
+            "manifestCurrent": document.get("strategy", {}).get("manifestDigest") == self._manifest_digest(manifest),
+            "next": "Rebuild derived projections in this data store; raw records were not changed.",
+        }
 
     async def _resolve_effective_bindings(self, env_id: str, activation: EnvironmentActivation, op: str, payload: dict | None):
         """Connection bindings of an activation: stored, else resolved from bindings_ref."""
@@ -1307,6 +1596,8 @@ class StrategyRuntime:
             # Clears every data store's dictionary cache for the environment.
             if env_id in self._env_cache and "dict_cache" in self._env_cache[env_id]:
                 self._env_cache[env_id]["dict_cache"] = {}
+            if env_id in self._env_cache:
+                self._env_cache[env_id].pop("release_copies", None)
             return
         # Only drop the reference here: an in-flight dispatch may still hold these
         # adapters. Clients for dead loops are closed by _prune_dead_loop_adapters.

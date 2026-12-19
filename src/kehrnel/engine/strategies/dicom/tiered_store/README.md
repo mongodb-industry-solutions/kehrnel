@@ -36,6 +36,14 @@ keys default from `defaults.json` and are validated by `schema.json`.
 | `query.default_limit`, `query.max_limit` | 100, 500 | Viewer query paging |
 | `projections` | disabled | Promoted tags and modalities for the research sidecar |
 
+`config.database` is the activation's first data store (`store-1`). Its
+configuration database (the factory, `<database>_factory` by default) keeps
+the configuration releases. A release of this pack carries the portable
+configuration, the plan (collections, indexes, Search definition) and, from
+`compile_release`, the projection version, the packaged rule profiles and the
+metadata field selection. A data store pinned to a release runs that
+configuration. See `docs/strategy-factory-and-targets.md`.
+
 ## Data model
 
 - **Studies**: `_id` is the StudyInstanceUID. Source fields are kept (`dm`, `pi`, `dt`, `de`, `se[]`); the `_kehrnel` envelope adds tenant, center, patient key, ISO `day`, normalized description, modalities and `seriesFacets`.

@@ -38,7 +38,7 @@ openEHR already solved most of this for Tieto. `POST /strategies/{id}/deployment
 ```
 strategy activation  (same shape for every strategy)
 │
-├── factory              database: <config.database>
+├── factory              database: factory_database (default <name>_factory)
 │     authoring state: rules, mappings, dictionaries (authority), view definitions,
 │     index/Search plans, validation reports
 │     └── configuration releases   immutable, content-addressed, versioned
@@ -68,12 +68,13 @@ There is no single-database mode (D1). If a user gives the factory and a data st
 
 ## Activation contract
 
-Every MongoDB-backed manifest declares `adapters.storage: ["mongodb"]`. Every activation then requires `config.database`; this is now enforced by `StrategyRuntime._strategy_database`. That database becomes the **factory**. Targets are new:
+Every MongoDB-backed manifest declares `adapters.storage: ["mongodb"]`. Every activation then requires `config.database`; this is enforced by `StrategyRuntime._strategy_database`. That database is `store-1`, so existing data stays where it is. The **factory** is a separate database recorded as `factory_database`:
 
 ```json
 {
   "strategy_id": "dicom.tiered_store",
-  "config": { "database": "acme_dicom_factory" },
+  "config": { "database": "acme_dicom_store_1" },
+  "factory_database": "acme_dicom_factory",
   "dataStores": [
     { "id": "store-1",        "purpose": "test", "database": "acme_dicom_store_1",  "release": "sha256:…" },
     { "id": "store-ct-rules", "purpose": "test", "database": "acme_dicom_store_ct", "release": "sha256:…" }
@@ -166,3 +167,16 @@ Data store records, without the factory or configuration releases:
 - Lifecycle, under `/environments/{env}/activations/{slot}/data-stores`: list, create (`{database, purpose?, id?, copy_release_from?}`), `PATCH /{id}` to change the purpose, `POST /{id}/recreate`, `DELETE /{id}`. Production stores need the store id as `confirm` to drop, recreate or become `test`. The last store can be recreated but not removed. A store never uses the core database named by `CORE_DATABASE_NAME`.
 - Code: `engine/core/data_stores.py`, `StrategyRuntime` data store methods, `api/core/admin/routes.py`. Tests: `tests/unit/test_data_stores.py`, `tests/unit/test_data_store_runtime.py`.
 
+Factory and configuration releases (shared runtime, DICOM first):
+
+- Activation records `factory_database`: the request's `factory_database`/`factoryDatabase`, else the previous activation's, else `<config.database>_factory` (a trailing `_store_N` is dropped first). The same name as a data store is accepted (D1); the core database is refused. Older activations get the derived name on first use.
+- `POST /environments/{env}/activations/{slot}/releases` (`{note?}`) compiles the activation into a release in the factory's `_kehrnel_config_releases`: `{contract: "kehrnel.config-release/v1", strategy {id, version, manifestDigest, packageDigest}, config, plan, contributions}`. `config` is the activation configuration without `database`/`database_name`, and credentials are refused. `plan` is the strategy's `plan()` artifacts. `contributions` come from the strategy's optional `compile_release(ctx)` hook, which runs with the factory as its database. The digest (`_id`) covers only that content, so the same configuration has the same digest in every environment. `version` counts 1, 2, … per factory with `parent` pointing at the previous release. Compiling an unchanged configuration returns the existing release. `GET …/releases` lists summaries with `pinnedBy`, and `GET …/releases/{digest}` returns the full document. A stored release whose content no longer matches its digest is refused (`409 RELEASE_TAMPERED`).
+- `POST …/data-stores/{id}/pin` (`{release, confirm?}`) pins a store: `release` becomes the digest, `release_kind` becomes `configuration-release`, and `release_version` and `pinned_at` are recorded. Production stores need the store id as `confirm`. The store keeps a copy of the release in `_kehrnel_release` (`_id` = digest) and a `{_id: "pin", release, previous, version}` pointer. Records are not moved or rewritten; rebuild derived projections after a pin.
+- Dispatch on a pinned store runs with the release's configuration pointed at the store's database, and `ctx.meta["release"]` carries the release summary. Stores still on `activation-config` keep following the activation. If the factory is unavailable, the store's own copy is used. A recreated store gets its copy back on the next operation. `copy_release_from` on create copies the pin.
+- DICOM contributes `projectionVersion`, the packaged `ruleProfiles`, the `metadataProfile` selection and `metadataRegistryDigest`. Tests: `tests/unit/test_config_releases.py` and `tests/integration/test_dicom_config_release_mongo.py`.
+
+Still open:
+
+- Pinning does not yet apply the release's collections and indexes to a new store. Call `apply` with that `data_store` after creating it.
+- DICOM authoring state still lives in the data store. Reading the code shows that `*_metadata_rules` and the rule-playground `profiles` are configuration and belong in the factory. Rule-playground `generations` are produced from one store's inventory and describe that store's data, so they should stay in the store, unlike the placement table above suggests. Moving the rules also changes how summary `ruleRef`s resolve, because today they point at a collection in the same database.
+- openEHR `rps_dual` should compile its release from the existing `kehrnel.deployment-configuration/v1` compiler (delivery step 2).

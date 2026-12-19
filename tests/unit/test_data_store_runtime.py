@@ -72,7 +72,7 @@ async def _probe(rt, op="probe"):
 async def test_activation_creates_a_test_store_1_on_the_activation_database(runtime):
     activation = await _activate(runtime)
     assert [(s["id"], s["purpose"], s["database"]) for s in activation.data_stores] == [("store-1", "test", "acme_store_1")]
-    assert activation.factory_database is None
+    assert activation.factory_database == "acme_factory"
     result = await _probe(runtime)
     assert result["data_store"] == "store-1"
     assert result["config_database"] == "acme_store_1"

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+
 import jsonschema
 
 from kehrnel.engine.core.pack_loader import load_strategy
@@ -73,6 +75,27 @@ class DICOMTieredStoreStrategy(StrategyPlugin):
                                    "search": search, "sharding": {"automatic": False,
                                        "reason": "Shard routing, zones, and UID uniqueness require deployment-specific validation."},
                                    "projectionVersion": version(cfg)})
+
+    async def compile_release(self, ctx):
+        """Strategy content of a configuration release (engine/core/config_releases.py).
+
+        The runtime already records the portable configuration and this
+        strategy's plan (collections, indexes, Search definition). DICOM adds
+        what a data store needs to reproduce its projections and summaries:
+        the projection version, the packaged rule profiles and the metadata
+        field selection, with a digest of the merged metadata registry.
+        """
+        cfg = config(ctx)
+        from .common import digest
+        from . import metadata_profile
+
+        rule_profiles = json.loads((ROOT / "rule-profiles.json").read_text(encoding="utf-8"))
+        return {
+            "projectionVersion": version(cfg),
+            "ruleProfiles": rule_profiles["profiles"],
+            "metadataProfile": metadata_profile._profile(),
+            "metadataRegistryDigest": "sha256:" + digest(metadata_profile.registry()),
+        }
 
     async def apply(self, ctx, plan):
         # Recompute artifacts: an untrusted apply payload cannot create arbitrary

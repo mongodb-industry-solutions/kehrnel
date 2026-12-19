@@ -1624,6 +1624,7 @@ async def activate_env(env_id: str, request: Request, body: Dict[str, Any] = Bod
             replace_reason=replace_reason,
             bindings_ref=bindings_ref,
             data_stores=body.get("data_stores") or body.get("dataStores"),
+            factory_database=body.get("factory_database") or body.get("factoryDatabase"),
         )
         _sync_bridge_openehr_settings_from_activation(rt, activation)
         initialization = await _initialize_activation_artifacts(rt, env_id, activation)
@@ -1863,6 +1864,54 @@ async def drop_data_store(env_id: str, slot: str, store_id: str, request: Reques
         _require_env_access(request, env_id)
         result = await _runtime(request).drop_data_store(env_id, slot, store_id, confirm=confirm, recreate=False)
         return {"ok": True, **result}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/pin", tags=["Data stores"])
+async def pin_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Pin a data store to a configuration release: `{release, confirm?}`. Production stores need `confirm` = the store id."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        result = await _runtime(request).pin_data_store(env_id, slot, store_id, body.get("release"), confirm=body.get("confirm"))
+        return {"ok": True, **result}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+# ---------------------------------------------------------------------------
+# Configuration releases of an activation, kept in its factory database.
+# ---------------------------------------------------------------------------
+
+
+@router.get("/environments/{env_id}/activations/{slot}/releases", tags=["Configuration releases"])
+async def list_config_releases(env_id: str, slot: str, request: Request, limit: int = 50):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, **(await _runtime(request).list_releases(env_id, slot, limit=limit))}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/releases", tags=["Configuration releases"])
+async def compile_config_release(env_id: str, slot: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Compile the activation's configuration into an immutable release: `{note?}`. Unchanged configuration returns the existing release."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, **(await _runtime(request).compile_release(env_id, slot, note=body.get("note")))}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.get("/environments/{env_id}/activations/{slot}/releases/{release}", tags=["Configuration releases"])
+async def get_config_release(env_id: str, slot: str, release: str, request: Request):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, "release": await _runtime(request).get_release(env_id, slot, release)}
     except Exception as exc:
         return _error_response(exc)
 
