@@ -63,7 +63,7 @@ Output is **NDJSON**, one FHIR resource per line, under
     `Content-Type: application/fhir+ndjson`), and this generator writes it one
     resource per line so neither side ever materialises the whole dataset.
   * `samples/in/data/<SOURCE-NAME>/` matches the existing per-source directory
-    convention in that tree (`EHR/`, `FHIR-Synthea-mCode-10-yeard/`, `edi_x12/`).
+    convention in that tree (`EHR/`, `FHIR-Synthea-mCode-10-yeard/`).
 
 Patients and Conditions are written to SEPARATE files so Patients can be loaded
 first - `import_resources` is not a cross-collection transaction, so subject
