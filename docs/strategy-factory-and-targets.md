@@ -1,6 +1,6 @@
 # Strategy factory, configuration releases and targets
 
-Status: **proposal for review**. Nothing below is implemented yet. It applies to every MongoDB-backed strategy: `openehr.rps_dual`, `openehr.rps_dual_ibm`, `openehr.analytics`, `fhir.*`, `dicom.tiered_store`, `snomedct`, `cdisc.sdr`.
+Status: **proposal, D1–D3 decided on 2026-12-19, D4 open**. Nothing below is implemented yet. It applies to every MongoDB-backed strategy: `openehr.rps_dual`, `openehr.rps_dual_ibm`, `openehr.analytics`, `fhir.*`, `dicom.tiered_store`, `snomedct`, `cdisc.sdr`.
 
 ## Problem
 
@@ -18,6 +18,16 @@ Healthcare Data Lab also keeps part of the configuration in its own environment 
 
 openEHR already solved most of this for Tieto. `POST /strategies/{id}/deployment-config/compile` produces an immutable `kehrnel.deployment-configuration/v1` package: config, dictionaries and Search definition inline, digests, no credentials. An external writer applies that package to its own target database and keeps the previous package until the new one is validated ([deployment-configuration.md](deployment-configuration.md)). This proposal generalizes that model to every strategy and to Healthcare Data Lab sandboxes.
 
+## Decisions (2026-12-19)
+
+- **Environment → strategies → sandboxes.** An environment does not declare its domains. The domains it serves follow from the strategies activated in it. Strategies are activated from the strategy browser; a strategy's configuration comes from a configuration file (for example FHIR R4 or R5), so the same strategy can be activated twice in one environment with different configurations, side by side. This uses the existing activation slots (`<domain>:<variant>`, `engine/core/activation.py`). We do not call the browser entries "templates".
+- **One factory per activated strategy.** It holds that strategy's configuration.
+- **Sandboxes belong to the strategy.** The first sandbox is created at activation. More sandboxes can be created from the strategy view or from an existing sandbox. A sandbox can be dropped completely and recreated, for example after a configuration change.
+- **D1, database names.** There is no single-database mode. Defaults always propose different database names for the factory and each sandbox. If the user deliberately gives them the same name, that is accepted without an error; collection names must therefore never collide between factory and sandbox.
+- **D2, sandboxes.** Sandboxes are records of the strategy activation (`sandboxes[]`), not separate activations. Activation slots stay for "several strategies of one domain in one environment".
+- **D3, dictionary codes.** Dictionaries (`_codes`, `_shortcuts` and similar) belong to the sandbox. Codes are allocated in the sandbox on ingest, so each sandbox's encoded data and dictionary always live together. The factory holds no dictionary authority; a configuration release may carry a seed dictionary.
+- **Work follows the selection.** Healthcare Data Lab's left panel selects domain, strategy and sandbox (default one of each). Factory actions (synthetic data, ingest, rules, queries) run against that selection without asking for an environment or database again.
+
 ## Model
 
 ```
@@ -28,14 +38,14 @@ strategy activation  (same shape for every strategy)
 │     index/Search plans, validation reports
 │     └── configuration releases   immutable, content-addressed, versioned
 │
-└── targets[]            sandbox-a · sandbox-b · production · …
+└── sandboxes[]          sandbox-1 (created at activation) · sandbox-2 · …
       each: own database, pinned configuration release, own Search indexes
-      holds: data + derived projections + a read-only copy of the pinned release
+      holds: data + derived projections + its own dictionaries + a copy of the pinned release
 ```
 
-1. **Factory database.** One per activation. It is the only place where configuration is authored, and it is the authority for dictionaries. It holds no clinical or imaging records.
+1. **Factory database.** One per activated strategy. It is the only place where configuration is authored. It holds no clinical or imaging records and no dictionaries (D3).
 2. **Configuration release.** An immutable document in the factory: `_kehrnel_config_releases`, keyed by content digest. It contains everything a target needs to ingest and query: resolved config, dictionary snapshot, rules and mappings, collection and index requirements, Search definitions, plus manifest and package digests. It generalizes `kehrnel.deployment-configuration/v1`. We call it a *configuration release* because in FHIR code "release" already means R4/R5/R6.
-3. **Target.** A database pinned to exactly one configuration release. Its data collections are produced by that release. It also holds a read-only materialized copy of the release, as `_kehrnel_release` plus dictionary collections such as `_codes`/`_shortcuts`, because encoded data and its dictionary must live together:
+3. **Sandbox** (called *target* in the rest of this document). A database pinned to exactly one configuration release. Its data collections are produced by that release. It holds a copy of the release as `_kehrnel_release`, and it owns its dictionary collections such as `_codes`/`_shortcuts` (D3), because encoded data and its dictionary must live together:
    - query pipelines use `$lookup` within one database;
    - storage adapters read dictionaries and records through the same connection.
 
@@ -49,7 +59,7 @@ strategy activation  (same shape for every strategy)
 - **Provenance:** a target can always answer "which configuration produced this data" by its pinned release digest.
 - **Prior attempt:** the DICOM process lab tried one database with prefixed collection sets per variant (`lab_instances_*`, `lab_series_*`). Its own documentation had to explain the confusion that caused.
 
-**Single-database mode** (factory and one target sharing a database) is useful for local demos. If kept, it must be explicit: factory collections prefixed `_kehrnel_factory_`, at most one target, no promotion. **Open decision D1.**
+There is no single-database mode (D1). If a user gives the factory and a sandbox the same database name, it is accepted; factory collections carry the `_kehrnel_factory_` prefix so they never collide with sandbox collections.
 
 ## Activation contract
 
@@ -59,16 +69,17 @@ Every MongoDB-backed manifest declares `adapters.storage: ["mongodb"]`. Every ac
 {
   "strategy_id": "dicom.tiered_store",
   "config": { "database": "acme_dicom_factory" },
-  "targets": [
-    { "id": "sandbox-ct-rules", "kind": "sandbox",    "database": "acme_dicom_sbx_ct", "release": "sha256:…" },
-    { "id": "production",       "kind": "production", "database": "acme_dicom",        "release": "sha256:…" }
+  "sandboxes": [
+    { "id": "sandbox-1",        "database": "acme_dicom_sbx_1",  "release": "sha256:…" },
+    { "id": "sandbox-ct-rules", "database": "acme_dicom_sbx_ct", "release": "sha256:…" }
   ]
 }
 ```
 
-- Target databases must differ from the factory database, from each other, and from the HDL environment core database. Dispatch already rejects the core database; the same check extends to targets.
-- Operations that touch data take a `target` (default: the only target, else required). Authoring operations run against the factory only.
-- The existing activation-slot mechanism (`activation.py`, `runtime.py`; see `tests/contract/resource_store/test_multi_activation_slots.py`) already isolates a database per slot. Targets can reuse it: a target is a slot whose config is the pinned release, not editable config. **Open decision D2:** reuse slots, or add an explicit `targets[]` record on the activation.
+- Activation creates the factory and `sandbox-1`. Defaults propose distinct names (`<name>_factory`, `<name>_sbx_1`); the same name is accepted (D1). Sandboxes must never use the HDL environment core database; dispatch already rejects it.
+- Operations that touch data take a `sandbox` (default: the only sandbox, else required). Healthcare Data Lab always sends the sandbox selected in the left panel. Authoring operations run against the factory only.
+- Sandbox lifecycle operations: create (from the strategy, or copied from a sandbox's pinned release), drop and recreate, re-pin to a newer release.
+- Several strategies of one domain in one environment (for example FHIR R4 and R5) remain separate activations in slots (`activation.py`, `tests/contract/resource_store/test_multi_activation_slots.py`), each with its own factory and sandboxes (D2).
 
 Kehrnel's own state (activation registry, filesystem bundle store) is unchanged.
 
@@ -78,7 +89,7 @@ Placement is configuration → factory, data → target. Inventory from the curr
 
 | Strategy | Moves to factory (authoring + releases) | Stays in each target | Notes |
 |---|---|---|---|
-| `openehr.rps_dual` | `_codes`, `_shortcuts` (authority), Search definition, slim-search mappings | `compositions_rps`, `compositions_search` + `search_nodes_index`, read-only `_codes`/`_shortcuts` copy | Codes must not be allocated independently per target; see D3 |
+| `openehr.rps_dual` | Search definition, slim-search mappings, optional seed dictionary | `compositions_rps`, `compositions_search` + `search_nodes_index`, `_codes`/`_shortcuts` | Codes are allocated per sandbox (D3); never re-allocated within one |
 | `openehr.rps_dual_ibm` | same as `rps_dual`; IBM dictionaries `ArchetypeCodes`/`CodedValues` | `compositions_rps_ibm`, `compositions_search_ibm` | Manifest declares **no storage adapter**, so the database rule is skipped. Add `adapters.storage` and `database` |
 | `openehr.analytics` | `rule_revisions`, `model_binding` (already release-like: draft → reviewed → effective) | `analytics_facts`, `_activity`, `_patients`, `_source_refs`, rollups, `_projection_state`, `_jobs`, `_issues`, `_streams` | Keep the guard that source and target databases differ. The source binding reads another environment's target, not its factory |
 | `fhir.resource_store`, `fhir.patient_record`, `fhir.analytics_views` | `_kehrnel_fhir_view_definitions`; Search parameter and IG selections (pinned into the release) | `{prefix}{ResourceType}`, `patient_records`, `view_*`, `fhir_semantic_chunks`, `_kehrnel_fhir_migration_runs` | `patient_record` treats every non-`_` collection as a resource type, so target-side config collections must start with `_` |
@@ -88,13 +99,14 @@ Placement is configuration → factory, data → target. Inventory from the curr
 
 ## Healthcare Data Lab changes
 
-- **Environment link.** A strategy link carries `factoryDatabase` plus `targets[]`, replacing `targetDatabase`. The CatSalut rule that an explicit stored database wins (`src/lib/kehrnel/runtimeContext.js:86-121`) maps the existing database to the first target.
-- **Sandbox.** The Sandbox view selects a target, defaulting to the environment's sandbox target. "Reset sandbox" drops and recreates that target from its pinned release.
+- **Left panel: domain, strategy, sandbox.** Three selectors, defaulting to the only one of each. A domain shows only when a strategy for it is activated; the strategy selector appears when more than one strategy of that domain is active (for example FHIR R4 and R5); the sandbox selector lists the selected strategy's sandboxes. Everything in the workspace (factory, synthetic data, rules, queries, sandbox views) works on this selection. The synthetic-data dialog must stop asking for an environment.
+- **Strategy view.** Shows the factory and its sandboxes as separate databases, with a tab or selector per sandbox, plus "New sandbox" and "Drop and recreate".
+- **Environment link.** A strategy link carries `factoryDatabase` plus `sandboxes[]`, replacing `targetDatabase`. The CatSalut rule that an explicit stored database wins (`src/lib/kehrnel/runtimeContext.js:86-121`) maps the existing database to `sandbox-1`.
 - **Configuration editing** (analytics mappings, dictionaries, rules) writes through Kehrnel to the factory. Remove the current copies:
   - `user-data-models.analyticsTemplate` in the HDL core database;
-  - the dictionaries API that copies `_codes`/`_shortcuts` into the environment database (`src/app/api/dictionaries/route.js`). Kehrnel never reads that copy.
+  - the dictionaries API that copies `_codes`/`_shortcuts` into the environment database (`src/app/api/dictionaries/route.js`). Kehrnel never reads that copy; dictionaries are read from the selected sandbox (D3).
 - **Promotion between environments** copies release pins, not database names (`src/lib/environments/promotion.js` currently copies `domainDatabases` and `targetDatabase` verbatim).
-- **Synthetic data** writes only to a named target. `src/lib/synthetic-data/kehrnelRuntime.js` currently overwrites several database paths with one value.
+- **Synthetic data** writes to the selected sandbox only. `src/lib/synthetic-data/kehrnelRuntime.js` currently overwrites several database paths with one value.
 
 ## Migration
 
@@ -105,8 +117,8 @@ The principles are the same for every strategy:
 - the existing database is adopted in place as the first target.
 
 1. **Inventory.** For each activation, record the database it actually writes today. Use the explicit link `targetDatabase`, else `config.database`, else the binding or URI database. That last case covers every `rps_dual_ibm` activation.
-2. **Create the factory.** A new database `<name>_factory`, or a name supplied by the tenant. Copy, do not move, the configuration collections from the table above into it.
-3. **Compile release v1** from the copied configuration. The dictionary snapshot must be byte-identical to what the existing data was encoded with. This is the Tieto rule that codes are never re-allocated.
+2. **Create the factory.** A new database `<name>_factory`, or a name supplied by the tenant. Copy, do not move, the configuration collections from the table above into it. Dictionaries stay where they are: they belong to the adopted sandbox (D3).
+3. **Compile release v1** from the copied configuration. Existing dictionaries are never re-allocated (the Tieto rule).
 4. **Adopt the existing database as a target** pinned to v1. Write `_kehrnel_release` there. Leave the original configuration collections in place, read-only, until step 6.
 5. **Verify.** For a fixed query set per strategy (AQL, FHIR Search, DICOM metadata queries, analytics measures), results before and after must match. Search index definitions must match the release.
 6. **Archive.** Only after verification, archive the old in-target configuration collections to the backup location, then remove them using an exact allowlist.
@@ -118,7 +130,7 @@ Downtime: none for reads. Writes pause per activation during steps 2–4, which 
 
 ## Hazards to design for
 
-- **Dictionaries co-located with records.** openEHR `codes_service`/`shortcuts_service` read through the same storage adapter as the records. The target therefore needs its read-only copy, and Kehrnel needs a factory adapter for authoring.
+- **Dictionaries co-located with records.** openEHR `codes_service`/`shortcuts_service` read through the same storage adapter as the records, which is why dictionaries belong to the sandbox (D3). Kehrnel needs a separate factory adapter for authoring.
 - **Search indexes are per target.** `search_nodes_index`, `dicom_studies_metadata`, `dicom_rules_*` and analytics `business_facts` must be created from the release in each target. Search readiness is per target.
 - **Cross-collection `$lookup`** must stay within a target: openEHR search → compositions, and CDISC records → snapshots.
 - **Analytics source reads** another environment's target dictionaries (`source_environment.py`), never its factory.
@@ -126,13 +138,8 @@ Downtime: none for reads. Writes pause per activation during steps 2–4, which 
 
 ## Open decisions
 
-- **D1.** Keep single-database mode for demos, or always require a separate factory?
-- **D2.** Implement targets on top of activation slots, or as a new explicit `targets[]` record?
-- **D3. Where are new dictionary codes allocated when a target ingests unseen content?**
-  - Option A: in the factory, pushed as a new release.
-  - Option B: reserved code ranges per target.
+D1–D3 are decided (see Decisions).
 
-  The openEHR `rps_dual` encoder currently allocates on ingest. Recommendation: A for production, and for sandboxes allow allocation in the sandbox, marking the target "diverged" until it is republished.
 - **D4.** Is production also a target of the HDL environment's factory, or a separate environment with its own factory? Tieto today uses the latter: HDL publishes and an external writer applies.
 
 ## Delivery order
@@ -141,4 +148,5 @@ Downtime: none for reads. Writes pause per activation during steps 2–4, which 
 2. openEHR `rps_dual` and `rps_dual_ibm`: generalize the Tieto compiler into the shared release compiler, and migrate CatSalut with "adopt in place".
 3. openEHR analytics: move `rule_revisions`/`model_binding` to the factory.
 4. FHIR, SNOMED, CDISC.
-5. Healthcare Data Lab: target picker in Sandbox, reset, promotion by release pin, removal of the core-database configuration copies.
+5. Healthcare Data Lab: domain/strategy/sandbox selectors in the left panel, sandbox tabs and lifecycle in the strategy view, promotion by release pin, removal of the core-database configuration copies.
+6. FHIR: fold `fhir.patient_record` and `fhir.analytics_views` back into one FHIR strategy whose variants are configuration files, and drop the environment-level `domain`/`supporting_domains`/`domains` fields. Needs agreement with Desh.
