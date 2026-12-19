@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 
+from kehrnel.engine.domains.dicom import synthetic as headers
+
 from .common import fail
 
 
@@ -13,7 +15,7 @@ def generate(payload):
     if type(series_count) is not int or not 1 <= series_count <= 32:
         fail("DICOM_SYNTHETIC_BOUND_EXCEEDED", "Generate between 1 and 32 series per study.")
     modalities = payload.get("modalities", ["MG", "CT"])
-    if not isinstance(modalities, list) or len(modalities) != 2 or any(x not in {"MG", "CT", "MR", "US", "OT", "CR", "DX", "PT", "SR"} for x in modalities):
+    if not isinstance(modalities, list) or len(modalities) != 2 or any(x not in headers.MODALITIES for x in modalities):
         fail("DICOM_SYNTHETIC_INVALID", "Provide two supported demo modality codes.")
     try:
         start = date.fromisoformat(payload.get("day", "2026-01-01"))
@@ -28,6 +30,7 @@ def generate(payload):
         study_day = start if "day" in payload else start + timedelta(days=center_index - 1)
         studies.append({"_id": study_uid, "dm": center, "pi": "SYNTHETIC_PATIENT_1",
                         "pn": "SYNTHETIC^DEMO", "an": "SYNTHETIC_SHARED_ACCESSION",
+                        "de": f"SYNTHETIC {modality} STUDY",
                         "dt": datetime.combine(study_day, datetime.min.time(), tzinfo=timezone.utc),
                         "se": series_docs})
         for series_index in range(series_count):
@@ -36,11 +39,11 @@ def generate(payload):
                                 "ni": count, "de": "Synthetic imaging metadata; no pixels"})
             for number in range(1, count + 1):
                 sop_uid = "2.25." + str(center_index * 100000 + series_index * 1000 + number)
-                header = {tag: {"vr": vr, "Value": [value]} for tag, vr, value in (
-                    ("00080018", "UI", sop_uid), ("0020000D", "UI", study_uid),
-                    ("0020000E", "UI", series_uid), ("00200013", "IS", str(number)),
-                    ("00080060", "CS", modality), ("00080070", "LO", "SYNTHETIC_MANUFACTURER"),
-                    ("00180050", "DS", str(number / 2)))}
+                header = headers.header(
+                    modality=modality, study_uid=study_uid, series_uid=series_uid, sop_uid=sop_uid,
+                    number=number, series_number=series_index + 1, patient_id="SYNTHETIC_PATIENT_1",
+                    study_day=study_day, series_description="Synthetic imaging metadata; no pixels",
+                    slice_thickness=str(number / 2))
                 instances.append({"_id": sop_uid, "header": header, "sz": 0})
     return {"ok": True, "synthetic": True, "containsPixels": False,
-            "generatorVersion": "1.0.0", "studies": studies, "instances": instances}
+            "generatorVersion": "2.0.0", "studies": studies, "instances": instances}
