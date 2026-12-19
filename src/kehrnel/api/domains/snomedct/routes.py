@@ -45,7 +45,7 @@ DEFAULT_STRATEGY_ID = os.getenv("KEHRNEL_SNOMEDCT_STRATEGY_ID", "snomedct.mongod
 
 
 def _auth_enabled() -> bool:
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "false").lower() in ("1", "true", "yes")
+    return os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
 
 
 def resolve_active_env_id(request: Request) -> str:

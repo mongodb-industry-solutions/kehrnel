@@ -18,7 +18,4 @@ The runtime responsibilities are:
 - compile that executable contract into a deterministic Mongo plan
 - summarize Context Maps against the current definition catalog
 
-This is the shared middle layer between:
-
-- direct retrieval over ContextObjects
-- and the higher copilot stack that goes on to semantic products and answer models
+This is the shared layer beneath direct retrieval over ContextObjects.

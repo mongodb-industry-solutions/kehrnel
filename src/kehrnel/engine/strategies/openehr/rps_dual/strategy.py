@@ -25,7 +25,7 @@ from kehrnel.engine.core.synthetic_model_catalog import resolve_links, resolve_m
 from kehrnel.engine.domains.openehr.templates.generator import kehrnelGenerator
 from kehrnel.engine.domains.openehr.templates.parser import TemplateParser
 from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
-from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener, derive_composition_id
 from kehrnel.engine.strategies.openehr.rps_dual.index_definition_builder import (
     build_search_index_definition_from_mappings,
 )
@@ -780,14 +780,33 @@ class RPSDualStrategy(StrategyPlugin):
         stripped = {k: v for k, v in payload.items() if k not in _INGEST_CONTROL_KEYS}
         return stripped or payload
 
+    @staticmethod
+    async def _upsert_documents(storage: Any, collection: str, docs: List[Dict[str, Any]]) -> None:
+        """Persist ingest output idempotently: re-ingesting the same ``_id`` replaces it."""
+        replace_one = getattr(storage, "replace_one", None)
+        if callable(replace_one):
+            for doc in docs:
+                await replace_one(collection, {"_id": doc["_id"]}, doc, upsert=True)
+            return
+        if len(docs) == 1:
+            await storage.insert_one(collection, docs[0])
+            return
+        insert_many = getattr(storage, "insert_many", None)
+        if callable(insert_many):
+            await insert_many(collection, docs)
+            return
+        for doc in docs:
+            await storage.insert_one(collection, doc)
+
     @classmethod
     def _build_raw_ingest_document(cls, payload: Dict[str, Any] | Any) -> Dict[str, Any]:
         comp_obj = cls._payload_to_composition_object(payload)
         if isinstance(payload, dict):
             source_envelope = {k: v for k, v in payload.items() if k not in _INGEST_CONTROL_KEYS}
+            ehr_id = payload.get("ehr_id") or "ehr-1"
             return {
-                "_id": payload.get("_id") or "comp-1",
-                "ehr_id": payload.get("ehr_id") or "ehr-1",
+                "_id": payload.get("_id") or derive_composition_id(comp_obj, ehr_id),
+                "ehr_id": ehr_id,
                 "composition_version": payload.get("composition_version"),
                 "time_committed": payload.get("time_committed"),
                 "time_created": payload.get("time_created"),
@@ -798,7 +817,7 @@ class RPSDualStrategy(StrategyPlugin):
                 "source_metadata": payload.get("source_metadata"),
             }
         return {
-            "_id": "comp-1",
+            "_id": derive_composition_id(comp_obj, "ehr-1"),
             "ehr_id": "ehr-1",
             "composition_version": None,
             "time_committed": None,
@@ -886,27 +905,11 @@ class RPSDualStrategy(StrategyPlugin):
         search_docs = [item.search for item in transformed if item.search]
 
         if storage and comp_name and base_docs:
-            if len(base_docs) == 1:
-                await storage.insert_one(comp_name, base_docs[0])
-            else:
-                insert_many = getattr(storage, "insert_many", None)
-                if callable(insert_many):
-                    await insert_many(comp_name, base_docs)
-                else:
-                    for doc in base_docs:
-                        await storage.insert_one(comp_name, doc)
+            await self._upsert_documents(storage, comp_name, base_docs)
             inserted["base"] = comp_name
             inserted_counts["base"] = len(base_docs)
         if storage and search_enabled and search_name and search_docs:
-            if len(search_docs) == 1:
-                await storage.insert_one(search_name, search_docs[0])
-            else:
-                insert_many = getattr(storage, "insert_many", None)
-                if callable(insert_many):
-                    await insert_many(search_name, search_docs)
-                else:
-                    for doc in search_docs:
-                        await storage.insert_one(search_name, doc)
+            await self._upsert_documents(storage, search_name, search_docs)
             inserted["search"] = search_name
             inserted_counts["search"] = len(search_docs)
         if mode == "single":

@@ -419,7 +419,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     backend = (os.getenv("KEHRNEL_REGISTRY_BACKEND") or "file").strip().lower()
     registry_uri = os.getenv("KEHRNEL_REGISTRY_MONGODB_URI") or os.getenv("CORE_MONGODB_URL") or ""
     if backend == "mongodb" and registry_uri and not registry_path:
-        from kehrnel.engine.core.registry_mongo import MongoActivationRegistry
+        from kehrnel.persistence.registry_mongo import MongoActivationRegistry
 
         registry = MongoActivationRegistry(
             registry_uri,

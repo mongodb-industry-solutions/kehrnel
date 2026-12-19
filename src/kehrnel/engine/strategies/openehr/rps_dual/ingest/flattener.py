@@ -13,6 +13,18 @@ from typing import Any, Dict, List, Tuple, Optional, Union
 from dateutil import parser
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from .exceptions_g import FlattenerError, UnknownCodeError
+import hashlib
+
+
+def derive_composition_id(canonical: Any, ehr_id: Optional[str] = None) -> str:
+    """Deterministic composition id for payloads that carry none.
+
+    Two ingests of the same composition for the same EHR yield the same id, so
+    re-running a batch is idempotent; different compositions never collide on a
+    shared sentinel such as ``comp-1``.
+    """
+    material = json.dumps({"ehr_id": ehr_id, "composition": canonical}, sort_keys=True, default=str)
+    return "comp-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:24]
 from .encoding import PathCodec
 import jsonschema
 from bson import Binary, ObjectId

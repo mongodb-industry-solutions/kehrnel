@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json, sys, typer
 from pathlib import Path
-from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener, derive_composition_id
 
 app = typer.Typer(help="Canonical ↔ flattened transformer")
 
@@ -15,11 +15,13 @@ def flatten(
 ):
     """Convert canonical JSON to flattened docs (base + optional search)."""
     raw = json.loads(source.read_text(encoding="utf-8"))
+    canonical = raw.get("canonicalJSON") or raw
+    ehr_id = raw.get("ehr_id", "ehr-1")
     comp = {
-        "_id": raw.get("_id", "comp-1"),
-        "ehr_id": raw.get("ehr_id", "ehr-1"),
+        "_id": raw.get("_id") or derive_composition_id(canonical, ehr_id),
+        "ehr_id": ehr_id,
         "composition_version": raw.get("composition_version"),
-        "canonicalJSON": raw.get("canonicalJSON") or raw,
+        "canonicalJSON": canonical,
     }
     flattener = CompositionFlattener(
         db=None,

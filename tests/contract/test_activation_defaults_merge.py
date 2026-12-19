@@ -59,8 +59,13 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
     )
     assert res.status_code == 200
     plan = res.json()["result"]["plan"]
-    search_stage = plan["pipeline"][0]["$search"]
-    assert search_stage["index"] == "custom_idx"
+    # Cross-patient reads use the exact base-store route by default
+    # (queryPolicy "exact"); $search is only admitted for a verified
+    # immutable Search projection generation.
+    assert "$match" in plan["pipeline"][0]
+    builder = plan["explain"]["builder"]
+    assert builder["chosen"] == "pipeline_builder"
+    assert builder["search_policy"] == "exact"
 
     # activation for rps_single also merges defaults
     res = client.post(

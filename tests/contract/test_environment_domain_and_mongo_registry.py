@@ -29,7 +29,7 @@ def test_mongo_registry_round_trip_and_file_import(tmp_path):
     import pymongo
 
     from kehrnel.engine.core.activation import EnvironmentActivation
-    from kehrnel.engine.core.registry_mongo import MongoActivationRegistry
+    from kehrnel.persistence.registry_mongo import MongoActivationRegistry
 
     database = f"kehrnel_registry_test_{uuid.uuid4().hex[:6]}"
     legacy = tmp_path / "reg.json"

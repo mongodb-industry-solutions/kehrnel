@@ -1,6 +1,6 @@
 # Kehrnel ContextObjects docs
 
-This folder contains the execution-kernel documentation that HDL links to when it explains the ContextObjects, Con2L, Context Maps, and copilot seam.
+This folder contains the execution-kernel documentation that HDL links to when it explains the ContextObjects, Con2L, and Context Maps.
 
 Recommended order:
 

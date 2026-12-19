@@ -84,11 +84,15 @@ def test_compile_query_patient_and_cross(test_env):
     res2 = client.post(f"/v1/environments/{env_id}/compile_query", json={"domain": "openEHR", **cross_payload}, params={"debug": "true"})
     assert res2.status_code == 200
     plan2 = res2.json()["result"]["plan"]
+    # Cross-patient reads use the exact base-store route by default
+    # (queryPolicy "exact"); $search is only admitted for a verified
+    # immutable Search projection generation.
     stage0 = list(plan2["pipeline"][0].keys())[0]
-    assert stage0 == "$search"
+    assert stage0 == "$match"
     explain2 = plan2["explain"]
-    assert explain2["builder"]["chosen"] == "search_pipeline_builder"
-    assert explain2["stage0"] == "$search"
+    assert explain2["builder"]["chosen"] == "pipeline_builder"
+    assert explain2["builder"]["search_policy"] == "exact"
+    assert explain2["stage0"] == "$match"
 
 
 def test_query_and_ops(test_env):
