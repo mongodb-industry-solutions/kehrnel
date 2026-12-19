@@ -1,8 +1,8 @@
 # DICOM Tiered Metadata Store: executable preview
 
-The native pack is `dicom.tiered_store`, version 0.2.0. It validates a practical starting point for the customer's migration: preserve the study/instance model, derive a flat series catalog, promote a small set of typed routing fields, and retrieve detailed metadata separately. Research projections are optional.
+The native pack is `dicom.tiered_store`, version 0.5.0. It validates a practical starting point for the customer's migration: preserve the study/instance model, derive a flat series catalog, promote a small set of typed routing fields, and retrieve detailed metadata separately. Research projections are optional.
 
-This is an executable metadata strategy, with SDK, HTTP, CLI, discovery, configuration and data-model contracts. It is not a DICOMweb server or a completed Healthcare Data Lab imaging application.
+This is an executable metadata strategy, with SDK, HTTP, CLI, discovery, configuration and data-model contracts. Version 0.5.0 adds the read-only DICOMweb profile (QIDO-RS, WADO-RS) under `/api/domains/dicom/dicomweb`; it is not a completed Healthcare Data Lab imaging application.
 
 ## What is implemented
 

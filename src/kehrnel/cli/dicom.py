@@ -2,7 +2,7 @@
 
 The commands mirror ``/api/domains/dicom/dicomweb`` (QIDO-RS search and
 WADO-RS metadata). Strategy operations such as ingest, rules and synthetic
-data stay under ``kehrnel op`` and ``/api/strategies/dicom/tiered_store``.
+data run through ``kehrnel run <op> --domain dicom`` and ``/api/strategies/dicom/tiered_store``.
 """
 from __future__ import annotations
 
