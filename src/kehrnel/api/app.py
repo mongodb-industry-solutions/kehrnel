@@ -358,6 +358,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     from kehrnel.api.domains.openehr.routes import router as openehr_domain_router
     from kehrnel.api.domains.snomedct.routes import router as snomedct_domain_router
     from kehrnel.api.domains.dicom.routes import router as dicom_domain_router
+    from kehrnel.api.strategies.dicom.tiered_store.routes import router as dicom_tiered_store_router
     from kehrnel.api.strategies.openehr.rps_dual_ibm.routes import router as openehr_rps_dual_ibm_router
     from kehrnel.api.terminology.routes import router as terminology_router
     from kehrnel.api.strategies.openehr.rps_dual.routes import router as openehr_rps_dual_router
@@ -764,6 +765,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         terminology_router,
         openehr_rps_dual_router,
         openehr_rps_dual_ibm_router,
+        dicom_tiered_store_router,
     ]
 
     # Backward/forward compatibility:
