@@ -189,11 +189,34 @@ KEY = typer.Option(None, "--api-key")
 PAYLOAD = typer.Argument(..., exists=True, dir_okay=False, help="JSON request body")
 
 
+def ingest_batches(data: dict, size: int) -> list[dict]:
+    """Studies first, then instances in batches of at most ``size`` documents.
+
+    Other keys (for example the metadata in a ``kehrnel dicom synthetic`` file)
+    are ignored, so generated output can be ingested as is.
+    """
+    if not 1 <= size <= 500:
+        raise typer.BadParameter("--batch-size must be between 1 and 500")
+    studies, instances = data.get("studies") or [], data.get("instances") or []
+    if not studies and not instances:
+        raise typer.BadParameter("The file has no studies or instances.")
+    batches = [{"studies": studies[i:i + size]} for i in range(0, len(studies), size)]
+    return batches + [{"instances": instances[i:i + size]} for i in range(0, len(instances), size)]
+
+
 @dicom_app.command("ingest")
-def ingest(source: Path = PAYLOAD, environment: Optional[str] = ENV,
-           runtime_url: Optional[str] = RUNTIME, api_key: Optional[str] = KEY):
-    """Ingest a batch: {"studies": [...]} and/or {"instances": [...]} (dicom_ingest)."""
-    _strategy("POST", "/ingest", _payload(source), environment, runtime_url, api_key)
+def ingest(source: Path = PAYLOAD,
+           batch_size: int = typer.Option(500, "--batch-size", help="Documents per request (1-500)"),
+           environment: Optional[str] = ENV, runtime_url: Optional[str] = RUNTIME, api_key: Optional[str] = KEY):
+    """Ingest studies and instances from a JSON file, studies first (dicom_ingest)."""
+    results, env_id = [], None
+    for batch in ingest_batches(_payload(source), batch_size):
+        status, response, env_id = _request("POST", STRATEGY + "/ingest", environment, runtime_url, api_key,
+                                            payload=batch)
+        if status >= 400:
+            _emit(status, {"failedBatch": len(results) + 1, "completedBatches": results, "error": response}, env_id)
+        results.append(response)
+    _emit(200, {"batches": len(results), "results": results}, env_id)
 
 
 @dicom_app.command("synthetic")

@@ -93,6 +93,13 @@ def test_strategy_wrappers_send_bodies_to_the_strategy_api(seen, tmp_path):
     batch.write_text(json.dumps({"studies": [{"_id": STUDY}]}))
     code, out = run("ingest", str(batch))
     assert code == 0 and seen[-1] == ("mr-lab", "dicom_ingest", {"studies": [{"_id": STUDY}]})
+    generated = tmp_path / "generated.json"
+    generated.write_text(json.dumps({"ok": True, "generatorVersion": "2.0.0", "studies": [{"_id": STUDY}],
+                                     "instances": [{"_id": str(n)} for n in range(5)]}))
+    seen.clear()
+    code, out = run("ingest", str(generated), "--batch-size", "2")
+    assert code == 0 and out["response"]["batches"] == 4
+    assert [list(payload) for _, _, payload in seen] == [["studies"], ["instances"], ["instances"], ["instances"]]
     code, out = run("rules", "preview", str(batch))
     assert code == 0 and seen[-1][1] == "dicom_rule_preview"
     code, out = run("summaries", "search-plan", str(batch))

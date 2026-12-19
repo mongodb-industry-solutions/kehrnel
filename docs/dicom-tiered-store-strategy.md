@@ -224,7 +224,7 @@ kehrnel run dicom_refresh_series_summary --env imaging --domain dicom \
   --set seriesUid=2.25.2001
 ```
 
-The synthetic operation accepts `seriesPerStudy` (1–32), `instances` per series (1–100), two modality codes, and an optional ISO day. A recipe with `seriesPerStudy=12`, `modalities=["MR","MR"]` and `day="2026-10-26"` exercises a twelve-series MRI study at each demo center. Persisted generation imports catalogs first and batches the instances. It generates no pixels and supplies no real acquisition geometry.
+The synthetic operation accepts `seriesPerStudy` (1–32), `instances` per series (1–100), one to nine modality codes (CT, MR, PT, MG, US, CR, DX, OT, SR; one study per code, alternating between the two demo centers), and an optional ISO day. A recipe with `seriesPerStudy=12`, `modalities=["MR","MR"]` and `day="2026-10-26"` exercises a twelve-series MRI study at each demo center. Persisted generation imports catalogs first and batches the instances. It generates no pixels and supplies no real acquisition geometry.
 
 The public SDK uses `StrategyHandle` with the same `StrategyContext`, plugin hooks and adapters. Contract tests exercise SDK activation, HTTP discovery/compilation and CLI-to-HTTP dispatch.
 
