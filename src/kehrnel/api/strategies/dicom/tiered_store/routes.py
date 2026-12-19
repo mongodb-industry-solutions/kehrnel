@@ -33,7 +33,8 @@ synthetic_router = APIRouter(prefix="/synthetic", tags=["DICOM synthetic"])
 
 
 def _auth_enabled() -> bool:
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "false").lower() in ("1", "true", "yes")
+    # Secure by default, like the rest of the API; opt out explicitly.
+    return os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
 
 
 async def run(request: Request, op: str, payload: dict[str, Any] | None = None):
