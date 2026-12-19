@@ -31,7 +31,7 @@ from kehrnel.engine.core.plugin import StrategyPlugin
 from kehrnel.engine.core.types import ApplyPlan, ApplyResult, TransformResult, QueryPlan, QueryResult, StrategyContext
 from kehrnel.engine.core.manifest import StrategyManifest
 from kehrnel.engine.core.explain import enrich_explain
-from kehrnel.contextobjects.strategy_support import (
+from kehrnel.engine.domains.contextobjects.strategy_support import (
     compile_con2l_runtime,
     negotiate_con2l_runtime,
     resolve_context_contract_runtime,

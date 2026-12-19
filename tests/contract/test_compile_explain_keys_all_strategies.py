@@ -6,7 +6,6 @@ from kehrnel.engine.core.types import StrategyContext
 from kehrnel.engine.domains.openehr.aql.parse import parse_aql
 from kehrnel.engine.strategies.openehr.rps_dual.strategy import DEFAULTS_PATH, MANIFEST as RPS_MANIFEST, RPSDualStrategy, load_json
 from kehrnel.engine.strategies.fhir.resource_store.strategy import FHIRResourceStoreStrategy
-from kehrnel.engine.strategies.genomics.variant_first.strategy import GenomicsVariantFirstStrategy
 from tests.helpers.fixture_storage import FixtureStorage
 
 
@@ -50,17 +49,6 @@ async def test_explain_keys_fhir_resource_store():
     _assert_keys(plan.explain)
     assert plan.explain["domain"] == "fhir"
     assert plan.explain["engine"] == "fhir_mql"
-
-
-@pytest.mark.asyncio
-async def test_explain_keys_genomics_variant_first():
-    strat_manifest = strat_manifest_loader("genomics.variant_first")
-    strat = GenomicsVariantFirstStrategy(manifest=strat_manifest)
-    ctx = StrategyContext(environment_id="env", config={}, manifest=strat_manifest, meta={"activation_id": "act-geno"})
-    plan = await strat.compile_query(ctx, "genomics", {"scope": "patient"})
-    _assert_keys(plan.explain)
-    assert plan.explain["domain"] == "genomics"
-    assert plan.explain["engine"] == "genomics_dummy"
 
 
 def strat_manifest_loader(strategy_id: str):

@@ -1,6 +1,6 @@
 import pytest
 
-from kehrnel.contextobjects.resolver import resolve_context_contract
+from kehrnel.engine.domains.contextobjects.resolver import resolve_context_contract
 from kehrnel.engine.core.types import StrategyContext
 from kehrnel.engine.strategies.x12.co_single.strategy import (
     DEFAULTS_PATH as X12_DEFAULTS_PATH,

@@ -4,11 +4,21 @@
   "version": "1.0.0",
   "maturity": "preview",
   "pack_format": "strategy-pack/v1",
-  "spec": { "path": "spec.json", "version": "1.0" },
+  "spec": {
+    "path": "spec.json",
+    "version": "1.0"
+  },
   "domain": "X12",
   "summary": "837 claim-processing strategy with ephemeral stage-1 and unified cn[] output.",
   "description": "Parse X12 837 to ephemeral structure (not persisted by default), map to Claim ContextObject, flatten to cn[] (same shape as openEHR) for unified querying.",
-  "capabilities": ["transform", "ingest", "query", "validate", "plan", "apply"],
+  "capabilities": [
+    "transform",
+    "ingest",
+    "query",
+    "validate",
+    "plan",
+    "apply"
+  ],
   "entrypoint": "kehrnel.engine.strategies.x12.co_single.strategy:X12COSingleStrategy",
   "config": {
     "strategy": {
@@ -20,7 +30,14 @@
   "ui": {
     "status": "preview",
     "status_message": "This strategy showcases our vision for X12 EDI claim processing with unified ContextObject output. It's part of our roadmap to bridge healthcare administrative data with clinical records. Interested in contributing? Join us in building interoperable healthcare data solutions.",
-    "tags": ["X12", "EDI", "837", "ContextObject", "single-collection", "cn[]"],
+    "tags": [
+      "X12",
+      "EDI",
+      "837",
+      "ContextObject",
+      "single-collection",
+      "cn[]"
+    ],
     "domain_badge": "X12",
     "benefits": [
       "Ephemeral stage-1 reduces storage",
@@ -41,28 +58,143 @@
       "Need lossless EDI preservation for compliance",
       "Require segment-level replay for remittance"
     ],
-    "scorecard": { "read_patient": 5, "read_population": 5, "writes": 4, "storage": 5, "index_cost": 4, "migration_ease": 4 }
+    "scorecard": {
+      "read_patient": 5,
+      "read_population": 5,
+      "writes": 4,
+      "storage": 5,
+      "index_cost": 4,
+      "migration_ease": 4
+    }
   },
   "ops": [
     {
       "name": "resolve_context_contract",
       "kind": "extension",
-      "summary": "Resolve a natural-language-like draft against published or inline ContextObject definitions"
+      "summary": "Resolve a natural-language-like draft against published or inline ContextObject definitions",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "type": "object",
+            "description": "ContextObject catalog: inline definitions, or a selector for stored definitions",
+            "properties": {
+              "definitions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "draft": {
+            "type": "object",
+            "description": "Con2L draft request. If omitted, the payload itself is used as the draft.",
+            "additionalProperties": true
+          },
+          "request": {
+            "type": "object",
+            "description": "Con2L draft request. If omitted, the payload itself is used as the draft.",
+            "additionalProperties": true
+          },
+          "options": {
+            "type": "object",
+            "description": "Resolver options",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
     },
     {
       "name": "compile_con2l",
       "kind": "extension",
-      "summary": "Compile an executable Con2L contract into a deterministic Mongo query plan"
+      "summary": "Compile an executable Con2L contract into a deterministic Mongo query plan",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "con2lExecutable": {
+            "type": "object",
+            "description": "Executable Con2L contract",
+            "additionalProperties": true
+          },
+          "executable": {
+            "type": "object",
+            "description": "Alias of con2lExecutable",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
     },
     {
       "name": "summarize_object_map",
       "kind": "extension",
-      "summary": "Summarize a Context Map against the available ContextObject definitions"
+      "summary": "Summarize a Context Map against the available ContextObject definitions",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "type": "object",
+            "description": "ContextObject catalog: inline definitions, or a selector for stored definitions",
+            "properties": {
+              "definitions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "objectMap": {
+            "type": "object",
+            "description": "Context Map to summarize",
+            "additionalProperties": true
+          },
+          "contextMap": {
+            "type": "object",
+            "description": "Alias of objectMap",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
     },
     {
       "name": "negotiate_con2l",
       "kind": "extension",
-      "summary": "Resolve a Con2L draft, emit an executable contract when ready, and compile it"
+      "summary": "Resolve a Con2L draft, emit an executable contract when ready, and compile it",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "type": "object",
+            "description": "ContextObject catalog: inline definitions, or a selector for stored definitions",
+            "properties": {
+              "definitions": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "draft": {
+            "type": "object",
+            "description": "Con2L draft request. If omitted, the payload itself is used as the draft.",
+            "additionalProperties": true
+          },
+          "options": {
+            "type": "object",
+            "description": "Resolver options",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
     }
   ]
 }
