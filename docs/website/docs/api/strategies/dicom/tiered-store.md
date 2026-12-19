@@ -40,3 +40,12 @@ curl -s -H "$H" -H 'content-type: application/json' \
 curl -H "$H" -H 'accept: application/dicom+json' \
   http://localhost:8000/api/domains/dicom/dicomweb/studies
 ```
+
+The CLI wraps the same routes:
+
+```bash
+kehrnel dicom synthetic --modality CT --modality MG --out batch.json --env imaging-dev
+kehrnel dicom ingest batch.json --env imaging-dev
+kehrnel dicom rules preview profile.json --env imaging-dev
+kehrnel dicom summaries query request.json --env imaging-dev
+```

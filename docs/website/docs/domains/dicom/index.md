@@ -22,4 +22,4 @@ Anything defined by the DICOM standard lives in `src/kehrnel/engine/domains/dico
 - [DICOMweb domain API](/docs/api/domains/dicom/): QIDO-RS search and WADO-RS retrieval at `/api/domains/dicom/dicomweb`
 - [Tiered Store strategy](/docs/strategies/dicom/tiered-store/): `dicom.tiered_store`, the MongoDB persistence model
 - [Strategy API](/docs/api/strategies/dicom/tiered-store): ingest, query, rules, metadata and synthetic data
-- CLI: `kehrnel dicom capabilities | search | metadata`
+- CLI: `kehrnel dicom capabilities | search | metadata` (DICOMweb) and `kehrnel dicom ingest | synthetic | rules | summaries` (strategy API)
