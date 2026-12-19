@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Optional
 from dotenv import find_dotenv, load_dotenv
 from fastapi import FastAPI, Request, HTTPException, Security
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, RedirectResponse
 from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
@@ -227,7 +228,8 @@ def _strategy_paths() -> list[Path]:
     paths = [Path(__file__).resolve().parents[1] / "engine" / "strategies"]
     extra = os.getenv("KEHRNEL_STRATEGY_PATHS")
     if extra:
-        for sep in (":", ","):
+        # os.pathsep (";" on Windows, ":" elsewhere) so drive letters such as D:\ survive.
+        for sep in (os.pathsep, ","):
             if sep in extra:
                 extra_paths = [p for p in extra.split(sep) if p]
                 break
@@ -356,6 +358,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     from kehrnel.api.domains.openehr.routes import router as openehr_domain_router
     from kehrnel.api.domains.snomedct.routes import router as snomedct_domain_router
     from kehrnel.api.strategies.openehr.rps_dual_ibm.routes import router as openehr_rps_dual_ibm_router
+    from kehrnel.api.terminology.routes import router as terminology_router
     from kehrnel.api.strategies.openehr.rps_dual.routes import router as openehr_rps_dual_router
 
     # Disable built-in docs handlers so we can control the HTML (favicon, titles, etc.)
@@ -408,8 +411,23 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     bundle_store = BundleStore(bundle_dir)
     _seed_default_bundles(bundle_store)
     bindings_resolver = load_bindings_resolver_from_env()
+    # Registry backend: "mongodb" persists environments / activations / history in
+    # MongoDB (KEHRNEL_REGISTRY_MONGODB_URI, KEHRNEL_REGISTRY_DATABASE); the JSON
+    # file at reg_path is imported once when the MongoDB registry is empty.
+    backend = (os.getenv("KEHRNEL_REGISTRY_BACKEND") or "file").strip().lower()
+    registry_uri = os.getenv("KEHRNEL_REGISTRY_MONGODB_URI") or os.getenv("CORE_MONGODB_URL") or ""
+    if backend == "mongodb" and registry_uri and not registry_path:
+        from kehrnel.engine.core.registry_mongo import MongoActivationRegistry
+
+        registry = MongoActivationRegistry(
+            registry_uri,
+            os.getenv("KEHRNEL_REGISTRY_DATABASE") or "kehrnel_registry",
+            import_from=Path(reg_path),
+        )
+    else:
+        registry = FileActivationRegistry(Path(reg_path))
     runtime = StrategyRuntime(
-        FileActivationRegistry(Path(reg_path)),
+        registry,
         bundle_store=bundle_store,
         bindings_resolver=bindings_resolver,
     )
@@ -462,6 +480,19 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     app.state.strategy_asset_dirs = asset_dirs
     # Store allowed strategy paths for validation
     app.state.allowed_strategy_paths = [p.resolve() for p in _strategy_paths()]
+
+    @app.on_event("startup")
+    async def _recover_persisted_strategy_jobs() -> None:
+        manager = getattr(app.state, "synthetic_job_manager", None)
+        if manager is None:
+            return
+        mode = (os.getenv("KEHRNEL_JOBS_RECOVERY") or "fail").strip().lower()
+        try:
+            recovered = await manager.recover_incomplete_jobs(retry=mode == "retry")
+            if recovered.get("found"):
+                logging.getLogger("kehrnel.jobs").info("Recovered persisted jobs: %s", recovered)
+        except Exception as exc:
+            logging.getLogger("kehrnel.jobs").warning("Persisted job recovery failed: %s", exc)
 
     @app.on_event("startup")
     async def _init_default_ingestion_runtime() -> None:
@@ -519,13 +550,25 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         schema = deepcopy(app.openapi())
         paths = schema.get("paths", {}) or {}
         strategy_paths = {path: spec for path, spec in paths.items() if path.startswith(prefix)}
+        description = f"Strategy-specific API documentation for {full_strategy_id}."
+        if not strategy_paths:
+            # Strategies such as fhir.resource_store serve their REST API through the
+            # domain routes (/api/domains/<domain>/...: search, read, import,
+            # terminology operations). Document those instead of returning nothing.
+            domain_prefix = f"/api/domains/{domain_norm}/"
+            strategy_paths = {path: spec for path, spec in paths.items() if path.startswith(domain_prefix)}
+            description = (
+                f"{full_strategy_id} is served through the {domain_norm} domain API "
+                f"({domain_prefix}...). Select an activation variant with the "
+                "X-Kehrnel-Variant header."
+            )
         if not strategy_paths:
             raise HTTPException(status_code=404, detail=f"No API paths found for strategy: {full_strategy_id}")
         schema["paths"] = strategy_paths
         schema["info"] = {
             **(schema.get("info") or {}),
             "title": f"Kehrnel Strategy API - {full_strategy_id}",
-            "description": f"Strategy-specific API documentation for {full_strategy_id}.",
+            "description": description,
         }
         return schema
 
@@ -689,6 +732,26 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     from kehrnel.api.domains.openehr.identity import system_id
     system_id()  # Validate creating-system identity before accepting writes.
     app.include_router(build_rest_router())
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError):
+        # FHIR endpoints must return OperationOutcome (application/fhir+json), even
+        # for request-body validation errors that fire before the route handler.
+        if "/api/domains/fhir" in request.url.path:
+            from kehrnel.engine.strategies.fhir.resource_store.scripts.serialization import (
+                operation_outcome,
+            )
+            detail = "; ".join(
+                f"{'.'.join(str(p) for p in e.get('loc', []))}: {e.get('msg', 'invalid')}"
+                for e in exc.errors()
+            ) or "Invalid request body"
+            return JSONResponse(
+                status_code=422,
+                media_type="application/fhir+json",
+                content=operation_outcome(code="INVALID_INPUT", message=detail),
+            )
+        # Default behavior for non-FHIR routes.
+        return JSONResponse(status_code=422, content={"detail": exc.errors()})
+
     runtime_routers = [
         admin_router,
         ops_domain_router,
@@ -696,6 +759,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         fhir_domain_router,
         openehr_domain_router,
         snomedct_domain_router,
+        terminology_router,
         openehr_rps_dual_router,
         openehr_rps_dual_ibm_router,
     ]

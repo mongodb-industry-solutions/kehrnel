@@ -70,6 +70,13 @@ class NumberConverter(BaseConverter):
         if modifier == 'missing':
             return self._handle_missing(value)
         
+        # The query parser only splits prefixes for parameter names it can type
+        # before the resource config is consulted (e.g. `probability`). For other
+        # number parameters (`factor-override=gt0`) the prefix is still attached;
+        # a number never starts with letters, so peel it here.
+        if prefix is None and isinstance(value, str) and value[:2] in self.ALLOWED_PREFIXES and len(value) > 2:
+            prefix, value = value[:2], value[2:]
+
         # Validate prefix
         self._validate_prefix(prefix, self.ALLOWED_PREFIXES)
         

@@ -48,6 +48,10 @@ Patient and cohort queries use the complete base store by default (`queryPolicy:
 
 Measure the current release with representative data and query shapes in staging. Historical latency samples do not establish performance for the expanded AQL semantics or a deployed workload.
 
+These numbers describe that benchmark only; they are not a product SLA. Re-run
+the benchmark with the target data distribution, projections, sidecar coverage,
+Atlas tier, and network placement before quoting expected latency.
+
 ## Key Innovations
 
 ### Reversed-Path Encoding

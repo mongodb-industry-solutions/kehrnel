@@ -25,6 +25,7 @@ from kehrnel.engine.strategies.openehr.rps_dual.config import (
 from kehrnel.engine.strategies.openehr.rps_dual.config_resolver import resolve_uri_async
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.unflattener import CompositionUnflattener
+from kehrnel.engine.core.errors import KehrnelError
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -238,7 +239,15 @@ def _get_activation(request: Request, env_id: str, domain: str):
             detail="Strategy runtime is not available.",
         )
 
-    activation = runtime.registry.get_activation(env_id, domain) or runtime.registry.get_activation(env_id)
+    try:
+        runtime.ensure_environment_enabled(env_id)
+    except KehrnelError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    activation = runtime.registry.get_activation(env_id, domain)
+    # Only the default slot may fall back to a sole activation; an explicitly
+    # requested variant ("fhir:r4-us-core") must never resolve to another one.
+    if activation is None and ":" not in str(domain or ""):
+        activation = runtime.registry.get_activation(env_id)
     if activation is None:
         raise HTTPException(
             status_code=404,
@@ -607,7 +616,13 @@ async def resolve_active_openehr_context(
         )
     provider = (db_cfg or {}).get("provider")
     uri = (db_cfg or {}).get("uri")
-    database_name = (db_cfg or {}).get("database")
+    # The strategy-owned database (mandatory at activation) wins over the connection's
+    # default database, which is the environment's working or platform database.
+    activation_cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
+    strategy_database = activation_cfg.get("database")
+    database_name = (
+        strategy_database.strip() if isinstance(strategy_database, str) and strategy_database.strip() else None
+    ) or (db_cfg or {}).get("database")
     if provider != "mongodb" or not uri or not database_name:
         raise HTTPException(
             status_code=502,

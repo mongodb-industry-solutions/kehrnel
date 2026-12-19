@@ -18,6 +18,7 @@ from dateutil import parser as date_parser
 from fhir_search_to_mql.converters.base_converter import BaseConverter
 from fhir_search_to_mql.core.exceptions import ConversionError
 from fhir_search_to_mql.core.constants import PREFIXES
+from fhir_search_to_mql.temporal import date_projection_field
 
 
 class DateConverter(BaseConverter):
@@ -60,6 +61,10 @@ class DateConverter(BaseConverter):
             return self._handle_missing(value)
         
         # Validate prefix
+        # Composite components (e.g. `code-value-date=...$ge2020-01-01`) reach the
+        # converter with the prefix still attached; a date never starts with letters.
+        if prefix is None and isinstance(value, str) and value[:2] in self.ALLOWED_PREFIXES and value[2:3].isdigit():
+            prefix, value = value[:2], value[2:]
         self._validate_prefix(prefix, self.ALLOWED_PREFIXES)
         
         # Parse date value
@@ -67,6 +72,17 @@ class DateConverter(BaseConverter):
             date_range = self._parse_date_range(value)
         except Exception as e:
             raise ConversionError(f"Invalid date format '{value}': {str(e)}")
+
+        # Normal FHIRSearchConverter calls carry the search-parameter name.
+        # Query the BSON-date interval shadow rather than the canonical FHIR
+        # string. Direct DateConverter users retain legacy field behavior.
+        parameter_name = self.param_config.get('_parameter_name')
+        if parameter_name:
+            return self._build_interval_query(
+                date_projection_field(str(parameter_name)),
+                date_range,
+                prefix or 'eq',
+            )
         
         # Get fields to query
         fields = self._get_fields_for_modifier(modifier)
@@ -100,6 +116,65 @@ class DateConverter(BaseConverter):
         
         # Combine with OR if multiple fields
         return self._create_or_query(field_queries)
+
+    def _build_interval_query(
+        self,
+        field_name: str,
+        date_range: Dict[str, datetime],
+        prefix: str,
+    ) -> Dict[str, Any]:
+        """Build a query over half-open BSON date intervals."""
+
+        start = date_range['start']
+        inclusive_end = date_range['end']
+        end = (
+            inclusive_end + timedelta(microseconds=1)
+            if inclusive_end > start
+            else inclusive_end + timedelta(milliseconds=1)
+        )
+        overlap = {
+            "$elemMatch": {
+                "start": {"$lt": end},
+                "end": {"$gt": start},
+            }
+        }
+        # FHIR R5 search prefixes over implicit ranges (search [start, end) vs
+        # each stored target interval):
+        #   eq  search range fully contains the target
+        #   ne  search range does not fully contain the target
+        #   gt  range above the search value overlaps the target   (target.end > end)
+        #   lt  range below the search value overlaps the target   (target.start < start)
+        #   ge  gt, or eq                                            (target.end > start)
+        #   le  lt, or eq                                            (target.start < end)
+        #   sa  target starts after the search range ends           (target.start >= end)
+        #   eb  target ends before the search range starts          (target.end <= start)
+        contained = {"$elemMatch": {"start": {"$gte": start}, "end": {"$lte": end}}}
+        if prefix == 'eq':
+            return {field_name: contained}
+        if prefix == 'ne':
+            return {field_name: {"$not": contained}}
+        if prefix == 'gt':
+            return {field_name: {"$elemMatch": {"end": {"$gt": end}}}}
+        if prefix == 'sa':
+            return {field_name: {"$elemMatch": {"start": {"$gte": end}}}}
+        if prefix == 'ge':
+            return {field_name: {"$elemMatch": {"end": {"$gt": start}}}}
+        if prefix == 'lt':
+            return {field_name: {"$elemMatch": {"start": {"$lt": start}}}}
+        if prefix == 'eb':
+            return {field_name: {"$elemMatch": {"end": {"$lte": start}}}}
+        if prefix == 'le':
+            return {field_name: {"$elemMatch": {"start": {"$lt": end}}}}
+        if prefix == 'ap':
+            return {
+                field_name: {
+                    "$elemMatch": {
+                        "start": {"$lt": end + timedelta(days=1)},
+                        "end": {"$gt": start - timedelta(days=1)},
+                    }
+                }
+            }
+        return {field_name: overlap}
     
     def _parse_date_range(self, value: str) -> Dict[str, datetime]:
         """

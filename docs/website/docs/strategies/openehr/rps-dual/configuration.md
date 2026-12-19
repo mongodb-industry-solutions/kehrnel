@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 # RPS Dual Configuration
@@ -138,6 +138,8 @@ The main supported override areas are:
   stored MongoDB documents.
 - `transform.apply_shortcuts` if you want the slim search payload to preserve
   full RM key names instead of shortcut labels.
+- `transform.envelope.base` and `transform.envelope.search` for optional
+  passthrough mappings from source envelope paths to output document fields.
 - `transform.coding.arcodes.*` and `transform.coding.atcodes.*` if you want
   different archetype or at-code strategies.
 - `transform.mappings` if you want the search-side projection to be built from a

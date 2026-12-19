@@ -54,3 +54,35 @@ class EnvironmentActivation:
             "already_active": self.already_active,
             "replaced_from": self.replaced_from,
         }
+
+
+# ---------------------------------------------------------------------------
+# Activation slots: several activations of one domain per environment.
+#
+# A slot key is the domain ("fhir") for the default activation, or
+# "<domain>:<variant>" (e.g. "fhir:r4-us-core") for additional ones. The registry
+# stores activations by slot key, so every existing single-activation
+# environment keeps working unchanged.
+# ---------------------------------------------------------------------------
+import re as _re
+
+VARIANT_PATTERN = _re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
+
+
+def activation_slot(domain: str, variant: str | None = None) -> str:
+    base = str(domain or "").strip().lower()
+    name = str(variant or "").strip().lower()
+    if not name or name == "default":
+        return base
+    if not VARIANT_PATTERN.match(name):
+        raise ValueError(
+            f"Invalid activation variant {variant!r}: use 1-40 lowercase letters, digits or '-'"
+        )
+    return f"{base}:{name}"
+
+
+def parse_slot(slot: str) -> tuple[str, str | None]:
+    """Split a slot key into (domain, variant); variant is None for the default slot."""
+    text = str(slot or "").strip().lower()
+    domain, _, variant = text.partition(":")
+    return domain, (variant or None)
