@@ -1,3 +1,4 @@
+from ..inline_tags import read_inline_tags, response_tag_headers
 from fastapi import APIRouter, Depends, status, Body, Response, Header, Query, Request, HTTPException
 from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -72,6 +73,13 @@ router = APIRouter(
 )
 
 
+def _template_id(request, query_value):
+    header = request.headers.get("openehr-template-id")
+    if header and query_value and header != query_value:
+        raise HTTPException(400, "openehr-template-id conflicts with templateId")
+    return header or query_value
+
+
 async def get_flattener(request: Request) -> CompositionFlattener:
     """
     Dependency to retrieve the request-scoped CompositionFlattener
@@ -135,9 +143,10 @@ async def create_composition_endpoint(
 
     response_format = output_format(request.headers.get("accept"))
     composition_create = await canonicalize(
-        composition_create, db=db,
+        composition_create,
+        db=db,
         format=input_format(request.headers.get("content-type"), format),
-        template_id=template_id,
+        template_id=_template_id(request, template_id),
     )
     response_codec = await prepare_representation(db, composition_create.content, response_format, composition_create.source_metadata)
     try:
@@ -147,7 +156,8 @@ async def create_composition_endpoint(
             db=db,
             config=config,
             flattener=flattener,
-            merge_search_docs=config.merge_search_docs
+            merge_search_docs=config.merge_search_docs,
+            inline_tags=read_inline_tags(request),
         )
     except HTTPException:
         raise
@@ -292,17 +302,17 @@ async def get_composition_by_id(
     # Return explicit JSONResponse with headers and status code
     # The 'composition.uid' will always be the full version_uid of the returned object
     last_modified_gmt = formatdate(composition.time_created.timestamp(), usegmt = True)
-    
+
     # Convert the data to JSON-serializable format
     import json
     from datetime import datetime, date
-    
+
     def json_serializer(obj):
         """JSON serializer for objects not serializable by default json code"""
         if isinstance(obj, (datetime, date)):
             return obj.isoformat()
         raise TypeError(f"Object of type {obj.__class__.__name__} is not JSON serializable")
-    
+
     # Serialize and deserialize to ensure all datetime objects are converted to strings
     json_data = json.loads(json.dumps(composition.data, default=json_serializer))
 
@@ -317,8 +327,15 @@ async def get_composition_by_id(
             "ETag": f'"{composition.uid}"',
             "Location": f"/v1/ehr/{ehr_id}/composition/{composition.uid}",
             "Last-Modified": last_modified_gmt,
-            "Vary": "Accept"
-        }
+            "Vary": "Accept",
+            **(
+                await response_tag_headers(
+                    db, config.contributions, ehr_id, "COMPOSITION", composition.uid
+                )
+                if getattr(request.state, "openehr_standard", False)
+                else {}
+            ),
+        },
     )
 
 
@@ -433,9 +450,10 @@ async def update_composition_endpoint(
 
     response_format = output_format(request.headers.get("accept"))
     composition_data = await canonicalize(
-        composition_data, db=db,
+        composition_data,
+        db=db,
         format=input_format(request.headers.get("content-type"), format),
-        template_id=template_id,
+        template_id=_template_id(request, template_id),
     )
     response_codec = await prepare_representation(db, composition_data.content, response_format, composition_data.source_metadata)
 
@@ -448,6 +466,7 @@ async def update_composition_endpoint(
         config=config,
         flattener=flattener,
         merge_search_docs=config.merge_search_docs,
+        inline_tags=read_inline_tags(request),
     )
 
     # Set the headers on the response object

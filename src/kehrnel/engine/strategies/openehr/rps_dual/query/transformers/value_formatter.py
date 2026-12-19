@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 from bson import Binary
 from bson import ObjectId
+from bson.errors import InvalidId
 
 
 class ValueFormatter:
@@ -73,7 +74,7 @@ class ValueFormatter:
                 return value
             try:
                 return ObjectId(str(value))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, InvalidId):
                 return value
 
         if policy in ("uuid", "uuidbin", "uuid_bin"):

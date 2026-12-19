@@ -20,7 +20,7 @@ def identifier(value, kind="HIER_OBJECT_ID"):
     if not isinstance(value, dict):
         return {"_type": kind, "value": value}
     return {
-        "_type": value.get("_type", value.get("type", kind)),
+        "_type": value.get("_type") or value.get("type") or kind,
         "value": value["value"],
     }
 
@@ -90,8 +90,30 @@ def canonical_metadata(value):
                 else "HIER_OBJECT_ID"
             ),
         )
+    if "ehr_id" in result and "system_id" in result:
+        result["ehr_id"] = identifier(result["ehr_id"])
+        result["system_id"] = identifier(result["system_id"])
+        for field in ("ehr_status", "ehr_access", "directory"):
+            ref = result.get(field)
+            if ref:
+                ref["id"] = identifier(ref["id"], "OBJECT_VERSION_ID")
+            else:
+                result.pop(field, None)
+        for field in ("contributions", "compositions"):
+            for ref in result.get(field, []):
+                ref["id"] = identifier(ref["id"])
+    if result.get("owner_id"):
+        result["owner_id"]["id"] = identifier(result["owner_id"]["id"])
     if kind == "ORIGINAL_VERSION":
         result["commit_audit"] = audit(result["commit_audit"])
+        if result.get("contribution"):
+            result["contribution"]["id"] = identifier(result["contribution"]["id"])
+        if result.get("attestations") is not None:
+            result["attestations"] = [audit(item) for item in result["attestations"]]
+        else:
+            result.pop("attestations", None)
+        if result.get("signature") is None:
+            result.pop("signature", None)
         if result.get("preceding_version_uid"):
             result["preceding_version_uid"] = identifier(
                 result["preceding_version_uid"], "OBJECT_VERSION_ID"
@@ -102,6 +124,15 @@ def canonical_metadata(value):
         subject = result["subject"]
         if "type" in subject:
             subject["_type"] = subject.pop("type")
+        result["subject"] = {k: v for k, v in subject.items() if v is not None}
+        if subject.get("external_ref"):
+            ref = result["subject"]["external_ref"]
+            if "id" in ref and "_type" not in ref["id"]:
+                ref["id"] = identifier(ref["id"])
+        result["name"].setdefault(
+            "_type", "DV_CODED_TEXT" if "defining_code" in result["name"] else "DV_TEXT"
+        )
+        result = {k: v for k, v in result.items() if v is not None}
     if "items" in result and all(
         isinstance(item, dict) and ("versionId" in item or "version_id" in item)
         for item in result["items"]

@@ -48,22 +48,27 @@ def scalar_function(name, arguments):
                 ["NaN", "Infinity", "-Infinity"],
             ]}]},
         ])
+
+    def guarded_operand(ref, fallback=None):
+        # Keep domain-invalid constants out of operators during optimization.
+        return {"$cond": [{"$and": valid}, ref, fallback]}
+
     if name == "MOD":
         valid.append({"$ne": [refs[1], 0]})
-        result = {"$mod": refs}
+        result = {"$mod": [guarded_operand(refs[0]), guarded_operand(refs[1], 1)]}
     elif name == "ROUND":
         precision = refs[1] if len(refs) == 2 else 0
         valid.extend([
             {"$in": [{"$type": precision}, ["int", "long"]]},
             {"$gte": [precision, -19]}, {"$lte": [precision, 99]},
         ])
-        result = {"$round": [refs[0], precision]}
+        result = {"$round": [guarded_operand(refs[0]), guarded_operand(precision, 0)]}
     elif name in {"CEIL", "FLOOR"}:
-        result = {"$convert": {"input": {"$" + name.lower(): refs[0]}, "to": "long", "onError": None}}
+        result = {"$convert": {"input": {"$" + name.lower(): guarded_operand(refs[0])}, "to": "long", "onError": None}}
     else:
         # abs(min_int64) cannot be represented as a BSON int64.
         valid.append({"$not": [{"$and": [
             {"$eq": [{"$type": refs[0]}, "long"]}, {"$eq": [refs[0], -(2 ** 63)]},
         ]}]})
-        result = {"$abs": refs[0]}
+        result = {"$abs": guarded_operand(refs[0])}
     return {"$let": {"vars": variables, "in": {"$cond": [{"$and": valid}, result, None]}}}

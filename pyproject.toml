@@ -122,6 +122,7 @@ include = ["kehrnel*"]
     "**/*.jsonc",
     "**/*.opt",
     "**/*.ndjson",
+    "**/specification/NOTICE.md",
 ]
 "kehrnel.engine.common.mapping" = ["patterns.yaml"]
 

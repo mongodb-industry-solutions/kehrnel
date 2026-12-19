@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 import os
+import json
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -53,7 +55,30 @@ async def api(monkeypatch):
     app.include_router(build_rest_router())
     app.dependency_overrides[get_mongodb_ehr_db] = lambda: db
     app.dependency_overrides[get_composition_config] = lambda: config
-    app.dependency_overrides[get_flattener] = lambda: Flattener()
+    from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import (
+        CompositionFlattener,
+    )
+
+    flattener = CompositionFlattener(
+        None,
+        {"apply_shortcuts": False},
+        "",
+        mappings_content={},
+        coding_opts={
+            "arcodes": {"strategy": "literal"},
+            "atcodes": {"strategy": "literal"},
+        },
+    )
+    app.dependency_overrides[get_flattener] = lambda: flattener
+    await db.templates.insert_one(
+        {
+            "_id": "Vitals.test",
+            "template_format": "adl1.4",
+            "content": (
+                Path(__file__).parents[1] / "fixtures/openehr_rest/vitals.opt"
+            ).read_text(),
+        }
+    )
     ehr = await create_ehr(db)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
@@ -66,14 +91,13 @@ async def api(monkeypatch):
 
 
 def composition(timestamp="2026-12-17T00:00:00+05:30"):
-    return {
-        "_type": "COMPOSITION",
-        "name": {"_type": "DV_TEXT", "value": "Example"},
-        "archetype_node_id": "openEHR-EHR-COMPOSITION.encounter.v1",
-        "archetype_details": {"template_id": {"value": "clinical-example"}},
-        "context": {"start_time": {"_type": "DV_DATE_TIME", "value": timestamp}},
-        "content": [],
-    }
+    payload = json.loads(
+        (
+            Path(__file__).parents[1] / "fixtures/openehr_rest/composition.json"
+        ).read_text()
+    )
+    payload["context"]["start_time"]["value"] = timestamp
+    return payload
 
 
 @pytest.mark.asyncio
@@ -111,13 +135,13 @@ async def test_composition_lifecycle_timestamps_location_and_stale_updates(api):
     assert await db.compositions.count_documents({}) == 2
     deleted = await http.delete(f"{url}/{updated.json()['uid']['value']}")
     assert deleted.status_code == 204, deleted.text
-    assert (await http.get(f"{url}/{base}")).status_code == 410
+    assert (await http.get(f"{url}/{base}")).status_code == 204
     assert (await http.get(f"{url}/{uid}")).status_code == 200
     version_url = f"/openehr/v1/ehr/{ehr}/versioned_composition/{base}"
     head = await http.get(version_url + "/version")
     assert head.status_code == 200, head.text
     assert head.json()["lifecycle_state"]["defining_code"]["code_string"] == "523"
-    assert head.json()["data"] is None
+    assert "data" not in head.json()  # Deleted ORIGINAL_VERSION has no data.
     assert (await http.get(version_url)).status_code == 200
     assert len((await http.get(version_url + "/revision_history")).json()["items"]) == 3
     assert await db.compositions_rps.count_documents({}) == 0
@@ -369,9 +393,10 @@ async def test_contribution_mixed_update_delete_and_malformed_audit(api):
         headers={"Prefer": "return=representation"},
     )
     ids = [item["id"]["value"] for item in first.json()["versions"]]
-    removed = version({"_type": "COMPOSITION"}, ids[1], "523")
+    removed = version(composition(), ids[1], "523")
     removed["lifecycle_state"] = {
-        "defining_code": {"terminology_id": {"value": "openehr"}, "code_string": "523"}
+        "value": "deleted",
+        "defining_code": {"terminology_id": {"value": "openehr"}, "code_string": "523"},
     }
     changed = version(composition(), ids[0], "251")
     second = await http.post(
@@ -382,7 +407,7 @@ async def test_contribution_mixed_update_delete_and_malformed_audit(api):
     assert second.status_code == 201, second.text
     assert await db.compositions_rps.count_documents({}) == 1
     deleted_base = ids[1].split("::")[0]
-    assert (await http.get(base + "/composition/" + deleted_base)).status_code == 410
+    assert (await http.get(base + "/composition/" + deleted_base)).status_code == 204
     deletion = await http.get(
         base + "/versioned_composition/" + deleted_base + "/version"
     )
