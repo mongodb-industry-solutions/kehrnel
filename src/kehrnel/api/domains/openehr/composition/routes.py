@@ -63,7 +63,10 @@ from kehrnel.api.domains.openehr.composition.serialization import (
 )
 
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     prefix="/ehr/{ehr_id}",
     tags=["Composition"]
 )
@@ -261,6 +264,7 @@ async def get_composition_by_id(
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
     config: CompositionCollectionNames = Depends(get_composition_config),
     format: Optional[str] = Query(None),
+    version_at_time: Optional[str] = Query(None, description="Version extant at this commit time; use a base object UID"),
 ):
     """
     Retrieves a version of a `COMPOSITION` from a given EHR.
@@ -273,6 +277,11 @@ async def get_composition_by_id(
     The `ETag`, `Last-Modified`, and `Location` headers are set for the specific
     version that is returned.
     """
+    if version_at_time:
+        if "::" in uid_based_id:
+            raise HTTPException(400, "version_at_time requires a base object UID")
+        version = await retrieve_composition_version(ehr_id, uid_based_id, db, config, version_at_time)
+        uid_based_id = version.uid.value
     composition = await retrieve_composition(
         ehr_id = ehr_id,
         uid_based_id = uid_based_id,
@@ -403,7 +412,7 @@ async def update_composition_endpoint(
     response: Response,
     request: Request,
     composition_data: Dict[str, Any] = Body(..., description="The new composition version in canonical, STRUCTURED, or FLAT format"),
-    if_match: str = Header(..., alias="If-Match", description="The UID of the preceding version to be updated. Must match the UID in the URL"),
+    if_match: str = Header(..., alias="If-Match", description="Quoted latest version UID. The URL may identify the base object or the preceding version"),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
     flattener: CompositionFlattener = Depends(get_flattener),
     config: CompositionCollectionNames = Depends(get_composition_config),
@@ -466,7 +475,7 @@ async def delete_composition_endpoint(
     ehr_id: str,
     preceding_version_uid: str,
     response: Response,
-    if_match: str = Header(..., alias = "If-Match", description = "The UID of the preceding version to be deleted. Must match the UID in the URL"),
+    if_match: Optional[str] = Header(None, alias="If-Match", description="Optional concurrency check; when supplied it must match the full version UID in the URL"),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
     config: CompositionCollectionNames = Depends(get_composition_config),
 ):
@@ -495,7 +504,7 @@ async def delete_composition_endpoint(
         status_code=status.HTTP_204_NO_CONTENT,
         headers={
             "ETag": f'"{result["new_audit_uid"]}"',
-            "Location": f"/v1/ehr/{ehr_id}/composition/{result['versioned_object_locator']}",
+            "Location": f"/v1/ehr/{ehr_id}/composition/{result['new_audit_uid']}",
             "Last-Modified": last_modified_gmt
         }
     )

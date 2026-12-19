@@ -28,7 +28,10 @@ from kehrnel.api.domains.openehr.ehr_status.api_responses import (
 )
 
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     prefix="/ehr/{ehr_id}",
     tags=["EHR_STATUS"]
 )

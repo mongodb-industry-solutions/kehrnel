@@ -45,7 +45,7 @@ def test_delete_composition_returns_empty_204_with_headers(monkeypatch):
     assert response.status_code == 204
     assert response.text == ""
     assert response.headers["etag"] == '"comp-1::my-openehr-server::2"'
-    assert response.headers["location"] == "/v1/ehr/ehr-1/composition/comp-1::my-openehr-server"
+    assert response.headers["location"] == "/api/domains/openehr/ehr/ehr-1/composition/comp-1::my-openehr-server::2"
     assert response.headers["last-modified"] == "Tue, 14 Apr 2026 20:20:00 GMT"
 
 

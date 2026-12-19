@@ -139,3 +139,22 @@ async def delete_stored_query_by_name(name: str, db: AsyncIOMotorDatabase) -> in
         return result.deleted_count
     except PyMongoError as e:
         raise e
+
+
+async def find_latest_stored_query(name: str, version: str | None, db):
+    """Resolve a released semantic version by numeric components, not text order."""
+    import re
+    parts=version.split(".") if version else []
+    if parts and (len(parts)>3 or any(not re.fullmatch(r"0|[1-9][0-9]*", part) for part in parts)):
+        return None
+    prefix=re.escape(name)+"/"
+    regex="^"+prefix+(re.escape(version)+r"\." if version else "")+r"[0-9]+"+(r"\.[0-9]+"*(2-len(parts)))+"$"
+    # Full versions use an exact lookup in the caller. This path is for 0-2
+    # supplied components, with matching release IDs of the form name/1.2.3.
+    pipeline=[{"$match":{"_id":{"$regex":regex}}},
+        {"$set":{"_version_parts":{"$split":[{"$arrayElemAt":[{"$split":["$_id","/"]},-1]},"."]}}},
+        {"$set":{f"_v{i}":{"$convert":{"input":{"$arrayElemAt":["$_version_parts",i]},"to":"long","onError":-1,"onNull":-1}} for i in range(3)}},
+        {"$sort":{"_v0":-1,"_v1":-1,"_v2":-1}}, {"$limit":1},
+        {"$project":{"_version_parts":0,"_v0":0,"_v1":0,"_v2":0}}]
+    rows=await db[STORED_QUERY_COLL_NAME].aggregate(pipeline,maxTimeMS=_max_query_time_ms()).to_list(1)
+    return rows[0] if rows else None

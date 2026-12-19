@@ -78,6 +78,15 @@ class PipelineBuilder:
                     return {}
                 children = [c for c in children if c]
                 return {"$" + op.lower(): children} if children else {}
+            # Identifier sets are exact top-level matches and can use an index
+            # before any clinical node scans. Keep the residual evaluator too.
+            if op == "MATCHES" and node.get("path") in {
+                "ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"
+            } and isinstance(node.get("value"), (list, dict)):
+                path = node["path"]
+                field = self.schema_config.get("comp_id", "comp_id") if path == f"{self.composition_alias}/uid/value" else self.schema_config.get("ehr_id", "ehr_id")
+                values = self._format_condition_value(path, node["value"])
+                return {field: {"$in": list(values.values()) if isinstance(values, dict) else values}}
             # Negative array predicates are only safe after binding an instance.
             if is_function_condition(node) or op in {"NOT", "NOT EXISTS", "!=", "<>", "MATCHES"} or self._path_operand_path(node.get("value")):
                 return {}

@@ -1,5 +1,6 @@
 # ehr/routes.py
 
+from fastapi.responses import JSONResponse
 from fastapi import APIRouter, Depends, status, Body, Query, HTTPException, Response, Header
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Optional, List, Union, Dict, Any
@@ -26,7 +27,10 @@ from kehrnel.api.domains.openehr.ehr.api_responses import (
     delete_ehr_responses,
 )
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     prefix="/ehr",
     tags=["EHR"]
 )
@@ -65,6 +69,8 @@ async def create_ehr_with_id_endpoint(
     response.headers["Location"] = f"/v1/ehr/{ehr_response.ehr_id.value}"
     response.headers["ETag"] = f'"{ehr_response.ehr_id.value}"'
 
+    if prefer == "return=identifier":
+        return JSONResponse({"ehr_id": {"value": ehr_response.ehr_id.value}}, status_code=201, headers=dict(response.headers))
     if prefer == "return=representation":
         return ehr_response
     else:
@@ -199,6 +205,8 @@ async def create_ehr_endpoint(
     # The HTTP spec requires the value to be in double quotes.
     response.headers["ETag"] = f'"{ehr_response.ehr_id.value}"'
 
+    if prefer == "return=identifier":
+        return JSONResponse({"ehr_id": {"value": ehr_response.ehr_id.value}}, status_code=201, headers=dict(response.headers))
     if prefer == "return=representation":
         return ehr_response
     else:

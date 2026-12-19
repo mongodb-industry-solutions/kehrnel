@@ -1,6 +1,8 @@
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo.errors import PyMongoError
 import logging
+import re
+from fastapi import HTTPException
 from copy import deepcopy
 from typing import Dict, Optional, List
 
@@ -50,7 +52,7 @@ async def find_latest_composition_by_object_id(object_id: str, db: AsyncIOMotorD
     # Regex to find all versions of a given composition object
     filter_criteria = {
         "_id": {
-            "$regex": f"^{object_id}::"
+            "$regex": f"^{re.escape(object_id)}::"
         }
     }
 
@@ -82,7 +84,7 @@ async def find_first_composition_by_object_id(object_id: str, db: AsyncIOMotorDa
     # Regex to find all versions of a given composition object
     filter_criteria = {
         "_id": {
-            "$regex": f"^{object_id}::"
+            "$regex": f"^{re.escape(object_id)}::"
         }
     }
 
@@ -95,6 +97,19 @@ async def find_first_composition_by_object_id(object_id: str, db: AsyncIOMotorDa
     return None
 
 
+async def _check_latest_version(db, config, session, ehr_id, expected_uid):
+    """Check the audit head in the same transaction that commits the mutation."""
+    base = expected_uid.split("::")[0]
+    where = {"ehr_id": ehr_id, "versions.uid.value": {"$regex": "^" + re.escape(base) + "::"}}
+    cursor = db[config.contributions].find(where, session=session).sort("audit.time_committed", -1).limit(1)
+    latest = await cursor.to_list(length=1)
+    if latest:
+        versions = [v.get("uid", {}).get("value") for v in latest[0].get("versions", [])
+                    if v.get("uid", {}).get("value", "").split("::")[0] == base]
+        if expected_uid not in versions or any(v.get("_type") == "DELETED" for v in latest[0].get("versions", []) if v.get("uid", {}).get("value", "").split("::")[0] == base):
+            raise HTTPException(412, "The composition has changed; retrieve its latest version before retrying")
+
+
 async def insert_composition_contribution_and_update_ehr(
     ehr_id: str,
     composition_doc: dict,
@@ -103,7 +118,8 @@ async def insert_composition_contribution_and_update_ehr(
     config: CompositionCollectionNames,
     flattened_base_doc: Optional[Dict] = None,
     flattened_search_doc: Optional[Dict] = None,
-    merge_search_docs: bool = False
+    merge_search_docs: bool = False,
+    preceding_version_uid: Optional[str] = None,
 ):
     """
     Inserts a new Composition, its Contribution, its flattened versions,
@@ -113,6 +129,15 @@ async def insert_composition_contribution_and_update_ehr(
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
+                if preceding_version_uid:
+                    await _check_latest_version(db, config, session, ehr_id, preceding_version_uid)
+                if preceding_version_uid:
+                    await db[config.flatten_compositions].delete_one({"_id": preceding_version_uid}, session=session)
+                    if config.search_compositions:
+                        if merge_search_docs:
+                            await db[config.search_compositions].update_one({"_id": ehr_id}, {"$pull": {"comps": {"comp_id": preceding_version_uid}}}, session=session)
+                        else:
+                            await db[config.search_compositions].delete_one({"_id": preceding_version_uid}, session=session)
                 composition_doc["ehr_id"] = ehr_id
                 composition_uid = composition_doc["_id"]
 
@@ -342,6 +367,7 @@ async def add_deletion_contribution_and_update_ehr(
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
+                await _check_latest_version(db, config, session, ehr_id, preceding_version_uid)
                 # Insert the new contribution document marking the deletion
                 await db[config.contributions].insert_one(contribution_doc, session = session)
 

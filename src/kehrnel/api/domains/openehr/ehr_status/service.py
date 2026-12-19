@@ -1,3 +1,4 @@
+from kehrnel.api.domains.openehr.identity import system_id as creating_system_id
 
 from datetime import datetime, timezone
 from dateutil.parser import isoparse
@@ -77,7 +78,7 @@ async def retrieve_ehr_status_revision_history(
         if matching_version:
             item = RevisionHistoryItem(
                 versionId=ObjectVersionID.model_validate(matching_version["uid"]),
-                audit=AuditDetails.model_validate(contrib_doc["audit"])
+                audit=AuditDetails.model_validate(matching_version.get("commit_audit") or contrib_doc["audit"])
             )
             history_items.append(item)
 
@@ -322,8 +323,11 @@ async def retrieve_ehr_status_version(
     response = OriginalVersionResponse(
         uid=ObjectVersionID.model_validate(version_info["uid"]),
         preceding_version_uid=ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None,
-        data=version_info,
-        commit_audit=AuditDetails.model_validate(contribution_doc["audit"]),
+        data=EHRStatus.model_validate(version_info).model_dump(by_alias=True, exclude_none=True),
+        lifecycle_state=version_info.get("lifecycle_state") or {
+            "_type":"DV_CODED_TEXT", "value":"complete",
+            "defining_code":{"terminology_id":{"value":"openehr"}, "code_string":"532"}},
+        commit_audit=AuditDetails.model_validate(version_info.get("commit_audit") or contribution_doc["audit"]),
         contribution=ObjectRef(
             id=HierObjectID(value=contribution_doc["_id"]),
             type="CONTRIBUTION"
@@ -380,8 +384,11 @@ async def retrieve_ehr_status_version_by_uid(
     response = OriginalVersionResponse(
         uid=ObjectVersionID.model_validate(version_info["uid"]),
         preceding_version_uid=ObjectVersionID(value=preceding_uid_val) if preceding_uid_val else None,
-        data=version_info,
-        commit_audit=AuditDetails.model_validate(contribution_doc["audit"]),
+        data=EHRStatus.model_validate(version_info).model_dump(by_alias=True, exclude_none=True),
+        lifecycle_state=version_info.get("lifecycle_state") or {
+            "_type":"DV_CODED_TEXT", "value":"complete",
+            "defining_code":{"terminology_id":{"value":"openehr"}, "code_string":"532"}},
+        commit_audit=AuditDetails.model_validate(version_info.get("commit_audit") or contribution_doc["audit"]),
         contribution=ObjectRef(
             id=HierObjectID(value=contribution_doc["_id"]),
             type="CONTRIBUTION"
@@ -454,7 +461,7 @@ async def update_ehr_status(
     contribution = Contribution(
         ehr_id = ehr_id,
         audit = AuditDetails(
-            system_id = "my-openehr-server",
+            system_id = creating_system_id(),
             committer_name = committer_name,
             time_committed = time_committed,
             change_type = "modification"

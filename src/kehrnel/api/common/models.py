@@ -55,7 +55,11 @@ class RevisionHistory(BaseModel):
 class OriginalVersionResponse(BaseModel):
     uid: ObjectVersionID
     preceding_version_uid: Optional[ObjectVersionID] = Field(None, alias="precedingVersionUid")
-    data: Dict[str, Any]
+    data: Optional[Dict[str, Any]] = None
+    lifecycle_state: Dict[str, Any] = Field(default_factory=lambda: {
+        "_type": "DV_CODED_TEXT", "value": "complete",
+        "defining_code": {"terminology_id": {"value": "openehr"}, "code_string": "532"},
+    })
     commit_audit: AuditDetails = Field(..., alias="commitAudit")
     contribution: ObjectRef
     type: Literal["ORIGINAL_VERSION"] = Field("ORIGINAL_VERSION", alias="_type")
