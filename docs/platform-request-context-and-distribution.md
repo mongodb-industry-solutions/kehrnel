@@ -2,7 +2,8 @@
 
 Status: proposal, 2026-12-19. Builds on the decisions in
 `docs/strategy-factory-and-targets.md` (environment → activated strategies →
-data stores). Nothing here is implemented yet.
+data stores). Section A is implemented in `api/core/request_context.py`; B and C
+are not.
 
 ## Problems
 
@@ -52,8 +53,10 @@ same headers for slot and data store.
 
 ### Changes
 
-- Remove the `_default_env_id()` fallback unless `KEHRNEL_SINGLE_TENANT=true`
-  (local development only).
+- Use the `_default_env_id()` fallback only in single-tenant deployments: no
+  `KEHRNEL_API_KEY_ENV_SCOPES` policy, or `KEHRNEL_SINGLE_TENANT=true`. The
+  openEHR REST compatibility path depends on a default environment for clients
+  that cannot send headers, so it cannot be removed outright.
 - Key the runtime cache by `(env_id, slot, data store)` instead of `env_id`.
   `StrategyRuntime._strategy_database` resolves factory or data store database
   from the activation record (`dataStores[]`).

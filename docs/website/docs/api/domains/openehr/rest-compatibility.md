@@ -24,11 +24,18 @@ routes. A reverse proxy that strips an additional external prefix can set
 `KEHRNEL_ROOT_PATH` to that prefix; `Location` headers include it.
 
 Requests need no environment query parameter when their API key is scoped to
-exactly one environment, or the deployment has a permitted default environment.
-Explicit `X-Active-Env` overrides `env_id`; both remain editable in Swagger's
+exactly one environment. A single-tenant deployment, one without
+`KEHRNEL_API_KEY_ENV_SCOPES` or with `KEHRNEL_SINGLE_TENANT=true`, may also set a
+default environment with `KEHRNEL_DEFAULT_ENV_ID`. A multi-tenant deployment never
+sends an unnamed request to a shared default environment. The `X-Kehrnel-Env`
+header wins, then `X-Active-Env`, then `env_id`; all remain editable in Swagger's
 **Try it out**. The legacy `env` query alias is also accepted. Selection always
-passes the existing API-key environment authorization check. No shared mutable
+passes the API-key environment authorization check. No shared mutable
 "current environment" is set by a prior request.
+
+When the openEHR activation has several data stores, send `X-Kehrnel-Data-Store`
+with the store id, for example `store-2`. An activation with one data store uses it
+without the header.
 
 On shared deployments, use a distinct key scoped to each integration's environment.
 The environment's active strategy binding determines the physical database and

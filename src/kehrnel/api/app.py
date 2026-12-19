@@ -365,6 +365,9 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
 
     # Disable built-in docs handlers so we can control the HTML (favicon, titles, etc.)
     # and keep behavior consistent for all generated docs pages.
+    from fastapi import Depends
+    from kehrnel.api.core.request_context import bind_request_scope
+
     app = FastAPI(
         title="Kehrnel Runtime",
         version="0.0.0",
@@ -372,6 +375,9 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         docs_url=None,
         redoc_url=None,
         swagger_ui_parameters={"favicon_url": "/favicon.ico"},
+        # Every request carries its slot (x-kehrnel-strategy) and data store
+        # (x-kehrnel-data-store) to the strategy runtime.
+        dependencies=[Depends(bind_request_scope)],
     )
 
     # ========================================================================

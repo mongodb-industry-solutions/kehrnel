@@ -1,7 +1,8 @@
 """DICOMweb routes (QIDO-RS, WADO-RS; STOW-RS disabled) for the active DICOM activation.
 
 The base URL for DICOMweb clients is ``/api/domains/dicom/dicomweb`` (also under
-``/v1``). The environment comes from ``x-active-env`` or ``env_id``.
+``/v1``). The environment comes from ``x-kehrnel-env`` (or ``x-active-env``, or
+``env_id``); ``x-kehrnel-data-store`` selects the data store.
 """
 from __future__ import annotations
 
@@ -12,14 +13,10 @@ import uuid
 from urllib.parse import parse_qs
 
 from fastapi import APIRouter, HTTPException, Request
+from kehrnel.api.core import request_context
 from fastapi.responses import JSONResponse, Response
 
-from kehrnel.api.bridge.app.core.database import (
-    _default_env_id,
-    _extract_env_id,
-    _get_activation,
-    _is_env_access_allowed,
-)
+from kehrnel.api.bridge.app.core.database import _get_activation
 from kehrnel.engine.core.errors import KehrnelError
 
 from . import contract, frames, qido
@@ -32,8 +29,7 @@ DICOM_JSON = contract.DICOM_JSON
 
 
 def _auth_enabled() -> bool:
-    # Secure by default, like the rest of the API; opt out explicitly.
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
+    return request_context.auth_enabled()
 
 
 def _error(status: int, message: str) -> JSONResponse:
@@ -62,11 +58,7 @@ def _require(request: Request, media: str) -> None:
 
 
 async def _dispatch(request: Request, op: str, payload: dict) -> dict:
-    env_id = _extract_env_id(request) or _default_env_id()
-    if not env_id:
-        raise HTTPException(status_code=400, detail="Missing active environment. Provide x-active-env (or env_id).")
-    if _auth_enabled() and not _is_env_access_allowed(request, env_id):
-        raise HTTPException(status_code=403, detail=f"Access to env_id={env_id} is not permitted for this API key.")
+    env_id = request_context.resolve_env_id(request)
     runtime, _ = _get_activation(request, env_id, DICOM_DOMAIN)
     return await runtime.dispatch(env_id, "op", {"domain": DICOM_DOMAIN, "op": op, "payload": payload})
 

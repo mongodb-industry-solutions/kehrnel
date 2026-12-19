@@ -12,6 +12,7 @@ from importlib.metadata import PackageNotFoundError, version as package_version
 from traceback import extract_tb
 from pathlib import Path
 from fastapi import APIRouter, Request, Body
+from kehrnel.api.core import request_context
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, FileResponse
 from typing import Any, Dict, List
@@ -170,51 +171,15 @@ def _require_admin_access(request: Request) -> None:
 
 
 def _parse_api_key_env_scopes() -> dict[str, object]:
-    raw = (os.getenv("KEHRNEL_API_KEY_ENV_SCOPES") or "").strip()
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-    except Exception:
-        logger.warning("Invalid KEHRNEL_API_KEY_ENV_SCOPES JSON; ignoring")
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return request_context.parse_api_key_env_scopes()
 
 
 def _default_env_id() -> str | None:
-    return (
-        os.getenv("KEHRNEL_DEFAULT_ENV_ID")
-        or os.getenv("DEFAULT_ENV_ID")
-        or os.getenv("ENV_ID")
-        or None
-    )
+    return request_context.default_env_id()
 
 
 def _env_access_allowed(request: Request, env_id: str) -> bool:
-    auth_enabled = os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
-    if not auth_enabled:
-        return True
-
-    scopes = _parse_api_key_env_scopes()
-    api_key = (request.headers.get("x-api-key") or "").strip()
-
-    if scopes:
-        matched_scope = None
-        if api_key:
-            for key, scope in scopes.items():
-                if secrets.compare_digest(api_key, str(key)):
-                    matched_scope = scope
-                    break
-        if matched_scope == "*":
-            return True
-        if isinstance(matched_scope, list):
-            return env_id in {str(v).strip() for v in matched_scope if str(v).strip()}
-        return False
-
-    default_env = _default_env_id()
-    if default_env:
-        return env_id == default_env
-    return False
+    return request_context.env_access_allowed(request, env_id)
 
 
 def _require_env_access(request: Request, env_id: str) -> None:
@@ -1491,6 +1456,9 @@ def _summarize_env_activations(rt, env_id: str) -> tuple[Dict[str, Any], Dict[st
             "activated_at": activation.activated_at,
             "updated_at": activation.updated_at,
             "config_hash": activation.config_hash,
+            "slot": proto,
+            "data_stores": rt._activation_data_stores(env_id, activation, manifest),
+            "factory_database": activation.factory_database,
         }
         history_summary[proto] = _history_summary(rt, env_id, proto)
     return summary, history_summary
@@ -1655,12 +1623,15 @@ async def activate_env(env_id: str, request: Request, body: Dict[str, Any] = Bod
             force=force,
             replace_reason=replace_reason,
             bindings_ref=bindings_ref,
+            data_stores=body.get("data_stores") or body.get("dataStores"),
         )
         _sync_bridge_openehr_settings_from_activation(rt, activation)
         initialization = await _initialize_activation_artifacts(rt, env_id, activation)
         return {
             "ok": True,
             "activation": {
+                "data_stores": activation.data_stores,
+                "factory_database": activation.factory_database,
                 "env_id": activation.env_id,
                 "strategy_id": activation.strategy_id,
                 "version": activation.version,
@@ -1814,6 +1785,84 @@ async def delete_activation(env_id: str, domain: str, request: Request):
             raise ValueError("Strategy runtime not initialized")
         act = rt.delete_activation(env_id, domain)
         return {"ok": True, "activation": {"activation_id": act.activation_id, "domain": act.domain}}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+# ---------------------------------------------------------------------------
+# Data stores of an activation (docs/strategy-factory-and-targets.md).
+# `{slot}` is the activation slot: the domain ("fhir") or "<domain>:<variant>".
+# ---------------------------------------------------------------------------
+
+
+def _runtime(request: Request):
+    rt = getattr(request.app.state, "strategy_runtime", None)
+    if not rt:
+        raise ValueError("Strategy runtime not initialized")
+    return rt
+
+
+@router.get("/environments/{env_id}/activations/{slot}/data-stores", tags=["Data stores"])
+async def list_data_stores(env_id: str, slot: str, request: Request):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, **_runtime(request).list_data_stores(env_id, slot)}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores", tags=["Data stores"])
+async def create_data_store(env_id: str, slot: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Add a data store: `{database, purpose?, id?, copy_release_from?}`."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        store = _runtime(request).create_data_store(
+            env_id,
+            slot,
+            database=body.get("database"),
+            purpose=body.get("purpose") or "test",
+            store_id=body.get("id"),
+            copy_release_from=body.get("copy_release_from") or body.get("copyReleaseFrom"),
+        )
+        return {"ok": True, "data_store": store}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.patch("/environments/{env_id}/activations/{slot}/data-stores/{store_id}", tags=["Data stores"])
+async def update_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Change a store's purpose: `{purpose, confirm?}`. Production to test needs `confirm` = the store id."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        store = _runtime(request).update_data_store(env_id, slot, store_id, purpose=body.get("purpose"), confirm=body.get("confirm"))
+        return {"ok": True, "data_store": store}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/recreate", tags=["Data stores"])
+async def recreate_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Drop the store's database and keep the empty store. Production stores need `confirm` = the store id."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        result = await _runtime(request).drop_data_store(env_id, slot, store_id, confirm=body.get("confirm"), recreate=True)
+        return {"ok": True, **result}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.delete("/environments/{env_id}/activations/{slot}/data-stores/{store_id}", tags=["Data stores"])
+async def drop_data_store(env_id: str, slot: str, store_id: str, request: Request, confirm: str | None = None):
+    """Drop the store's database and remove the store. Production stores need `?confirm=<store id>`."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        result = await _runtime(request).drop_data_store(env_id, slot, store_id, confirm=confirm, recreate=False)
+        return {"ok": True, **result}
     except Exception as exc:
         return _error_response(exc)
 
@@ -2034,6 +2083,9 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
         payload = body.get("payload") or {}
         if not isinstance(payload, dict):
             raise KehrnelError(code="INVALID_INPUT", status=400, message="payload must be an object")
+        scope = request_context.current_scope()
+        if ":" not in domain:
+            domain = scope.slot_for(domain)
 
         activation = rt.registry.get_activation(env_id, domain)
         if not activation:
@@ -2042,6 +2094,18 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
                 status=404,
                 message=f"No activation for env {env_id} (domain={domain})",
             )
+        # Resolve the data store now: the job runs later, outside this request.
+        # Synthetic data never goes to a production store.
+        from kehrnel.engine.core import data_stores as _ds
+
+        job_manifest = rt.registry.get_manifest(activation.strategy_id)
+        job_store = _ds.select(
+            rt._activation_data_stores(env_id, activation, job_manifest),
+            body.get("data_store") or body.get("dataStore") or scope.data_store_for(activation.domain),
+        )
+        job_op_def = next((o for o in (getattr(job_manifest, "ops", None) or []) if o.name == op), None)
+        if _ds.is_synthetic_op(op, getattr(job_op_def, "kind", None)):
+            _ds.refuse_synthetic_on_production(job_store, op)
         if not activation.bindings_ref and not activation.bindings:
             raise KehrnelError(
                 code="BINDINGS_REF_REQUIRED",
@@ -2116,6 +2180,8 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
                 target_database = ((resolved.get("db") or {}).get("database") if isinstance(resolved, dict) else None)
             except Exception:
                 target_database = None
+        if job_store:
+            target_database = job_store["database"]
         model_source = payload.get("model_source") if isinstance(payload.get("model_source"), dict) else {}
         # Default catalog_collection to "templates" for openEHR domain
         catalog_coll = model_source.get("catalog_collection")
@@ -2128,6 +2194,7 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
             payload=payload,
             metadata={
                 "target_database": target_database,
+                "data_store": job_store["id"] if job_store else None,
                 "target_collections": target_collections,
                 "model_source": {
                     "database_name": model_source.get("database_name") or target_database,

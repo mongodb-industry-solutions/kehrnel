@@ -40,8 +40,13 @@ def test_environment_selection_is_stateless_and_scope_checked(monkeypatch):
     assert database._extract_env_id(override) == "b"
     assert not database._is_env_access_allowed(override, "b")
     ambiguous = request({"X-API-Key": "many"})
-    assert database._extract_env_id(ambiguous) == "global-default"
+    # Multi-tenant (a scope policy is set): an unnamed request never lands in the
+    # shared default environment.
+    assert database._extract_env_id(ambiguous) is None
     assert not database._is_env_access_allowed(ambiguous, "global-default")
+    monkeypatch.setenv("KEHRNEL_SINGLE_TENANT", "true")
+    assert database._extract_env_id(ambiguous) == "global-default"
+    monkeypatch.delenv("KEHRNEL_SINGLE_TENANT")
     assert database._extract_env_id(request({"X-API-Key": "one"})) == "a"
     assert database._extract_env_id(request(query="env=legacy")) == "legacy"
 

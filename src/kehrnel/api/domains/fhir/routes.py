@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextvars
 import asyncio
 import json
 import os
@@ -12,14 +11,11 @@ from typing import Any
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from kehrnel.api.core import request_context
+from kehrnel.engine.core import request_scope
 from fastapi.responses import JSONResponse, PlainTextResponse
 
-from kehrnel.api.bridge.app.core.database import (
-    _default_env_id,
-    _extract_env_id,
-    _get_activation,
-    _is_env_access_allowed,
-)
+from kehrnel.api.bridge.app.core.database import _get_activation
 from kehrnel.api.core.admin.routes import _json_safe
 from kehrnel.api.domains.fhir.models import FhirSearchRequest
 from kehrnel.engine.core.errors import KehrnelError
@@ -87,8 +83,6 @@ def _operation_outcome_response(exc: Exception) -> JSONResponse:
     )
 
 
-from kehrnel.engine.core.activation import activation_slot
-
 from .hierarchy_search import expand_hierarchy_modifiers
 from .terminology_cohort import terminology_slot
 
@@ -96,48 +90,26 @@ router = APIRouter(prefix="/api/domains/fhir", tags=["FHIR"])
 
 FHIR_DOMAIN = "fhir"
 
-# Several FHIR activations per environment: a request selects one with
-# `X-Kehrnel-Variant: r4-us-core` (or `?variant=`); without it the default slot
-# ("fhir") is used, so single-activation environments are unchanged.
-_FHIR_SLOT: contextvars.ContextVar[str] = contextvars.ContextVar("fhir_activation_slot", default=FHIR_DOMAIN)
-
-
-async def _bind_fhir_variant(request: Request) -> None:
-    raw = request.headers.get("x-kehrnel-variant") or request.query_params.get("variant") or ""
-    try:
-        _FHIR_SLOT.set(activation_slot(FHIR_DOMAIN, raw))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+# Several FHIR activations per environment: the request names one with
+# `x-kehrnel-strategy: fhir:r4` (the legacy `x-kehrnel-variant: r4` header and
+# `?variant=` still work); without it the default slot ("fhir") is used. The
+# app-wide request-context dependency parses and validates the headers.
 
 
 def _fhir_slot() -> str:
-    return _FHIR_SLOT.get()
+    return request_scope.current().slot_for(FHIR_DOMAIN)
 
 
-router.dependencies.append(Depends(_bind_fhir_variant))
 DEFAULT_STRATEGY_ID = os.getenv("KEHRNEL_FHIR_STRATEGY_ID", "fhir.resource_store")
 
 
 def _auth_enabled() -> bool:
-    # Match the application-wide secure default. Development/test environments
-    # that intentionally run without auth must opt out explicitly.
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
+    return request_context.auth_enabled()
 
 
 def resolve_active_env_id(request: Request) -> str:
-    """Resolve environment from x-active-env (or configured default)."""
-    env_id = _extract_env_id(request) or _default_env_id()
-    if not env_id:
-        raise HTTPException(
-            status_code=400,
-            detail="Missing active environment. Provide x-active-env (or env_id query param).",
-        )
-    if _auth_enabled() and not _is_env_access_allowed(request, env_id):
-        raise HTTPException(
-            status_code=403,
-            detail=f"Access to env_id={env_id} is not permitted for this API key.",
-        )
-    return env_id
+    """The request's environment (x-kehrnel-env), after the access check."""
+    return request_context.resolve_env_id(request)
 
 
 def _is_fhir_strategy(runtime: Any, strategy_id: str) -> bool:

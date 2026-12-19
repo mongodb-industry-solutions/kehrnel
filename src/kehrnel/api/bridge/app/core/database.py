@@ -10,6 +10,7 @@ from pathlib import Path
 
 import certifi
 from fastapi import HTTPException, Request
+from kehrnel.api.core import request_context
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.errors import ConnectionFailure
 
@@ -26,6 +27,7 @@ from kehrnel.engine.strategies.openehr.rps_dual.config_resolver import resolve_u
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.unflattener import CompositionUnflattener
 from kehrnel.engine.core.errors import KehrnelError
+from kehrnel.engine.core.data_stores import select as select_data_store
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -133,91 +135,19 @@ def _invalidate_dictionary_ready_cache(request: Request, signature: tuple | None
     cache.pop(signature, None)
 
 def _extract_env_id(request: Request) -> Optional[str]:
-    env_id = (
-        request.headers.get("x-active-env")
-        or request.headers.get("x-env-id")
-        or request.headers.get("x-environment-id")
-        or request.query_params.get("env_id")
-        or request.query_params.get("environment")
-        or request.query_params.get("env")
-        or request.path_params.get("env_id")
-    )
-    explicit = (env_id or "").strip()
-    if explicit:
-        return explicit
-    # Infer only an unambiguous credential scope; never share mutable session
-    # selection between callers or choose the first of several environments.
-    api_key = (request.headers.get("x-api-key") or "").strip()
-    if api_key:
-        for key, scope in _parse_api_key_env_scopes().items():
-            if secrets.compare_digest(api_key, str(key)) and isinstance(scope, list):
-                candidates = {str(value).strip() for value in scope if str(value).strip()}
-                if len(candidates) == 1:
-                    return next(iter(candidates))
-                break
-    return (_default_env_id() or "").strip() or None
+    return request_context.extract_env_id(request)
 
 
 def _default_env_id() -> Optional[str]:
-    return (
-        os.getenv("KEHRNEL_DEFAULT_ENV_ID")
-        or os.getenv("DEFAULT_ENV_ID")
-        or os.getenv("ENV_ID")
-        or None
-    )
+    return request_context.default_env_id()
 
 
 def _parse_api_key_env_scopes() -> dict[str, object]:
-    """
-    Parse KEHRNEL_API_KEY_ENV_SCOPES JSON mapping:
-      {"api-key-1": ["env-a","env-b"], "api-key-2": "*"}
-    """
-    raw = (os.getenv("KEHRNEL_API_KEY_ENV_SCOPES") or "").strip()
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-    except Exception:
-        logger.warning("Invalid KEHRNEL_API_KEY_ENV_SCOPES JSON; ignoring")
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return request_context.parse_api_key_env_scopes()
 
 
 def _is_env_access_allowed(request: Request, env_id: str) -> bool:
-    auth_enabled = (os.getenv("KEHRNEL_AUTH_ENABLED", "true") or "").strip().lower() in ("1", "true", "yes")
-    if not auth_enabled:
-        return True
-
-    scopes = _parse_api_key_env_scopes()
-    api_key = (request.headers.get("x-api-key") or "").strip()
-    if scopes:
-        if not api_key:
-            return False
-        matched_scope = None
-        for key, scope in scopes.items():
-            if secrets.compare_digest(api_key, str(key)):
-                matched_scope = scope
-                break
-        if matched_scope is None:
-            return False
-        if matched_scope == "*":
-            return True
-        if isinstance(matched_scope, list):
-            return env_id in {str(v).strip() for v in matched_scope if str(v).strip()}
-        return False
-
-    # Fallback safety: if no per-key scope configured, constrain to default env when set.
-    default_env = _default_env_id()
-    if default_env:
-        return env_id == default_env
-
-    # Fail closed when no explicit scope policy is configured.
-    logger.warning(
-        "Environment authz scope is not configured (KEHRNEL_API_KEY_ENV_SCOPES/KEHRNEL_DEFAULT_ENV_ID). "
-        "Denying env_id=%s by default.",
-        env_id,
-    )
-    return False
+    return request_context.env_access_allowed(request, env_id)
 
 
 def _get_client_for_uri(uri: str) -> AsyncIOMotorClient:
@@ -243,6 +173,9 @@ def _get_activation(request: Request, env_id: str, domain: str):
         runtime.ensure_environment_enabled(env_id)
     except KehrnelError as exc:
         raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    if ":" not in str(domain or ""):
+        # x-kehrnel-strategy (or the legacy x-kehrnel-variant) names the slot.
+        domain = request_context.current_scope().slot_for(domain)
     activation = runtime.registry.get_activation(env_id, domain)
     # Only the default slot may fall back to a sole activation; an explicitly
     # requested variant ("fhir:r4-us-core") must never resolve to another one.
@@ -620,6 +553,17 @@ async def resolve_active_openehr_context(
     # default database, which is the environment's working or platform database.
     activation_cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
     strategy_database = activation_cfg.get("database")
+    # The request's data store (x-kehrnel-data-store, else the only one) holds
+    # the records and their dictionaries.
+    try:
+        store = select_data_store(
+            runtime._activation_data_stores(env_id, activation, runtime.registry.get_manifest(activation.strategy_id)),
+            request_context.current_scope().data_store_for(activation.domain),
+        )
+    except KehrnelError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    if store:
+        strategy_database = store["database"]
     database_name = (
         strategy_database.strip() if isinstance(strategy_database, str) and strategy_database.strip() else None
     ) or (db_cfg or {}).get("database")

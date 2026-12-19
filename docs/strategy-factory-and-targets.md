@@ -1,6 +1,8 @@
 # Strategy factory, configuration releases and targets
 
-Status: **proposal, D1–D4 decided on 2026-12-19**. What Healthcare Data Lab calls a sandbox today becomes a *data store*. Nothing below is implemented yet. It applies to every MongoDB-backed strategy: `openehr.rps_dual`, `openehr.rps_dual_ibm`, `openehr.analytics`, `fhir.*`, `dicom.tiered_store`, `snomedct`, `cdisc.sdr`.
+Status: **proposal, D1–D4 decided on 2026-12-19**. What Healthcare Data Lab calls a sandbox today becomes a *data store*. It applies to every MongoDB-backed strategy: `openehr.rps_dual`, `openehr.rps_dual_ibm`, `openehr.analytics`, `fhir.*`, `dicom.tiered_store`, `snomedct`, `cdisc.sdr`.
+
+Implemented so far: data store records and their selection (see "Implementation status" at the end). The factory database and configuration releases are not implemented yet.
 
 ## Problem
 
@@ -151,3 +153,16 @@ All four are decided (see Decisions).
 4. FHIR, SNOMED, CDISC.
 5. Healthcare Data Lab: domain/strategy/data store selectors in the left panel, data store tabs and lifecycle in the strategy view, promotion by release pin, removal of the core-database configuration copies.
 6. FHIR: fold `fhir.patient_record` and `fhir.analytics_views` back into one FHIR strategy whose variants are configuration files, and drop the environment-level `domain`/`supporting_domains`/`domains` fields. Needs agreement with Desh.
+
+## Implementation status
+
+Data store records, without the factory or configuration releases:
+
+- `EnvironmentActivation.data_stores` holds `{id, purpose, database, release, release_kind, created_at, adopted}`. `factory_database` exists and stays empty until the configuration-release runtime fills it. Kehrnel's own JSON uses snake_case; the activation request also accepts `dataStores`.
+- A new activation gets `store-1`, purpose `test`, on `config.database`. An activation from before data stores adopts its database as `store-1`, purpose `production`, on first use.
+- Until releases exist, `release` is `sha256:<activation config hash>` with `release_kind: "activation-config"`. Re-activation moves stores on that placeholder to the new configuration digest; stores pinned to a real release keep their pin.
+- Every operation runs against one data store: the payload's `data_store`, else the `x-kehrnel-data-store` header, else the only store, else `400 DATA_STORE_REQUIRED`. When `x-kehrnel-strategy` is also sent, the header applies to that slot only, so a FHIR request that also reads SNOMED CT uses SNOMED CT's default store. The strategy sees the store's database as `config.database`, so dictionaries stay with the store, and each store has its own dictionary cache.
+- Synthetic operations (manifest kind `synthetic`, or `synthetic_generate*`) are refused on production stores with `409 DATA_STORE_PRODUCTION_SYNTHETIC_REFUSED`.
+- Lifecycle, under `/environments/{env}/activations/{slot}/data-stores`: list, create (`{database, purpose?, id?, copy_release_from?}`), `PATCH /{id}` to change the purpose, `POST /{id}/recreate`, `DELETE /{id}`. Production stores need the store id as `confirm` to drop, recreate or become `test`. The last store can be recreated but not removed. A store never uses the core database named by `CORE_DATABASE_NAME`.
+- Code: `engine/core/data_stores.py`, `StrategyRuntime` data store methods, `api/core/admin/routes.py`. Tests: `tests/unit/test_data_stores.py`, `tests/unit/test_data_store_runtime.py`.
+

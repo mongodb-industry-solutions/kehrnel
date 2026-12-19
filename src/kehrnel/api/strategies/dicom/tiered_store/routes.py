@@ -14,13 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Request
+from kehrnel.api.core import request_context
 
-from kehrnel.api.bridge.app.core.database import (
-    _default_env_id,
-    _extract_env_id,
-    _get_activation,
-    _is_env_access_allowed,
-)
+from kehrnel.api.bridge.app.core.database import _get_activation
 from kehrnel.api.core.admin.routes import _error_response, _json_safe
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.strategies.dicom import tiered_store
@@ -37,17 +33,12 @@ synthetic_router = APIRouter(prefix="/synthetic", tags=["DICOM synthetic"])
 
 
 def _auth_enabled() -> bool:
-    # Secure by default, like the rest of the API; opt out explicitly.
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
+    return request_context.auth_enabled()
 
 
 async def run(request: Request, op: str, payload: dict[str, Any] | None = None):
     try:
-        env_id = _extract_env_id(request) or _default_env_id()
-        if not env_id:
-            raise HTTPException(status_code=400, detail="Missing active environment. Provide x-active-env (or env_id).")
-        if _auth_enabled() and not _is_env_access_allowed(request, env_id):
-            raise HTTPException(status_code=403, detail=f"Access to env_id={env_id} is not permitted for this API key.")
+        env_id = request_context.resolve_env_id(request)
         runtime, activation = _get_activation(request, env_id, DOMAIN)
         if (getattr(activation, "strategy_id", "") or "") != STRATEGY_ID:
             raise HTTPException(status_code=409, detail=f"The active DICOM activation is not {STRATEGY_ID}.")

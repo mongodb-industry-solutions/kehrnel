@@ -126,6 +126,9 @@ class SyntheticJobManager:
             ),
             "source_collection": payload.get("source_collection") or payload.get("sourceCollection"),
             "target_database": (metadata or {}).get("target_database"),
+            # Data store chosen when the job was created; the worker runs outside
+            # the request, so it is passed to dispatch explicitly.
+            "data_store": (metadata or {}).get("data_store"),
             "target_collections": (metadata or {}).get("target_collections"),
             "model_source": (metadata or {}).get("model_source"),
             "created_at": now,
@@ -194,6 +197,8 @@ class SyntheticJobManager:
         def should_cancel() -> bool:
             return cancel_event.is_set()
 
+        data_store = (self._jobs.get(job_id) or {}).get("data_store")
+
         def _dispatch_in_worker() -> Any:
             worker_loop = asyncio.new_event_loop()
             try:
@@ -205,6 +210,7 @@ class SyntheticJobManager:
                             "domain": domain,
                             "op": op,
                             "payload": payload,
+                            "data_store": data_store,
                             "__job_id": job_id,
                             "__progress_cb": progress_cb,
                             "__should_cancel": should_cancel,

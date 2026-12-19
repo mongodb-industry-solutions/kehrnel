@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from kehrnel.api.core import request_context
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pydantic import ValidationError
 
@@ -38,15 +39,7 @@ router = APIRouter(prefix="/internal/v1", tags=["Internal Runtime"])
 
 
 def _extract_env_id(request: Request) -> str:
-    return (
-        request.headers.get("x-active-env")
-        or request.headers.get("x-env-id")
-        or request.headers.get("x-environment-id")
-        or request.query_params.get("env_id")
-        or request.query_params.get("environment")
-        or request.path_params.get("env_id")
-        or ""
-    ).strip()
+    return request_context.explicit_env_id(request) or ""
 
 
 async def _get_flattener(request: Request) -> CompositionFlattener:

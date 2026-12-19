@@ -6,13 +6,9 @@ import os
 from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Request
+from kehrnel.api.core import request_context
 
-from kehrnel.api.bridge.app.core.database import (
-    _default_env_id,
-    _extract_env_id,
-    _get_activation,
-    _is_env_access_allowed,
-)
+from kehrnel.api.bridge.app.core.database import _get_activation
 from kehrnel.api.core.admin.routes import _error_response, _json_safe, _require_admin_access
 from kehrnel.api.domains.snomedct.models import (
     SnomedConceptExpansionRequest,
@@ -45,16 +41,11 @@ DEFAULT_STRATEGY_ID = os.getenv("KEHRNEL_SNOMEDCT_STRATEGY_ID", "snomedct.mongod
 
 
 def _auth_enabled() -> bool:
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
+    return request_context.auth_enabled()
 
 
 def resolve_active_env_id(request: Request) -> str:
-    env_id = _extract_env_id(request) or _default_env_id()
-    if not env_id:
-        raise HTTPException(status_code=400, detail="Missing active environment. Provide x-active-env (or env_id query param).")
-    if _auth_enabled() and not _is_env_access_allowed(request, env_id):
-        raise HTTPException(status_code=403, detail=f"Access to env_id={env_id} is not permitted for this API key.")
-    return env_id
+    return request_context.resolve_env_id(request)
 
 
 def _require_snomed_activation(request: Request, env_id: str):
