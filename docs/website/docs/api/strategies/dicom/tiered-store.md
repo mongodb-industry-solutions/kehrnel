@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Strategy API: DICOM Tiered Store
 
-`/api/strategies/dicom/tiered_store` exposes the `dicom.tiered_store` operations over HTTP. Every route needs `x-active-env` naming an environment whose DICOM activation is `dicom.tiered_store`. A missing environment returns 400; any other activation returns 409. Payloads are validated against the operation's `input_schema` in the manifest.
+`/api/strategies/dicom/tiered_store` exposes the `dicom.tiered_store` operations over HTTP. Every route needs `x-active-env` naming an environment whose DICOM activation is `dicom.tiered_store`. A missing environment returns 400; any other activation returns 409. Payloads are validated against the operation's `input_schema` in the manifest, and the same schemas are the request bodies in the OpenAPI description at `/openapi/strategies/dicom/tiered_store.json`.
 
 | Area | Route | Operation |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ sidebar_position: 1
 | | `POST /rules/indexes` | `dicom_rule_apply_indexes` |
 | | `POST /rules/backfill-plan` | `dicom_rule_plan_backfill` |
 | Metadata | `GET /metadata/catalog`, `GET /metadata/rules` | `dicom_metadata_catalog`, `dicom_metadata_rules` |
-| | `POST /metadata/{action}` | `preview`, `source`, `publish`, `search-plan`, `apply-search`, `query`, `rebuild-series` |
+| | `POST /metadata/preview`, `/source`, `/publish`, `/search-plan`, `/apply-search`, `/query`, `/rebuild-series` | `dicom_metadata_preview`, `_source`, `_publish`, `_search_plan`, `_apply_search`, `_query`, `_rebuild_series` |
 | Synthetic | `POST /synthetic` | `dicom_generate_synthetic` |
 | | `GET /synthetic/samples`, `POST /synthetic/samples/import` | `dicom_sample_catalog`, `dicom_sample_import` |
 

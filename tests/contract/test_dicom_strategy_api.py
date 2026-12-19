@@ -47,3 +47,25 @@ def test_requires_an_environment(client):
 
 def test_routes_are_mounted_under_v1(client):
     assert client.get("/v1" + BASE + "/capabilities", headers=HEADERS).status_code == 200
+
+
+def test_openapi_request_bodies_are_the_manifest_input_schemas(client):
+    import json
+    from pathlib import Path
+    from kehrnel.engine.strategies.dicom import tiered_store
+    ops = {op["name"]: op for op in json.loads(
+        (Path(tiered_store.__file__).parent / "manifest.json").read_text())["ops"]}
+    doc = client.get("/openapi/strategies/dicom/tiered_store.json").json()
+    posts = {path: item["post"] for path, item in doc["paths"].items()
+             if path.startswith(BASE) and "post" in item}
+    assert len(posts) == 21
+    for path, operation in posts.items():
+        schema = operation["requestBody"]["content"]["application/json"]["schema"]
+        name = operation["operationId"].split("_api_")[0]
+        expected = ops[name]["input_schema"]
+        assert {k: v for k, v in schema.items() if k != "title"} == expected, path
+
+
+def test_metadata_actions_are_individual_routes(client):
+    response = client.post(BASE + "/metadata/search-plan", headers=HEADERS, json={})
+    assert response.status_code != 404
