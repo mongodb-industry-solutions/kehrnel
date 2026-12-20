@@ -15,6 +15,8 @@ It composes two vendored libraries under `src/kehrnel/engine/domains/fhir/libs/`
 
 This page is strategy-specific. It describes behavior for `fhir.resource_store`, not cross-strategy platform guarantees.
 
+See [MCP tools and application workflows](./mcp.md) for agent access to this strategy.
+
 ## Current runtime interfaces
 
 Use [environment, slot and store scope](/docs/runtime/context-and-stores) for every request. Activation must complete collection/index/bootstrap verification before data operations. [API, CLI and MCP](/docs/runtime/interfaces) share the same runtime; agent reads use a reviewed allowlist and native writes require explicit authorization.

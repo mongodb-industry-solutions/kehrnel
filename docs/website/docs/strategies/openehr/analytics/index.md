@@ -10,6 +10,8 @@ Dual; it is not a replacement AQL compiler. Keep the analytics **database separa
 from operational compositions. Both strategies can coexist in one environment
 using different activation slots.
 
+See [MCP tools and application workflows](./mcp.md) for agent access to this strategy.
+
 ## Data and semantics
 
 The pack defines `patients`, `facts`, `activity`, `source_refs`, `rules`,

@@ -37,6 +37,17 @@ workbench reads, clinical queries, timelines and sequences. FHIR and SNOMED
 expose their reviewed query, catalog and terminology reads. Use
 `kehrnel_describe_strategy` for the exact active list.
 
+## Strategy MCP guides
+
+Connection, authorization, documentation discovery and limits are shared.
+Strategy-specific tools, examples and application workflows live with each
+strategy:
+
+- [openEHR RPS Dual: MCP and application development](/docs/strategies/openehr/rps-dual/mcp)
+- [openEHR Analytics: MCP tools and workflows](/docs/strategies/openehr/analytics/mcp)
+- [SNOMED CT: MCP tools and workflows](/docs/strategies/snomedct/mongodb/mcp)
+- [FHIR Resource Store: MCP tools and workflows](/docs/strategies/fhir/resource-store/mcp)
+
 ## Documentation and complete pack contracts
 
 Documentation is available through read-only tools and standard MCP resources,

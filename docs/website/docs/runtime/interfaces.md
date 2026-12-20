@@ -14,7 +14,9 @@ strategy schemas, setup readiness and destructive confirmations.
 | Discover packs/operations | `/strategies`, `/{id}`, `/environments/{env}/capabilities` | `strategy list`, `op capabilities`, `op schema` | metadata tools and `kehrnel_api_catalog` |
 | Query, compile or call a declared operation | `/environments/{env}/run` | `run OP --slot SLOT --data-store STORE` | `kehrnel_read_operation` for reviewed reads; native `kehrnel_run_operation` otherwise |
 | Activate and manage slots/stores/releases | environment activation/data-store/release routes | `core env activate --variant`, `api request` | native `kehrnel_api_request` |
-| EHR/composition/template and FHIR/terminology endpoints | `/api/domains/...` and `/api/strategies/...` | domain commands or `api request` | native `kehrnel_api_request` |
+| RPS Dual EHR/composition/template reads and AQL | `/api/domains/openehr/...`, `/environments/{env}/run` | domain commands or `run` / `api request` | specialized `openehr_*` read tools; see [MCP application workflow](/docs/strategies/openehr/rps-dual/mcp) |
+| Explain application development and writes | strategy/API contracts | CLI help and MCP stdio | `openehr_explain_workflow`; returns instructions only, never performs writes |
+| Other domain endpoints and writes | `/api/domains/...` and `/api/strategies/...` | domain commands or `api request` | reviewed read operations where available; native `kehrnel_api_request` otherwise |
 | Raw/binary uploads and conditional HTTP requests | endpoint's content type, `If-Match`, etc. | `api request --body --content-type --header` | `bodyBase64`, `contentType`, restricted `requestHeaders` |
 | Local MCP clients | `POST /mcp` | `mcp serve` newline-delimited stdio bridge | same tools and authorization |
 
@@ -23,27 +25,16 @@ catalog discovery includes registered routes omitted from OpenAPI; catalog
 membership does not grant permission to invoke them. There is no arbitrary URL
 fetch or arbitrary header forwarding.
 
-## Example: one analytics operation through all interfaces
+## Strategy MCP guides
 
-Create `request.json` with the documented `analytics_business_catalog` payload,
-for example `{}`. Use the exact slot and a verified store:
+Connection, authorization, documentation discovery and limits are shared.
+Strategy-specific tools, examples and application workflows live with each
+strategy:
 
-```bash
-kehrnel run analytics_business_catalog --env tenant --slot openehr:analytics \
-  --data-store store-1 --payload request.json
-```
-
-```bash
-curl "$KEHRNEL_URL/environments/tenant/run" \
-  -H "X-API-Key: $KEHRNEL_API_KEY" -H 'Content-Type: application/json' \
-  -H 'x-kehrnel-env: tenant' -H 'x-kehrnel-strategy: openehr:analytics' \
-  -H 'x-kehrnel-data-store: store-1' \
-  -d '{"operation":"analytics_business_catalog","domain":"openehr:analytics","payload":{}}'
-```
-
-```json
-{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"kehrnel_read_operation","arguments":{"slot":"openehr:analytics","dataStore":"store-1","operation":"analytics_business_catalog","payload":{}}}}
-```
+- [openEHR RPS Dual: MCP and application development](/docs/strategies/openehr/rps-dual/mcp)
+- [openEHR Analytics: MCP tools and workflows](/docs/strategies/openehr/analytics/mcp)
+- [SNOMED CT: MCP tools and workflows](/docs/strategies/snomedct/mongodb/mcp)
+- [FHIR Resource Store: MCP tools and workflows](/docs/strategies/fhir/resource-store/mcp)
 
 The API remains authoritative for large exports, long-running jobs and relative
 asset paths. MCP has a 1 MiB request cap, 64 KiB result cap and 120-second request
