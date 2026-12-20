@@ -238,3 +238,6 @@ src/kehrnel/engine/domains/fhir/libs/**/.DS_Store
 # LOCAL_TESTING
 LOCAL_TESTING/
 .local-mongo/
+
+# Generated local runtime evidence from earlier development; never source.
+/.kehrnel-artifacts/
