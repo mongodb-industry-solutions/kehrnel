@@ -16,10 +16,6 @@ from kehrnel.engine.strategies.fhir.resource_store.scripts.index_manifest import
     build_index_manifest,
     expected_fingerprints,
 )
-from fhir_search_to_mql.temporal import (
-    date_projection_index_spec,
-    has_date_search_parameters,
-)
 
 ProgressCallback = Callable[..., Any]
 CancelCallback = Callable[[], bool]
@@ -273,6 +269,9 @@ async def fhir_ensure_indexes(
 
     Mirrors the ``fhir-mql indexes`` CLI subcommand.
     """
+    # The FHIR extra is optional when serving other domains.
+    from fhir_search_to_mql.temporal import date_projection_index_spec, has_date_search_parameters
+
     cfg = bridge.resolve_strategy_config(ctx)
     dry_run = bool(payload.get("dry_run", False))
 
