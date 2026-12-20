@@ -303,3 +303,7 @@ Code is Apache 2.0 (`LICENSE`).
 
 Strategy data assets under `src/kehrnel/engine/strategies/` are CC BY 4.0 (see `src/kehrnel/engine/strategies/LICENSE`).
 
+
+### openEHR analytics ingestion
+
+The independent `openehr.analytics` preview strategy converts canonical or IBM RPS compositions into versioned clinical facts, activity and shared provenance. See [the ingestion and lifecycle guide](docs/openehr-analytics-strategy.md) and [the Python worker example](examples/openehr_analytics/python_worker.py).

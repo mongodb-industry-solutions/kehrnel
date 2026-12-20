@@ -1,0 +1,61 @@
+{
+  "recording": true,
+  "source": "Kehrnel operation using synthetic/reference inputs; no database execution",
+  "operation": "analytics_source_coverage",
+  "payload": {
+    "headers": [
+      {
+        "template_name": "sample_laboratory_v0.4"
+      },
+      {
+        "template_name": "missing-example-template"
+      }
+    ],
+    "opts": [
+      {
+        "template": "sample_laboratory_v0.4",
+        "source_digest": "synthetic-inventory-digest"
+      }
+    ],
+    "as_of": "2026-11-18T00:00:00Z"
+  },
+  "response": {
+    "ok": true,
+    "contract": "openehr-source-coverage/v1",
+    "scope": "inspected_sample_only",
+    "as_of": {
+      "$date": "2026-11-18T00:00:00Z"
+    },
+    "rules_revision": "a34e536ef42ab6d45f4cd59011415829bc6092791d5ddb91b9af4d36f0da696d",
+    "inspected_headers": 2,
+    "invalid_template_headers": 0,
+    "templates": [
+      {
+        "template": "missing-example-template",
+        "sample_compositions": 1,
+        "opt_status": "missing",
+        "opt_digests": [],
+        "rule_revision": null,
+        "rule_status": "missing",
+        "source_template_id_conflicts": 0,
+        "approval": "not_reported",
+        "opt_rule_alignment": "requires_exact_preview"
+      },
+      {
+        "template": "sample_laboratory_v0.4",
+        "sample_compositions": 1,
+        "opt_status": "present",
+        "opt_digests": [
+          "synthetic-inventory-digest"
+        ],
+        "rule_revision": "116b18c4f00819ee3360e06ee51ca22beb79c6f5d091e29dd412692e9e5b5436",
+        "rule_status": "applicable",
+        "source_template_id_conflicts": 0,
+        "approval": "not_reported",
+        "opt_rule_alignment": "requires_exact_preview"
+      }
+    ],
+    "complete_source_inventory": false,
+    "source_writes": false
+  }
+}

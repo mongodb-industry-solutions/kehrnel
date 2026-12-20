@@ -21,10 +21,12 @@ STRATEGY_ROOT = Path(__file__).resolve().parents[2] / "src" / "kehrnel" / "engin
 EXPECTED_IDS = {
     "cdisc.sdr",
     "contextobjects.rps",
+    "dicom.tiered_store",
     "fhir.resource_store",
     "genomics.variant_first",
     "openehr.rps_dual",
     "openehr.rps_dual_ibm",
+    "openehr.analytics",
     "snomedct.mongodb",
     "x12.co_single",
 }

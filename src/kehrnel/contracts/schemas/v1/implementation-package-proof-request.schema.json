@@ -95,6 +95,10 @@
           "title": "Contract",
           "type": "string"
         },
+        "deliveryLevel": {
+          "$ref": "#/$defs/DeliveryLevel",
+          "default": "production_implementation"
+        },
         "semanticExecutionBindings": {
           "items": {
             "$ref": "#/$defs/SemanticExecutionBindingV1"
@@ -636,6 +640,7 @@
       "enum": [
         "rest",
         "fhir",
+        "dicom",
         "openehr",
         "aql",
         "mql",

@@ -1,0 +1,1631 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "McGill_v2",
+    "uid": "1e66a591-afb1-4f43-82f1-0a775139a4e7",
+    "concept": "McGill_v2",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "1.0.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v0",
+    "source_digest": "sha256:6beadbafaa298c7f543a5fe000afb1b196e52bd60ecdf77c66096424b9408e82"
+  },
+  "catalog_digest": "sha256:a26ce41cf9c6e23bac077e803604f586c9e4009f1b930dec08d82885756ebf59",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:7dec9f04f334f21a54f3e345b1ce6f6e1a397c9b811103e770816bf235898770",
+      "semantic_key": "openehr-semantic-key:sha256:b6b558874dcf1eb47c2b83ae042f387f2256011447d777deee01703e78d03913",
+      "label": "Pulsaciones",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.pulsaciones"
+    },
+    {
+      "field_id": "openehr-field:sha256:d92cf14bc8d0994eeb7583f722241e5e35d02c891d0b3dc9d1ae9f705ba31f55",
+      "semantic_key": "openehr-semantic-key:sha256:ef64603f3edb338f524023d17f91d6987ef59e0ef1c0321ebc78bf9a6ca10f2f",
+      "label": "Sacudida",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.sacudida"
+    },
+    {
+      "field_id": "openehr-field:sha256:6bd1fed8383b8a439ca4706c9df2f36dc005ecaf5939d648def66239318f09d8",
+      "semantic_key": "openehr-semantic-key:sha256:b7a83b3717f0f6e4b4cd306398feeecf59c4a559bc76ccff6bed8964de0e2e7e",
+      "label": "Pinchazo",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.pinchazo"
+    },
+    {
+      "field_id": "openehr-field:sha256:a0618a67d444c4925c31ca0c1549dfed62a13e9dc015c170d21a31c23848c147",
+      "semantic_key": "openehr-semantic-key:sha256:dd4ce8103ed9e218b995e7bfa4592f728e576a6d6f7a8c831d2c67ab0aae203d",
+      "label": "Agudo",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.agudo"
+    },
+    {
+      "field_id": "openehr-field:sha256:53faed2d59f0c36c8a270291338ff09d44ceded06f64b60890a8b23119695de4",
+      "semantic_key": "openehr-semantic-key:sha256:5cb610dd4126c9baafbd9f45044c8bcb3ef9ccf82798e5d0e82e4868eb16a565",
+      "label": "Calambre",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0024]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.calambre"
+    },
+    {
+      "field_id": "openehr-field:sha256:074035a543e19280f9333b4b750726fa4a4587ffea04922c8b7786fd962154cd",
+      "semantic_key": "openehr-semantic-key:sha256:3682e7034c1739a319aae22346be02e8406ebfe200afe56783a2aa66710163a8",
+      "label": "Mordisco",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.mordisco"
+    },
+    {
+      "field_id": "openehr-field:sha256:9be77b8db0275eb87975744e570dc0587624695c9e92e682c193d40918b05500",
+      "semantic_key": "openehr-semantic-key:sha256:177567d79aa2708a9cb93b394dcc6153d73b9f67d9f9aa3c8d3c9c05b33ce115",
+      "label": "Ardiente",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.ardiente"
+    },
+    {
+      "field_id": "openehr-field:sha256:6040eccc6d3f5ed8b62fb5659edcdef4edd137146e11c5a4fba1ea93f377b5ec",
+      "semantic_key": "openehr-semantic-key:sha256:e9c26e8ccd942c7eddb68bf21e905a4f802b1ab6f2225c9aa58d0f60a7ed5ffb",
+      "label": "Molesto",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0039]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.molesto"
+    },
+    {
+      "field_id": "openehr-field:sha256:17c464b7194fbdcddd9df480782820a9cd752b61e033bc3170dbc725ebe060ae",
+      "semantic_key": "openehr-semantic-key:sha256:90f5a640369e11d6464b14ebb3057fbdbf5a01267db5fea3b76369b332e482f5",
+      "label": "Pesado",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0044]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.pesado"
+    },
+    {
+      "field_id": "openehr-field:sha256:1d63c8d1e9e2735eadfef03fb7755411be125df14959bd981e512e26bd8f717a",
+      "semantic_key": "openehr-semantic-key:sha256:e7390accc7e75f0bb098ff67207316e040ac169c40c27cb5b561faff5bcb022d",
+      "label": "Sensible",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0049]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.sensible"
+    },
+    {
+      "field_id": "openehr-field:sha256:0a87ee28bf5731bc415adac70bc76ce656a8631001cecdc522420066119e5490",
+      "semantic_key": "openehr-semantic-key:sha256:bc43cbb68b6a5507506c09f3c22a8f793dc347c5e3621d5ca641816768bf2534",
+      "label": "Desgarro",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0054]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.desgarro"
+    },
+    {
+      "field_id": "openehr-field:sha256:05548f4153d13b46513b3ae2217cde5c4b0fac29b12f1a1d893bebe695ab3cc4",
+      "semantic_key": "openehr-semantic-key:sha256:68d959b306fda8ebc3c60ccf31bda69384ad373523245fce0fbed6b9c221aa21",
+      "label": "Agotador-extenuante",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.agotador_extenuante"
+    },
+    {
+      "field_id": "openehr-field:sha256:f85d72880f36660259ef535ba7fe97075a261f18d171b80888d0d5f6c89f444a",
+      "semantic_key": "openehr-semantic-key:sha256:5c328853449764245887546f4aee1891fcb64053ce59388686eb92769a03c244",
+      "label": "Marea",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.marea"
+    },
+    {
+      "field_id": "openehr-field:sha256:36da77a661b82778e66b6327bef20f1ed51e24ea645bf9fa4017c6f2b96383bf",
+      "semantic_key": "openehr-semantic-key:sha256:b8215e67aa8ebccab389307e360d4dca464eed4c3b76089d9b7e37df12ce1b4a",
+      "label": "Angustioso",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0069]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.angustioso"
+    },
+    {
+      "field_id": "openehr-field:sha256:99050f0f4d87842ef3d7e3911e6990c60404c124ead902152df21c561de57926",
+      "semantic_key": "openehr-semantic-key:sha256:64fe6584caaccc07b793ca88850b7b5be81b30fb79239d95a035b1708672ce2d",
+      "label": "Cruel - Atormenta",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0074]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.cruel_atormenta"
+    },
+    {
+      "field_id": "openehr-field:sha256:9f4e4078e9642b69a6ee76003c0bf5f446cafd2733657e5a9dc952e244cab904",
+      "semantic_key": "openehr-semantic-key:sha256:5ddddfbf97c4aafd3f383b41fa3446ac946d5db1f99a99c806c3e9f13b0cb99d",
+      "label": "Intensidad dolor actual",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0079]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.intensidad_dolor_actual"
+    },
+    {
+      "field_id": "openehr-field:sha256:b44ccc88b26ad391719dccacf9e1ffabe85932f7a7cb357a697bf6c56470dda3",
+      "semantic_key": "openehr-semantic-key:sha256:44d28450c120bf0f97394156375e7ebd9a4133c4e424bbabb81b948a5d5916ba",
+      "label": "Resultado sensorial",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0086]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.resultado_sensorial"
+    },
+    {
+      "field_id": "openehr-field:sha256:1b5faf4c388a129fb974955eefc2c1fb77d72f018642777dd6244334d49381d2",
+      "semantic_key": "openehr-semantic-key:sha256:94f1aec1c4de63d4456e97f51aa871ce3a32d414d9e8f81ca7e8500a0ff74010",
+      "label": "Resultado sensitivo",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0087]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.resultado_sensitivo"
+    },
+    {
+      "field_id": "openehr-field:sha256:a10908491adb39271ed947dc8695c79a2e5ee6b05de3fdf477f74da7f02565d0",
+      "semantic_key": "openehr-semantic-key:sha256:e91dd83abf180a2fe16cf19736abe682bc8f8d092abe48272dac15727e102dae",
+      "label": "Resultado total",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0088]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "mcgill.resultado_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:b0f75126ea38d1f062d2ed3c31ea777dfe5d62bc4578423c1b2f625aac3214fc",
+      "semantic_key": "openehr-semantic-key:sha256:5393f89f53f7db2265001e726b173948bde8534188b5470ab5176b675a1b2525",
+      "label": "Llenar formulario profesional",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.llenar_formulario_profesional__5393f89f"
+    },
+    {
+      "field_id": "openehr-field:sha256:c5d213121cbdf4c25200ea873255895c1e408daa1278dc55833d61c7cde48713",
+      "semantic_key": "openehr-semantic-key:sha256:f8b75323a5f3abc55101b881597c7351d1eae3bedd7175614a036d78bf25d892",
+      "label": "Llenar formulario paciente",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.llenar_formulario_paciente__f8b75323"
+    },
+    {
+      "field_id": "openehr-field:sha256:b900dbe2a2af4cedb9e0ea455d0720c6fdd19665a9c5e188826225e332aea6ef",
+      "semantic_key": "openehr-semantic-key:sha256:cf2f8e00db93994f7c58b2fa8c0bd70f9349bb85986e03dce6e1a5c13bbb7c0e",
+      "label": "Interpretación del resultado sensorial",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.score_interpretation.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "score_interpretation.interpretacion_del_resultado_sensorial"
+    },
+    {
+      "field_id": "openehr-field:sha256:424ab82dfef003c966151e52694a0b6a1104f558954e54341b7913419d9ac336",
+      "semantic_key": "openehr-semantic-key:sha256:89e4cb013befb068cf6c84e14ff66ebe5920761262b3681e0054f0a9ce669776",
+      "label": "Interpretación del resultado sensitivo",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.score_interpretation.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "score_interpretation.interpretacion_del_resultado_sensitivo"
+    },
+    {
+      "field_id": "openehr-field:sha256:99127981a52f55e1782e9080a7e8f9fe560e4c0cc421d989e7abcad114b6e63c",
+      "semantic_key": "openehr-semantic-key:sha256:b3b6a42bcba4de173ece341b14f8fb6d75afb1ea87d76a6555e3965c37e94343",
+      "label": "Interpretación del resultado total",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.score_interpretation.v0]/items[at0003]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "score_interpretation.interpretacion_del_resultado_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:af41d0241347cda4d1e71fe0bf8a97718e52940edf848fa7ec5db23178a4965b",
+      "semantic_key": "openehr-semantic-key:sha256:f58fb69e18a2f50db51738191fe79ced2b23b9b1d660e168066ca83cc1415c3e",
+      "label": "Interpretación de la observación sensorial  del MCGill",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.score_interpretation.v0]/items[at0013]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "score_interpretation.interpretacion_de_la_observacion_sensorial_del_mcgill"
+    },
+    {
+      "field_id": "openehr-field:sha256:368f24dacf77bb6467f7dd4477326f6fd461b20db4eaae671a45473fdab71a6f",
+      "semantic_key": "openehr-semantic-key:sha256:62c4d3202b4c9edc3fba14c7f54b8f3d540f3f14a9923c1211bfc8f10857766a",
+      "label": "Interpretación de la observación  sentitiva del MCGill",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.score_interpretation.v0]/items[at0014]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "score_interpretation.interpretacion_de_la_observacion_sentitiva_del_mcgill"
+    },
+    {
+      "field_id": "openehr-field:sha256:9a01d2531ae0b406e53c16b0e1dd820b32a340eae6d904f07f7885a65e9c9e99",
+      "semantic_key": "openehr-semantic-key:sha256:6ce57797bab15a3444aca20388d72567c4a8e008afb9e7e866cb69785fb0e889",
+      "label": "Interpretación de la observación total del MCGill",
+      "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/protocol[at0090]/items[openEHR-EHR-CLUSTER.score_interpretation.v0]/items[at0015]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "score_interpretation.interpretacion_de_la_observacion_total_del_mcgill"
+    },
+    {
+      "field_id": "openehr-field:sha256:a1bcbc984c9ce679c91807ca8d31c19fb1e3dbeca7b9ca5fe90264a90a118b31",
+      "semantic_key": "openehr-semantic-key:sha256:dd20eedeb7b4c59bf09324e166b6f3359b026ade6e7dad564abd060bb02ecdf7",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3034ea2859c2558a2862b849294535ecf64342553f9b5d1c7ba9a3cb830b3fdf",
+      "semantic_key": "openehr-semantic-key:sha256:3b20faeee07051680bec97e1d2a108eb7d73e7c67116f3ee374c60c841e91e17",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fb519c0b113b111d54f9e0da04b531d4eac68b53d0d82c8f368143b2d4520444",
+      "semantic_key": "openehr-semantic-key:sha256:1fcc037b6def807a155a7a2ebec9ee5a7e4c9a8d61ed187c412165ce005a101d",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b9957b18fc022d7f670aae5af666984e1de941575fb8ac885ecdba258071de30",
+      "semantic_key": "openehr-semantic-key:sha256:fda1a7d39c924af171fc2238a96487477742d0961d35e95ea262b0e71a4b870d",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ee4f4aef1b7cac5fa89e941408a61800914939dbff1e478644fb5a77371f30e8",
+      "semantic_key": "openehr-semantic-key:sha256:410ee76c6b411eb1fbfab723af23902982bb88159a7bcaeb9215d52fc124177b",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e8b1e92680b9b1e5a4c3467389fbdc6edbd7b96d0917480d5f1398bee03e82b4",
+      "semantic_key": "openehr-semantic-key:sha256:6f34ddbf14a0c3fa9a95cbd358776fe8fd2b3620967d3df9dfc13fbeab3fe275",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c31c574125cdd396ad0f251d921efe55f5be46a49a282a858fdc112b88e63c1c",
+      "semantic_key": "openehr-semantic-key:sha256:5865528cc6ea726221cb0636e154eb03c131acab466d44ece2c635dd149cf1de",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d2f45bbfb9d30a27e4b610d2fa9613632a1b9bc2a67f4271311aff275d44380e",
+      "semantic_key": "openehr-semantic-key:sha256:57d7689b4bebd8bafcf34193c4b913a6771501c40ca635bb042282f95002a3a0",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:49ba4f6b5c55897c4373e8728506d651cf8951f6173a7525d6ee1cba7f3b3990",
+      "semantic_key": "openehr-semantic-key:sha256:ce34c6906831adcd5cb63747ced07e3a259cff24380571a7804436294101c463",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bdfa996653bac5ca2ff7ed891bfaa5f259688454f426dc2b42cb2ae3b1f72eae",
+      "semantic_key": "openehr-semantic-key:sha256:2ec41cde213b147f30035cfaa8af4857ff05049bd7bd3e7d9776e242cf7cecfd",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:25028f2f23e79477c9f7f36013086cb840f99525dd68aad8e871c1abef4da6b2",
+      "semantic_key": "openehr-semantic-key:sha256:8b6ec19e91c8dff4978cc5d2ea13a7e17541c033eedd2e05bfffa37263db50b3",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d9a89ce01f0ddade618bc3f330a103b3c85a19e5d4c295473a803701cdebe226",
+      "semantic_key": "openehr-semantic-key:sha256:10bce55a9238985afcd2bbc2ae975635315ad724621ee89d68ceb94361e4ef37",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8d2a456717e7a59a9a424ed9ad3073f9a2c7d7848ed8019678e02df863806c60",
+      "semantic_key": "openehr-semantic-key:sha256:1a100003f6fa00daf4c0bb7cc61d66ce3eb89181a12c1d8389ea1d668a11c27a",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8f70072bfa3baa33ef4b2736e1fe6ee42135642779994787becd57d5454cb801",
+      "semantic_key": "openehr-semantic-key:sha256:417056438a18229e6c4d177fdad386237ab8407d997ccf315b109fb209478512",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5f53692b10a29c57ceaa26f3c2f08887047d5d79caebff4ec34b6add90ac8a35",
+      "semantic_key": "openehr-semantic-key:sha256:9586bc0cac17c616b1e682704061c40d4f2d1d4c6e14985c1c98d121ffc58334",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ad660001999109a2bddb09afa9c778f67c7e77c8001d7b49b16e76de92a02bf7",
+      "semantic_key": "openehr-semantic-key:sha256:4efbcf19e19f3ccdb38246efbd18ca6dbe9b342ce9cb3be7a1b17cc9b1596d8a",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c016c4a157428bfb1bb99cbaaf866e8f45e232ab4382d1ac849e8faf903ffc4b",
+      "semantic_key": "openehr-semantic-key:sha256:bd2259d996dcc2fde4efae00bb57f431d9086f68654401a243eabd316038e8fb",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e074f2d8b0bdbe9d9b919a349c88d7d073067516b87d707ae5f6a882aa277dd5",
+      "semantic_key": "openehr-semantic-key:sha256:03a2b446f12a4a5b502434b65d0ed6aa6235e4c12e9a21cbcaa5912fa353d821",
+      "label": "Especialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c23335a3e1a75895a99f194da0e458cfe54ffe9668ccac1b2276ceb169be06dc",
+      "semantic_key": "openehr-semantic-key:sha256:325365b35f5f5e905a4eccc34206e4220273722efc7548ff60d18c2f0836d0f4",
+      "label": "*Class code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fda7a2790510802c8cc0d39b59e0aa9a95204010b76e59ad898200c74bfe6fa6",
+      "semantic_key": "openehr-semantic-key:sha256:f553f494caecfea4ac08202d12e90cef5c37e1e4e98d7f6c57e60e3f998c5c12",
+      "label": "*Document type (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:eb1e2762f75c963f56e0096ad9da83cc383be5f7402297908b21a8a35f472a71",
+      "semantic_key": "openehr-semantic-key:sha256:fb430cbdbb19e1ce046216f5413da39afe9076ff65dd6eb4b7e3771dbfdaab92",
+      "label": "*Confidentiality code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:971352d5ddbc9326ee2242c0a4673cff30c084e676f83d78cd545593a22dc871",
+      "semantic_key": "openehr-semantic-key:sha256:e479f789550bdf3d028b6511d680238d182257238a45acf2f11718216b883047",
+      "label": "*Practice setting code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4a66865d582a0edea2ae0179876022c4d6b0cd01692830fa2fa29741bc27023d",
+      "semantic_key": "openehr-semantic-key:sha256:cc87f62e16d418429fa7639f0fd0b6890f54af877317141b38d748fa8e4bb908",
+      "label": "*Document_media (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7187708c9bf11ce82306b515ea5951fbd1a33dc0cc88783ec442dd38baf66011",
+      "semantic_key": "openehr-semantic-key:sha256:c38f78cfcdcab4fe44e95ca55684bbb3020032ddcf47a628fb7cf4433f78f8f8",
+      "label": "*Event code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:55dc30cba434706df14b351aaf648c64733ce251a62b95948ec849b697748353",
+      "semantic_key": "openehr-semantic-key:sha256:8cacd3838176612268ef16bfda89253f46089ec021b1858a777be73f5294fc44",
+      "label": "*Publishing center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5535d4a8270538d8f21f43075216a167c2cf6a728272e67e0c21d5f5953ef285",
+      "semantic_key": "openehr-semantic-key:sha256:b397dc7ea4f526b606a8cb04260082dfd9f7d2c43404293cb73829b914953a34",
+      "label": "*Publishing SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c18392149244805e75f3e49c988de98de415fabe6973a8ec61e4baef50c2a185",
+      "semantic_key": "openehr-semantic-key:sha256:81ae89e3d64a3254a87515755aa31ab16dddb00a057bd162f85f135c6558c580",
+      "label": "*Publishing UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:65c7f52d3120b3bfd0e0033dc73053526c24dfe17fbc4224607c89a463890506",
+      "semantic_key": "openehr-semantic-key:sha256:e814a829a81c923b7edcb9c76f9ddacb16204e9bb157ba360fd2e5045ab19c6f",
+      "label": "*Realising center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c63637cea0e2747642725f212145ebca6807a7e85e312bfb0e6c5f28548e548e",
+      "semantic_key": "openehr-semantic-key:sha256:494d2b18ddcf35423833fb450581c507f2454d9459b24464914c3a495c97bad5",
+      "label": "*Realising SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8aa167b05202c21c4c52415fa914ec883834b6478f3a72bd7011c33159f3297c",
+      "semantic_key": "openehr-semantic-key:sha256:87028a9a707c37a56182800ac0dbd20e033e22027887ddbe2ce63cf0d892ec22",
+      "label": "*Realising UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:be0cf0140edb44332aede2ff27806efca36acb89358ceaecade41466789b719c",
+      "semantic_key": "openehr-semantic-key:sha256:8aee1c922a180db3a21a9ca46e4ca02a5651c5d716badd6bc3dc8f20f0b24d72",
+      "label": "*Custodial center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:664ffcd6f629493ddb6d1c84a9976aa9496ad579579fb3eadff123a79c4f1c4b",
+      "semantic_key": "openehr-semantic-key:sha256:ac0881e541f8b78034cca99f35b8a631865e8071421acf761e3efefa14b56f43",
+      "label": "*Custodial SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0024]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:81018fbce1e6381d4d3453eb99d0cfaf1c2e2abe0f57efbee6355e1cc75c111e",
+      "semantic_key": "openehr-semantic-key:sha256:9e2b539a55073e0eae87d437f893f3906d1b015b9d13a062dd96cc087268a8e1",
+      "label": "*Custodial UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0025]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:49ef8bac43596e85fedd9cfda0dc5fcdf95c19fb065b709a492f6d73a47de662",
+      "semantic_key": "openehr-semantic-key:sha256:93745a6701df30a4a59c11c6505a694b92ce4d54d5ad2db47aa6446526a40902",
+      "label": "*Requesting center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:02b8f4cbc87d436f9a63c9d758ebac1843b45065f2e68875163b3926b808a51b",
+      "semantic_key": "openehr-semantic-key:sha256:c70081adea8ee8ad126496d1305d63739dd2dbba6e40297ced037c231bfa6c5a",
+      "label": "*Requesting SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f64cd824d86ebb21142f647454b630a9be4d028959f43a328f336bbd74a80022",
+      "semantic_key": "openehr-semantic-key:sha256:e5269fe7c67b93ea23c5d9c09a1ec29e5a6b4a29f78382a91f7af5d6f4a05538",
+      "label": "*Requesting UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c8af7d661e91f642c56d11e428431de6121745441b76ad82c6358d184fbbd171",
+      "semantic_key": "openehr-semantic-key:sha256:dfc7bb9b731215638c9e6bb15bb16a76c0205ff48819f50cd8e018b605b753df",
+      "label": "*Document authorisation date (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0029]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:63a3727af258fd368280932cd796fbfabc9674670a979dd1a4836f386b256940",
+      "semantic_key": "openehr-semantic-key:sha256:dbc874b2ea358b49fd831288db68df4930204914b503c2e87c6902e8fe19542c",
+      "label": "*Document publication date (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4e651a35bc2f62df55c95ceeb63b6a96e21040e1a37359a5180b7877de21a9a2",
+      "semantic_key": "openehr-semantic-key:sha256:c8704d41b3a3c86f3b587c315ee32825d994065bb4020c84a58f7fff40c92e96",
+      "label": "*Responsible region (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0031]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:24d98507ef9564387d8afd6cc729b6f0c5f450265f4e9ae283d73d2e233ba348",
+      "semantic_key": "openehr-semantic-key:sha256:6110cf103a60cc56102f1dabc06f8cd557c3b81f33c30b1fa402e729d810a02a",
+      "label": "Codigo regimen economico",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:b0f75126ea38d1f062d2ed3c31ea777dfe5d62bc4578423c1b2f625aac3214fc"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:c5d213121cbdf4c25200ea873255895c1e408daa1278dc55833d61c7cde48713"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:b900dbe2a2af4cedb9e0ea455d0720c6fdd19665a9c5e188826225e332aea6ef"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:424ab82dfef003c966151e52694a0b6a1104f558954e54341b7913419d9ac336"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:99127981a52f55e1782e9080a7e8f9fe560e4c0cc421d989e7abcad114b6e63c"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:af41d0241347cda4d1e71fe0bf8a97718e52940edf848fa7ec5db23178a4965b"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:368f24dacf77bb6467f7dd4477326f6fd461b20db4eaae671a45473fdab71a6f"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:9a01d2531ae0b406e53c16b0e1dd820b32a340eae6d904f07f7885a65e9c9e99"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "eb25cd6a40d75cfe99c3ac4998eda52d6d7031e9d26f009509d0997c635d8ea6",
+    "revision": "eb25cd6a40d75cfe99c3ac4998eda52d6d7031e9d26f009509d0997c635d8ea6",
+    "catalog": {
+      "variables": [
+        {
+          "key": "mcgill.agotador_extenuante",
+          "label": "Agotador-extenuante",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:68d959b306fda8ebc3c60ccf31bda69384ad373523245fce0fbed6b9c221aa21",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.agudo",
+          "label": "Agudo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:dd4ce8103ed9e218b995e7bfa4592f728e576a6d6f7a8c831d2c67ab0aae203d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.angustioso",
+          "label": "Angustioso",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b8215e67aa8ebccab389307e360d4dca464eed4c3b76089d9b7e37df12ce1b4a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.ardiente",
+          "label": "Ardiente",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:177567d79aa2708a9cb93b394dcc6153d73b9f67d9f9aa3c8d3c9c05b33ce115",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.calambre",
+          "label": "Calambre",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5cb610dd4126c9baafbd9f45044c8bcb3ef9ccf82798e5d0e82e4868eb16a565",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.cruel_atormenta",
+          "label": "Cruel - Atormenta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:64fe6584caaccc07b793ca88850b7b5be81b30fb79239d95a035b1708672ce2d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.desgarro",
+          "label": "Desgarro",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bc43cbb68b6a5507506c09f3c22a8f793dc347c5e3621d5ca641816768bf2534",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.intensidad_dolor_actual",
+          "label": "Intensidad dolor actual",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5ddddfbf97c4aafd3f383b41fa3446ac946d5db1f99a99c806c3e9f13b0cb99d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.marea",
+          "label": "Marea",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5c328853449764245887546f4aee1891fcb64053ce59388686eb92769a03c244",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.molesto",
+          "label": "Molesto",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e9c26e8ccd942c7eddb68bf21e905a4f802b1ab6f2225c9aa58d0f60a7ed5ffb",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.mordisco",
+          "label": "Mordisco",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3682e7034c1739a319aae22346be02e8406ebfe200afe56783a2aa66710163a8",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.pesado",
+          "label": "Pesado",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:90f5a640369e11d6464b14ebb3057fbdbf5a01267db5fea3b76369b332e482f5",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.pinchazo",
+          "label": "Pinchazo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b7a83b3717f0f6e4b4cd306398feeecf59c4a559bc76ccff6bed8964de0e2e7e",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.pulsaciones",
+          "label": "Pulsaciones",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b6b558874dcf1eb47c2b83ae042f387f2256011447d777deee01703e78d03913",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.resultado_sensitivo",
+          "label": "Resultado sensitivo",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:94f1aec1c4de63d4456e97f51aa871ce3a32d414d9e8f81ca7e8500a0ff74010",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.resultado_sensorial",
+          "label": "Resultado sensorial",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:44d28450c120bf0f97394156375e7ebd9a4133c4e424bbabb81b948a5d5916ba",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.resultado_total",
+          "label": "Resultado total",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e91dd83abf180a2fe16cf19736abe682bc8f8d092abe48272dac15727e102dae",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.sacudida",
+          "label": "Sacudida",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ef64603f3edb338f524023d17f91d6987ef59e0ef1c0321ebc78bf9a6ca10f2f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "mcgill.sensible",
+          "label": "Sensible",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e7390accc7e75f0bb098ff67207316e040ac169c40c27cb5b561faff5bcb022d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "McGill_v2",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]",
+              "kind": "mcgill_en_89fff082",
+              "label": "*McGill (en)",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "mcgill.pulsaciones",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:7dec9f04f334f21a54f3e345b1ce6f6e1a397c9b811103e770816bf235898770",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.sacudida",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+                  "field_id": "openehr-field:sha256:d92cf14bc8d0994eeb7583f722241e5e35d02c891d0b3dc9d1ae9f705ba31f55",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.pinchazo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+                  "field_id": "openehr-field:sha256:6bd1fed8383b8a439ca4706c9df2f36dc005ecaf5939d648def66239318f09d8",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.agudo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+                  "field_id": "openehr-field:sha256:a0618a67d444c4925c31ca0c1549dfed62a13e9dc015c170d21a31c23848c147",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.calambre",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0024]",
+                  "field_id": "openehr-field:sha256:53faed2d59f0c36c8a270291338ff09d44ceded06f64b60890a8b23119695de4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.mordisco",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+                  "field_id": "openehr-field:sha256:074035a543e19280f9333b4b750726fa4a4587ffea04922c8b7786fd962154cd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.ardiente",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+                  "field_id": "openehr-field:sha256:9be77b8db0275eb87975744e570dc0587624695c9e92e682c193d40918b05500",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.molesto",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0039]",
+                  "field_id": "openehr-field:sha256:6040eccc6d3f5ed8b62fb5659edcdef4edd137146e11c5a4fba1ea93f377b5ec",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.pesado",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0044]",
+                  "field_id": "openehr-field:sha256:17c464b7194fbdcddd9df480782820a9cd752b61e033bc3170dbc725ebe060ae",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.sensible",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0049]",
+                  "field_id": "openehr-field:sha256:1d63c8d1e9e2735eadfef03fb7755411be125df14959bd981e512e26bd8f717a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.desgarro",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0054]",
+                  "field_id": "openehr-field:sha256:0a87ee28bf5731bc415adac70bc76ce656a8631001cecdc522420066119e5490",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.agotador_extenuante",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+                  "field_id": "openehr-field:sha256:05548f4153d13b46513b3ae2217cde5c4b0fac29b12f1a1d893bebe695ab3cc4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.marea",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+                  "field_id": "openehr-field:sha256:f85d72880f36660259ef535ba7fe97075a261f18d171b80888d0d5f6c89f444a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.angustioso",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0069]",
+                  "field_id": "openehr-field:sha256:36da77a661b82778e66b6327bef20f1ed51e24ea645bf9fa4017c6f2b96383bf",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.cruel_atormenta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0074]",
+                  "field_id": "openehr-field:sha256:99050f0f4d87842ef3d7e3911e6990c60404c124ead902152df21c561de57926",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.intensidad_dolor_actual",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0079]",
+                  "field_id": "openehr-field:sha256:9f4e4078e9642b69a6ee76003c0bf5f446cafd2733657e5a9dc952e244cab904",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.resultado_sensorial",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0086]",
+                  "field_id": "openehr-field:sha256:b44ccc88b26ad391719dccacf9e1ffabe85932f7a7cb357a697bf6c56470dda3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.resultado_sensitivo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0087]",
+                  "field_id": "openehr-field:sha256:1b5faf4c388a129fb974955eefc2c1fb77d72f018642777dd6244334d49381d2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "mcgill.resultado_total",
+                  "path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0088]",
+                  "field_id": "openehr-field:sha256:a10908491adb39271ed947dc8695c79a2e5ee6b05de3fdf477f74da7f02565d0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.mcgill.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "74652940a0b9aa274ba3d08407228a77e802a2210895f981bb126564ee117e9f"
+}

@@ -1,0 +1,1570 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+    "uid": "38605b8b-15dc-4eb1-85a7-be7f1588381f",
+    "concept": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "37.5.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.probs_base_composition.v0",
+    "source_digest": "sha256:c41bdc3e722b000d5824676721baa77a196375de2eec0567003b07080b36eb18"
+  },
+  "catalog_digest": "sha256:2bca7b1dc0b298fcad577daa0e7c8a07cadf2eae6b8c60ed99b989096738f9ac",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:e5e2808cedd31b9f2a017ba0da8299f9f7b628741c586490db6d8ec3d3f0521a",
+      "semantic_key": "openehr-semantic-key:sha256:c3e039a46493a178c4f812a377a028bacdf6aa3282db576af3c475e3d7602f95",
+      "label": "Setmanes gestació part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0001]",
+      "value_types": [
+        "DV_DURATION"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]"
+      ],
+      "business_key": "birth_summary_attention_mother.setmanes_gestacio_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:f4dea63bcb2ae5bbc695eeabd624f74363a3ab143c90923191ee0cf27fea66f0",
+      "semantic_key": "openehr-semantic-key:sha256:0feb4e6579f948a9011259a5d5f2cc6a3867a03a66a54dfab46f960c9c86b1c8",
+      "label": "Data del part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]"
+      ],
+      "business_key": "birth_summary_attention_mother.data_del_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:b403562bc41cbe4e70c48cb13e4b9d6b2e335a006aecd43c3469da3adffd2ac7",
+      "semantic_key": "openehr-semantic-key:sha256:5b58758b12979686338aaf05b40c5bf1c95e21542645669f5e15ae8b2bc26ad3",
+      "label": "Tipus d'inducció al part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]"
+      ],
+      "business_key": "birth_summary_attention_mother.tipus_d_induccio_al_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:6ed8a257b6c334cbf2bd50f1ed92e7d744e0ade1298d83145763418460a316c6",
+      "semantic_key": "openehr-semantic-key:sha256:293398e3bc547eeb368dca6e7b6e2960b45116c7d0881c02c28cadf992720b1c",
+      "label": "Motiu de la inducció",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]"
+      ],
+      "business_key": "birth_summary_attention_mother.motiu_de_la_induccio"
+    },
+    {
+      "field_id": "openehr-field:sha256:2ac3bacd9e84c5aec9edfc070208a60389f6db82ffd3ef87d775cbb2ad053249",
+      "semantic_key": "openehr-semantic-key:sha256:39926cf7ed7eb87964438f981f277606ca482d5a188997f84ad7d1a1b5a8ccf7",
+      "label": "Lloc del part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]"
+      ],
+      "business_key": "birth_summary_attention_mother.lloc_del_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:0a5e32e8505be5ace95fa980b8436252d618fdd9feacc97198b39c11cbee7a76",
+      "semantic_key": "openehr-semantic-key:sha256:1de152c78c2706031efc5504d2ec6a04003d5c2c6f24bb5dee643b7fe6d1aab7",
+      "label": "Tipus de part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0006]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]"
+      ],
+      "business_key": "birth_summary_attention_mother.tipus_de_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:83ed6d29b82499ffd067ae0b36aad8164d1faa02a9c98d9b78e23be444177721",
+      "semantic_key": "openehr-semantic-key:sha256:db892dbc4697d4a36adb5d4c90a8db1e93cbb7ef8a97d6f41f9cdff8aaefb59c",
+      "label": "Observacions part mare",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]"
+      ],
+      "business_key": "comment.observacions_part_mare"
+    },
+    {
+      "field_id": "openehr-field:sha256:f2426cf5f40dd1d235b9852be8571354505a0e9bbda280938f1d95d55e6ce79d",
+      "semantic_key": "openehr-semantic-key:sha256:f94439b063b7462b78cbcc6be1fa0457a8b9b8515e5dc99313f4cf6dd93234b7",
+      "label": "Deslliurament",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.deslliurament"
+    },
+    {
+      "field_id": "openehr-field:sha256:03f8e1a4f2dc244205c74107b78573798cf056e228eae310a52a7671038bf32a",
+      "semantic_key": "openehr-semantic-key:sha256:e5545548958686d41cd0e9ee1b9f30ca9de232108610705bb815d4f875743572",
+      "label": "Posició durant l'expulsiu",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.posicio_durant_l_expulsiu"
+    },
+    {
+      "field_id": "openehr-field:sha256:ff9f81084894486f935b44de622a00c90d27ed9183259759237bfbc8dcf90ad3",
+      "semantic_key": "openehr-semantic-key:sha256:bd79c398c2ee102797215034da189c2294ec37544d0c51898620b3984b01e214",
+      "label": "Indicació de la tocoquirúrgica",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.indicacio_de_la_tocoquirurgica"
+    },
+    {
+      "field_id": "openehr-field:sha256:e53ac6493cb0a60116335713d09bdbdd929997daabd824310c342a823676f817",
+      "semantic_key": "openehr-semantic-key:sha256:7b017442b30c2141622cd4c769e41770fc284a72e37489e3a9347f08bf00cf33",
+      "label": "Motiu de cesària electiva",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.motiu_de_cesaria_electiva"
+    },
+    {
+      "field_id": "openehr-field:sha256:a215c9ca6827e23ecc1a815a973c5708eebefae0c08713823f7cb2a0511d6e41",
+      "semantic_key": "openehr-semantic-key:sha256:652b79221409c5891fc9dc1f999cdb58aebbc31b0017a1e409af87607c884056",
+      "label": "Motiu de cesària intrapart",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.motiu_de_cesaria_intrapart"
+    },
+    {
+      "field_id": "openehr-field:sha256:8d4c9f36141cdb3fe0912e6dfc24715d426030be93c0446d5b481836013e3473",
+      "semantic_key": "openehr-semantic-key:sha256:049f534d9ca4e7d616e889b30cbf695fc0c052076d6759d41f610f5e9b83d8c7",
+      "label": "Revisió canal de part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0006]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.revisio_canal_de_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:9f297a75e3117dfe56f5246ce60b036e02c113276151da031eace225e3c83fc7",
+      "semantic_key": "openehr-semantic-key:sha256:bfd24ef04a0d208dd97770ce7617fc14192241d8931e5da83fa3bbf9d0f1b913",
+      "label": "Inici del part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0007]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.inici_del_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:7b58e3dfce5e7febc2c5382a81eee444e8bfc80818235fadd5d48b6b9c3f1d0b",
+      "semantic_key": "openehr-semantic-key:sha256:0cb9eb8d0212fffdd78970e59afa8fa62b30cbd4d9e2f2a02900edba17bb097a",
+      "label": "Part a l'aigua",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0008]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]"
+      ],
+      "business_key": "management_attention_mother.part_a_l_aigua"
+    },
+    {
+      "field_id": "openehr-field:sha256:a7b9b6e8f0b34423f10092523e19227b5cea4e637ebe61ffad2963740c19bd91",
+      "semantic_key": "openehr-semantic-key:sha256:cae3c8e68090d448b369a28e41f69cf49128545cd0fb83f2ced987cfe1d4f858",
+      "label": "Profilaxi ATB",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]"
+      ],
+      "business_key": "medication_attention_mother.profilaxi_atb"
+    },
+    {
+      "field_id": "openehr-field:sha256:9340f12df71ac99b5d6e64b0423a51872c47cb06a0b3d9a423bb9a4b2d6624fb",
+      "semantic_key": "openehr-semantic-key:sha256:7ff3650ef8c0b92eef0364606c2e67b9857a761228119f07ddee4ffbb92278f1",
+      "label": "Tractament analgèsic al part",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]"
+      ],
+      "business_key": "medication_attention_mother.tractament_analgesic_al_part"
+    },
+    {
+      "field_id": "openehr-field:sha256:875779f9fa2c9f635d0ce93e8cbf5afda5d306e62759b57d1d06500876f8b061",
+      "semantic_key": "openehr-semantic-key:sha256:3ec9a9b413808d8abe551f5ae0ffce0e652ea9f490dcceb5af0834c5a96390b1",
+      "label": "Motiu profilaxi ATB",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]"
+      ],
+      "business_key": "medication_attention_mother.motiu_profilaxi_atb"
+    },
+    {
+      "field_id": "openehr-field:sha256:237641c7a7c04ad74f14453845ffc2db3775d77f7f063bb5de377ff9e61329a5",
+      "semantic_key": "openehr-semantic-key:sha256:b68dfe0e5fd1f643c339eb1b9ee12d5857e5f920abf13f8f649bd4c7405d62aa",
+      "label": "Amniorrexi",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]"
+      ],
+      "business_key": "symptoms_attention_to_mother.amniorrexi"
+    },
+    {
+      "field_id": "openehr-field:sha256:bac937a0122618362f307c92240f170647a2d73f00f4921f0212652fb4e5703f",
+      "semantic_key": "openehr-semantic-key:sha256:d9c3f500e0439c934b5e478e2cdacbbf02118750d80bd920bf43860d2698b85a",
+      "label": "Valoració del sagnat",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]"
+      ],
+      "business_key": "symptoms_attention_to_mother.valoracio_del_sagnat"
+    },
+    {
+      "field_id": "openehr-field:sha256:7afcccd7a4d30c1fed4edd0ff14bc9d79a87aab60b1ac6f1b12b2c58d0838973",
+      "semantic_key": "openehr-semantic-key:sha256:4c34a86ebd1090cc0fb002fda8cf3bd6785bde7be56a662b7e9647fa394be41a",
+      "label": "Febre intrapart",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]"
+      ],
+      "business_key": "symptoms_attention_to_mother.febre_intrapart"
+    },
+    {
+      "field_id": "openehr-field:sha256:3b23c2f515828033e930db5969b2dabe9f62baeeae9aecc74bb29d113d942935",
+      "semantic_key": "openehr-semantic-key:sha256:cda01a38eac174d987b73cd4566a7fd41b6eb2e5829e9a3fa6e3cc27caf296c5",
+      "label": "Hores d'amniorrexi",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0004]",
+      "value_types": [
+        "DV_DURATION"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]"
+      ],
+      "business_key": "symptoms_attention_to_mother.hores_d_amniorrexi"
+    },
+    {
+      "field_id": "openehr-field:sha256:61c576fbd2024b3033607650265bb772e8ff6b9a274d6761d00f8fc049f46549",
+      "semantic_key": "openehr-semantic-key:sha256:0628a94cd6fed53fdae1eef09eafef67b45bc1036abb9830c7ee21a0825479e8",
+      "label": "Alta hospitalària",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.transfer_attention_mother.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.transfer_attention_mother.v0]"
+      ],
+      "business_key": "transfer_attention_mother.alta_hospitalaria"
+    },
+    {
+      "field_id": "openehr-field:sha256:0317083eb34d837e7c57ec92ad6e1c21dec8594e5be65d61ba128edb98016e44",
+      "semantic_key": "openehr-semantic-key:sha256:fd57f40922991c91d500f1d7d9a2b427ac209e160c36f2983c5959ac199e305b",
+      "label": "Nom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e4afe2657d0f501812eb9bb88300585ce79f2a3ca71555bf25352dfdf53b7618",
+      "semantic_key": "openehr-semantic-key:sha256:b6f374ec45e9d632f93c5aa3cad51c839f46031db84af31640c333e88f9640fd",
+      "label": "Primer cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5cf34550c30d2c53c98e5708ddfc3719ebc7ee7107050b36bf2d96b600b90f88",
+      "semantic_key": "openehr-semantic-key:sha256:94511d09ad6b2e8630e0079736cd9e0db3f971abc998cad9cba96e33206533d6",
+      "label": "Segon cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0010]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fda526ee9cb4af065b8bcf7b09b078c8741be2f8d85b4bd21d66c4d3a5bb3325",
+      "semantic_key": "openehr-semantic-key:sha256:a10b9f00440c110c7e1d7e43ae9ad6c7ab2dd9e35e2c8c834abcb9ccc29a6140",
+      "label": "Tipus d'identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:76ac7456d3f4bed4a641d7f7adb6d04cf0ad66ce3f1bb2ae9eef5088020ea323",
+      "semantic_key": "openehr-semantic-key:sha256:5eb370a0a37e9bd8716daa9daf827e15b25239c0b513c9f872d02c1191b2ab29",
+      "label": "Codi identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:24776e887403971ba9df20e592ffad7a5b5dcf2de18e0ac707a0d40d7667706a",
+      "semantic_key": "openehr-semantic-key:sha256:7983299373dad64658c5f75ffaec29ca12e2be6a2b2cedf70d4bb925f3ddff40",
+      "label": "Categoria professional",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5ba9c86213cdb02fc65931ad6a71d3b238f90b069f7f7f8cfbd9013e4769136e",
+      "semantic_key": "openehr-semantic-key:sha256:2b5e81c2680627f1a3228d9968cf513dde09dc515f1018abab06f77764ca9083",
+      "label": "Data autorització document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c9c0f48f66eae151e979c09892741e60e34d9572bdf5747d21118ce08a8b5287",
+      "semantic_key": "openehr-semantic-key:sha256:11346c969e659a7d9f7341fecfa6dd52cf54ba0676dfb11b687f5c4703340bbe",
+      "label": "Data creació document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:cf727107f89116ad7e9cbe811411b041a5adc1c18fefb6dc5bc10ca7c10b1f22",
+      "semantic_key": "openehr-semantic-key:sha256:25de67be1f2266d29be17285a1d1c2c5b31231f33dc13d4c638a9d124c834ecf",
+      "label": "Règim econòmic",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0158a24ec8bad419e3f444c037c35ad8960c7b7f9c325ee9662fc29baebf056b",
+      "semantic_key": "openehr-semantic-key:sha256:fa3dd1a63b9abb917d1f4f428e0b289a54c6918a734b1b97a1b8285bc6442c12",
+      "label": "Regió sanitària",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:439d7ec6793405c2a31a9910e24486b3cd1f1af2be9d34ae7cd1494c5ed614a1",
+      "semantic_key": "openehr-semantic-key:sha256:11a8a7b15b341d2f43b1323af99843e0a8facd66c6b26e2fdfaba2e69c8de7aa",
+      "label": "Centre sanitari que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:815696cbbc93f61ecb9ed2ab0d90c69315001eaaf7408b400634b524323fa130",
+      "semantic_key": "openehr-semantic-key:sha256:16042be0935b3abaaa4a4a136eb7126c28d78950b6d8b9af7597b964c2548461",
+      "label": "Servei Assistencial que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0568b543efe8456ed50924278e79d9428b0ea3b5ca99674c9843e5f0124dc34d",
+      "semantic_key": "openehr-semantic-key:sha256:cb8ef6d73848396d0f9ee6a30fb8a859f420efa41f701f5d10a128a876dfb1de",
+      "label": "Unitat Proveïdora que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fd2f3051f313a69c4f9326fbde1c00b4683a6e4c3b2d8b40b8e4fe0f67b957dc",
+      "semantic_key": "openehr-semantic-key:sha256:89e669536103726a73a77061ba0b448b2e80525bfce664211ce5fc6d36601599",
+      "label": "Entitat Proveïdora que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:022bda99d52585ef3f13f0ee0c04030d49c38c0e1224cadf6bdb0bbb21aa90f9",
+      "semantic_key": "openehr-semantic-key:sha256:4d37c58d22f0755718895c24c95f59b23b808082f09d121b3a42fef23a8fd9dd",
+      "label": "Centre sanitari publicador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:68bbf7283a7daad6c84023938a373545e401576002755a3356859afa745a464b",
+      "semantic_key": "openehr-semantic-key:sha256:070f6ef2a7cdd0612274e48f7149c1273d99025fa3dcae161776e973110996ee",
+      "label": "Servei Assistencial publicador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:594f10dd88c26f926707ee6dd87b3d6f89a29d2a18553cc855239203fb663d2e",
+      "semantic_key": "openehr-semantic-key:sha256:30502462e269bcd3e1b73b6eefcaebe8061c9bbafa478eaa92494a6cb681bbbd",
+      "label": "Unitat Proveïdora publicadora",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fc4293bbf6df4c0eb551bfd49d88b340b982089e7ed6c9ae136d66ddd572b00a",
+      "semantic_key": "openehr-semantic-key:sha256:1c41dedc5b13e21b9abe38f84205417d76f1d9f29c41bd11407a6df8c4aaa60f",
+      "label": "Entitat Proveïdora publicadora",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:82554028869279b7350d8de1061e1c9a07588fbd4826ddfd17d42161b6e29bff",
+      "semantic_key": "openehr-semantic-key:sha256:8264c3a1f5d273edc37164e4b733ffc835be50df64a516ad31e296248da37270",
+      "label": "Centre sanitari sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1846161c18895acc8c53583decfedde08aec107b5b5e7e3261da52548e7d1a42",
+      "semantic_key": "openehr-semantic-key:sha256:05e830d2b4104868217faaa2744a460f66a335aec6fc12b681d8d2fa90749b45",
+      "label": "Servei Assistencial sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fb7b26b03ee56caa0fae118b2e1957ea08416af8eab3b4bb592d9a26176d1285",
+      "semantic_key": "openehr-semantic-key:sha256:012badf0ab259befcadf27909307cb517635091e3f0393e54b571023ed6d77e5",
+      "label": "Unitat Proveïdora sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:231413c9189bf78fbbcd7849376f709d42db0e03c6a42051e3af8dccf7867870",
+      "semantic_key": "openehr-semantic-key:sha256:400eb071dbaa39fdc957a8d6ef65ee644b473d0db74ab9a37fcf325ac2707433",
+      "label": "Entitat Proveïdora sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0029]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8dde0a2e7eb25413fc403718b24bfadcec5530579d5867bfb7b95c3305497076",
+      "semantic_key": "openehr-semantic-key:sha256:f9eca303d669973fdfc95fa22040e59a384e6587e9d5211dfa6671d733754582",
+      "label": "Centre sanitari custodi",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:59eddd79fd85cfdc274b40c544a1a63d9c6dbfaa665e2b92b4f7961b008cf10b",
+      "semantic_key": "openehr-semantic-key:sha256:1d324034adea4d6665810f5a2e756a452f76217a9e59ed71b5f3f08cc71edde3",
+      "label": "Servei Assistencial custodi",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8d956211f108424629ff1b93708eed3deb85e101908960688aa056c1b6a8393b",
+      "semantic_key": "openehr-semantic-key:sha256:4ed767e3e56656c51aeee21fefda3fec4e15cd0b40a475752c73a8fee2b7dab7",
+      "label": "Unitat Proveïdora custòdia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4b263ebb460b77f4160f2295a54a7bb4827df6bc5c97ffa8e113ea39927affb9",
+      "semantic_key": "openehr-semantic-key:sha256:edcb0178e035a2fc5b1cac4900c6adc38b02bc884f153848dfb086121128584b",
+      "label": "Entitat Proveïdora custòdia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7beef5c499528cd6ec854bff0f6a2d5c32bc098802ebb51126b54d6decf7997f",
+      "semantic_key": "openehr-semantic-key:sha256:f19dabcdfea6888eb985d595657827ca106e16ce86d1477b558cfb454cceaa5b",
+      "label": "Data publicació document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6df59184190c683fe0ba2b8793013c0eae3923b49006f7bae4ec53155982127c",
+      "semantic_key": "openehr-semantic-key:sha256:60a597bc86bb5fdcf8ba38c5da099c1410a5de0962e653ece40cacde33ce4aa2",
+      "label": "ID procés",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0003]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "13da1f542534efb5702733304bae98938dda415b381f9c49607eca3d4d00706d",
+    "revision": "13da1f542534efb5702733304bae98938dda415b381f9c49607eca3d4d00706d",
+    "catalog": {
+      "variables": [
+        {
+          "key": "birth_summary_attention_mother.data_del_part",
+          "label": "Data del part",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0feb4e6579f948a9011259a5d5f2cc6a3867a03a66a54dfab46f960c9c86b1c8",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "birth_summary_attention_mother.lloc_del_part",
+          "label": "Lloc del part",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:39926cf7ed7eb87964438f981f277606ca482d5a188997f84ad7d1a1b5a8ccf7",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "birth_summary_attention_mother.motiu_de_la_induccio",
+          "label": "Motiu de la inducció",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:293398e3bc547eeb368dca6e7b6e2960b45116c7d0881c02c28cadf992720b1c",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "birth_summary_attention_mother.setmanes_gestacio_part",
+          "label": "Setmanes gestació part",
+          "type": "raw",
+          "rm_types": [
+            "DV_DURATION"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c3e039a46493a178c4f812a377a028bacdf6aa3282db576af3c475e3d7602f95",
+          "query_facets": {
+            "DV_DURATION": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "birth_summary_attention_mother.tipus_d_induccio_al_part",
+          "label": "Tipus d'inducció al part",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5b58758b12979686338aaf05b40c5bf1c95e21542645669f5e15ae8b2bc26ad3",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "birth_summary_attention_mother.tipus_de_part",
+          "label": "Tipus de part",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1de152c78c2706031efc5504d2ec6a04003d5c2c6f24bb5dee643b7fe6d1aab7",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "comment.observacions_part_mare",
+          "label": "Observacions part mare",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:db892dbc4697d4a36adb5d4c90a8db1e93cbb7ef8a97d6f41f9cdff8aaefb59c",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.deslliurament",
+          "label": "Deslliurament",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f94439b063b7462b78cbcc6be1fa0457a8b9b8515e5dc99313f4cf6dd93234b7",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.indicacio_de_la_tocoquirurgica",
+          "label": "Indicació de la tocoquirúrgica",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bd79c398c2ee102797215034da189c2294ec37544d0c51898620b3984b01e214",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.inici_del_part",
+          "label": "Inici del part",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bfd24ef04a0d208dd97770ce7617fc14192241d8931e5da83fa3bbf9d0f1b913",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.motiu_de_cesaria_electiva",
+          "label": "Motiu de cesària electiva",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7b017442b30c2141622cd4c769e41770fc284a72e37489e3a9347f08bf00cf33",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.motiu_de_cesaria_intrapart",
+          "label": "Motiu de cesària intrapart",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:652b79221409c5891fc9dc1f999cdb58aebbc31b0017a1e409af87607c884056",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.part_a_l_aigua",
+          "label": "Part a l'aigua",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0cb9eb8d0212fffdd78970e59afa8fa62b30cbd4d9e2f2a02900edba17bb097a",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.posicio_durant_l_expulsiu",
+          "label": "Posició durant l'expulsiu",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e5545548958686d41cd0e9ee1b9f30ca9de232108610705bb815d4f875743572",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_attention_mother.revisio_canal_de_part",
+          "label": "Revisió canal de part",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:049f534d9ca4e7d616e889b30cbf695fc0c052076d6759d41f610f5e9b83d8c7",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication_attention_mother.motiu_profilaxi_atb",
+          "label": "Motiu profilaxi ATB",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3ec9a9b413808d8abe551f5ae0ffce0e652ea9f490dcceb5af0834c5a96390b1",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication_attention_mother.profilaxi_atb",
+          "label": "Profilaxi ATB",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cae3c8e68090d448b369a28e41f69cf49128545cd0fb83f2ced987cfe1d4f858",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication_attention_mother.tractament_analgesic_al_part",
+          "label": "Tractament analgèsic al part",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7ff3650ef8c0b92eef0364606c2e67b9857a761228119f07ddee4ffbb92278f1",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptoms_attention_to_mother.amniorrexi",
+          "label": "Amniorrexi",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b68dfe0e5fd1f643c339eb1b9ee12d5857e5f920abf13f8f649bd4c7405d62aa",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptoms_attention_to_mother.febre_intrapart",
+          "label": "Febre intrapart",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4c34a86ebd1090cc0fb002fda8cf3bd6785bde7be56a662b7e9647fa394be41a",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptoms_attention_to_mother.hores_d_amniorrexi",
+          "label": "Hores d'amniorrexi",
+          "type": "raw",
+          "rm_types": [
+            "DV_DURATION"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cda01a38eac174d987b73cd4566a7fd41b6eb2e5829e9a3fa6e3cc27caf296c5",
+          "query_facets": {
+            "DV_DURATION": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptoms_attention_to_mother.valoracio_del_sagnat",
+          "label": "Valoració del sagnat",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d9c3f500e0439c934b5e478e2cdacbbf02118750d80bd920bf43860d2698b85a",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "transfer_attention_mother.alta_hospitalaria",
+          "label": "Alta hospitalària",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0628a94cd6fed53fdae1eef09eafef67b45bc1036abb9830c7ee21a0825479e8",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]",
+              "kind": "probs_base_observation_en_resum_embaras_58313679",
+              "label": "*PROBS_base_observation (en) · Resum embaràs",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "birth_summary_attention_mother.setmanes_gestacio_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:e5e2808cedd31b9f2a017ba0da8299f9f7b628741c586490db6d8ec3d3f0521a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "birth_summary_attention_mother.data_del_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:f4dea63bcb2ae5bbc695eeabd624f74363a3ab143c90923191ee0cf27fea66f0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "birth_summary_attention_mother.tipus_d_induccio_al_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:b403562bc41cbe4e70c48cb13e4b9d6b2e335a006aecd43c3469da3adffd2ac7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "birth_summary_attention_mother.motiu_de_la_induccio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0004]",
+                  "field_id": "openehr-field:sha256:6ed8a257b6c334cbf2bd50f1ed92e7d744e0ade1298d83145763418460a316c6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "birth_summary_attention_mother.lloc_del_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0005]",
+                  "field_id": "openehr-field:sha256:2ac3bacd9e84c5aec9edfc070208a60389f6db82ffd3ef87d775cbb2ad053249",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "birth_summary_attention_mother.tipus_de_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.birth_summary_attention_mother.v0]/items[at0006]",
+                  "field_id": "openehr-field:sha256:0a5e32e8505be5ace95fa980b8436252d618fdd9feacc97198b39c11cbee7a76",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]",
+              "kind": "probs_base_observation_en_observacions_1c7d36bc",
+              "label": "*PROBS_base_observation (en) · Observacions",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "comment.observacions_part_mare",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:83ed6d29b82499ffd067ae0b36aad8164d1faa02a9c98d9b78e23be444177721",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]",
+              "kind": "probs_base_observation_en_gestio_de_la_pacient_c7954737",
+              "label": "*PROBS_base_observation (en) · Gestió de la pacient",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "management_attention_mother.deslliurament",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:f2426cf5f40dd1d235b9852be8571354505a0e9bbda280938f1d95d55e6ce79d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_attention_mother.posicio_durant_l_expulsiu",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:03f8e1a4f2dc244205c74107b78573798cf056e228eae310a52a7671038bf32a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_attention_mother.indicacio_de_la_tocoquirurgica",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:ff9f81084894486f935b44de622a00c90d27ed9183259759237bfbc8dcf90ad3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_attention_mother.motiu_de_cesaria_electiva",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0004]",
+                  "field_id": "openehr-field:sha256:e53ac6493cb0a60116335713d09bdbdd929997daabd824310c342a823676f817",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_attention_mother.motiu_de_cesaria_intrapart",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0005]",
+                  "field_id": "openehr-field:sha256:a215c9ca6827e23ecc1a815a973c5708eebefae0c08713823f7cb2a0511d6e41",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_attention_mother.revisio_canal_de_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0006]",
+                  "field_id": "openehr-field:sha256:8d4c9f36141cdb3fe0912e6dfc24715d426030be93c0446d5b481836013e3473",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "management_attention_mother.inici_del_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0007]",
+                  "field_id": "openehr-field:sha256:9f297a75e3117dfe56f5246ce60b036e02c113276151da031eace225e3c83fc7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_attention_mother.part_a_l_aigua",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.management_attention_mother.v0]/items[at0008]",
+                  "field_id": "openehr-field:sha256:7b58e3dfce5e7febc2c5382a81eee444e8bfc80818235fadd5d48b6b9c3f1d0b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]",
+              "kind": "probs_base_observation_en_medicacio_d89cbe4b",
+              "label": "*PROBS_base_observation (en) · Medicació",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication_attention_mother.profilaxi_atb",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:a7b9b6e8f0b34423f10092523e19227b5cea4e637ebe61ffad2963740c19bd91",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication_attention_mother.tractament_analgesic_al_part",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:9340f12df71ac99b5d6e64b0423a51872c47cb06a0b3d9a423bb9a4b2d6624fb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "medication_attention_mother.motiu_profilaxi_atb",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.medication_attention_mother.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:875779f9fa2c9f635d0ce93e8cbf5afda5d306e62759b57d1d06500876f8b061",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]",
+              "kind": "probs_base_observation_en_simptomes_f946efdb",
+              "label": "*PROBS_base_observation (en) · Símptomes",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "symptoms_attention_to_mother.amniorrexi",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:237641c7a7c04ad74f14453845ffc2db3775d77f7f063bb5de377ff9e61329a5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "symptoms_attention_to_mother.valoracio_del_sagnat",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:bac937a0122618362f307c92240f170647a2d73f00f4921f0212652fb4e5703f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "symptoms_attention_to_mother.febre_intrapart",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:7afcccd7a4d30c1fed4edd0ff14bc9d79a87aab60b1ac6f1b12b2c58d0838973",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "symptoms_attention_to_mother.hores_d_amniorrexi",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.symptoms_attention_to_mother.v0]/items[at0004]",
+                  "field_id": "openehr-field:sha256:3b23c2f515828033e930db5969b2dabe9f62baeeae9aecc74bb29d113d942935",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.transfer_attention_mother.v0]",
+              "kind": "probs_base_observation_en_transfer_f86d06fd",
+              "label": "*PROBS_base_observation (en) · Transfer",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "transfer_attention_mother.alta_hospitalaria",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.transfer_attention_mother.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:61c576fbd2024b3033607650265bb772e8ff6b9a274d6761d00f8fc049f46549",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "51e606c20bc28f81c235b5137af6b438a05bf68b5bfeb3a8ca34b0e9847a685f"
+}

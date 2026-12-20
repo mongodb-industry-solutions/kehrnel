@@ -1,0 +1,1689 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "Roland-Morris_v2",
+    "uid": "782d2a8c-eea9-4a1c-af3d-20eb16a56704",
+    "concept": "Roland-Morris_v2",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:cb3db58a71b9d5468001ab9d6d1891880098d5302e9fce530d543f77ce1d4338"
+  },
+  "catalog_digest": "sha256:940767fee833ad63ccae30cd02b0ff620e09d2d851b663a2d7df810ac869ca25",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:d97e3c8d8b08aab0fc410c55420d808b10467e03957e63ffd65185b9272ed56e",
+      "semantic_key": "openehr-semantic-key:sha256:08deda66963a7c164a0e62cd6c17c5b6608ddff4a31c2f01e855d2d949d81373",
+      "label": "No salir de casa",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.no_salir_de_casa"
+    },
+    {
+      "field_id": "openehr-field:sha256:2f0fca43452df218d21d84e22224a3e2aa7b018006fb202592860b5c7ab50087",
+      "semantic_key": "openehr-semantic-key:sha256:7ad60656e78aca0b2740a64d1013ee5b5fce0a2bc5feec4e2d75bbeda4d0dbf3",
+      "label": "Cambio de postura",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.cambio_de_postura"
+    },
+    {
+      "field_id": "openehr-field:sha256:1817f1cb4a1dda3f38f0755a398d5aadb7f0e929a006266effcaeff8f69d58eb",
+      "semantic_key": "openehr-semantic-key:sha256:1f2e703ee5f7980d7b07e656136af7a6b1431c2aae2a8b1e7baf143ae733baac",
+      "label": "Andar despacio",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.andar_despacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:d4214619dcdf1aa95809ac5de587693f620e90d1a81536ed73d458ce1b710dcc",
+      "semantic_key": "openehr-semantic-key:sha256:287f9de30424f7f086dca8c5279a691ce7887f4cddedffc724b41a2fbdc1222d",
+      "label": "No hacer tareas de casa",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.no_hacer_tareas_de_casa"
+    },
+    {
+      "field_id": "openehr-field:sha256:645eabf6babe54fac6ba1ef6ed37610a508b1b8bde88695b61a240a9fefebe1a",
+      "semantic_key": "openehr-semantic-key:sha256:aabe63631c611d4e5d42334b61da7638049e1b3649d0713f7a8b0b0693b14af8",
+      "label": "Dificultad subir escaleras",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dificultad_subir_escaleras"
+    },
+    {
+      "field_id": "openehr-field:sha256:29cee2ba581dcd5ee55bb45555cb7c6e6cf5270e52a700dba3f7548b8c6060b1",
+      "semantic_key": "openehr-semantic-key:sha256:af9ba8accf1cf19c78d65cda49df7bbb33368b1a2629838bde1f58b033902d9a",
+      "label": "Descansar con más frecuencia",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.descansar_con_mas_frecuencia"
+    },
+    {
+      "field_id": "openehr-field:sha256:9f8a04cb3bb73f227377dc96ed7050bceae1376a848fd16edb17e90527c67454",
+      "semantic_key": "openehr-semantic-key:sha256:cb7f17090577560acfe91db7829577c845d4363449d475615f04a09feae0f51b",
+      "label": "Dificultad levantarse de butaca",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dificultad_levantarse_de_butaca"
+    },
+    {
+      "field_id": "openehr-field:sha256:0b065df2e0734fd57ed3cd97b8750fc5c87ef87a277ba93b37d9225609ca5a9a",
+      "semantic_key": "openehr-semantic-key:sha256:0867648faef84ea9b908cc23392aad8f4f324003a78e05a24dfcebd22f4d5504",
+      "label": "Dificultad hacer cosas",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dificultad_hacer_cosas"
+    },
+    {
+      "field_id": "openehr-field:sha256:bc1f479c688ad262a800ca93a4963211843a01021320cdad96e5963491309d8a",
+      "semantic_key": "openehr-semantic-key:sha256:8cff37830afa9a5e00ec7f9b60644a8eb1b1822fa589278154cf7c2c55f41a78",
+      "label": "Vestirse despacio",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0012]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.vestirse_despacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:8d64681b3ad3600b82f5603054013141ebf8b3eaa554a958807334c0824ad3d5",
+      "semantic_key": "openehr-semantic-key:sha256:85abfe1d55afc354a696326ae33e0550a487c55b661f0dde1d9f4198dc732ac9",
+      "label": "Estar de pie poco tiempo",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.estar_de_pie_poco_tiempo"
+    },
+    {
+      "field_id": "openehr-field:sha256:552ca904a4caf214f48ec0284ca673bddfd7b88e562415bd0613dec317426ba7",
+      "semantic_key": "openehr-semantic-key:sha256:845df541307e38f3086db2dd04cbc7ac2876929bdf2240e1b674bde674ef4928",
+      "label": "Evitar inclinarse/arrodillarse",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.evitar_inclinarse_arrodillarse"
+    },
+    {
+      "field_id": "openehr-field:sha256:e63b207881eaaa17382d6c42197580327e7d18e8b972141068beb2e026f77694",
+      "semantic_key": "openehr-semantic-key:sha256:e3ef1e8c37f657eeb279528746cf1985a27a0666803459e3d33d1b6c17b6fe4a",
+      "label": "Dificultad levantarse de silla",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dificultad_levantarse_de_silla"
+    },
+    {
+      "field_id": "openehr-field:sha256:0725ca97f1d6ee36e985ecb0c67ea18e9bf370bc46c137e3b82de588c317c569",
+      "semantic_key": "openehr-semantic-key:sha256:7c8e1c48531dcc80a97404d9c79bcd20fdfcdbdf757cc69d2b4e7d6424ffca3f",
+      "label": "Dolor mayor parte del tiempo",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dolor_mayor_parte_del_tiempo"
+    },
+    {
+      "field_id": "openehr-field:sha256:bdbb7c25b7e0920c19fe87a86f370965b195b87130fca7c02ab038a722d747a3",
+      "semantic_key": "openehr-semantic-key:sha256:8632656628cc34d9f21c57425acc2c5618cee649bb43fa94f375efde05540b7b",
+      "label": "Dificultad darse vuelta en cama",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dificultad_darse_vuelta_en_cama"
+    },
+    {
+      "field_id": "openehr-field:sha256:3d8edd0c0f856b69c82d31e31c23457fc99f508a2d41cf1c1ff84e73a76eeb9a",
+      "semantic_key": "openehr-semantic-key:sha256:4c7da5fbfe11208124f1eac7b1ca5c03f026ded6116444370627a5c8f09424f0",
+      "label": "Mal apetito",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0018]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.mal_apetito"
+    },
+    {
+      "field_id": "openehr-field:sha256:fd9ca1e7c338412981d1c04bc264d40f805a9cb4fefea1881fd24fea3133768e",
+      "semantic_key": "openehr-semantic-key:sha256:9cb2cec703916d369df408502c8229e32df4917b651a9f34fe2916f38721fd34",
+      "label": "Dificultad ponerse calcetines/medias",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dificultad_ponerse_calcetines_medias"
+    },
+    {
+      "field_id": "openehr-field:sha256:bf5253a93e3cb80e822d17f86af923a7fece132e72c34b5767843c384dc21c08",
+      "semantic_key": "openehr-semantic-key:sha256:9190a87291180eeda3cea0507098fbaa5870dceaf3b3cb6f8625114f31cf5eba",
+      "label": "Andar distancias cortas",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0020]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.andar_distancias_cortas"
+    },
+    {
+      "field_id": "openehr-field:sha256:2ccc7f018e45c88c99a2f20a585d6604b29510264524d6b0fd0bc09da2a0b3ae",
+      "semantic_key": "openehr-semantic-key:sha256:080ec282a6d87b84b78487d634396a4b273038d40d4e9ec7fb79a5ab34834611",
+      "label": "Dormir menos",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0021]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dormir_menos"
+    },
+    {
+      "field_id": "openehr-field:sha256:17743afe5f265975ace92b64eefa8d2c9c8ff5a9a6ed668ada2fcb1794385146",
+      "semantic_key": "openehr-semantic-key:sha256:29a87d1f178e5876884ae7e9ed9d12c613c694cc629243aa32e63970d4b20723",
+      "label": "Ayuda para vestirse",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.ayuda_para_vestirse"
+    },
+    {
+      "field_id": "openehr-field:sha256:36132a48f175fdcd5665a6b04a9465198de7d027f79de4f965086d3196069cba",
+      "semantic_key": "openehr-semantic-key:sha256:46e827b87f3835a4281b2f5cb9fee01fae51ddefc34d17eb41f167a7f954168a",
+      "label": "Sentarse la mayor parte del día",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.sentarse_la_mayor_parte_del_dia"
+    },
+    {
+      "field_id": "openehr-field:sha256:418939c111f64b4ef686023bf6c4c54e41bc051c2a2ad9d92ec7272b23c1584f",
+      "semantic_key": "openehr-semantic-key:sha256:d6218459d86009f34cfba9aaa699c747fea624b4362f40408cad4a8898abb85f",
+      "label": "Evitar tareas pesadas casa",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0024]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.evitar_tareas_pesadas_casa"
+    },
+    {
+      "field_id": "openehr-field:sha256:734d7c45d5b2823cae1e056b929bcb9cb764b4fb942ff3145d94d839578a98b6",
+      "semantic_key": "openehr-semantic-key:sha256:bba91bcd3f9c0bd1ae1a25c6dd8ed838f298a4ce7e823283c66a3b995b91dcd9",
+      "label": "Irritabilidad/poco humor",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0025]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.irritabilidad_poco_humor"
+    },
+    {
+      "field_id": "openehr-field:sha256:2c3c7c20afa76bb7330783e6bda2f220a4f68a78937e1532a6299778ecd9db41",
+      "semantic_key": "openehr-semantic-key:sha256:de661e816339fa6e848cf2660210ce1092f8202a3f8c9e79c82bf34f81f29b0e",
+      "label": "Dificultad subir escaleras",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0026]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.dificultad_subir_escaleras__de661e81"
+    },
+    {
+      "field_id": "openehr-field:sha256:358f71cae7c10254626a520d67d63b7f82b0c92fb2bc928dd3874a844bfee052",
+      "semantic_key": "openehr-semantic-key:sha256:f00e7e7c9b8ec5adae507d2deb143327cbb948009b7f73467315e7c7897d5605",
+      "label": "Mayor parte del día en cama",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.mayor_parte_del_dia_en_cama"
+    },
+    {
+      "field_id": "openehr-field:sha256:9399309e1e021d64459746a4cf2a29e383ed4dbb35a68577c8f1d57f50553526",
+      "semantic_key": "openehr-semantic-key:sha256:49079b86d9b53f37fd736cfade65b1cfd34c4ead7860fe2bea41c203ca4ae21e",
+      "label": "Puntuación",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "roland_morris.puntuacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:995f52288f67342aae8b9560fd19100fe1f1d4addfb2c85eb4c6d24f24a2e7c5",
+      "semantic_key": "openehr-semantic-key:sha256:1fe7055b872a4fc4a7c845f2f730c7f7af7d0bfd7ed3955f3ede1386429a95ab",
+      "label": "Interpretación puntuación",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/protocol[at0077]/items[openEHR-EHR-CLUSTER.interpret_roland_morris_.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpret_roland_morris.interpretacion_puntuacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:0a26bdded07b67adc5cedcbafd4010f50e490e6b5667ca18c67ea0c96d190085",
+      "semantic_key": "openehr-semantic-key:sha256:e13d7eb7b3772e9822be325768c069958a9c69f2d0137bdf28594ae9f28d3722",
+      "label": "Interpretación observación",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/protocol[at0077]/items[openEHR-EHR-CLUSTER.interpret_roland_morris_.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpret_roland_morris.interpretacion_observacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:5f3eac8cb4c4255a16e43338bea2b870d8a6e5c1bbb7108870d4fab8fdc387dc",
+      "semantic_key": "openehr-semantic-key:sha256:35a4f7e8926ffbdd1e99e6e3a7ecbca6eea8765b628b517811860a42d2c5fd4b",
+      "label": "Cumplimentar formulario profesional",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/protocol[at0077]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_profesional__35a4f7e8"
+    },
+    {
+      "field_id": "openehr-field:sha256:73d8630ab72da74ac48e2634d8c58cb5b28a22a52d40a602b2557b44e6960d97",
+      "semantic_key": "openehr-semantic-key:sha256:6a4c47b6967bd4ef722c643cef55ad84b68eb3802760fa61431f4ff3eb862a24",
+      "label": "Cumplimentar formulario paciente",
+      "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/protocol[at0077]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_paciente__6a4c47b6"
+    },
+    {
+      "field_id": "openehr-field:sha256:f6b8c0070d83db34aabcc03c8d168bc7b4f2a10d439fe72d0025cc717562772a",
+      "semantic_key": "openehr-semantic-key:sha256:2f25f76d556d44728c96a6d944c3468933fb8b17851ffbdea300a9a1906973b8",
+      "label": "Especialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c6b571989ba0ae7e1b65631545facb8eccba20211bac5458eb28af4c36fa7b64",
+      "semantic_key": "openehr-semantic-key:sha256:6c8a48f8f4ecb08ff7982703b4d0ecbec0a68bf2abb1627ef3e18972387c90a9",
+      "label": "*Class code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:eef3b61255965a80762ca922f16aed52a9f710abfad74763cab94d3bdd9c0b3b",
+      "semantic_key": "openehr-semantic-key:sha256:b1879dc3d3b079c922d61d37089da067098b274a1d3878f4a0f0b652a949cdb7",
+      "label": "*Document type (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:00c6b914155a8824e7782aaa5e265f2787dee91383f2e95458dd8b899fee511c",
+      "semantic_key": "openehr-semantic-key:sha256:e69b7b8116e678b00959a7342180a604cf54fbb2c125b3dca2346d99b1edf565",
+      "label": "*Confidentiality code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2046a74ef48ebd6f6721aca46a105ef711aea42f8ad2210fe434d188fb4e544c",
+      "semantic_key": "openehr-semantic-key:sha256:1a917424c5a7a54372bf8045cca1b83d4a94aed0a4ac8097a884e8a569767ddf",
+      "label": "*Practice setting code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:db57291911db92ea170195c1453a9bcbf08a5833f9344b8298e4b203f6f03a92",
+      "semantic_key": "openehr-semantic-key:sha256:47b74449d5f6ef64e0645e075c84d17da05db1aa12aad87734738b79c0ce529c",
+      "label": "*Document_media (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ad4295077790d16c4e417231ea9892bf8c7922990841e57854b52cbaf29fe36d",
+      "semantic_key": "openehr-semantic-key:sha256:b982bfe9dc7b66a9f140e9d83805b929f1afcdb735c0b92ee41c9ef76dd61714",
+      "label": "*Event code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6cd0028e6a5eedd9ace0daf00ac4def7625687bc075178ce5fd70c6a1237b3bf",
+      "semantic_key": "openehr-semantic-key:sha256:3778d46e23c3bd491bcc5ecb7d38200be9df3a9d92753eee28f497a2f8976d01",
+      "label": "*Publishing center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:af594c684d73afee3c1805bd9f0f70bd98bdf6f6f942c051d00a2c2f7baf9602",
+      "semantic_key": "openehr-semantic-key:sha256:72954188925904086ecfa5670a9d3606480bf091350d2dbeb1508ea2a7b8abae",
+      "label": "*Publishing SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ecea441a251593c9af79d66a9aa51debebdddf5b13ae32820866859695c8c916",
+      "semantic_key": "openehr-semantic-key:sha256:2a9d794482a8e29f7e3ae4047d325dfca5c0b38c82ce82ec636283158c8b7bbf",
+      "label": "*Publishing UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a6317cf067a1883d869201b702d50a55908f575a5e7c0c31017a0da8ed7e60cb",
+      "semantic_key": "openehr-semantic-key:sha256:4839e4683cc42afe8f39f5e1def2ef6a3615425171f942ab42c2aa137cadb697",
+      "label": "*Realising center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f78215224d32ceb74889301f6ccf6ee252448d621695b9bbfe9c98425a61a6db",
+      "semantic_key": "openehr-semantic-key:sha256:42cfcd729220ee4d0a28c7ca6bd8a62f2a746aa3ca3b408bea0dbcd54dd7e56d",
+      "label": "*Realising SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8fb8f1c55934637cfaeb4d8a7327a90d3b4c8375d6110d6f2ef351688a94f0ed",
+      "semantic_key": "openehr-semantic-key:sha256:fa90a200432cd868cc8c28965452a8e56987bfceb44bb27347a7c12c159fbe39",
+      "label": "*Realising UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:67bea181fd3a4d31fa58448e6d4524b937711f83ea67f8ac304138a3edf308ff",
+      "semantic_key": "openehr-semantic-key:sha256:8d866f315bf183a2364e3440873194fb401c117fc57437ef18bd76b2b855aff8",
+      "label": "*Custodial center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b54c0bcb80784743ec87e85cb86209195bd4149e59bc6eeda0db15e2e7070e0c",
+      "semantic_key": "openehr-semantic-key:sha256:06328110ceb48b59b4d9d07d726718385df7b41d877585ba382e7cfca40bfc23",
+      "label": "*Custodial SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0024]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ecbec037c999f23a30801a4d96137be5de1a570a878eabbe3395985931303fd2",
+      "semantic_key": "openehr-semantic-key:sha256:782215157a88b3cb338207e6fdcc2d5a992057c81e9cad6af31d89aa2821cec7",
+      "label": "*Custodial UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0025]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4220b12080935d3ae97f9d094c2fe865b6faa93fa5f05c90b56deec6eafab1f1",
+      "semantic_key": "openehr-semantic-key:sha256:9a2729afd9c61b91cc2d3352f71c9efaf121e07185a64e219897b01db23324e3",
+      "label": "*Requesting center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:072b7d0c1a613442eb0b2533b90f47d7f19ea8521402248a6555aa88c9c703e3",
+      "semantic_key": "openehr-semantic-key:sha256:4db936a1e0363a96a02c276e2654595a31af208bafb0de952e2d6842fa67028a",
+      "label": "*Requesting SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6975596b7c2508c47069e4b92c96fc437da097f0f7bf2d2b1a59aa98706014e9",
+      "semantic_key": "openehr-semantic-key:sha256:e691650942164636526f2416487efac27173a72e28ef1dadecb7987ed6362241",
+      "label": "*Requesting UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8a86bf2612900c6dc900edfd17459a4e2f2ce7203222118954becc03255dfd92",
+      "semantic_key": "openehr-semantic-key:sha256:0ebeaabe05ca9bb4fb615d915db2ec705ab4447afed1d08b23cb8e92365102e5",
+      "label": "*Document authorisation date (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0029]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c9bf82d78e29cc4c4ad3f065b58b5378c648c3128f0883f7d53b6be6fa1bd55d",
+      "semantic_key": "openehr-semantic-key:sha256:7323d01b8a862012aaa7559b61fa21b26c5c7b78887e7cfdedbbdeb6a53260c5",
+      "label": "*Document publication date (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:434b7db0e17a0188b282f5bdd28f09141043c30d7aa791ab28beb156739ca410",
+      "semantic_key": "openehr-semantic-key:sha256:4160cbd6175223c532a1622c5f16cca8aeae8c9e4a78a433abc7630954520190",
+      "label": "*Responsible region (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0031]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0b7f636a91b6a8f7b38e18098b1b5a70a3d0200a8bec3f919b10017c2c09a9a5",
+      "semantic_key": "openehr-semantic-key:sha256:a8625e95cf35f726c26b55b762a8aedbb2e4eaeae3d66a2988020aeb36c353dd",
+      "label": "Codigo regimen economico",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:995f52288f67342aae8b9560fd19100fe1f1d4addfb2c85eb4c6d24f24a2e7c5"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:0a26bdded07b67adc5cedcbafd4010f50e490e6b5667ca18c67ea0c96d190085"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:5f3eac8cb4c4255a16e43338bea2b870d8a6e5c1bbb7108870d4fab8fdc387dc"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:73d8630ab72da74ac48e2634d8c58cb5b28a22a52d40a602b2557b44e6960d97"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "049af9f60c3a54f4e308596500009b2366b511b22d287e7797b748a2388629bc",
+    "revision": "049af9f60c3a54f4e308596500009b2366b511b22d287e7797b748a2388629bc",
+    "catalog": {
+      "variables": [
+        {
+          "key": "roland_morris.andar_despacio",
+          "label": "Andar despacio",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1f2e703ee5f7980d7b07e656136af7a6b1431c2aae2a8b1e7baf143ae733baac",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.andar_distancias_cortas",
+          "label": "Andar distancias cortas",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9190a87291180eeda3cea0507098fbaa5870dceaf3b3cb6f8625114f31cf5eba",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.ayuda_para_vestirse",
+          "label": "Ayuda para vestirse",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:29a87d1f178e5876884ae7e9ed9d12c613c694cc629243aa32e63970d4b20723",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.cambio_de_postura",
+          "label": "Cambio de postura",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7ad60656e78aca0b2740a64d1013ee5b5fce0a2bc5feec4e2d75bbeda4d0dbf3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.descansar_con_mas_frecuencia",
+          "label": "Descansar con más frecuencia",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:af9ba8accf1cf19c78d65cda49df7bbb33368b1a2629838bde1f58b033902d9a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dificultad_darse_vuelta_en_cama",
+          "label": "Dificultad darse vuelta en cama",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8632656628cc34d9f21c57425acc2c5618cee649bb43fa94f375efde05540b7b",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dificultad_hacer_cosas",
+          "label": "Dificultad hacer cosas",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0867648faef84ea9b908cc23392aad8f4f324003a78e05a24dfcebd22f4d5504",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dificultad_levantarse_de_butaca",
+          "label": "Dificultad levantarse de butaca",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cb7f17090577560acfe91db7829577c845d4363449d475615f04a09feae0f51b",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dificultad_levantarse_de_silla",
+          "label": "Dificultad levantarse de silla",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e3ef1e8c37f657eeb279528746cf1985a27a0666803459e3d33d1b6c17b6fe4a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dificultad_ponerse_calcetines_medias",
+          "label": "Dificultad ponerse calcetines/medias",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9cb2cec703916d369df408502c8229e32df4917b651a9f34fe2916f38721fd34",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dificultad_subir_escaleras",
+          "label": "Dificultad subir escaleras",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:aabe63631c611d4e5d42334b61da7638049e1b3649d0713f7a8b0b0693b14af8",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dificultad_subir_escaleras__de661e81",
+          "label": "Dificultad subir escaleras",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:de661e816339fa6e848cf2660210ce1092f8202a3f8c9e79c82bf34f81f29b0e",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dolor_mayor_parte_del_tiempo",
+          "label": "Dolor mayor parte del tiempo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7c8e1c48531dcc80a97404d9c79bcd20fdfcdbdf757cc69d2b4e7d6424ffca3f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.dormir_menos",
+          "label": "Dormir menos",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:080ec282a6d87b84b78487d634396a4b273038d40d4e9ec7fb79a5ab34834611",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.estar_de_pie_poco_tiempo",
+          "label": "Estar de pie poco tiempo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:85abfe1d55afc354a696326ae33e0550a487c55b661f0dde1d9f4198dc732ac9",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.evitar_inclinarse_arrodillarse",
+          "label": "Evitar inclinarse/arrodillarse",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:845df541307e38f3086db2dd04cbc7ac2876929bdf2240e1b674bde674ef4928",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.evitar_tareas_pesadas_casa",
+          "label": "Evitar tareas pesadas casa",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d6218459d86009f34cfba9aaa699c747fea624b4362f40408cad4a8898abb85f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.irritabilidad_poco_humor",
+          "label": "Irritabilidad/poco humor",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bba91bcd3f9c0bd1ae1a25c6dd8ed838f298a4ce7e823283c66a3b995b91dcd9",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.mal_apetito",
+          "label": "Mal apetito",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4c7da5fbfe11208124f1eac7b1ca5c03f026ded6116444370627a5c8f09424f0",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.mayor_parte_del_dia_en_cama",
+          "label": "Mayor parte del día en cama",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f00e7e7c9b8ec5adae507d2deb143327cbb948009b7f73467315e7c7897d5605",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.no_hacer_tareas_de_casa",
+          "label": "No hacer tareas de casa",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:287f9de30424f7f086dca8c5279a691ce7887f4cddedffc724b41a2fbdc1222d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.no_salir_de_casa",
+          "label": "No salir de casa",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:08deda66963a7c164a0e62cd6c17c5b6608ddff4a31c2f01e855d2d949d81373",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.puntuacion",
+          "label": "Puntuación",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:49079b86d9b53f37fd736cfade65b1cfd34c4ead7860fe2bea41c203ca4ae21e",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.sentarse_la_mayor_parte_del_dia",
+          "label": "Sentarse la mayor parte del día",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:46e827b87f3835a4281b2f5cb9fee01fae51ddefc34d17eb41f167a7f954168a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "roland_morris.vestirse_despacio",
+          "label": "Vestirse despacio",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8cff37830afa9a5e00ec7f9b60644a8eb1b1822fa589278154cf7c2c55f41a78",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "Roland-Morris_v2",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]",
+              "kind": "escala_roland_morris_de_valoracion_de_la_incapacidad_ca_518a897a",
+              "label": "Escala Roland-Morris de valoración de la incapacidad causada por dolor lumbar",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "roland_morris.no_salir_de_casa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:d97e3c8d8b08aab0fc410c55420d808b10467e03957e63ffd65185b9272ed56e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.cambio_de_postura",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                  "field_id": "openehr-field:sha256:2f0fca43452df218d21d84e22224a3e2aa7b018006fb202592860b5c7ab50087",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.andar_despacio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+                  "field_id": "openehr-field:sha256:1817f1cb4a1dda3f38f0755a398d5aadb7f0e929a006266effcaeff8f69d58eb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.no_hacer_tareas_de_casa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+                  "field_id": "openehr-field:sha256:d4214619dcdf1aa95809ac5de587693f620e90d1a81536ed73d458ce1b710dcc",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dificultad_subir_escaleras",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+                  "field_id": "openehr-field:sha256:645eabf6babe54fac6ba1ef6ed37610a508b1b8bde88695b61a240a9fefebe1a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.descansar_con_mas_frecuencia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+                  "field_id": "openehr-field:sha256:29cee2ba581dcd5ee55bb45555cb7c6e6cf5270e52a700dba3f7548b8c6060b1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dificultad_levantarse_de_butaca",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+                  "field_id": "openehr-field:sha256:9f8a04cb3bb73f227377dc96ed7050bceae1376a848fd16edb17e90527c67454",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dificultad_hacer_cosas",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+                  "field_id": "openehr-field:sha256:0b065df2e0734fd57ed3cd97b8750fc5c87ef87a277ba93b37d9225609ca5a9a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.vestirse_despacio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0012]",
+                  "field_id": "openehr-field:sha256:bc1f479c688ad262a800ca93a4963211843a01021320cdad96e5963491309d8a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.estar_de_pie_poco_tiempo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]",
+                  "field_id": "openehr-field:sha256:8d64681b3ad3600b82f5603054013141ebf8b3eaa554a958807334c0824ad3d5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.evitar_inclinarse_arrodillarse",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+                  "field_id": "openehr-field:sha256:552ca904a4caf214f48ec0284ca673bddfd7b88e562415bd0613dec317426ba7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dificultad_levantarse_de_silla",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+                  "field_id": "openehr-field:sha256:e63b207881eaaa17382d6c42197580327e7d18e8b972141068beb2e026f77694",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dolor_mayor_parte_del_tiempo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+                  "field_id": "openehr-field:sha256:0725ca97f1d6ee36e985ecb0c67ea18e9bf370bc46c137e3b82de588c317c569",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dificultad_darse_vuelta_en_cama",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+                  "field_id": "openehr-field:sha256:bdbb7c25b7e0920c19fe87a86f370965b195b87130fca7c02ab038a722d747a3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.mal_apetito",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0018]",
+                  "field_id": "openehr-field:sha256:3d8edd0c0f856b69c82d31e31c23457fc99f508a2d41cf1c1ff84e73a76eeb9a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dificultad_ponerse_calcetines_medias",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+                  "field_id": "openehr-field:sha256:fd9ca1e7c338412981d1c04bc264d40f805a9cb4fefea1881fd24fea3133768e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.andar_distancias_cortas",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0020]",
+                  "field_id": "openehr-field:sha256:bf5253a93e3cb80e822d17f86af923a7fece132e72c34b5767843c384dc21c08",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dormir_menos",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0021]",
+                  "field_id": "openehr-field:sha256:2ccc7f018e45c88c99a2f20a585d6604b29510264524d6b0fd0bc09da2a0b3ae",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.ayuda_para_vestirse",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+                  "field_id": "openehr-field:sha256:17743afe5f265975ace92b64eefa8d2c9c8ff5a9a6ed668ada2fcb1794385146",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.sentarse_la_mayor_parte_del_dia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+                  "field_id": "openehr-field:sha256:36132a48f175fdcd5665a6b04a9465198de7d027f79de4f965086d3196069cba",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.evitar_tareas_pesadas_casa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0024]",
+                  "field_id": "openehr-field:sha256:418939c111f64b4ef686023bf6c4c54e41bc051c2a2ad9d92ec7272b23c1584f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.irritabilidad_poco_humor",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0025]",
+                  "field_id": "openehr-field:sha256:734d7c45d5b2823cae1e056b929bcb9cb764b4fb942ff3145d94d839578a98b6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.dificultad_subir_escaleras__de661e81",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0026]",
+                  "field_id": "openehr-field:sha256:2c3c7c20afa76bb7330783e6bda2f220a4f68a78937e1532a6299778ecd9db41",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.mayor_parte_del_dia_en_cama",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+                  "field_id": "openehr-field:sha256:358f71cae7c10254626a520d67d63b7f82b0c92fb2bc928dd3874a844bfee052",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "roland_morris.puntuacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+                  "field_id": "openehr-field:sha256:9399309e1e021d64459746a4cf2a29e383ed4dbb35a68577c8f1d57f50553526",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.roland_morris.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "7a29699edcda62e59214fa1d2d0dc5435243d1fee0d9f263743480521fe1a91d"
+}

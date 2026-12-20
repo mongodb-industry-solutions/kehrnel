@@ -259,6 +259,15 @@
       "title": "DataProductComposition",
       "type": "object"
     },
+    "DeliveryLevel": {
+      "enum": [
+        "public_demonstration",
+        "customer_evaluation",
+        "production_implementation"
+      ],
+      "title": "DeliveryLevel",
+      "type": "string"
+    },
     "IntegrationPosture": {
       "description": "How much responsibility MongoDB assumes for one source domain.",
       "enum": [
@@ -442,6 +451,7 @@
       "enum": [
         "rest",
         "fhir",
+        "dicom",
         "openehr",
         "aql",
         "mql",
@@ -1151,6 +1161,10 @@
       "const": "architecture-resolution-request/v1",
       "title": "Contract",
       "type": "string"
+    },
+    "deliveryLevel": {
+      "$ref": "#/$defs/DeliveryLevel",
+      "default": "production_implementation"
     },
     "semanticExecutionBindings": {
       "items": {

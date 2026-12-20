@@ -1,0 +1,3267 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "informe_amb_1_arquetip_OBS_v3",
+    "uid": "06371136-a6d6-4ea1-a7b0-deec5d745878",
+    "concept": "informe_amb_1_arquetip_OBS_v3",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.1",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.informe_ad_hoc.v0",
+    "source_digest": "sha256:e5c88f8de8500b9f4df3a856f9da7248ec5ecc18517f825e5dcef68c27374906"
+  },
+  "catalog_digest": "sha256:71e3a02f6bcd5b51a743bb04bb68fe59a9b531597b772f218d3c19ea8b21283b",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:d80ef8656e1ee11904df0b9c10dbffefb74bb729d1cf490cb429340a9bb29713",
+      "semantic_key": "openehr-semantic-key:sha256:a9acecf86fd80b4d77e1a5231e24bc5a0f0d86ebdc6aedcf1bc573a31f1eb046",
+      "label": "Centre realitzador",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "resum_riqcat.centre_realitzador"
+    },
+    {
+      "field_id": "openehr-field:sha256:37b6aee24ccfca68fb698a7cd9a13ad80060d33f8ab36b36b71e6516b583be58",
+      "semantic_key": "openehr-semantic-key:sha256:438e523268323573fab3ccea6b775b869c48c19286e85ad30b0970bf5deae5c1",
+      "label": "Data d'ingrés del pacient",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "resum_riqcat.data_d_ingres_del_pacient"
+    },
+    {
+      "field_id": "openehr-field:sha256:5610bac9989436fd1a322db1f69cf2c1472963d7044c9e8b25f2e44224306ad1",
+      "semantic_key": "openehr-semantic-key:sha256:58a8f857bc870583faa8b278014e202e77ffd0421ba749c4806997ee9db5bbe4",
+      "label": "Data d'intervenció del pacient",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "resum_riqcat.data_d_intervencio_del_pacient"
+    },
+    {
+      "field_id": "openehr-field:sha256:2c6752cb25b10dbfaf92579e75b97ae8acd9946e2b14d04bb86f8cafea3861ba",
+      "semantic_key": "openehr-semantic-key:sha256:9080970a09de0a808d3fddb4f1e5e222f89fd738f39bc701c127c42f9575d13b",
+      "label": "Data d'alta del pacient",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "resum_riqcat.data_d_alta_del_pacient"
+    },
+    {
+      "field_id": "openehr-field:sha256:70de4b50ca38841199b9562be9c59a24389e3fe026c0a0b4b519b6ad843bc07c",
+      "semantic_key": "openehr-semantic-key:sha256:4cc13bfc872d424fb85459a574fa47c4107a26845f36896f62fe5b4459d6677d",
+      "label": "Tipus d'intervenció",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "resum_riqcat.tipus_d_intervencio"
+    },
+    {
+      "field_id": "openehr-field:sha256:d505893cd2e9ac4ad442671a5ffed6bf9107ac4f9d210f033cb6b61e6a1fb77d",
+      "semantic_key": "openehr-semantic-key:sha256:a9e58e7178cd6663f484ac8c5f1dadcf5419c23f69e065b01a451e2f6ab9025a",
+      "label": "Codi procediment",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0012]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "resum_riqcat.codi_procediment"
+    },
+    {
+      "field_id": "openehr-field:sha256:d815ce65600787851bf3849f290167166c5b51e3d15a1adccaf68aa2a0d9db50",
+      "semantic_key": "openehr-semantic-key:sha256:408eb9b6caa5cbef3a18904d4a481507e752d67f810eae0ba2bbbb0f6600d9bb",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0024]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn"
+    },
+    {
+      "field_id": "openehr-field:sha256:f51a7cd51f3afa125f6f69f35c32a057c23966b77e0967bb713426ce55147026",
+      "semantic_key": "openehr-semantic-key:sha256:5f4cc338be976207045c9304d5d5b3cbc482ac4ed37d6f3b7d62114573f07b0f",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0025]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant"
+    },
+    {
+      "field_id": "openehr-field:sha256:1685707dc42f55b26f55f2d4a24d21407f01e2c164862ace748d7707b57929cd",
+      "semantic_key": "openehr-semantic-key:sha256:b77ee821930621f990d094c43b6204263823342dfc583f728dbd294da6a0cabd",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0026]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant"
+    },
+    {
+      "field_id": "openehr-field:sha256:e896d24b4bd54055aef9a27b32c0ee55c319118fa61d9d2ac9dba2a1dbc84253",
+      "semantic_key": "openehr-semantic-key:sha256:f74e0d32823ca14ce97ca0e7e658248d85ae7f88ee75bbcd966fa0def7f8bb6f",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0027]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant"
+    },
+    {
+      "field_id": "openehr-field:sha256:9afc13231fdb27b6bb47650d52a04b5b25523f122f2077a08a0bbd9b7188d104",
+      "semantic_key": "openehr-semantic-key:sha256:5bcb6feb5ff7d4a7349c0f5afa34c24951121fa24023a8e0c4b25fc018a01e55",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0028]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte"
+    },
+    {
+      "field_id": "openehr-field:sha256:bac9d57eae180b133cc7e59192d76b00075809a9ab0939d61375293966de353f",
+      "semantic_key": "openehr-semantic-key:sha256:f80b3b5b12b0f4151a5abbf2ce0db0f5a29f320ea90e9284759e3fdac7b424c3",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0029]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant"
+    },
+    {
+      "field_id": "openehr-field:sha256:c51836ab4916c81b779c92dd8a792bb00d3cd79ebe1ff8175c48e9bea3ebc995",
+      "semantic_key": "openehr-semantic-key:sha256:001ab3c1d06ab150f10bd37584060dce56516c34555652fbd830a3e605d630ca",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0030]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant"
+    },
+    {
+      "field_id": "openehr-field:sha256:0d399d39cea40e3e8654d49b01f43690ffc998bb169a9863cffa8ce33f534985",
+      "semantic_key": "openehr-semantic-key:sha256:665d5bede3ef623ea1a3c21ecfcb984a0b77db3bcac841a24e14266d4665ec70",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0031]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__665d5bed"
+    },
+    {
+      "field_id": "openehr-field:sha256:b608646f60da4bd4c2313b6be28246e9f814839fea349dd4431d4f46d6044aa5",
+      "semantic_key": "openehr-semantic-key:sha256:075f39cbf7af23a5b6cffdf94456f3a33bf1f59e07b803eb3b776bdfee448104",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__075f39cb"
+    },
+    {
+      "field_id": "openehr-field:sha256:141c0d90ed4c29b5b2b49f1952066c54b141b5b49cac777c0ca4e335113e1b4e",
+      "semantic_key": "openehr-semantic-key:sha256:93a44b4025995e8c513df58ede8f17510d24b9631d7a1878aa99b67b7afb4f46",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0033]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__93a44b40"
+    },
+    {
+      "field_id": "openehr-field:sha256:aa70b6d8ab2be2477a874a45a5d1bd7e9d9a94966f1eeea7c7c2703387fd7070",
+      "semantic_key": "openehr-semantic-key:sha256:b974dfd0c1c16a0fca0b0c5eb4454930361ba64957265247de05ecd0d54dabd9",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0034]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__b974dfd0"
+    },
+    {
+      "field_id": "openehr-field:sha256:95e328cf2425ad7582c8348cc6727b6a7e14c47a9320d08e9f0b9a0f9e3ed871",
+      "semantic_key": "openehr-semantic-key:sha256:b4bc9c3d3c4802d862b420fa4d5ba546c5a55817c458adf637f7bd2951f95db5",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0035]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__b4bc9c3d"
+    },
+    {
+      "field_id": "openehr-field:sha256:8a279c4359c9884d0d40d572bc2ad50d3483c16bc45c720eafde0efd89ab8186",
+      "semantic_key": "openehr-semantic-key:sha256:b255315ddff77fa0b4550783f18eec9e78de0fe2e44cdafe693ebacd372b3f66",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0036]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__b255315d"
+    },
+    {
+      "field_id": "openehr-field:sha256:1f94de768563b3786773abf224c07ca3f10cc55932580a5cba5f319c1dd8bfdb",
+      "semantic_key": "openehr-semantic-key:sha256:23e63f4fc31e13ca696c1c39e5a57bd975d9fbf08bd1dc88c5535726c6d78c18",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0037]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__23e63f4f"
+    },
+    {
+      "field_id": "openehr-field:sha256:3cd7d5a7073b4bf2873ef9f68341c1a3aef156e2b7ea54a747e2c7baf49f8376",
+      "semantic_key": "openehr-semantic-key:sha256:c9e5ef76bb4199092d8f82b4d07aa211f0f2fd82fc720fb5d56b36ac12e986ca",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0038]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__c9e5ef76"
+    },
+    {
+      "field_id": "openehr-field:sha256:4bd8ec34a223f849090daf7f189da3314980da1305b40a0a20b7e7eb95167b6e",
+      "semantic_key": "openehr-semantic-key:sha256:ab92a5ff357ebe2467821dc6c5f470cc35773d1e1d0d0473c88de1d1efb1879a",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0039]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__ab92a5ff"
+    },
+    {
+      "field_id": "openehr-field:sha256:e4c7cb6fed77023d63f976e0d6e7d3fbd1ccbd5431ee0e771556a0629ab4985e",
+      "semantic_key": "openehr-semantic-key:sha256:f0cf1b64d76b91b2947d1f8e306b8eafeca7cb0c4eed8ef1dfde1dc8f57f5089",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0040]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__f0cf1b64"
+    },
+    {
+      "field_id": "openehr-field:sha256:412b15470a19cf1110ef07d111f0b7282624d3e558731e226ea8cb88d32a7ade",
+      "semantic_key": "openehr-semantic-key:sha256:36df63e4547a72010e0475183edf3317abadf545ef83fc6c26f5a353e0685b27",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0041]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__36df63e4"
+    },
+    {
+      "field_id": "openehr-field:sha256:79cd325b1031517fb607f8722a51c0ee54536f93aa62903fa117a8e3ef7731be",
+      "semantic_key": "openehr-semantic-key:sha256:d99ca216a3f90877b9950be13437940fcd4eba6546922f938c4c6719646ee75a",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0042]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__d99ca216"
+    },
+    {
+      "field_id": "openehr-field:sha256:1d21220e582b0cb07f634360e640896437f76ed01bffe602f2497dd6d82ff644",
+      "semantic_key": "openehr-semantic-key:sha256:86cd0fcbc8048ba62aaf365cb82f6598289076ac4b22911eddfc40e8a9a4b04f",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0043]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__86cd0fcb"
+    },
+    {
+      "field_id": "openehr-field:sha256:fa99c251c0b8443c98a9e22b8adce3e98fef4d867c103658c13673677b598ebe",
+      "semantic_key": "openehr-semantic-key:sha256:3a7aa0c472bcea83560fb030abc59b9552723bf40456338e81da38f3e6507cb2",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0044]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__3a7aa0c4"
+    },
+    {
+      "field_id": "openehr-field:sha256:9010b1e7a35442f05bcdaf0472f958a57bff965a40d71207623bd72e4850bec9",
+      "semantic_key": "openehr-semantic-key:sha256:d57d97ff620c754fc29b4e6afa2a6ebc73142862057f80f138dbf88758c546ac",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0045]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__d57d97ff"
+    },
+    {
+      "field_id": "openehr-field:sha256:fc796a1feba6d464fdd07a30c12f55fa0d4a02f486dbf915334db04895c0bcef",
+      "semantic_key": "openehr-semantic-key:sha256:caf4e193ce9fae41f93fa07c601e2071a8e5285dc4d38235426834b31e21c246",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0046]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__caf4e193"
+    },
+    {
+      "field_id": "openehr-field:sha256:62baecd9d7a40c27ceeb465af2c99f31a878f99017baf2a4b7a1d1a67cd22de9",
+      "semantic_key": "openehr-semantic-key:sha256:b43f3232fdf638ed52d1df855d538c687542e7bf2267a6c49a1b2bb4b2a71a9b",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0047]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__b43f3232"
+    },
+    {
+      "field_id": "openehr-field:sha256:35b4c9629fda100752baec423fea9831a909b808c59f77a80652d90a079d90a5",
+      "semantic_key": "openehr-semantic-key:sha256:e5d52985a00f51eadaa369a41405164814ec6dfdb5a06b37917ce72c99c3645e",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0048]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__e5d52985"
+    },
+    {
+      "field_id": "openehr-field:sha256:b18639b5a158f26db45339032912daf17682613949333047d4c8dec64c9f22cd",
+      "semantic_key": "openehr-semantic-key:sha256:57d77eb8891c0547210d26d6c0006dac8db4786f239678439bbdfa5620ca3218",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0049]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__57d77eb8"
+    },
+    {
+      "field_id": "openehr-field:sha256:8f6e6488d624ff810cf6f54d16e96b293f586e06bb1d5ead0a291a1544ca4552",
+      "semantic_key": "openehr-semantic-key:sha256:fb837270ffd82842c00d69efd686bee84638f85451c19b83de08e5c11efb5e3b",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0050]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__fb837270"
+    },
+    {
+      "field_id": "openehr-field:sha256:76705675b123f66e70a011d986755375675746a3da7bb1c6cbd3d69ce3c38921",
+      "semantic_key": "openehr-semantic-key:sha256:ff0bf45553819e39a431ac9dc5c6ecff04e867854321f3ac9094e92de606bd0c",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0051]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__ff0bf455"
+    },
+    {
+      "field_id": "openehr-field:sha256:3bb66457841879ce58243306208801bb744d654764c6fb14e3eb8caef6228513",
+      "semantic_key": "openehr-semantic-key:sha256:c05b794d0addc8b0ccd50d642023267f1c53057ac8d62fc7ab4c0c1090c859b2",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0052]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__c05b794d"
+    },
+    {
+      "field_id": "openehr-field:sha256:37884ed459ebf9a72d6f81f610ae455e47e4833046221f43987ec6739000f9a4",
+      "semantic_key": "openehr-semantic-key:sha256:1ba0c576a1dc637e3cd4c1005fe3434b696bc75ff3c9df818f9c7b3a6eba27a9",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0053]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__1ba0c576"
+    },
+    {
+      "field_id": "openehr-field:sha256:9fa9d11c61b83f7e0c2962a2115c39370e536b57ee611cf7900b3aef97182911",
+      "semantic_key": "openehr-semantic-key:sha256:f3721111066d6f8126335d9c45a7ce9d9306049f87a796eef0ca2948e6fc48ed",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0054]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__f3721111"
+    },
+    {
+      "field_id": "openehr-field:sha256:511aba75ab69530f73bcf2de943fd8bbf8e155a0dd461a893bef3acc099ecc04",
+      "semantic_key": "openehr-semantic-key:sha256:cefbe7bb5514ed77c2a094d8d155f4697da19fe23131387521a9083c8b3eb1d8",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0055]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__cefbe7bb"
+    },
+    {
+      "field_id": "openehr-field:sha256:0874a32bf8f6770888101e49962f6ca2cfb8c9c2447a2c3c1e822a3b7b373275",
+      "semantic_key": "openehr-semantic-key:sha256:e2d74bef1ac6c5526f5708a464dbfa764882bf6a29e798c0250cdd26edcd1b40",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0056]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__e2d74bef"
+    },
+    {
+      "field_id": "openehr-field:sha256:4c55ea1d805a4d9c7e451e3b0e90cf3c491f8bbb6345997a2f38c17a83705cb4",
+      "semantic_key": "openehr-semantic-key:sha256:fa3bb84f247c7c4f1ee9229a0f62912e3ba004f1a04f2e433d5702c611226f53",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0057]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__fa3bb84f"
+    },
+    {
+      "field_id": "openehr-field:sha256:34075d531537c6487472d693011d14b3245f28d81489043919aba9b92720183d",
+      "semantic_key": "openehr-semantic-key:sha256:118bab9e5a306c8e7681108084d84f4f98c93f820ebd3680c82cfa516a47cb5d",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0058]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__118bab9e"
+    },
+    {
+      "field_id": "openehr-field:sha256:cede2d1bf6e044f49bf9ddb0d6292c07341985fcafc987dc215bcd298c2fbaa5",
+      "semantic_key": "openehr-semantic-key:sha256:a1c6a6fe4b1943ee22662f64888f2199570b416f76feb62643c2b40a2f5167c9",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0059]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__a1c6a6fe"
+    },
+    {
+      "field_id": "openehr-field:sha256:6632769af09fbbf9536cb88db025a8d74bbcf2c832e095713f2fe9edadc34f46",
+      "semantic_key": "openehr-semantic-key:sha256:ef6f25112dfe0f16049ad4b95537e615dc5282f08e6513d5ed6f2e1eaceeace2",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0060]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__ef6f2511"
+    },
+    {
+      "field_id": "openehr-field:sha256:e6093993b53c2f5f52b32123061134ecc4bd0a9e57e5bd80f7b51f11998cf9b2",
+      "semantic_key": "openehr-semantic-key:sha256:331715827948d2d44c948c9eece8d094b1beaaaef7a3cfa67fd52a2673e7cf6a",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0061]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__33171582"
+    },
+    {
+      "field_id": "openehr-field:sha256:2a6c03cc996405f932fbaafa2470ff7639208dfc4c05f0c8f238c627a717fc47",
+      "semantic_key": "openehr-semantic-key:sha256:225c8c5c63ddb192df84b6a2762fc6a4911f57de437bbfbd07155eaf5614d94a",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0062]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__225c8c5c"
+    },
+    {
+      "field_id": "openehr-field:sha256:30e521ad643710edc49fbabb6bdd4aec9789393aa50c1a0ec2da2817a12c8588",
+      "semantic_key": "openehr-semantic-key:sha256:d2ffff76409100ebe6565605c41da52753dd013d66614566a998bbc8d0568860",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0063]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__d2ffff76"
+    },
+    {
+      "field_id": "openehr-field:sha256:593a18a41afd6abc20e7e7f9b1e18ca77be6c39237c06cfae4a1b292fe17a69e",
+      "semantic_key": "openehr-semantic-key:sha256:5228285fb237b064febce56254033dc608b22724c6557a51ba566002f3d5bace",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0064]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__5228285f"
+    },
+    {
+      "field_id": "openehr-field:sha256:3039dd527b5e8c2831a972f9589a6ac5398adb52d556b94e425ab6c9774ca7d0",
+      "semantic_key": "openehr-semantic-key:sha256:2ed4adea0deb90882a749ae477f3da633ea81b8244fa8473ea3b381420335f10",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0065]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__2ed4adea"
+    },
+    {
+      "field_id": "openehr-field:sha256:5621ea6915a427b9506a21fa2ec3c14a26eecc47734b61336bdbc1aae61011a5",
+      "semantic_key": "openehr-semantic-key:sha256:62edc6c257ae1c1ad26d247aa09cb470a234a573aa53638986fe2e5659eed5ef",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0066]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__62edc6c2"
+    },
+    {
+      "field_id": "openehr-field:sha256:646e034b30a34173602e73232338e290f8c6a3082cb2293251af548a328bf453",
+      "semantic_key": "openehr-semantic-key:sha256:dae1e2b3ae0e5ca94f74520070f82ae07209fd34d5b448ae31d9d27f74751f45",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0067]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__dae1e2b3"
+    },
+    {
+      "field_id": "openehr-field:sha256:e85e341ecc749090632704c832b0ea7dccd1f65492388c7ce00827c7ec175782",
+      "semantic_key": "openehr-semantic-key:sha256:d4010c55107e853baaad16783442a6ef848cf77f0883cc623b8ae7f744004f10",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0068]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__d4010c55"
+    },
+    {
+      "field_id": "openehr-field:sha256:3b7c16f60bc7bdb09bce974b095c773c4e310d6e65ced820ccebf14f0a46ed50",
+      "semantic_key": "openehr-semantic-key:sha256:251613a16913f374cbab4576ace42e4baa88022f921705b07c4b76c734784080",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0069]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__251613a1"
+    },
+    {
+      "field_id": "openehr-field:sha256:1abe3ed33629483931e376675586dd5d7cf125d39b621449237096da24c94e4c",
+      "semantic_key": "openehr-semantic-key:sha256:b8490dff79bb776b925915f85a38ce78cbb939736b00add4534e8f0a9d4eeeec",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0070]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__b8490dff"
+    },
+    {
+      "field_id": "openehr-field:sha256:832b93718563ffb39a839dda52d7fe3a12597be904d46e3a546132055024a149",
+      "semantic_key": "openehr-semantic-key:sha256:39f88b6016cbc4b2fdf6dbb0288b84cf26fc5b1e7bd2c1c210019d36349af793",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0071]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__39f88b60"
+    },
+    {
+      "field_id": "openehr-field:sha256:6f0ddeefbf959e9a596d52e1c9b7e2b32b853c46218158fa9bfc2fdb3de34e9b",
+      "semantic_key": "openehr-semantic-key:sha256:b4f9275c1b9e3759a9190b5a29fb1ccc828f224f273b757eb372a0726ad591da",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0072]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__b4f9275c"
+    },
+    {
+      "field_id": "openehr-field:sha256:2adfc7c0e160f5a7f845d8b0f1985b7ddba35e4787759fdc4a5c0d8f8f66b1b6",
+      "semantic_key": "openehr-semantic-key:sha256:98912742fcd0407eba8a9c277000528be1a951551f3b22f0771cea2a2cdba662",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0073]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__98912742"
+    },
+    {
+      "field_id": "openehr-field:sha256:fceb1b4f879cbd523e46664ace087922c2ffd772e8ceebbaa6052370edb0f578",
+      "semantic_key": "openehr-semantic-key:sha256:cc5b97abac9e12b53b84d656d8cae6b36b78ff773153bdaa0a2728c1cdf3e38f",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0074]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__cc5b97ab"
+    },
+    {
+      "field_id": "openehr-field:sha256:a7ce09fbb395ac6cee2aab6ecd9af029285dcd9aff7733585ff4ca2f93996373",
+      "semantic_key": "openehr-semantic-key:sha256:2da23b855f3f2a380b8fb0ec8d97906dd4a2af2e8828af5dab0c4fdc8ba3fdce",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0075]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__2da23b85"
+    },
+    {
+      "field_id": "openehr-field:sha256:1981d08f4e28fbc56d4893865abdd5bbf55b17a815731ba5e6ac2c7a0fd65612",
+      "semantic_key": "openehr-semantic-key:sha256:8005fba3bfe8cc543d8c3e9870305a029a3b450a002cdf4719565388a17a5897",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0076]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__8005fba3"
+    },
+    {
+      "field_id": "openehr-field:sha256:efcb5947d632848336f5ad21ae6aef8963392ca55e1a7605a8111da8692b56e2",
+      "semantic_key": "openehr-semantic-key:sha256:5ce1c7554abb13f318797452e539ea63f36cc71d02a0211db8d792d78fbd5cb7",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0077]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__5ce1c755"
+    },
+    {
+      "field_id": "openehr-field:sha256:ea8268d316524f445af266079226ca937b57a24426827ce4c5a91ad00539433f",
+      "semantic_key": "openehr-semantic-key:sha256:fc4c95cd36f3b2082f07a28d289c117c32ddd2b7430f84ff85c73872e1f146bd",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0078]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__fc4c95cd"
+    },
+    {
+      "field_id": "openehr-field:sha256:59211a5118cf2c67b0f13e671b7bf3ae7b198bae75aca3005b08c3c5bb7fb6a1",
+      "semantic_key": "openehr-semantic-key:sha256:be07ac9ed1af10c0bb752922bc5209478b67edeab7184012850097d286a2f34f",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0079]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__be07ac9e"
+    },
+    {
+      "field_id": "openehr-field:sha256:18734fcdf31cacd1c37df5df61150c3c46ed45006b813cbf198d8ecdb7230ca7",
+      "semantic_key": "openehr-semantic-key:sha256:7298119a65dc9c35d2a81015ccf54415faeb5c9cbca4e6aeb8c36de41a692ba5",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0088]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__7298119a"
+    },
+    {
+      "field_id": "openehr-field:sha256:d5a3d49a66875a6404c5c43155e167860cb371263c225b6152254fc7e2db427d",
+      "semantic_key": "openehr-semantic-key:sha256:0ac4e8a3046dad4fcc3a7dd9e5bb0b37e04039cb7b14f19d4e7fbcf7daf24bb2",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0089]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__0ac4e8a3"
+    },
+    {
+      "field_id": "openehr-field:sha256:188e85ca5dd55af307a86ba828ee71fb98cb79768db80d4e72a8ba2a8511255f",
+      "semantic_key": "openehr-semantic-key:sha256:82b7e51a12dbafccd41df2551bda5d60b6e94ea4bf4c4a6ee6c4ae6b21aaa4d2",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0090]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__82b7e51a"
+    },
+    {
+      "field_id": "openehr-field:sha256:8f6f0b5eb13d48d7362aa5915bc0b1d09fb848a2c52b98e14ca51c0cbebf3621",
+      "semantic_key": "openehr-semantic-key:sha256:63ee375d9dbfe9bbf00a0be6c11909d678374239679084a83e50667e73519410",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0091]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__63ee375d"
+    },
+    {
+      "field_id": "openehr-field:sha256:6fd088b71057bb68ef16fb4f3507a24cdca03d85fdca68723c507eed45ecd827",
+      "semantic_key": "openehr-semantic-key:sha256:bbac6ee832481359b8377a1455c8fe51eff49aab72fdf4a4d06928a39204ac52",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0092]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__bbac6ee8"
+    },
+    {
+      "field_id": "openehr-field:sha256:ac50d0e2913f9e69d79a288bb7a6b0f5fff42687b80e7f4cb385e25018df1bf3",
+      "semantic_key": "openehr-semantic-key:sha256:04ea49f29c6de840b2b8cc97f76bf3d0c7dec057be65fe4f0a3b3f7962d24dbb",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0093]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__04ea49f2"
+    },
+    {
+      "field_id": "openehr-field:sha256:61bf2c6bbfb3baee4388cf94d0879815f1bae1742ac1d1b1ccadf31791b80e2e",
+      "semantic_key": "openehr-semantic-key:sha256:8adec2cf6327ed0718e660a817e5408d6e6094305cb82eea54bc36ec68e5b6cc",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0094]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__8adec2cf"
+    },
+    {
+      "field_id": "openehr-field:sha256:a0a897989c30ad8ed0d32bfcdc7da6f09209b6e2f39db555fac2e9e27d4b0214",
+      "semantic_key": "openehr-semantic-key:sha256:cb92b8e99c0d5ef9cb6e9a451a42f93f64fff2264d7e2a6d59b4e34d0aa82bcd",
+      "label": "Codi tipus implant EMDN",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0081]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]"
+      ],
+      "business_key": "resum_riqcat.codi_tipus_implant_emdn__cb92b8e9"
+    },
+    {
+      "field_id": "openehr-field:sha256:f940097841585638087f1690c962513844c9e3e93453a4da0d1fabab0e72e163",
+      "semantic_key": "openehr-semantic-key:sha256:f5abcefea04a5b77b2cfaa420949873d65b231be9d5b83d9eface897c68cd6f9",
+      "label": "Número identificatiu de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0082]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]"
+      ],
+      "business_key": "resum_riqcat.numero_identificatiu_de_l_implant__f5abcefe"
+    },
+    {
+      "field_id": "openehr-field:sha256:6be389c5cb8b73cef4f4bcbb37aa0c12f383a19fab1389889641d124dc2d4357",
+      "semantic_key": "openehr-semantic-key:sha256:e762f9bd0b119effa8dcfacabda91e7d1feffc9311b0647ef1c12edc6c296716",
+      "label": "Número del lot del implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0083]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]"
+      ],
+      "business_key": "resum_riqcat.numero_del_lot_del_implant__e762f9bd"
+    },
+    {
+      "field_id": "openehr-field:sha256:ebe402766560a7da401b8e48aef317231a33628f2fbe6467d90b12e6fe09da07",
+      "semantic_key": "openehr-semantic-key:sha256:7f2736ba797bdd805459a0a60b104362d4f63d650acbedc861539dfac59bfa2d",
+      "label": "Número de serie de l'implant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0084]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]"
+      ],
+      "business_key": "resum_riqcat.numero_de_serie_de_l_implant__7f2736ba"
+    },
+    {
+      "field_id": "openehr-field:sha256:623b89f40b1f6306a1778958a90244a4b6c76f26c8aa3a6c3709cbf90d5475c5",
+      "semantic_key": "openehr-semantic-key:sha256:6ab064adf0b0db685372c24c2c303fdd550f3d1c2eb59da30e7db142c508eff5",
+      "label": "Nom/descripció del producte",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0085]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]"
+      ],
+      "business_key": "resum_riqcat.nom_descripcio_del_producte__6ab064ad"
+    },
+    {
+      "field_id": "openehr-field:sha256:815a7d792ce873332c49282b59bc3da7bea0c29c3bfb479e49097753449bcb1a",
+      "semantic_key": "openehr-semantic-key:sha256:084de75fa9230e702d732b53762c043f14930bed9cfb93d56a0356ed1c114f75",
+      "label": "Nom del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0086]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]"
+      ],
+      "business_key": "resum_riqcat.nom_del_fabricant__084de75f"
+    },
+    {
+      "field_id": "openehr-field:sha256:e4f65bd99a0fae981cedfb1903c81a701380a4d0c70551d9889f89aadbe4bb8a",
+      "semantic_key": "openehr-semantic-key:sha256:f41089b91f9c250257e635904131107b142aa4578efce2612eb218c28c75cc5d",
+      "label": "Número d'identificació del fabricant",
+      "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0087]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]"
+      ],
+      "business_key": "resum_riqcat.numero_d_identificacio_del_fabricant__f41089b9"
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "6324f683402720d3badf74bb93921a5621b8b779a52f1adcefeceadba3192832",
+    "revision": "6324f683402720d3badf74bb93921a5621b8b779a52f1adcefeceadba3192832",
+    "catalog": {
+      "variables": [
+        {
+          "key": "resum_riqcat.centre_realitzador",
+          "label": "Centre realitzador",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a9acecf86fd80b4d77e1a5231e24bc5a0f0d86ebdc6aedcf1bc573a31f1eb046",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_procediment",
+          "label": "Codi procediment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a9e58e7178cd6663f484ac8c5f1dadcf5419c23f69e065b01a451e2f6ab9025a",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:408eb9b6caa5cbef3a18904d4a481507e752d67f810eae0ba2bbbb0f6600d9bb",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__62edc6c2",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:62edc6c257ae1c1ad26d247aa09cb470a234a573aa53638986fe2e5659eed5ef",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__665d5bed",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:665d5bede3ef623ea1a3c21ecfcb984a0b77db3bcac841a24e14266d4665ec70",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__7298119a",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7298119a65dc9c35d2a81015ccf54415faeb5c9cbca4e6aeb8c36de41a692ba5",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__98912742",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:98912742fcd0407eba8a9c277000528be1a951551f3b22f0771cea2a2cdba662",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__a1c6a6fe",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a1c6a6fe4b1943ee22662f64888f2199570b416f76feb62643c2b40a2f5167c9",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__c05b794d",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c05b794d0addc8b0ccd50d642023267f1c53057ac8d62fc7ab4c0c1090c859b2",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__c9e5ef76",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c9e5ef76bb4199092d8f82b4d07aa211f0f2fd82fc720fb5d56b36ac12e986ca",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__cb92b8e9",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cb92b8e99c0d5ef9cb6e9a451a42f93f64fff2264d7e2a6d59b4e34d0aa82bcd",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.codi_tipus_implant_emdn__d57d97ff",
+          "label": "Codi tipus implant EMDN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d57d97ff620c754fc29b4e6afa2a6ebc73142862057f80f138dbf88758c546ac",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.data_d_alta_del_pacient",
+          "label": "Data d'alta del pacient",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9080970a09de0a808d3fddb4f1e5e222f89fd738f39bc701c127c42f9575d13b",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.data_d_ingres_del_pacient",
+          "label": "Data d'ingrés del pacient",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:438e523268323573fab3ccea6b775b869c48c19286e85ad30b0970bf5deae5c1",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.data_d_intervencio_del_pacient",
+          "label": "Data d'intervenció del pacient",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:58a8f857bc870583faa8b278014e202e77ffd0421ba749c4806997ee9db5bbe4",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f80b3b5b12b0f4151a5abbf2ce0db0f5a29f320ea90e9284759e3fdac7b424c3",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__04ea49f2",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:04ea49f29c6de840b2b8cc97f76bf3d0c7dec057be65fe4f0a3b3f7962d24dbb",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__084de75f",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:084de75fa9230e702d732b53762c043f14930bed9cfb93d56a0356ed1c114f75",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__39f88b60",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:39f88b6016cbc4b2fdf6dbb0288b84cf26fc5b1e7bd2c1c210019d36349af793",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__5228285f",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5228285fb237b064febce56254033dc608b22724c6557a51ba566002f3d5bace",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__86cd0fcb",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:86cd0fcbc8048ba62aaf365cb82f6598289076ac4b22911eddfc40e8a9a4b04f",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__b255315d",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b255315ddff77fa0b4550783f18eec9e78de0fe2e44cdafe693ebacd372b3f66",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__fa3bb84f",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fa3bb84f247c7c4f1ee9229a0f62912e3ba004f1a04f2e433d5702c611226f53",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__fb837270",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fb837270ffd82842c00d69efd686bee84638f85451c19b83de08e5c11efb5e3b",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_del_fabricant__fc4c95cd",
+          "label": "Nom del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fc4c95cd36f3b2082f07a28d289c117c32ddd2b7430f84ff85c73872e1f146bd",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5bcb6feb5ff7d4a7349c0f5afa34c24951121fa24023a8e0c4b25fc018a01e55",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__57d77eb8",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:57d77eb8891c0547210d26d6c0006dac8db4786f239678439bbdfa5620ca3218",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__5ce1c755",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5ce1c7554abb13f318797452e539ea63f36cc71d02a0211db8d792d78fbd5cb7",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__6ab064ad",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6ab064adf0b0db685372c24c2c303fdd550f3d1c2eb59da30e7db142c508eff5",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__b4bc9c3d",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b4bc9c3d3c4802d862b420fa4d5ba546c5a55817c458adf637f7bd2951f95db5",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__b8490dff",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b8490dff79bb776b925915f85a38ce78cbb939736b00add4534e8f0a9d4eeeec",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__bbac6ee8",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bbac6ee832481359b8377a1455c8fe51eff49aab72fdf4a4d06928a39204ac52",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__d2ffff76",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d2ffff76409100ebe6565605c41da52753dd013d66614566a998bbc8d0568860",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__d99ca216",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d99ca216a3f90877b9950be13437940fcd4eba6546922f938c4c6719646ee75a",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.nom_descripcio_del_producte__e2d74bef",
+          "label": "Nom/descripció del producte",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e2d74bef1ac6c5526f5708a464dbfa764882bf6a29e798c0250cdd26edcd1b40",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:001ab3c1d06ab150f10bd37584060dce56516c34555652fbd830a3e605d630ca",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__118bab9e",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:118bab9e5a306c8e7681108084d84f4f98c93f820ebd3680c82cfa516a47cb5d",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__23e63f4f",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:23e63f4fc31e13ca696c1c39e5a57bd975d9fbf08bd1dc88c5535726c6d78c18",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__2ed4adea",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2ed4adea0deb90882a749ae477f3da633ea81b8244fa8473ea3b381420335f10",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__3a7aa0c4",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3a7aa0c472bcea83560fb030abc59b9552723bf40456338e81da38f3e6507cb2",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__8adec2cf",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8adec2cf6327ed0718e660a817e5408d6e6094305cb82eea54bc36ec68e5b6cc",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__b4f9275c",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b4f9275c1b9e3759a9190b5a29fb1ccc828f224f273b757eb372a0726ad591da",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__be07ac9e",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:be07ac9ed1af10c0bb752922bc5209478b67edeab7184012850097d286a2f34f",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__f41089b9",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f41089b91f9c250257e635904131107b142aa4578efce2612eb218c28c75cc5d",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_d_identificacio_del_fabricant__ff0bf455",
+          "label": "Número d'identificació del fabricant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ff0bf45553819e39a431ac9dc5c6ecff04e867854321f3ac9094e92de606bd0c",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f74e0d32823ca14ce97ca0e7e658248d85ae7f88ee75bbcd966fa0def7f8bb6f",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__225c8c5c",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:225c8c5c63ddb192df84b6a2762fc6a4911f57de437bbfbd07155eaf5614d94a",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__251613a1",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:251613a16913f374cbab4576ace42e4baa88022f921705b07c4b76c734784080",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__36df63e4",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:36df63e4547a72010e0475183edf3317abadf545ef83fc6c26f5a353e0685b27",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__63ee375d",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:63ee375d9dbfe9bbf00a0be6c11909d678374239679084a83e50667e73519410",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__7f2736ba",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7f2736ba797bdd805459a0a60b104362d4f63d650acbedc861539dfac59bfa2d",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__8005fba3",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8005fba3bfe8cc543d8c3e9870305a029a3b450a002cdf4719565388a17a5897",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__b974dfd0",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b974dfd0c1c16a0fca0b0c5eb4454930361ba64957265247de05ecd0d54dabd9",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__cefbe7bb",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cefbe7bb5514ed77c2a094d8d155f4697da19fe23131387521a9083c8b3eb1d8",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_de_serie_de_l_implant__e5d52985",
+          "label": "Número de serie de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e5d52985a00f51eadaa369a41405164814ec6dfdb5a06b37917ce72c99c3645e",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b77ee821930621f990d094c43b6204263823342dfc583f728dbd294da6a0cabd",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__2da23b85",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2da23b855f3f2a380b8fb0ec8d97906dd4a2af2e8828af5dab0c4fdc8ba3fdce",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__33171582",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:331715827948d2d44c948c9eece8d094b1beaaaef7a3cfa67fd52a2673e7cf6a",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__82b7e51a",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:82b7e51a12dbafccd41df2551bda5d60b6e94ea4bf4c4a6ee6c4ae6b21aaa4d2",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__93a44b40",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:93a44b4025995e8c513df58ede8f17510d24b9631d7a1878aa99b67b7afb4f46",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__b43f3232",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b43f3232fdf638ed52d1df855d538c687542e7bf2267a6c49a1b2bb4b2a71a9b",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__d4010c55",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d4010c55107e853baaad16783442a6ef848cf77f0883cc623b8ae7f744004f10",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__e762f9bd",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e762f9bd0b119effa8dcfacabda91e7d1feffc9311b0647ef1c12edc6c296716",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__f0cf1b64",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f0cf1b64d76b91b2947d1f8e306b8eafeca7cb0c4eed8ef1dfde1dc8f57f5089",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_del_lot_del_implant__f3721111",
+          "label": "Número del lot del implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f3721111066d6f8126335d9c45a7ce9d9306049f87a796eef0ca2948e6fc48ed",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5f4cc338be976207045c9304d5d5b3cbc482ac4ed37d6f3b7d62114573f07b0f",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__075f39cb",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:075f39cbf7af23a5b6cffdf94456f3a33bf1f59e07b803eb3b776bdfee448104",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__0ac4e8a3",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0ac4e8a3046dad4fcc3a7dd9e5bb0b37e04039cb7b14f19d4e7fbcf7daf24bb2",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__1ba0c576",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1ba0c576a1dc637e3cd4c1005fe3434b696bc75ff3c9df818f9c7b3a6eba27a9",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__ab92a5ff",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ab92a5ff357ebe2467821dc6c5f470cc35773d1e1d0d0473c88de1d1efb1879a",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__caf4e193",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:caf4e193ce9fae41f93fa07c601e2071a8e5285dc4d38235426834b31e21c246",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__cc5b97ab",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cc5b97abac9e12b53b84d656d8cae6b36b78ff773153bdaa0a2728c1cdf3e38f",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__dae1e2b3",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:dae1e2b3ae0e5ca94f74520070f82ae07209fd34d5b448ae31d9d27f74751f45",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__ef6f2511",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ef6f25112dfe0f16049ad4b95537e615dc5282f08e6513d5ed6f2e1eaceeace2",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.numero_identificatiu_de_l_implant__f5abcefe",
+          "label": "Número identificatiu de l'implant",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f5abcefea04a5b77b2cfaa420949873d65b231be9d5b83d9eface897c68cd6f9",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_riqcat.tipus_d_intervencio",
+          "label": "Tipus d'intervenció",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4cc13bfc872d424fb85459a574fa47c4107a26845f36896f62fe5b4459d6677d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "informe_amb_1_arquetip_OBS_v3",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]",
+              "kind": "resum_riqcat_bd0d22ed",
+              "label": "resum_RIQCat",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.centre_realitzador",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:d80ef8656e1ee11904df0b9c10dbffefb74bb729d1cf490cb429340a9bb29713",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.data_d_ingres_del_pacient",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                  "field_id": "openehr-field:sha256:37b6aee24ccfca68fb698a7cd9a13ad80060d33f8ab36b36b71e6516b583be58",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.data_d_intervencio_del_pacient",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+                  "field_id": "openehr-field:sha256:5610bac9989436fd1a322db1f69cf2c1472963d7044c9e8b25f2e44224306ad1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.data_d_alta_del_pacient",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+                  "field_id": "openehr-field:sha256:2c6752cb25b10dbfaf92579e75b97ae8acd9946e2b14d04bb86f8cafea3861ba",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.tipus_d_intervencio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+                  "field_id": "openehr-field:sha256:70de4b50ca38841199b9562be9c59a24389e3fe026c0a0b4b519b6ad843bc07c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.codi_procediment",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0012]",
+                  "field_id": "openehr-field:sha256:d505893cd2e9ac4ad442671a5ffed6bf9107ac4f9d210f033cb6b61e6a1fb77d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]",
+              "kind": "resum_riqcat_implant_1_20af1eba",
+              "label": "resum_RIQCat · Implant 1",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0024]",
+                  "field_id": "openehr-field:sha256:d815ce65600787851bf3849f290167166c5b51e3d15a1adccaf68aa2a0d9db50",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0025]",
+                  "field_id": "openehr-field:sha256:f51a7cd51f3afa125f6f69f35c32a057c23966b77e0967bb713426ce55147026",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0026]",
+                  "field_id": "openehr-field:sha256:1685707dc42f55b26f55f2d4a24d21407f01e2c164862ace748d7707b57929cd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0027]",
+                  "field_id": "openehr-field:sha256:e896d24b4bd54055aef9a27b32c0ee55c319118fa61d9d2ac9dba2a1dbc84253",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0028]",
+                  "field_id": "openehr-field:sha256:9afc13231fdb27b6bb47650d52a04b5b25523f122f2077a08a0bbd9b7188d104",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0029]",
+                  "field_id": "openehr-field:sha256:bac9d57eae180b133cc7e59192d76b00075809a9ab0939d61375293966de353f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0014]/items[at0030]",
+                  "field_id": "openehr-field:sha256:c51836ab4916c81b779c92dd8a792bb00d3cd79ebe1ff8175c48e9bea3ebc995",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]",
+              "kind": "resum_riqcat_implant_2_6c21958a",
+              "label": "resum_RIQCat · Implant 2",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__665d5bed",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0031]",
+                  "field_id": "openehr-field:sha256:0d399d39cea40e3e8654d49b01f43690ffc998bb169a9863cffa8ce33f534985",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__075f39cb",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0032]",
+                  "field_id": "openehr-field:sha256:b608646f60da4bd4c2313b6be28246e9f814839fea349dd4431d4f46d6044aa5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__93a44b40",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0033]",
+                  "field_id": "openehr-field:sha256:141c0d90ed4c29b5b2b49f1952066c54b141b5b49cac777c0ca4e335113e1b4e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__b974dfd0",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0034]",
+                  "field_id": "openehr-field:sha256:aa70b6d8ab2be2477a874a45a5d1bd7e9d9a94966f1eeea7c7c2703387fd7070",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__b4bc9c3d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0035]",
+                  "field_id": "openehr-field:sha256:95e328cf2425ad7582c8348cc6727b6a7e14c47a9320d08e9f0b9a0f9e3ed871",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__b255315d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0036]",
+                  "field_id": "openehr-field:sha256:8a279c4359c9884d0d40d572bc2ad50d3483c16bc45c720eafde0efd89ab8186",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__23e63f4f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0015]/items[at0037]",
+                  "field_id": "openehr-field:sha256:1f94de768563b3786773abf224c07ca3f10cc55932580a5cba5f319c1dd8bfdb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]",
+              "kind": "resum_riqcat_implant_3_4ca54bd2",
+              "label": "resum_RIQCat · Implant 3",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__c9e5ef76",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0038]",
+                  "field_id": "openehr-field:sha256:3cd7d5a7073b4bf2873ef9f68341c1a3aef156e2b7ea54a747e2c7baf49f8376",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__ab92a5ff",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0039]",
+                  "field_id": "openehr-field:sha256:4bd8ec34a223f849090daf7f189da3314980da1305b40a0a20b7e7eb95167b6e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__f0cf1b64",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0040]",
+                  "field_id": "openehr-field:sha256:e4c7cb6fed77023d63f976e0d6e7d3fbd1ccbd5431ee0e771556a0629ab4985e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__36df63e4",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0041]",
+                  "field_id": "openehr-field:sha256:412b15470a19cf1110ef07d111f0b7282624d3e558731e226ea8cb88d32a7ade",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__d99ca216",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0042]",
+                  "field_id": "openehr-field:sha256:79cd325b1031517fb607f8722a51c0ee54536f93aa62903fa117a8e3ef7731be",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__86cd0fcb",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0043]",
+                  "field_id": "openehr-field:sha256:1d21220e582b0cb07f634360e640896437f76ed01bffe602f2497dd6d82ff644",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__3a7aa0c4",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0016]/items[at0044]",
+                  "field_id": "openehr-field:sha256:fa99c251c0b8443c98a9e22b8adce3e98fef4d867c103658c13673677b598ebe",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]",
+              "kind": "resum_riqcat_implant_4_c56f1c17",
+              "label": "resum_RIQCat · Implant 4",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__d57d97ff",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0045]",
+                  "field_id": "openehr-field:sha256:9010b1e7a35442f05bcdaf0472f958a57bff965a40d71207623bd72e4850bec9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__caf4e193",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0046]",
+                  "field_id": "openehr-field:sha256:fc796a1feba6d464fdd07a30c12f55fa0d4a02f486dbf915334db04895c0bcef",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__b43f3232",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0047]",
+                  "field_id": "openehr-field:sha256:62baecd9d7a40c27ceeb465af2c99f31a878f99017baf2a4b7a1d1a67cd22de9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__e5d52985",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0048]",
+                  "field_id": "openehr-field:sha256:35b4c9629fda100752baec423fea9831a909b808c59f77a80652d90a079d90a5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__57d77eb8",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0049]",
+                  "field_id": "openehr-field:sha256:b18639b5a158f26db45339032912daf17682613949333047d4c8dec64c9f22cd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__fb837270",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0050]",
+                  "field_id": "openehr-field:sha256:8f6e6488d624ff810cf6f54d16e96b293f586e06bb1d5ead0a291a1544ca4552",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__ff0bf455",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0017]/items[at0051]",
+                  "field_id": "openehr-field:sha256:76705675b123f66e70a011d986755375675746a3da7bb1c6cbd3d69ce3c38921",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]",
+              "kind": "resum_riqcat_implant_5_1c3c6353",
+              "label": "resum_RIQCat · Implant 5",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__c05b794d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0052]",
+                  "field_id": "openehr-field:sha256:3bb66457841879ce58243306208801bb744d654764c6fb14e3eb8caef6228513",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__1ba0c576",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0053]",
+                  "field_id": "openehr-field:sha256:37884ed459ebf9a72d6f81f610ae455e47e4833046221f43987ec6739000f9a4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__f3721111",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0054]",
+                  "field_id": "openehr-field:sha256:9fa9d11c61b83f7e0c2962a2115c39370e536b57ee611cf7900b3aef97182911",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__cefbe7bb",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0055]",
+                  "field_id": "openehr-field:sha256:511aba75ab69530f73bcf2de943fd8bbf8e155a0dd461a893bef3acc099ecc04",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__e2d74bef",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0056]",
+                  "field_id": "openehr-field:sha256:0874a32bf8f6770888101e49962f6ca2cfb8c9c2447a2c3c1e822a3b7b373275",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__fa3bb84f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0057]",
+                  "field_id": "openehr-field:sha256:4c55ea1d805a4d9c7e451e3b0e90cf3c491f8bbb6345997a2f38c17a83705cb4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__118bab9e",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0018]/items[at0058]",
+                  "field_id": "openehr-field:sha256:34075d531537c6487472d693011d14b3245f28d81489043919aba9b92720183d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]",
+              "kind": "resum_riqcat_implant_6_9bf04c3e",
+              "label": "resum_RIQCat · Implant 6",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__a1c6a6fe",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0059]",
+                  "field_id": "openehr-field:sha256:cede2d1bf6e044f49bf9ddb0d6292c07341985fcafc987dc215bcd298c2fbaa5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__ef6f2511",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0060]",
+                  "field_id": "openehr-field:sha256:6632769af09fbbf9536cb88db025a8d74bbcf2c832e095713f2fe9edadc34f46",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__33171582",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0061]",
+                  "field_id": "openehr-field:sha256:e6093993b53c2f5f52b32123061134ecc4bd0a9e57e5bd80f7b51f11998cf9b2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__225c8c5c",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0062]",
+                  "field_id": "openehr-field:sha256:2a6c03cc996405f932fbaafa2470ff7639208dfc4c05f0c8f238c627a717fc47",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__d2ffff76",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0063]",
+                  "field_id": "openehr-field:sha256:30e521ad643710edc49fbabb6bdd4aec9789393aa50c1a0ec2da2817a12c8588",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__5228285f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0064]",
+                  "field_id": "openehr-field:sha256:593a18a41afd6abc20e7e7f9b1e18ca77be6c39237c06cfae4a1b292fe17a69e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__2ed4adea",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0019]/items[at0065]",
+                  "field_id": "openehr-field:sha256:3039dd527b5e8c2831a972f9589a6ac5398adb52d556b94e425ab6c9774ca7d0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]",
+              "kind": "resum_riqcat_implant_7_e2193233",
+              "label": "resum_RIQCat · Implant 7",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__62edc6c2",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0066]",
+                  "field_id": "openehr-field:sha256:5621ea6915a427b9506a21fa2ec3c14a26eecc47734b61336bdbc1aae61011a5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__dae1e2b3",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0067]",
+                  "field_id": "openehr-field:sha256:646e034b30a34173602e73232338e290f8c6a3082cb2293251af548a328bf453",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__d4010c55",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0068]",
+                  "field_id": "openehr-field:sha256:e85e341ecc749090632704c832b0ea7dccd1f65492388c7ce00827c7ec175782",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__251613a1",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0069]",
+                  "field_id": "openehr-field:sha256:3b7c16f60bc7bdb09bce974b095c773c4e310d6e65ced820ccebf14f0a46ed50",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__b8490dff",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0070]",
+                  "field_id": "openehr-field:sha256:1abe3ed33629483931e376675586dd5d7cf125d39b621449237096da24c94e4c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__39f88b60",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0071]",
+                  "field_id": "openehr-field:sha256:832b93718563ffb39a839dda52d7fe3a12597be904d46e3a546132055024a149",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__b4f9275c",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0020]/items[at0072]",
+                  "field_id": "openehr-field:sha256:6f0ddeefbf959e9a596d52e1c9b7e2b32b853c46218158fa9bfc2fdb3de34e9b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]",
+              "kind": "resum_riqcat_implant_8_c36b1dfe",
+              "label": "resum_RIQCat · Implant 8",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__98912742",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0073]",
+                  "field_id": "openehr-field:sha256:2adfc7c0e160f5a7f845d8b0f1985b7ddba35e4787759fdc4a5c0d8f8f66b1b6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__cc5b97ab",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0074]",
+                  "field_id": "openehr-field:sha256:fceb1b4f879cbd523e46664ace087922c2ffd772e8ceebbaa6052370edb0f578",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__2da23b85",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0075]",
+                  "field_id": "openehr-field:sha256:a7ce09fbb395ac6cee2aab6ecd9af029285dcd9aff7733585ff4ca2f93996373",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__8005fba3",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0076]",
+                  "field_id": "openehr-field:sha256:1981d08f4e28fbc56d4893865abdd5bbf55b17a815731ba5e6ac2c7a0fd65612",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__5ce1c755",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0077]",
+                  "field_id": "openehr-field:sha256:efcb5947d632848336f5ad21ae6aef8963392ca55e1a7605a8111da8692b56e2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__fc4c95cd",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0078]",
+                  "field_id": "openehr-field:sha256:ea8268d316524f445af266079226ca937b57a24426827ce4c5a91ad00539433f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__be07ac9e",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0021]/items[at0079]",
+                  "field_id": "openehr-field:sha256:59211a5118cf2c67b0f13e671b7bf3ae7b198bae75aca3005b08c3c5bb7fb6a1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]",
+              "kind": "resum_riqcat_implant_10_a0468db6",
+              "label": "resum_RIQCat · Implant 10",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__7298119a",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0088]",
+                  "field_id": "openehr-field:sha256:18734fcdf31cacd1c37df5df61150c3c46ed45006b813cbf198d8ecdb7230ca7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__0ac4e8a3",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0089]",
+                  "field_id": "openehr-field:sha256:d5a3d49a66875a6404c5c43155e167860cb371263c225b6152254fc7e2db427d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__82b7e51a",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0090]",
+                  "field_id": "openehr-field:sha256:188e85ca5dd55af307a86ba828ee71fb98cb79768db80d4e72a8ba2a8511255f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__63ee375d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0091]",
+                  "field_id": "openehr-field:sha256:8f6f0b5eb13d48d7362aa5915bc0b1d09fb848a2c52b98e14ca51c0cbebf3621",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__bbac6ee8",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0092]",
+                  "field_id": "openehr-field:sha256:6fd088b71057bb68ef16fb4f3507a24cdca03d85fdca68723c507eed45ecd827",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__04ea49f2",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0093]",
+                  "field_id": "openehr-field:sha256:ac50d0e2913f9e69d79a288bb7a6b0f5fff42687b80e7f4cb385e25018df1bf3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__8adec2cf",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0023]/items[at0094]",
+                  "field_id": "openehr-field:sha256:61bf2c6bbfb3baee4388cf94d0879815f1bae1742ac1d1b1ccadf31791b80e2e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]",
+              "kind": "resum_riqcat_implant_9_ac1ea0b3",
+              "label": "resum_RIQCat · Implant 9",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_riqcat.codi_tipus_implant_emdn__cb92b8e9",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0081]",
+                  "field_id": "openehr-field:sha256:a0a897989c30ad8ed0d32bfcdc7da6f09209b6e2f39db555fac2e9e27d4b0214",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_identificatiu_de_l_implant__f5abcefe",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0082]",
+                  "field_id": "openehr-field:sha256:f940097841585638087f1690c962513844c9e3e93453a4da0d1fabab0e72e163",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_del_lot_del_implant__e762f9bd",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0083]",
+                  "field_id": "openehr-field:sha256:6be389c5cb8b73cef4f4bcbb37aa0c12f383a19fab1389889641d124dc2d4357",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_de_serie_de_l_implant__7f2736ba",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0084]",
+                  "field_id": "openehr-field:sha256:ebe402766560a7da401b8e48aef317231a33628f2fbe6467d90b12e6fe09da07",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_descripcio_del_producte__6ab064ad",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0085]",
+                  "field_id": "openehr-field:sha256:623b89f40b1f6306a1778958a90244a4b6c76f26c8aa3a6c3709cbf90d5475c5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.nom_del_fabricant__084de75f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0086]",
+                  "field_id": "openehr-field:sha256:815a7d792ce873332c49282b59bc3da7bea0c29c3bfb479e49097753449bcb1a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_riqcat.numero_d_identificacio_del_fabricant__f41089b9",
+                  "path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]/items[at0080]/items[at0087]",
+                  "field_id": "openehr-field:sha256:e4f65bd99a0fae981cedfb1903c81a701380a4d0c70551d9889f89aadbe4bb8a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.resum_riqcat.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "e1f09814275e50faa4f46e4509adbe42b1da436e18cd3f620d92ae8ed513fd01"
+}

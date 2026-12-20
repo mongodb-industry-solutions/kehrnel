@@ -1,0 +1,1461 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "SUMD_v1",
+    "uid": "5cef6098-3805-49b6-8660-703a0a193cfd",
+    "concept": "SUMD_v1",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:591d5c8b307d075c4247d8589126fac53ba320b4bc0120f05cd07be5958f8f45"
+  },
+  "catalog_digest": "sha256:f44c22a01e7a554c44980534d44c9f830c127346842576011c3826266e666f0c",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:7ffe7498511f6308f391cf79d5fd67c3714f2aacb01e4c4e665a15208f9228f2",
+      "semantic_key": "openehr-semantic-key:sha256:3d6751488e6d981eb11caacff9d45d288d71b5f0f87dc0c0dccd0d6ee419b0a4",
+      "label": "Consciència de trastorn mental",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_de_trastorn_mental"
+    },
+    {
+      "field_id": "openehr-field:sha256:7d5688613689fa0adc67a14f4d363ca8370a41c3da19a958050b6a6e7478bbc7",
+      "semantic_key": "openehr-semantic-key:sha256:01f17990cc465fda3b8fe5a19a9c38c756a9932b81da00b3833cc4e163ba4c25",
+      "label": "Consciència efectes medicació",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_efectes_medicacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:f10ad58e28f5abac73ba03bd1bc2c6021be2baabd8bebb4cc339ddcc6b421ab8",
+      "semantic_key": "openehr-semantic-key:sha256:9415e62cbde30b4fe5e4522576bcb2f8051c677acbf96e626fc1ed81f39ff439",
+      "label": "Consciència conseqüències socials",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_consequencies_socials"
+    },
+    {
+      "field_id": "openehr-field:sha256:3b5ce1a869406990de320ab66c344754973d24241b5aef9d0c05a58a42fc4004",
+      "semantic_key": "openehr-semantic-key:sha256:2836b12acb82e59dfc215cf284e4a8fbc1da179f1bf99346e699e0dd40a3214e",
+      "label": "Puntuació consciència global",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.puntuacio_consciencia_global"
+    },
+    {
+      "field_id": "openehr-field:sha256:3aff920b099da57a25a9ff1b6c089748db71fac874a379d1826e0623cecc2c20",
+      "semantic_key": "openehr-semantic-key:sha256:d912b04c29c0b1719372ffa77628b28679385bd5832b38222a4f32e285adcc96",
+      "label": "Consciència al·lucinacions",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0036]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_allucinacions"
+    },
+    {
+      "field_id": "openehr-field:sha256:4e7827397b7fb46c1ffe9a7c4d01ccb3cd15049d5905e67c0aca85c49f45020c",
+      "semantic_key": "openehr-semantic-key:sha256:bc8df5b65603d9e449789544bb9af8739f2a4925efcc075e9fd29e6cfc8f492f",
+      "label": "Atribució al·lucinacions",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0037]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.atribucio_allucinacions"
+    },
+    {
+      "field_id": "openehr-field:sha256:9a862f7d1c5dbe1bfd75404e351805fb3a9971ffc49db0926d37370de7e3f7da",
+      "semantic_key": "openehr-semantic-key:sha256:7c790380bde90395d8adfd4e82e3016661163259c35fbf7d1802c80786d0b4a1",
+      "label": "Consciència deliris",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0038]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_deliris"
+    },
+    {
+      "field_id": "openehr-field:sha256:d55bf339c4b72217a8d04f49ab5d40e0dd7560a9329882fb4a7fdbca84515dbb",
+      "semantic_key": "openehr-semantic-key:sha256:39314d75c0e69056e623df32d676a48383dcfecb9910fd50fe422ca703b8cafa",
+      "label": "Atribució deliris",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0039]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.atribucio_deliris"
+    },
+    {
+      "field_id": "openehr-field:sha256:f8822429e51beeb0d48fd6c2d9d82aa3d64b50685fc619dacee5be48594f46d6",
+      "semantic_key": "openehr-semantic-key:sha256:7c4e6312d47542b4fd7b426e765f352dbcc835a404bafc740f4dba1ead50a013",
+      "label": "Consciència trastorn pensament",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_trastorn_pensament"
+    },
+    {
+      "field_id": "openehr-field:sha256:554b9d60d41cfc56b27d6fd9b7946149d466000088c35bc99efe4952a0436533",
+      "semantic_key": "openehr-semantic-key:sha256:c2b1fcaf27f7b0a5722371524b281ecba7c63b478e70e1b2bc191aea8bb296d5",
+      "label": "Atribució trastorn pensament",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0041]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.atribucio_trastorn_pensament"
+    },
+    {
+      "field_id": "openehr-field:sha256:ea7db2e9666c87ce725e0b08a7f24829aaec9354b368f9a8c4eb5b48210c7659",
+      "semantic_key": "openehr-semantic-key:sha256:9530b27e10c540dd9989ff091992135ee5cb610ff873d65d4711cc269132363c",
+      "label": "Consciència afecte inapropiat",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0042]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_afecte_inapropiat"
+    },
+    {
+      "field_id": "openehr-field:sha256:b5175abab755fafeb38bba173d64ecf7a6d49d698a7feeda47b615ad5df142d8",
+      "semantic_key": "openehr-semantic-key:sha256:6e0759ce13fc180a56f3b7a4c7a47557210aa9b07e9da678c2f5c6da151bcb43",
+      "label": "Atribució afecte inapropiat",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0043]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.atribucio_afecte_inapropiat"
+    },
+    {
+      "field_id": "openehr-field:sha256:66a3e4bffd966863607be0a0a412c507315d5d05f2d34f1a834cd410f79480ce",
+      "semantic_key": "openehr-semantic-key:sha256:068de4adc0d121788b6b4c89f319017e6db2ba28694b7657f2278d346491fd97",
+      "label": "Consciència anhedonia/asocialitat",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0044]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_anhedonia_asocialitat"
+    },
+    {
+      "field_id": "openehr-field:sha256:3442a4bdfe1b517fba1409edc12addd7ab01ae4555106488c026de21b1d83e76",
+      "semantic_key": "openehr-semantic-key:sha256:cde7a6f1c4cf04504b33cbd40e4ea37e2f4d91cb57cc3d5c804ed64a7bb43498",
+      "label": "Atribució anhedonia/asocialitat",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0045]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.atribucio_anhedonia_asocialitat"
+    },
+    {
+      "field_id": "openehr-field:sha256:dbdbab8d500c4689933232949809077736191312ef690c08cd3921eda82c7557",
+      "semantic_key": "openehr-semantic-key:sha256:7b856b5761a8c196255506b64e074d9ee11c480f0f30a1834f76b5a5cdafb582",
+      "label": "Consciència relacions socials pobres",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0046]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.consciencia_relacions_socials_pobres"
+    },
+    {
+      "field_id": "openehr-field:sha256:56091d4b8a9d18bb0c5b1523e428a90b48ffa1371a53fe0e1fbae9179fd32a9e",
+      "semantic_key": "openehr-semantic-key:sha256:ef4665ffd3e70344369036c48033a6f5f4ef930eb6e16074426d5699ad62769c",
+      "label": "Atribució relacions socials pobres",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0047]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.atribucio_relacions_socials_pobres"
+    },
+    {
+      "field_id": "openehr-field:sha256:2b113549626eb95f1a6a4c6e73cf03d5afff51352bf1f6a69186a321a4c0cbca",
+      "semantic_key": "openehr-semantic-key:sha256:71611265881fbd54833bf822396cb12d897bc3b025ee44f034ad1d26144ccf29",
+      "label": "Puntuació consciència de símptomes",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0096]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.puntuacio_consciencia_de_simptomes"
+    },
+    {
+      "field_id": "openehr-field:sha256:75b73179f37b1e19d8e7c18d6dcf0211e9c13ad256328ec7aac90e2320cb40fa",
+      "semantic_key": "openehr-semantic-key:sha256:51c29397f98fcce0f0f8d68140026edc7bc7e8dd192e5f2135d6c8cd57fdb999",
+      "label": "Puntuació atribució de símptomes",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0097]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "sumd.puntuacio_atribucio_de_simptomes"
+    },
+    {
+      "field_id": "openehr-field:sha256:d8bddd720f091040b42962ca49bb344a0c12f9efaa9b251554428b69ad113530",
+      "semantic_key": "openehr-semantic-key:sha256:6b8b0760b47b57177a93f516aa5b8be8e89da349e7534457d09428b2e245061c",
+      "label": "Interpretació puntuacions",
+      "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/protocol[at0035]/items[openEHR-EHR-CLUSTER.interpre_sumd.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpre_sumd.interpretacio_puntuacions"
+    },
+    {
+      "field_id": "openehr-field:sha256:50fde4a366ed93bca40a139c13de9e78835ba3e576a5c26f6fdb697bc0ce7980",
+      "semantic_key": "openehr-semantic-key:sha256:99f182823448ce0feccd38d27e53d2ec1a588b86928da701a1f4c733afbfda49",
+      "label": "Data autorització document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c94169f5b8b0cdbb6e9cc6f46d641486befc0cc73992f188501fcf424a83a51b",
+      "semantic_key": "openehr-semantic-key:sha256:9de485f13aa4a4611419c8fe3119942684190fd7292dc7f2bf8c4c91090fefd8",
+      "label": "Data creació document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:92b32056f43c8d6e9923e4a14c796db17873a30e061b63bade0ce8e3a14b3138",
+      "semantic_key": "openehr-semantic-key:sha256:34f280542e6b97487a323a70154d54f87d5c39d655877b77eb6a36850569c201",
+      "label": "Data publicació document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:27939d6dbd4731097f8106c16b48ffd48e30e34548e5f13b79a35317ad3b6bfb",
+      "semantic_key": "openehr-semantic-key:sha256:881d5a4f4014150149cc7343c7761539c7cc28d0989acdfbcbfb11979df958e2",
+      "label": "Codi règim econòmic",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ceef602846c9a192b06c7555e8284a9c46291ce081eaf34ef3b2ef0d8dc0761f",
+      "semantic_key": "openehr-semantic-key:sha256:f6c2967e18efb9c4166bdb03b2844e44fd7bf972fd0d859b346ce11f8ec02863",
+      "label": "CCAA",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fb7b64459bcf13a80cc34f866d34d084614a0eb0be1b8dc06786fea4b6c42525",
+      "semantic_key": "openehr-semantic-key:sha256:e8b3cd4019377cc1c8b3d3341cbb5b617203825f9c1dac06dcee9c1c218de87e",
+      "label": "Centre realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0006]/items[at0007]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e1084f19b92413eb744ae848dad2f4867d1f3af9003109314e61124aad789dd3",
+      "semantic_key": "openehr-semantic-key:sha256:172d420a4e7f60acfcec60207c7a56a247c8aa71fe3a841f58545500c66bc9bb",
+      "label": "SA realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0006]/items[at0008]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:89d05a91e720568b1aa4d5a29197d5c79d4477ba66c0c5672ea5b6b48d803df2",
+      "semantic_key": "openehr-semantic-key:sha256:aae869a3010c60d8a45272c2f7873138125c2d486c3d51967ed2556e1ca041fe",
+      "label": "UP realitzadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0006]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f2045707765248848380cc2ac2d6769217de470dd40010b49fb60504636e1ba1",
+      "semantic_key": "openehr-semantic-key:sha256:0721bf85060b96e260b05c1b26b51778c8e7b2b75236c4684fd16b255d60920e",
+      "label": "Centre publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:94b114821abf95ef45e823e8c357ce8a6c92445fa54aca4e8496dcf5f55e7582",
+      "semantic_key": "openehr-semantic-key:sha256:18a0cc82769b8651c742817482ba3884b91eb1a1a19b32b3f6f35e59c552b53d",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:87984384a12784a309816be6c3e4894f6d60b75e12656860dfdf8af6124447be",
+      "semantic_key": "openehr-semantic-key:sha256:1acf70089add29afed1e8583df11e29d511cd217686bb4bbe9e044771dcf5be8",
+      "label": "UP publicadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:043247e6a5b70728cb060ef51c017810ee4a4b9f502fe1fc6d706f1f734f8f28",
+      "semantic_key": "openehr-semantic-key:sha256:7c7492da9cdca83fd67f020a25f61278a506cf34f8b77a89ccb8fb09af02bffc",
+      "label": "Centre custòdia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0014]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:54b3cb14e442d7075a5192aeac82c02b6d0c55a761c097aca8b5e230ceaad246",
+      "semantic_key": "openehr-semantic-key:sha256:961a8ddea6aff538b9cbc226a9ce77b753209b443c80d0a692903161dfc841d6",
+      "label": "SA custòdia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0014]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:89011b9a359ab440dbbd446cc406f9d3b00ee524aea4cb4492caaf2755c0845d",
+      "semantic_key": "openehr-semantic-key:sha256:85c71fe4c45490d57cb99465a5f847d65feaebc39696f66317130fa8a5d3ca4e",
+      "label": "UP custòdia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0014]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4fa7643ec8e1adc508ba0a4a4901dfc01412b9f0c59a9629a614ee4f0a3c7e74",
+      "semantic_key": "openehr-semantic-key:sha256:eea5ba06a31eabc3e4c001c494eb64f4237c8f447f611f09887fa8675c66dbe2",
+      "label": "Centre sol·licitant",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0018]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:367cb200a4dfdc8a3672c3165e6675f151a34c8fea6571d2c529847998b2bbb3",
+      "semantic_key": "openehr-semantic-key:sha256:15ca4fb48811b42956b46ef647bf11ad9f03701afdce1b1b259cd63e55431362",
+      "label": "SA sol·licitant",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0018]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:04d2f3a6ea264be18bc152fed6a8b3469cba9bc0f7cabde625e99dd087393bed",
+      "semantic_key": "openehr-semantic-key:sha256:0a8c691d9b2a1491b83231be2ef7aa2669e86f17cc145127fb12de080af23cab",
+      "label": "UP sol·licitant",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0018]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:64a1cddba70749f49e86b89b363361ffdf96f84657978b2f378c817dc94019ea",
+      "semantic_key": "openehr-semantic-key:sha256:dcf219d6b0213b728f32e93c7c20c7545c85dbba522e98369dc657a322f35ff1",
+      "label": "Especialitat autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:632319eb5a0d3000153ac5d3722051230f597ba0b1acb8e14b149faf710af701",
+      "semantic_key": "openehr-semantic-key:sha256:0541c43f10662ac4fb750c596fcc000010a337f9d0495219bcb9cae0ba7e0ba8",
+      "label": "Tipus document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9f4c1d6cc6fae1504d999c489069bba08282b0ae8bf604459d2a8e939ba6627b",
+      "semantic_key": "openehr-semantic-key:sha256:790ee5daecf7ee6f200e7cc390387cf9e8bdcda6092880f1b7dc2553524c453b",
+      "label": "*Document type (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4add284bcd959959182570d0ad6f991831fd58fbb3f68aa32b7bc8c387ad8053",
+      "semantic_key": "openehr-semantic-key:sha256:66ebfb5d94f77d21c0e661ab86fe566b2048405d9a8c2465ba363acf192ae83d",
+      "label": "Codi de condifencialitat",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:048bc85febc23b3d420268a523d08ac8bc98b58cc544fc212a48dddcef06766d",
+      "semantic_key": "openehr-semantic-key:sha256:3485c92ff69a1fcec3f6623dee4736bd8f7e79b5a047cb85ce80db58b1904e5d",
+      "label": "Codi especialitat clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bfaf456624cd009380980f384fa0f0198caf26e1b4dc5f20cb02cffcd6a80471",
+      "semantic_key": "openehr-semantic-key:sha256:f42211bd01dfe40f370ad625f359a7edaba24564435d7587144f3dd6b49646a9",
+      "label": "Document multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:be39b927bcbf60c4299b14ed3797c2f643a6a5390321007d031cbfb39736858f",
+      "semantic_key": "openehr-semantic-key:sha256:85031f4ec2f6f0ed2184d1b90e83ed29873540ec79235ba8fb537aef66b94fe3",
+      "label": "Codi de l'event",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6aad36b0b7978a3d6bbeb0a9527b2fcb38055e07ec40255a7b6eadd9f4cba267",
+      "semantic_key": "openehr-semantic-key:sha256:8b31beb7c24f579a2537b775eea38c9f0340436fc43631fcf12f31225fbf5540",
+      "label": "Centre publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c3fcdbe3b7124656b2bcde7369aed09dc8ebee6530dd518e48d5857af7729647",
+      "semantic_key": "openehr-semantic-key:sha256:9f47c2fd3cb76e8dd5f23921cf1956a6aca84b219b3e262e67b605621dd134e5",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f960d07eda639e73d0e12e74984b1f97bea93730c816317a45c0daddbc7a9783",
+      "semantic_key": "openehr-semantic-key:sha256:7cdf37a15260155f80fbd27938ba365203c2b4cba20c637620a46b15e933ccde",
+      "label": "UP publicadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1af6761e45f1d1a4bfaf2fb22289ca66696a15b393b228065fd493a443480b73",
+      "semantic_key": "openehr-semantic-key:sha256:9907fbeb768dbebdbfe6f1ba182665fff5073eee36e57216c7b4c9cca222a029",
+      "label": "Centre realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:38b773a4d3e539e4f6ed7826ecedfd8ebb2b03c24568b00e5c1d8a784e35706e",
+      "semantic_key": "openehr-semantic-key:sha256:bdaeb2657510ad881d81a28ad77447114dfcebcc8609ba4856af5abcae20ab08",
+      "label": "SA realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d7ae6d81df8d750f391052f33aa43c742e412b4becec22542cf4fd40837bc61e",
+      "semantic_key": "openehr-semantic-key:sha256:c68d7a8ee56b6d054c1010b1d849ddafe4459332260fdfe6404a03dfab8ad166",
+      "label": "UP realitzadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:64ebd9e50dae74018cf8ee468df37232293b188dfea97cb665b7f90106cf42a1",
+      "semantic_key": "openehr-semantic-key:sha256:634f8a2e38f478ca8229b51d2b044cd8bdcc8ff261dc5c76751a732d370f37a6",
+      "label": "Centre custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:28a3da7ec33ec0096ab3689b865baec80936216679afd6f1103b33bdcf1e426f",
+      "semantic_key": "openehr-semantic-key:sha256:eb6e81a737330dbd2b30dcfd5e337d138e3f0d18f803874be23c9d4049c245e8",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0024]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a84cf2d58b2730065e0d91aa6e780e10ed10d55436a6cf9ea97781dbbbe1d512",
+      "semantic_key": "openehr-semantic-key:sha256:014106c7fc594ea25fbbd63a8f5fdb131834be8cc66902a23e180c05d26f454c",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0025]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:66c1c363b9eaccd856d469a641efbd669d5a685c8a778514898a8175bf3bc63b",
+      "semantic_key": "openehr-semantic-key:sha256:78f414c37c6ae61e8134752b2c168d4a6a175f4b3d794e745797e7e96a6e72b2",
+      "label": "Centre solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:20a6b11fe883b235463ecc4f8bb870bc925d91ca89c2d96b61fabefc5edc12e2",
+      "semantic_key": "openehr-semantic-key:sha256:7e39d78f4cd3745ae3e3dada9d32aeeb79d12a408949c324d36cae089911872b",
+      "label": "SA solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9da16eb3bc20b95499e5c259f638a41eae11a4723f5d095fa03422e03361518b",
+      "semantic_key": "openehr-semantic-key:sha256:41985571a94b0eea7ed4f4426ec5386600f689914b2004ad66523e0d35d351e0",
+      "label": "UP solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4188c342c9f03a06fee875b9b30b36280ae9c6526090768d1475d42eb0b8e497",
+      "semantic_key": "openehr-semantic-key:sha256:dd8b7b23d1d8396d8c33ce7d3d2eae460d31bd1763e157b7ea80a4c432f22d69",
+      "label": "Data autorització document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0029]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:92b6a3aab773fb5686c529328ffcbb932e19c0b93f8dce407f7fa3ec2f7ce42e",
+      "semantic_key": "openehr-semantic-key:sha256:56aed441864ab7f47ca1a7a71ac7ffcfddb3c93cb8b657cac0595e19624fc2a1",
+      "label": "Data publicació document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bca1b3f714ad99671ec1db2b53aea3e93e406177d7745a250bc77aa6603de1d5",
+      "semantic_key": "openehr-semantic-key:sha256:25e20efe32d08370d1de814027e3e8c6e1e0148a87ea2e71b70eaab57534e548",
+      "label": "CCAA responsable",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0031]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a7dba0be1bd145fe16f597e37be04ff8a4813a0f3a6db257a419c8d5e419cd3b",
+      "semantic_key": "openehr-semantic-key:sha256:a343ef54acf49819a9a2b7a2303b434c9f1eb6ae22ccb8e38197735d2500d503",
+      "label": "Codi regim economic",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:d8bddd720f091040b42962ca49bb344a0c12f9efaa9b251554428b69ad113530"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "99806d3790950906d7d2b539f2a2d3f64f2eab1f02d783e63d1a42a09fb9e190",
+    "revision": "99806d3790950906d7d2b539f2a2d3f64f2eab1f02d783e63d1a42a09fb9e190",
+    "catalog": {
+      "variables": [
+        {
+          "key": "sumd.atribucio_afecte_inapropiat",
+          "label": "Atribució afecte inapropiat",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6e0759ce13fc180a56f3b7a4c7a47557210aa9b07e9da678c2f5c6da151bcb43",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.atribucio_allucinacions",
+          "label": "Atribució al·lucinacions",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bc8df5b65603d9e449789544bb9af8739f2a4925efcc075e9fd29e6cfc8f492f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.atribucio_anhedonia_asocialitat",
+          "label": "Atribució anhedonia/asocialitat",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cde7a6f1c4cf04504b33cbd40e4ea37e2f4d91cb57cc3d5c804ed64a7bb43498",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.atribucio_deliris",
+          "label": "Atribució deliris",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:39314d75c0e69056e623df32d676a48383dcfecb9910fd50fe422ca703b8cafa",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.atribucio_relacions_socials_pobres",
+          "label": "Atribució relacions socials pobres",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ef4665ffd3e70344369036c48033a6f5f4ef930eb6e16074426d5699ad62769c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.atribucio_trastorn_pensament",
+          "label": "Atribució trastorn pensament",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c2b1fcaf27f7b0a5722371524b281ecba7c63b478e70e1b2bc191aea8bb296d5",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_afecte_inapropiat",
+          "label": "Consciència afecte inapropiat",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9530b27e10c540dd9989ff091992135ee5cb610ff873d65d4711cc269132363c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_allucinacions",
+          "label": "Consciència al·lucinacions",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d912b04c29c0b1719372ffa77628b28679385bd5832b38222a4f32e285adcc96",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_anhedonia_asocialitat",
+          "label": "Consciència anhedonia/asocialitat",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:068de4adc0d121788b6b4c89f319017e6db2ba28694b7657f2278d346491fd97",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_consequencies_socials",
+          "label": "Consciència conseqüències socials",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9415e62cbde30b4fe5e4522576bcb2f8051c677acbf96e626fc1ed81f39ff439",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_de_trastorn_mental",
+          "label": "Consciència de trastorn mental",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3d6751488e6d981eb11caacff9d45d288d71b5f0f87dc0c0dccd0d6ee419b0a4",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_deliris",
+          "label": "Consciència deliris",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7c790380bde90395d8adfd4e82e3016661163259c35fbf7d1802c80786d0b4a1",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_efectes_medicacio",
+          "label": "Consciència efectes medicació",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:01f17990cc465fda3b8fe5a19a9c38c756a9932b81da00b3833cc4e163ba4c25",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_relacions_socials_pobres",
+          "label": "Consciència relacions socials pobres",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7b856b5761a8c196255506b64e074d9ee11c480f0f30a1834f76b5a5cdafb582",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.consciencia_trastorn_pensament",
+          "label": "Consciència trastorn pensament",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7c4e6312d47542b4fd7b426e765f352dbcc835a404bafc740f4dba1ead50a013",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.puntuacio_atribucio_de_simptomes",
+          "label": "Puntuació atribució de símptomes",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:51c29397f98fcce0f0f8d68140026edc7bc7e8dd192e5f2135d6c8cd57fdb999",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.puntuacio_consciencia_de_simptomes",
+          "label": "Puntuació consciència de símptomes",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:71611265881fbd54833bf822396cb12d897bc3b025ee44f034ad1d26144ccf29",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "sumd.puntuacio_consciencia_global",
+          "label": "Puntuació consciència global",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2836b12acb82e59dfc215cf284e4a8fbc1da179f1bf99346e699e0dd40a3214e",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "SUMD_v1",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]",
+              "kind": "sumd_aa61db99",
+              "label": "SUMD",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "sumd.consciencia_de_trastorn_mental",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:7ffe7498511f6308f391cf79d5fd67c3714f2aacb01e4c4e665a15208f9228f2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_efectes_medicacio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+                  "field_id": "openehr-field:sha256:7d5688613689fa0adc67a14f4d363ca8370a41c3da19a958050b6a6e7478bbc7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_consequencies_socials",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+                  "field_id": "openehr-field:sha256:f10ad58e28f5abac73ba03bd1bc2c6021be2baabd8bebb4cc339ddcc6b421ab8",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.puntuacio_consciencia_global",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+                  "field_id": "openehr-field:sha256:3b5ce1a869406990de320ab66c344754973d24241b5aef9d0c05a58a42fc4004",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_allucinacions",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0036]",
+                  "field_id": "openehr-field:sha256:3aff920b099da57a25a9ff1b6c089748db71fac874a379d1826e0623cecc2c20",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.atribucio_allucinacions",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0037]",
+                  "field_id": "openehr-field:sha256:4e7827397b7fb46c1ffe9a7c4d01ccb3cd15049d5905e67c0aca85c49f45020c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_deliris",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0038]",
+                  "field_id": "openehr-field:sha256:9a862f7d1c5dbe1bfd75404e351805fb3a9971ffc49db0926d37370de7e3f7da",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.atribucio_deliris",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0039]",
+                  "field_id": "openehr-field:sha256:d55bf339c4b72217a8d04f49ab5d40e0dd7560a9329882fb4a7fdbca84515dbb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_trastorn_pensament",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+                  "field_id": "openehr-field:sha256:f8822429e51beeb0d48fd6c2d9d82aa3d64b50685fc619dacee5be48594f46d6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.atribucio_trastorn_pensament",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0041]",
+                  "field_id": "openehr-field:sha256:554b9d60d41cfc56b27d6fd9b7946149d466000088c35bc99efe4952a0436533",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_afecte_inapropiat",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0042]",
+                  "field_id": "openehr-field:sha256:ea7db2e9666c87ce725e0b08a7f24829aaec9354b368f9a8c4eb5b48210c7659",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.atribucio_afecte_inapropiat",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0043]",
+                  "field_id": "openehr-field:sha256:b5175abab755fafeb38bba173d64ecf7a6d49d698a7feeda47b615ad5df142d8",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_anhedonia_asocialitat",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0044]",
+                  "field_id": "openehr-field:sha256:66a3e4bffd966863607be0a0a412c507315d5d05f2d34f1a834cd410f79480ce",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.atribucio_anhedonia_asocialitat",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0045]",
+                  "field_id": "openehr-field:sha256:3442a4bdfe1b517fba1409edc12addd7ab01ae4555106488c026de21b1d83e76",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.consciencia_relacions_socials_pobres",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0046]",
+                  "field_id": "openehr-field:sha256:dbdbab8d500c4689933232949809077736191312ef690c08cd3921eda82c7557",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.atribucio_relacions_socials_pobres",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0047]",
+                  "field_id": "openehr-field:sha256:56091d4b8a9d18bb0c5b1523e428a90b48ffa1371a53fe0e1fbae9179fd32a9e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.puntuacio_consciencia_de_simptomes",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0096]",
+                  "field_id": "openehr-field:sha256:2b113549626eb95f1a6a4c6e73cf03d5afff51352bf1f6a69186a321a4c0cbca",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "sumd.puntuacio_atribucio_de_simptomes",
+                  "path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0097]",
+                  "field_id": "openehr-field:sha256:75b73179f37b1e19d8e7c18d6dcf0211e9c13ad256328ec7aac90e2320cb40fa",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.sumd.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "33c303784605a9343cb0ed80afe42593e694b896f22566099dc4514a04a5ed57"
+}

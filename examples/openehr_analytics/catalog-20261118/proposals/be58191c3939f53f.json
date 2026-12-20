@@ -1,0 +1,1564 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "PO_Attention_to_the_mother_during_the_labour_v0.3",
+    "uid": "c885bc89-a0ea-498f-86f7-f4790f19b307",
+    "concept": "PO_Attention_to_the_mother_during_the_labour_v0.3",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "137.2.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.encounter.v1",
+    "source_digest": "sha256:be58191c3939f53fc1623e1036765e558e0ffaf5a88dd08167c50d879a2bc174"
+  },
+  "catalog_digest": "sha256:0154af93be9446726ccc612f5d299b017a71dc14e8ec061af6b79994f383973a",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:79bc3ba7a9205fdb5a7bda98c3ab9250ef50d633db5e949b19e176f1a95091f8",
+      "semantic_key": "openehr-semantic-key:sha256:c506e089e023fec1bab30eab7e693806f2886041ae02297db94a95930be58bbf",
+      "label": "Discharge date",
+      "path": "/content[openEHR-EHR-ADMIN_ENTRY.transfer_of_care.v0]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-ADMIN_ENTRY.transfer_of_care.v0]"
+      ],
+      "business_key": "transfer_of_care.discharge_date"
+    },
+    {
+      "field_id": "openehr-field:sha256:be91a6486070a0433f3c39369fd8f4573078ad10a11641b55a4f1116b0724ce2",
+      "semantic_key": "openehr-semantic-key:sha256:4a6591cc1391d27dc904356d63770fe2acf023ee2661fdcb2ce856f3443eb46f",
+      "label": "Induction method",
+      "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0096]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]"
+      ],
+      "business_key": "pregnancy_summary.induction_method"
+    },
+    {
+      "field_id": "openehr-field:sha256:9dd85204615fd7ad381f7d68de1d5d501dc06ada3da578e4dda3a70711bd0fac",
+      "semantic_key": "openehr-semantic-key:sha256:09ed46c6f94997509adf458fcb9ffe05ec2417e80e5527be5a46994e1ad96328",
+      "label": "Reason for induction",
+      "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0097]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]"
+      ],
+      "business_key": "pregnancy_summary.reason_for_induction"
+    },
+    {
+      "field_id": "openehr-field:sha256:e1d052dba57e6658956e1c18e2c1e4966a45494e157695df43f568de83272500",
+      "semantic_key": "openehr-semantic-key:sha256:d1577973b29e5a85102bfa5c876148f2be3b10c7ac4ff9f50310b939209f133a",
+      "label": "Number of weeks of gestation when the birth occurs",
+      "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0159]",
+      "value_types": [
+        "DV_DURATION"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]"
+      ],
+      "business_key": "pregnancy_summary.number_of_weeks_of_gestation_when_the_birth_occurs"
+    },
+    {
+      "field_id": "openehr-field:sha256:c0b63b8579e980950cef7ed0a9ecfb9eacad7c46f41ae5efaccbbbe722b525f3",
+      "semantic_key": "openehr-semantic-key:sha256:2c08c4d35bdcda19f8322ca5b515fde49dab266f7cef4657b749093d47b06126",
+      "label": "Pregnancy end date",
+      "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0174]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]"
+      ],
+      "business_key": "pregnancy_summary.pregnancy_end_date"
+    },
+    {
+      "field_id": "openehr-field:sha256:04dbe643db9a59c5aa4600ba020e538a7d4a2954835c6811efea8f4a23429516",
+      "semantic_key": "openehr-semantic-key:sha256:d8545e3e4ff44837d33350405a1f18544388dee614b2e0284bd8d567c2cdf302",
+      "label": "Place of outcome",
+      "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0175]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]"
+      ],
+      "business_key": "pregnancy_summary.place_of_outcome"
+    },
+    {
+      "field_id": "openehr-field:sha256:29988c52df503f629ec28bf5267c106a801233ff6fba8b62692552b0d59ce872",
+      "semantic_key": "openehr-semantic-key:sha256:8e97bb7d870b6a2113631e2b01cc57b8e7f8073fa69799c3f1a73b1937db2298",
+      "label": "Method of delivery",
+      "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[openEHR-EHR-CLUSTER.birth_detail.v0]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[openEHR-EHR-CLUSTER.birth_detail.v0]"
+      ],
+      "business_key": "birth_detail.method_of_delivery"
+    },
+    {
+      "field_id": "openehr-field:sha256:ad4795ca3c897332a54e60ba03b3924dd8b3a83d818b09be2a4680b209e5e97a",
+      "semantic_key": "openehr-semantic-key:sha256:b36b0e4c3a02b7c4e1caea847f35e7e2261976688648ec86d12efe00792e8013",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Birth canal revision']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water"
+    },
+    {
+      "field_id": "openehr-field:sha256:9a50388a6a16255de5cd0dc0d3154bcab9748f44d294e85f4ad57ff73cec0651",
+      "semantic_key": "openehr-semantic-key:sha256:a3c31da13692be77a62cf5b9bc0fce178c6a4731a16cd7766d88c816b87397f9",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Birth delivery']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water__a3c31da1"
+    },
+    {
+      "field_id": "openehr-field:sha256:d1c2a71ca0bb3e529832d9d5e6c109319abce3e626643dedb0c53128c3347dd1",
+      "semantic_key": "openehr-semantic-key:sha256:55466ad449f09bafa470f0521cd789b4561fc2275beae1e9e77b2df273bb5a80",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Birth in the water?']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water__55466ad4"
+    },
+    {
+      "field_id": "openehr-field:sha256:b9e9fe32ac2b5c1d325972e53e83cddbd3e2c243421f61855f37857f55d91f5c",
+      "semantic_key": "openehr-semantic-key:sha256:2b05ff4dee1ce709e8cbfbc9f5b8cb983482094b4a7545bec496032f0daf36d5",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Indication for the elective cesarean']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water__2b05ff4d"
+    },
+    {
+      "field_id": "openehr-field:sha256:b0fd07d36962a182d3bc65928a607327af9ffd9ef6acb93a5bf474aea6d4ba00",
+      "semantic_key": "openehr-semantic-key:sha256:67a9a1eca52cdbd840235a568b283f563dd0d9754a3d4955ca35fe4122207097",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Position during the labour']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water__67a9a1ec"
+    },
+    {
+      "field_id": "openehr-field:sha256:f6966a87fef5c7a23e9ea976b5dfe4b8d6faf8aaee14a9b04b1f2c73bfe88c6e",
+      "semantic_key": "openehr-semantic-key:sha256:41e1faf59f07f32aac4503153f0b2db67527c231647d3a81671d5a2ce8a6e1f9",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Reason for the intrapart cesarean']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water__41e1faf5"
+    },
+    {
+      "field_id": "openehr-field:sha256:c821f6731443b6a9567716a1666149ef649d0575be5384cef6b04230e6013122",
+      "semantic_key": "openehr-semantic-key:sha256:c57be6d7000b2eee9b1884b58d1a1daf5d74917c2270a3040a7ae0b8787c62f0",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Tocosurgical indication']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water__c57be6d7"
+    },
+    {
+      "field_id": "openehr-field:sha256:8fb25b4e47ccd4e8a3b0634fc4cc48cccc2de9ba3a375b0cbd6ca76f47e02e65",
+      "semantic_key": "openehr-semantic-key:sha256:2204fe83f5150929eb112a86ed233789977bd7de3f418132b76702cde0c27c4f",
+      "label": "Birth in the water?",
+      "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Type of labour start']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "management_screening.birth_in_the_water__2204fe83"
+    },
+    {
+      "field_id": "openehr-field:sha256:90efed55916104200f60866e54538eeb360afdcbbd7ba6ddf9eb577d7d32b74f",
+      "semantic_key": "openehr-semantic-key:sha256:33d1cef30c5579ec8a77b1579dad22dbae3265f851aea36a4384c1bc10d3953a",
+      "label": "Analgesia treatment during labour",
+      "path": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]/data[at0001]/items[at0027 and name/value='Analgesia treatment during labour']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]"
+      ],
+      "business_key": "medication_screening.analgesia_treatment_during_labour"
+    },
+    {
+      "field_id": "openehr-field:sha256:8819d4b9688a6ca439b1d0671b0548ad7d22228ac767e398165ce95a9bdf6c5d",
+      "semantic_key": "openehr-semantic-key:sha256:167804692ea09a38f6538dfba7c266f026b3381bbfca9fb1c8cb5c43e9203c24",
+      "label": "Analgesia treatment during labour",
+      "path": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]/data[at0001]/items[at0027 and name/value='Antibiotic prophylaxis used?']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]"
+      ],
+      "business_key": "medication_screening.analgesia_treatment_during_labour__16780469"
+    },
+    {
+      "field_id": "openehr-field:sha256:7850ddb07aeb5dcc22ca8d48c3e494772bb1f2ec2b918055e2c96aaf06c9eefb",
+      "semantic_key": "openehr-semantic-key:sha256:eec5617bf8e6ae5a07d8bcd478677aef4cbf4f865697d3823346bf7c4a9a4d86",
+      "label": "Reason for antibiotics use",
+      "path": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]/data[at0001]/items[at0043]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]"
+      ],
+      "business_key": "medication_screening.reason_for_antibiotics_use"
+    },
+    {
+      "field_id": "openehr-field:sha256:74e9765dc58341dd384629100de74120f88bdccdafa751b9ec02554d7739fe3c",
+      "semantic_key": "openehr-semantic-key:sha256:6157c135004ec023965524a81c5213fd795ce08ea707556e5cdf2dc4eda55fb9",
+      "label": "Observations about the mother during labour",
+      "path": "/content[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "progress_note.observations_about_the_mother_during_labour"
+    },
+    {
+      "field_id": "openehr-field:sha256:9cb4c5cdb999dcde343b65561191a1258ab1e29992130491e0fa7afcff0b45b3",
+      "semantic_key": "openehr-semantic-key:sha256:9d877c80edf9effcdeb33c93779c8b7ce448221921a977e2a4598f1beec86971",
+      "label": "Fever during labour",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Amniorrexhis']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "symptom_sign_screening.fever_during_labour"
+    },
+    {
+      "field_id": "openehr-field:sha256:3c076a17e588e84b1a759cd8723c65fa298e5ae771552e247a120f3801a35a51",
+      "semantic_key": "openehr-semantic-key:sha256:bdc17b3f1a272e6de5988ba32455b87fa849dced6a3014c01dfd4e970fa072f2",
+      "label": "Fever during labour",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Estimated blood loss']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "symptom_sign_screening.fever_during_labour__bdc17b3f"
+    },
+    {
+      "field_id": "openehr-field:sha256:6413978bb601d3720a7a0998d3e7601a2207a6335e120cc8ca7b39775695f0f8",
+      "semantic_key": "openehr-semantic-key:sha256:70c5ce889143e76c087198d4c5971f3da12c9c0117104cf131b87334b5229a56",
+      "label": "Fever during labour",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Fever during labour']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "symptom_sign_screening.fever_during_labour__70c5ce88"
+    },
+    {
+      "field_id": "openehr-field:sha256:f2c3185f423d4ef1bc2924a258414435feb18b4ce0aa506b4fb74f6eede136ed",
+      "semantic_key": "openehr-semantic-key:sha256:d49ebe78fce05d9f80d1b5722d7f061fb2e9ce194038934d607520fe1a55eb89",
+      "label": "Amniorrexhis hours until the labour",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+      "value_types": [
+        "DV_DURATION"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "symptom_sign_screening.amniorrexhis_hours_until_the_labour"
+    },
+    {
+      "field_id": "openehr-field:sha256:4427a9d7f28042ecce81f1ef20c906a31f852c5e64baa597a53c3d720f33fe77",
+      "semantic_key": "openehr-semantic-key:sha256:42837de97b7c41d39cfb9e0ac2d6ea934a7fffa0a8c2ea29791511863153cf32",
+      "label": "Document authorisation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:21cb3f2c27218b8c9cb2a3c63e4c725585121ce2616072a571911f0c220a4ff7",
+      "semantic_key": "openehr-semantic-key:sha256:7da80799b29424143cc1f2f3236d948b332989799f3c01e88b4e93db9374a8bc",
+      "label": "Document creation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:03e6d3a4974278b81a1b659b5fc9d832e4cd1391171a78d4c51011f81fa46416",
+      "semantic_key": "openehr-semantic-key:sha256:0e8e74cb4dbf91debe9cba26ec0ea6937124d5ff5cf4d54e9b9b84fde7c750e6",
+      "label": "Economic code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8e388a1543de65174c9b07f83c77e639fd7db9cae4e98b0bf81905e91f9ecb58",
+      "semantic_key": "openehr-semantic-key:sha256:75eb0ffa0fe7fec49f7558497a450ff1bab79025fc33f70ff6e8dec90068df37",
+      "label": "Responsible region",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:90ed96a145c4d873cdf5ca7b8d34a5bd3ec4f41cde37420f6ccae627fd84aa05",
+      "semantic_key": "openehr-semantic-key:sha256:444ad30f57b4636122a98a181947c52220e6e79072155b412d3a5b61abe322da",
+      "label": "Performing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4869ac9c793d59eed953fdbef8acf7ea207a35cbbbef85bc719ea522ff019ef7",
+      "semantic_key": "openehr-semantic-key:sha256:43eef51901b4c962bf172f2e378f18c0a05cc492a2601da047b1b2e29495d714",
+      "label": "Performing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:95caf6ffcd39bed902d09e3658cb601ca2bfdaf480d5a26c594caf137c5c8a62",
+      "semantic_key": "openehr-semantic-key:sha256:94dec626dd8b837d0f1339c8ec12d450d838fe89b24e35242d1316ce3374cc3f",
+      "label": "Performing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1777479a2622810c992a02899616a9701b83879f6dfb63b533f761855abd5de5",
+      "semantic_key": "openehr-semantic-key:sha256:caf401cd23c2bb352fe424ee8e7a7c182922cead25b9b3e3ea7088ebfd33464f",
+      "label": "Publishing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:aac1a3ed6ed6c92e8ab91eb28f32ace3c9eb12f6add048b52ad45e0b6e88c14e",
+      "semantic_key": "openehr-semantic-key:sha256:7bd3e7d0afd075936822e8e02dc61c05ac2b4fc44f3bc873961d48f565fcf5d9",
+      "label": "Publishing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2aa188ae62fb4357a8eac6ece35fa21a51f5e3e4f6fc70c4e7825b9eec28d549",
+      "semantic_key": "openehr-semantic-key:sha256:97c5c9ac1075635531688893a43711429daffff6a57139bf424b7d782bfc7a97",
+      "label": "Publishing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b2350e35c1d28011f56aaf7950f8663192fa6a14e86c1923b4d0a98242e65b76",
+      "semantic_key": "openehr-semantic-key:sha256:eeb3c5e7f484454e22ec1f0730772520d1a266e1a6eefe6dbe4496ad05ef78be",
+      "label": "Requesting centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f83cbc50f6b1202196785c80f117c0a7dc13c20043517436f41d43b56b02ddb0",
+      "semantic_key": "openehr-semantic-key:sha256:98e7d9cbc6a6d3344a1d278183ddd23f2be303d1fddaf3bb259710c899fb34aa",
+      "label": "Requesting SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b294c2a2c0fcdb07544dce42e7d5230242c0643716fa65fee2221ae39b1288e2",
+      "semantic_key": "openehr-semantic-key:sha256:8f2fb001a2837d559ca63ae9a895b775bbfd42390455f7c06e05525a1dfafacc",
+      "label": "Requesting UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e6c135dbe4252253eec2c7febe565117e08581ddb8b347b3c58843ef2625c506",
+      "semantic_key": "openehr-semantic-key:sha256:1aa27bd191893bfb1f1e0c8aff73d51a1ac4dd0fa6f42c5c6224dd5c2434c827",
+      "label": "Custodial centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:97dc66cf94a98029d3e6b14d0cc3d6e579b7b969228ec447131bde252eecb6b8",
+      "semantic_key": "openehr-semantic-key:sha256:eaa8490051e30e1b26b873e39cffe91940b608fd4fb0b6d751f56791a8045ecd",
+      "label": "Custodial SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6bb050b7a3a098e0eaa3cda9e92060a390d4db70f09ffe0a2780333ff77b3588",
+      "semantic_key": "openehr-semantic-key:sha256:98c336db7a6189c2ef423f72e2abbc5a3bceb18e18e3cdabcd6791f5b2940511",
+      "label": "Custodial UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bd5f6d6a9721043dfaaa91428262fcbf48bb72486f4f2845ddfbdbbbcc02c414",
+      "semantic_key": "openehr-semantic-key:sha256:8bd9b98613c44e18b1183ae0a2fd52e6c52a4a6019dacfea78ee1807114fd3d6",
+      "label": "Document publication date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d2141c36652115adc2c89ddc9509fb0b90c0ce09eae1495297e68edaa27d49e2",
+      "semantic_key": "openehr-semantic-key:sha256:5234db220a61050e856546a6cf9ed61d163da71ced1bce32d0408a9a659104e0",
+      "label": "Thread ID",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.clinical_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:10d3d89e4d974f2ff4d6ba8b61937353ef5270756588124bbd0935c8bb08cd37",
+      "semantic_key": "openehr-semantic-key:sha256:4543f72d1b6301fc5f9a7634586567db1b3b9d53f1678e209f96fe9286af9c59",
+      "label": "Author specialty",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:753df533f81f19ecf3d5b4ea46493c7dee898ae9620acd880682170af9705f0e",
+      "semantic_key": "openehr-semantic-key:sha256:b9677375b3781e3d0fbd7388cf0e39e54bcec8d7c90299f42c732b46a87a43cb",
+      "label": "Class code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4de0f2d69d8b3c488fb18f145326757033f35fdc4448e60cb2054cefe2cf0c63",
+      "semantic_key": "openehr-semantic-key:sha256:6b903a17ec9c114a9724221cce3c4082dbf631204624d4f1ebe4482d359987b1",
+      "label": "Document type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d857f8c724842660f8ddf80fe21d577353d5a211a783b59e42e7806920f8a462",
+      "semantic_key": "openehr-semantic-key:sha256:6a7b5d9bc56a8549138063f676ccfa4885f0c4d730cf02939f26887afb6914ef",
+      "label": "Confidentiality code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:59b2006497d21db20b19d1dc84a1f46a5273596b5fad24c581728ed0b068ccc5",
+      "semantic_key": "openehr-semantic-key:sha256:1e3531d26a4c169fdd1cffd3d71ca683d3b3723aafbaa1d0f417e215f843997f",
+      "label": "Practice setting code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:33563d13f50877a46a479774c379b75bae459ed6f4180b552cc544f102d30963",
+      "semantic_key": "openehr-semantic-key:sha256:3f52c215024f0aad0edc1fdddf5cff1e5227eee3c2c36b510566186923f45741",
+      "label": "Document_media",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:08aefb407b6db2dd95b0796d6b837a9a731248a73bdb8685d42940f14f43051a",
+      "semantic_key": "openehr-semantic-key:sha256:eedc4c90ce46c4fdcd78a0cb708d761ecf4f792e5a64e8907a2fc78f02548d79",
+      "label": "Event code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:db9a3e619a269c0aa65c8dcda405c6455e73abf460f860e89376db4e354a9538",
+      "semantic_key": "openehr-semantic-key:sha256:f08aa20cfcc880eea034db539e8d9aaed841da07749740a3f517a02e10eeb1aa",
+      "label": "Health care facility type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "bd1e66795348e05b5bb23bc9906fda19f5955e1f3f8db3b4c6359770d4c6f6dd",
+    "revision": "bd1e66795348e05b5bb23bc9906fda19f5955e1f3f8db3b4c6359770d4c6f6dd",
+    "catalog": {
+      "variables": [
+        {
+          "key": "birth_detail.method_of_delivery",
+          "label": "Method of delivery",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8e97bb7d870b6a2113631e2b01cc57b8e7f8073fa69799c3f1a73b1937db2298",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b36b0e4c3a02b7c4e1caea847f35e7e2261976688648ec86d12efe00792e8013",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water__2204fe83",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2204fe83f5150929eb112a86ed233789977bd7de3f418132b76702cde0c27c4f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water__2b05ff4d",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2b05ff4dee1ce709e8cbfbc9f5b8cb983482094b4a7545bec496032f0daf36d5",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water__41e1faf5",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:41e1faf59f07f32aac4503153f0b2db67527c231647d3a81671d5a2ce8a6e1f9",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water__55466ad4",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:55466ad449f09bafa470f0521cd789b4561fc2275beae1e9e77b2df273bb5a80",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water__67a9a1ec",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:67a9a1eca52cdbd840235a568b283f563dd0d9754a3d4955ca35fe4122207097",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water__a3c31da1",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a3c31da13692be77a62cf5b9bc0fce178c6a4731a16cd7766d88c816b87397f9",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "management_screening.birth_in_the_water__c57be6d7",
+          "label": "Birth in the water?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c57be6d7000b2eee9b1884b58d1a1daf5d74917c2270a3040a7ae0b8787c62f0",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication_screening.analgesia_treatment_during_labour",
+          "label": "Analgesia treatment during labour",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:33d1cef30c5579ec8a77b1579dad22dbae3265f851aea36a4384c1bc10d3953a",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication_screening.analgesia_treatment_during_labour__16780469",
+          "label": "Analgesia treatment during labour",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:167804692ea09a38f6538dfba7c266f026b3381bbfca9fb1c8cb5c43e9203c24",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication_screening.reason_for_antibiotics_use",
+          "label": "Reason for antibiotics use",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:eec5617bf8e6ae5a07d8bcd478677aef4cbf4f865697d3823346bf7c4a9a4d86",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "pregnancy_summary.induction_method",
+          "label": "Induction method",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4a6591cc1391d27dc904356d63770fe2acf023ee2661fdcb2ce856f3443eb46f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "pregnancy_summary.number_of_weeks_of_gestation_when_the_birth_occurs",
+          "label": "Number of weeks of gestation when the birth occurs",
+          "type": "raw",
+          "rm_types": [
+            "DV_DURATION"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d1577973b29e5a85102bfa5c876148f2be3b10c7ac4ff9f50310b939209f133a",
+          "query_facets": {
+            "DV_DURATION": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "pregnancy_summary.place_of_outcome",
+          "label": "Place of outcome",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d8545e3e4ff44837d33350405a1f18544388dee614b2e0284bd8d567c2cdf302",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "pregnancy_summary.pregnancy_end_date",
+          "label": "Pregnancy end date",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2c08c4d35bdcda19f8322ca5b515fde49dab266f7cef4657b749093d47b06126",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "pregnancy_summary.reason_for_induction",
+          "label": "Reason for induction",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:09ed46c6f94997509adf458fcb9ffe05ec2417e80e5527be5a46994e1ad96328",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "progress_note.observations_about_the_mother_during_labour",
+          "label": "Observations about the mother during labour",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6157c135004ec023965524a81c5213fd795ce08ea707556e5cdf2dc4eda55fb9",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.amniorrexhis_hours_until_the_labour",
+          "label": "Amniorrexhis hours until the labour",
+          "type": "raw",
+          "rm_types": [
+            "DV_DURATION"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d49ebe78fce05d9f80d1b5722d7f061fb2e9ce194038934d607520fe1a55eb89",
+          "query_facets": {
+            "DV_DURATION": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.fever_during_labour",
+          "label": "Fever during labour",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9d877c80edf9effcdeb33c93779c8b7ce448221921a977e2a4598f1beec86971",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.fever_during_labour__70c5ce88",
+          "label": "Fever during labour",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:70c5ce889143e76c087198d4c5971f3da12c9c0117104cf131b87334b5229a56",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.fever_during_labour__bdc17b3f",
+          "label": "Fever during labour",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bdc17b3f1a272e6de5988ba32455b87fa849dced6a3014c01dfd4e970fa072f2",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "transfer_of_care.discharge_date",
+          "label": "Discharge date",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c506e089e023fec1bab30eab7e693806f2886041ae02297db94a95930be58bbf",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "PO_Attention_to_the_mother_during_the_labour_v0.3",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-ADMIN_ENTRY.transfer_of_care.v0]",
+              "kind": "transfer_of_care_b8888899",
+              "label": "Transfer of care",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "transfer_of_care.discharge_date",
+                  "path": "/content[openEHR-EHR-ADMIN_ENTRY.transfer_of_care.v0]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:79bc3ba7a9205fdb5a7bda98c3ab9250ef50d633db5e949b19e176f1a95091f8",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "ADMIN_ENTRY",
+                "entry_path": "/content[openEHR-EHR-ADMIN_ENTRY.transfer_of_care.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]",
+              "kind": "pregnancy_summary_588a9654",
+              "label": "Pregnancy summary",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "pregnancy_summary.induction_method",
+                  "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0096]",
+                  "field_id": "openehr-field:sha256:be91a6486070a0433f3c39369fd8f4573078ad10a11641b55a4f1116b0724ce2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "pregnancy_summary.reason_for_induction",
+                  "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0097]",
+                  "field_id": "openehr-field:sha256:9dd85204615fd7ad381f7d68de1d5d501dc06ada3da578e4dda3a70711bd0fac",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "pregnancy_summary.number_of_weeks_of_gestation_when_the_birth_occurs",
+                  "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0159]",
+                  "field_id": "openehr-field:sha256:e1d052dba57e6658956e1c18e2c1e4966a45494e157695df43f568de83272500",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "pregnancy_summary.pregnancy_end_date",
+                  "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0174]",
+                  "field_id": "openehr-field:sha256:c0b63b8579e980950cef7ed0a9ecfb9eacad7c46f41ae5efaccbbbe722b525f3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "pregnancy_summary.place_of_outcome",
+                  "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[at0175]",
+                  "field_id": "openehr-field:sha256:04dbe643db9a59c5aa4600ba020e538a7d4a2954835c6811efea8f4a23429516",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[openEHR-EHR-CLUSTER.birth_detail.v0]",
+              "kind": "pregnancy_summary_birth_detail_8f49570f",
+              "label": "Pregnancy summary · Birth detail",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "birth_detail.method_of_delivery",
+                  "path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]/data[at0001]/items[openEHR-EHR-CLUSTER.birth_detail.v0]/items[at0005]",
+                  "field_id": "openehr-field:sha256:29988c52df503f629ec28bf5267c106a801233ff6fba8b62692552b0d59ce872",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-EVALUATION.pregnancy_summary.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]",
+              "kind": "management_screening_questionnaire_a85ab9b4",
+              "label": "Management screening questionnaire",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "management_screening.birth_in_the_water",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Birth canal revision']",
+                  "field_id": "openehr-field:sha256:ad4795ca3c897332a54e60ba03b3924dd8b3a83d818b09be2a4680b209e5e97a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "management_screening.birth_in_the_water__a3c31da1",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Birth delivery']",
+                  "field_id": "openehr-field:sha256:9a50388a6a16255de5cd0dc0d3154bcab9748f44d294e85f4ad57ff73cec0651",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_screening.birth_in_the_water__55466ad4",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Birth in the water?']",
+                  "field_id": "openehr-field:sha256:d1c2a71ca0bb3e529832d9d5e6c109319abce3e626643dedb0c53128c3347dd1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_screening.birth_in_the_water__2b05ff4d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Indication for the elective cesarean']",
+                  "field_id": "openehr-field:sha256:b9e9fe32ac2b5c1d325972e53e83cddbd3e2c243421f61855f37857f55d91f5c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_screening.birth_in_the_water__67a9a1ec",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Position during the labour']",
+                  "field_id": "openehr-field:sha256:b0fd07d36962a182d3bc65928a607327af9ffd9ef6acb93a5bf474aea6d4ba00",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_screening.birth_in_the_water__41e1faf5",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Reason for the intrapart cesarean']",
+                  "field_id": "openehr-field:sha256:f6966a87fef5c7a23e9ea976b5dfe4b8d6faf8aaee14a9b04b1f2c73bfe88c6e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_screening.birth_in_the_water__c57be6d7",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Tocosurgical indication']",
+                  "field_id": "openehr-field:sha256:c821f6731443b6a9567716a1666149ef649d0575be5384cef6b04230e6013122",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "management_screening.birth_in_the_water__2204fe83",
+                  "path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0039 and name/value='Type of labour start']",
+                  "field_id": "openehr-field:sha256:8fb25b4e47ccd4e8a3b0634fc4cc48cccc2de9ba3a375b0cbd6ca76f47e02e65",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.management_screening.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]",
+              "kind": "medication_screening_questionnaire_e2e1c36c",
+              "label": "Medication screening questionnaire",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication_screening.analgesia_treatment_during_labour",
+                  "path": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]/data[at0001]/items[at0027 and name/value='Analgesia treatment during labour']",
+                  "field_id": "openehr-field:sha256:90efed55916104200f60866e54538eeb360afdcbbd7ba6ddf9eb577d7d32b74f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication_screening.analgesia_treatment_during_labour__16780469",
+                  "path": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]/data[at0001]/items[at0027 and name/value='Antibiotic prophylaxis used?']",
+                  "field_id": "openehr-field:sha256:8819d4b9688a6ca439b1d0671b0548ad7d22228ac767e398165ce95a9bdf6c5d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication_screening.reason_for_antibiotics_use",
+                  "path": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]/data[at0022]/events[at0023]/data[at0001]/items[at0043]",
+                  "field_id": "openehr-field:sha256:7850ddb07aeb5dcc22ca8d48c3e494772bb1f2ec2b918055e2c96aaf06c9eefb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.medication_screening.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]",
+              "kind": "progress_note_a9ec33e2",
+              "label": "Progress note",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "progress_note.observations_about_the_mother_during_labour",
+                  "path": "/content[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:74e9765dc58341dd384629100de74120f88bdccdafa751b9ec02554d7739fe3c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.progress_note.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]",
+              "kind": "symptom_sign_screening_questionnaire_747e2ac3",
+              "label": "Symptom/sign screening questionnaire",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "symptom_sign_screening.fever_during_labour",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Amniorrexhis']",
+                  "field_id": "openehr-field:sha256:9cb4c5cdb999dcde343b65561191a1258ab1e29992130491e0fa7afcff0b45b3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "symptom_sign_screening.fever_during_labour__bdc17b3f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Estimated blood loss']",
+                  "field_id": "openehr-field:sha256:3c076a17e588e84b1a759cd8723c65fa298e5ae771552e247a120f3801a35a51",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "symptom_sign_screening.fever_during_labour__70c5ce88",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Fever during labour']",
+                  "field_id": "openehr-field:sha256:6413978bb601d3720a7a0998d3e7601a2207a6335e120cc8ca7b39775695f0f8",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "symptom_sign_screening.amniorrexhis_hours_until_the_labour",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+                  "field_id": "openehr-field:sha256:f2c3185f423d4ef1bc2924a258414435feb18b4ce0aa506b4fb74f6eede136ed",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "9d69dd3301ece2e5b1de6900793cd64d15332d96d93561f5d6528ca0b24074f3"
+}

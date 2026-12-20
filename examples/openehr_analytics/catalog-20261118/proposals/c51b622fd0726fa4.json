@@ -1,0 +1,1179 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "Escala_WARWICK-EDIMBURG_v2",
+    "uid": "563a49bb-62d4-4bcd-9096-495d5427455a",
+    "concept": "Escala_WARWICK-EDIMBURG_v2",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v0",
+    "source_digest": "sha256:c51b622fd0726fa4a28e87dafafaf154638969c3715285a4e123c25abcb922bd"
+  },
+  "catalog_digest": "sha256:1aa95eb4f52cf6e9f548a238206f7fedf822857de2af345aa741afed3aaddc08",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:608400007f7b0c8b43d63df2a5a59222928291ee16b10c041994b47835ff8663",
+      "semantic_key": "openehr-semantic-key:sha256:9ee146fddae31ad133db37394c0959d7d58ed0c2acb34b9aaf907456b9bec1fa",
+      "label": "Sentiment optimista",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.sentiment_optimista"
+    },
+    {
+      "field_id": "openehr-field:sha256:0db77e4fa954d0fe10019e59c6c3ce42f4a5a6e6253be6d826d356707dc0d498",
+      "semantic_key": "openehr-semantic-key:sha256:37b0b275c1dad6df51b0fb871b33d5b09c5f5720064878d5ebb9e00045b72d3a",
+      "label": "Sentiment de relax",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.sentiment_de_relax"
+    },
+    {
+      "field_id": "openehr-field:sha256:f7b6861666f4dda6be726badbdb3a6eeb25b9d03cd0bf96349e5268abb9d2e01",
+      "semantic_key": "openehr-semantic-key:sha256:45a1afd3754af72ce6b7f9b2c256c7e28e3d73443dcc1d726e39c778914be717",
+      "label": "Interés pels altres",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.interes_pels_altres"
+    },
+    {
+      "field_id": "openehr-field:sha256:bc6dd3c56a28570ae1d1921090c163145add8305c8a8af984d4a765d8ee64019",
+      "semantic_key": "openehr-semantic-key:sha256:e8ccf11cdbc7cfaa4015f4040a86080bb8465558f8cfbd20e3b8f4c3c0785220",
+      "label": "Alta energia",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.alta_energia"
+    },
+    {
+      "field_id": "openehr-field:sha256:66b2151e803d63a7b593a4cd12468d5534ba1acd4fade11829c09de2632bdb7c",
+      "semantic_key": "openehr-semantic-key:sha256:cb982b702faa9c5fd51aebe28abd411c7eb23002b6e2eedddd9af76700983a01",
+      "label": "Afrontar problemes",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.afrontar_problemes"
+    },
+    {
+      "field_id": "openehr-field:sha256:948ad07adea568c3eb7d110c631d30a031623c793c4466f8ce269f1f34abf3ad",
+      "semantic_key": "openehr-semantic-key:sha256:eb9100bde0f3e948f1358d8895107645c7a7a1a59b839accf808e7620dad135f",
+      "label": "Pensament clar",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.pensament_clar"
+    },
+    {
+      "field_id": "openehr-field:sha256:a5fdc87e57cc227514e0ed6329c1d9ec3549c04038a11c3184a6ae5ed33edd61",
+      "semantic_key": "openehr-semantic-key:sha256:153de610a85c3c726cbaf61f6ed924aa6a0a810277279475a7e8654b65381079",
+      "label": "Sentir-se bé amb si mateix",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0046]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.sentir_se_be_amb_si_mateix"
+    },
+    {
+      "field_id": "openehr-field:sha256:d02f4f0f89dc2fe281871f0c6c338929c2852d4019527c3f525717e7e1b3b165",
+      "semantic_key": "openehr-semantic-key:sha256:1607edac7c6e7d880638df975fc9b70a52993ac69ec441636924da43d9daaa02",
+      "label": "Sentiment proper a altres",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.sentiment_proper_a_altres"
+    },
+    {
+      "field_id": "openehr-field:sha256:c6dd29be04bcb5dd8389d5e2275a23ab3827d4845538c251a8b3d57e3d97262c",
+      "semantic_key": "openehr-semantic-key:sha256:86c2f3c6a7a2e584d54185fd41be1351341b59aa653f882bba56b02b06db5eee",
+      "label": "Confiança",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0058]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.confianca"
+    },
+    {
+      "field_id": "openehr-field:sha256:557882a207690411db2da9f1b6e42c5d95a1d78e28ab5fe7092b553a20bf08a4",
+      "semantic_key": "openehr-semantic-key:sha256:259a22e62adeb931a8960f3cb8486cf3fbbd5be1bdb14ca9fe5ed74c8a78e6bc",
+      "label": "Pressa de decisions pròpies",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.pressa_de_decisions_propies"
+    },
+    {
+      "field_id": "openehr-field:sha256:1305f4befe690c628bc24e66ca2b18138f7632f75bb1548c639d0234d73f9988",
+      "semantic_key": "openehr-semantic-key:sha256:348df8692774b3059744f51123b965140e3c4bede18d9437930ffd05de790536",
+      "label": "Sentiment d'estimació",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0070]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.sentiment_d_estimacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:ca4a6c9a8fd2de451915672a648a713ba487938c1b7d32a4898b0de2b25d7799",
+      "semantic_key": "openehr-semantic-key:sha256:61c3dae45ec42e26b4ea0d0df47e5ee2ad6c5eb9d4e99d2a480b57793680af0f",
+      "label": "Sentiment d'utilitat",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0076]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.sentiment_d_utilitat"
+    },
+    {
+      "field_id": "openehr-field:sha256:87dec1223a2b06b2957e4bb670d1cccb7649501f724d67df65bb630f910cd294",
+      "semantic_key": "openehr-semantic-key:sha256:296ba709466c26f17c0c1aa24f3cca7451d94d25f675354b496eb619f6f1c42d",
+      "label": "Interes per novetats",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0083]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.interes_per_novetats"
+    },
+    {
+      "field_id": "openehr-field:sha256:8d51bcca67e05b007b2157897419e967a158b4b3712d0a8fec64959569a8a1b0",
+      "semantic_key": "openehr-semantic-key:sha256:78e8186d2a36156e565d458e3b258d43b4cb5098d00394d95778303816c6c11c",
+      "label": "Sentiment d'Alegria",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0089]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.sentiment_d_alegria"
+    },
+    {
+      "field_id": "openehr-field:sha256:878728c8f65e0ce09aa57238e8a1d3460991c98bd23636d8662da70340d227c2",
+      "semantic_key": "openehr-semantic-key:sha256:726522b7556ac4910a525dde91bb866d4c21d15466306902cc69a5ae37f26bcc",
+      "label": "Puntuació de l'escala del benestar emocional WEMWBS",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0111]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_del_benestar_emocional_wemwbs.puntuacio_de_l_escala_del_benestar_emocional_wemwbs"
+    },
+    {
+      "field_id": "openehr-field:sha256:3cb0cc7d2eeb72be06dab35cf78ce69c7159a6b3fc7ec0fa5c4c91f0da6289b9",
+      "semantic_key": "openehr-semantic-key:sha256:f3cc3ad6a40a828b0d467c4e89ab455756b6c8aafcff766f29a00bce26482323",
+      "label": "Interpretació de la puntuació",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/protocol[at0010]/items[openEHR-EHR-CLUSTER.interpretacio_resultat.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacio_resultat.interpretacio_de_la_puntuacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:56419816ba8396a96ec3102fcbb8936415fd37b45aebce0745fcb9c0b4929de2",
+      "semantic_key": "openehr-semantic-key:sha256:0d036554ae3a5ee7429fb158b33f1634621bd95125a7794f98b99d13de4eb272",
+      "label": "Interpretació de l'observació",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/protocol[at0010]/items[openEHR-EHR-CLUSTER.interpretacio_resultat.v0]/items[at0005]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacio_resultat.interpretacio_de_l_observacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:3b98927e0ca2a3a8626f8811dce652e321099b5d5e7546518a0112333b6ec6ad",
+      "semantic_key": "openehr-semantic-key:sha256:de27cb89bffdaa4a10245ba61ec17e019a1a52126767edefacb34ed666bd4f5c",
+      "label": "Emplenar formulari professional",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/protocol[at0010]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.emplenar_formulari_professional__de27cb89"
+    },
+    {
+      "field_id": "openehr-field:sha256:5049f5b96828998b3fec914d3a28a65cac748c52777ed451d0aadde0228540c3",
+      "semantic_key": "openehr-semantic-key:sha256:7646137e6df97056e8deb4b1c6d0f916fadba39f708c68c7804e3abfdd38f2a1",
+      "label": "Emplenar formulari pacient",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/protocol[at0010]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.emplenar_formulari_pacient__7646137e"
+    },
+    {
+      "field_id": "openehr-field:sha256:73bd902fe1fbeefcb4319db430f84e1e90c3694dad13b975b3b041f9dc8988be",
+      "semantic_key": "openehr-semantic-key:sha256:b9ba69d9d27099f0458c77acb10741e34bb0d5e2ae8d5d1a0512be05e6a168f1",
+      "label": "Especialitat autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:518c6284bb06621d4df1607f19c0b478cf34c7bec699ad265ecde2668ddc8f2c",
+      "semantic_key": "openehr-semantic-key:sha256:0192f67c74eb624d0d8353c3d68a7295a222c7408877cc84a0eac5d9b6abcb77",
+      "label": "Tipus document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0307d8fe1b0f03793f19a2dd6e2b79bda0c1d5b3e762bdde65f3c62548a31e1c",
+      "semantic_key": "openehr-semantic-key:sha256:495352c66975f7e7555c3d9768dcee686c2b1bf1c7f5adb56f3daa21ac1a70a2",
+      "label": "*Document type (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1c5108e9c4e123e090ce6015b0f0e58ee9b99bb05063e325510e4e44fadfc4d0",
+      "semantic_key": "openehr-semantic-key:sha256:6e2b7f027ee744f6395321ed2c28b3a8387693c62176acdc78c1b657cb002d1b",
+      "label": "Codi de condifencialitat",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f2fc1ec3f20a6ecf3955c12cab2e2c014e3544b8921a8c1a193b88381a3a4f57",
+      "semantic_key": "openehr-semantic-key:sha256:a855182058bc25cb254fdad8bc4f1ca00c3a6318ab8ceff68b399d8640f66ef9",
+      "label": "Codi especialitat clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6b0c7afad579ca90fd7e1f40053a8aeb4025ff177289ede3c4bc32221227d51f",
+      "semantic_key": "openehr-semantic-key:sha256:7c079ff02dba58f25381b6b2e7c8464fb4c29cb6a2486ec86e4d893e81b2fd6c",
+      "label": "Document multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a265642d1484dcfe823559a292bf8869e8adf1c5c2511ec622e3a00c00a3f111",
+      "semantic_key": "openehr-semantic-key:sha256:70e8535775989eb4e3ebfba28a2cd4a11c594acff31d7669ee3643b024b2c376",
+      "label": "Codi de l'event",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d661e3ff6fa33d4a492fad4a4a39fbf8f89d2d75b96163bbe26743242e9cc2a3",
+      "semantic_key": "openehr-semantic-key:sha256:c6f5c6038d5f14a3abb3305d02c9cea373abf09f0aa6f5035a55e47257b0943f",
+      "label": "Centre publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c174327b72da94440a4d1abac5697a4f7a62814b3db920abe314edbcc4209823",
+      "semantic_key": "openehr-semantic-key:sha256:f45afb82f059352a45a6c1f9032ffcb0682bb16f5c9553d4350d066b060f5535",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7a5a20f59abd60683ba5f4562629e77dc70c4b404b781c15a214260a03276236",
+      "semantic_key": "openehr-semantic-key:sha256:fdae4183a03d3672fcff579276bcec951d67bf388b791af59827fc6c156173bb",
+      "label": "UP publicadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:baf34d0e608bac959f3d012f93890ef6703b25ee6b4ce03719d1559877adcb27",
+      "semantic_key": "openehr-semantic-key:sha256:2ca15568b5dab7db350d82e17c51406faf2472f6b9e26f750c983684363ce846",
+      "label": "Centre realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3c396c1f306c7844f557f6a1dbfaed0b4477b06066fe324de3ca33446808a277",
+      "semantic_key": "openehr-semantic-key:sha256:3e886ccd3ec3ac12e27f8067e930173e663ef5a253c1ed50b8947cf01afb13d2",
+      "label": "SA realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e0d79629c70591d62fb927b26c2dd13b682aae88f5fbf9081165a960e7bdabbc",
+      "semantic_key": "openehr-semantic-key:sha256:c6efadb59ae119e54515c8016955c0029b5dd0a1dfd7dc5fb74824a55638478b",
+      "label": "UP realitzadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:176cb0a5ebe45c35339d5ddf0e96750a63fc89f86f1677a550821e543cf0dafa",
+      "semantic_key": "openehr-semantic-key:sha256:a293b0cdd34e9ce7c39595b61d9c10a815ef5709c48982cddbb3670cd00626c0",
+      "label": "Centre custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c6e94058aec99ecc0a35a905de2fbe3beba30de0a52a1040762595203b45d0a5",
+      "semantic_key": "openehr-semantic-key:sha256:34686f78465030143f94ff495b66981c14a86e247421e555eba0ee2a0d110af5",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0024]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:828146ccf4626dd576391e6a40a8a8f1aaf25c3ab2c6ee700bc3382b36d6521b",
+      "semantic_key": "openehr-semantic-key:sha256:0d0d20df77a1b29502a5b5ee3acc248910a5684b098051029c52d6076d6588b7",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0025]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5814bfc806062c93cee8dd7366285f1d5ae4d6d8126db8c4584ff62da46153d5",
+      "semantic_key": "openehr-semantic-key:sha256:f566208f1a5cb658ee583fe758d0effe375a3a9f753578174c3b742cad0cb91e",
+      "label": "Centre solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a683446e7ecfead9251017164ae2dde249bbaa663564e5bf203a9e04ebdc81ce",
+      "semantic_key": "openehr-semantic-key:sha256:d6e1649079f0c43d0421e4e599c48e8c86a62edb1a1282f11e8ed41f55664fac",
+      "label": "SA solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:be6b3ba707bb61b2c2a03000b7152d8183d1cc50b37a4ce0a03e74f3888d8580",
+      "semantic_key": "openehr-semantic-key:sha256:8cc63cfec4a43afe7477d9d362f42335bc282f91c56241dd6d348f484322b93e",
+      "label": "UP solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:369dd00dec25c82cefd7be9ecd568f189bcb98fdd10f3e42826c65adfa321a3e",
+      "semantic_key": "openehr-semantic-key:sha256:4c4d03a3d7f9eb2039ee1f0196becdd9412579f2e326854962ba6a997a635533",
+      "label": "Data autorització document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0029]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:92ab5db17a593ba42e18c27cbb91b3cfe92e06f6ce6abf2eadaafecd08849c54",
+      "semantic_key": "openehr-semantic-key:sha256:4fe30834a068721ac27e43b790357144658ff115056cf1557bbe355ada9db67c",
+      "label": "Data publicació document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7128a66d92ce357764a8c31d57c841d5c31c023a9fb8fbb7898082378a1ce3e6",
+      "semantic_key": "openehr-semantic-key:sha256:dafeff5d7a875cd60f7bdefd8c327a5a24a41af464fd133abf241a28e066d065",
+      "label": "CCAA responsable",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0031]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f9c5414f903834e298ba78f35288858a6f031d7e55da593ede69d02915fa95f3",
+      "semantic_key": "openehr-semantic-key:sha256:ffd10184a551299584f2222dc1f7d0a358cbeb1b9fc501175ff1647dc37909fb",
+      "label": "Codi regim economic",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:3cb0cc7d2eeb72be06dab35cf78ce69c7159a6b3fc7ec0fa5c4c91f0da6289b9"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:56419816ba8396a96ec3102fcbb8936415fd37b45aebce0745fcb9c0b4929de2"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:3b98927e0ca2a3a8626f8811dce652e321099b5d5e7546518a0112333b6ec6ad"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:5049f5b96828998b3fec914d3a28a65cac748c52777ed451d0aadde0228540c3"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "686ff0dbafab93dde49190b541d1f51e57ab2a4ad8c14a4b7af5c2add4e9aa4c",
+    "revision": "686ff0dbafab93dde49190b541d1f51e57ab2a4ad8c14a4b7af5c2add4e9aa4c",
+    "catalog": {
+      "variables": [
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.afrontar_problemes",
+          "label": "Afrontar problemes",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cb982b702faa9c5fd51aebe28abd411c7eb23002b6e2eedddd9af76700983a01",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.alta_energia",
+          "label": "Alta energia",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e8ccf11cdbc7cfaa4015f4040a86080bb8465558f8cfbd20e3b8f4c3c0785220",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.confianca",
+          "label": "Confiança",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:86c2f3c6a7a2e584d54185fd41be1351341b59aa653f882bba56b02b06db5eee",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.interes_pels_altres",
+          "label": "Interés pels altres",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:45a1afd3754af72ce6b7f9b2c256c7e28e3d73443dcc1d726e39c778914be717",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.interes_per_novetats",
+          "label": "Interes per novetats",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:296ba709466c26f17c0c1aa24f3cca7451d94d25f675354b496eb619f6f1c42d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.pensament_clar",
+          "label": "Pensament clar",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:eb9100bde0f3e948f1358d8895107645c7a7a1a59b839accf808e7620dad135f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.pressa_de_decisions_propies",
+          "label": "Pressa de decisions pròpies",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:259a22e62adeb931a8960f3cb8486cf3fbbd5be1bdb14ca9fe5ed74c8a78e6bc",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.puntuacio_de_l_escala_del_benestar_emocional_wemwbs",
+          "label": "Puntuació de l'escala del benestar emocional WEMWBS",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:726522b7556ac4910a525dde91bb866d4c21d15466306902cc69a5ae37f26bcc",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.sentiment_d_alegria",
+          "label": "Sentiment d'Alegria",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:78e8186d2a36156e565d458e3b258d43b4cb5098d00394d95778303816c6c11c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.sentiment_d_estimacio",
+          "label": "Sentiment d'estimació",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:348df8692774b3059744f51123b965140e3c4bede18d9437930ffd05de790536",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.sentiment_d_utilitat",
+          "label": "Sentiment d'utilitat",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:61c3dae45ec42e26b4ea0d0df47e5ee2ad6c5eb9d4e99d2a480b57793680af0f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.sentiment_de_relax",
+          "label": "Sentiment de relax",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:37b0b275c1dad6df51b0fb871b33d5b09c5f5720064878d5ebb9e00045b72d3a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.sentiment_optimista",
+          "label": "Sentiment optimista",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9ee146fddae31ad133db37394c0959d7d58ed0c2acb34b9aaf907456b9bec1fa",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.sentiment_proper_a_altres",
+          "label": "Sentiment proper a altres",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1607edac7c6e7d880638df975fc9b70a52993ac69ec441636924da43d9daaa02",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_del_benestar_emocional_wemwbs.sentir_se_be_amb_si_mateix",
+          "label": "Sentir-se bé amb si mateix",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:153de610a85c3c726cbaf61f6ed924aa6a0a810277279475a7e8654b65381079",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "Escala_WARWICK-EDIMBURG_v2",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]",
+              "kind": "escala_del_benestar_emocional_wemwbs_ad29fdb2",
+              "label": "Escala del benestar emocional_WEMWBS",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.sentiment_optimista",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:608400007f7b0c8b43d63df2a5a59222928291ee16b10c041994b47835ff8663",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.sentiment_de_relax",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+                  "field_id": "openehr-field:sha256:0db77e4fa954d0fe10019e59c6c3ce42f4a5a6e6253be6d826d356707dc0d498",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.interes_pels_altres",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+                  "field_id": "openehr-field:sha256:f7b6861666f4dda6be726badbdb3a6eeb25b9d03cd0bf96349e5268abb9d2e01",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.alta_energia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+                  "field_id": "openehr-field:sha256:bc6dd3c56a28570ae1d1921090c163145add8305c8a8af984d4a765d8ee64019",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.afrontar_problemes",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+                  "field_id": "openehr-field:sha256:66b2151e803d63a7b593a4cd12468d5534ba1acd4fade11829c09de2632bdb7c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.pensament_clar",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+                  "field_id": "openehr-field:sha256:948ad07adea568c3eb7d110c631d30a031623c793c4466f8ce269f1f34abf3ad",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.sentir_se_be_amb_si_mateix",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0046]",
+                  "field_id": "openehr-field:sha256:a5fdc87e57cc227514e0ed6329c1d9ec3549c04038a11c3184a6ae5ed33edd61",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.sentiment_proper_a_altres",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+                  "field_id": "openehr-field:sha256:d02f4f0f89dc2fe281871f0c6c338929c2852d4019527c3f525717e7e1b3b165",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.confianca",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0058]",
+                  "field_id": "openehr-field:sha256:c6dd29be04bcb5dd8389d5e2275a23ab3827d4845538c251a8b3d57e3d97262c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.pressa_de_decisions_propies",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+                  "field_id": "openehr-field:sha256:557882a207690411db2da9f1b6e42c5d95a1d78e28ab5fe7092b553a20bf08a4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.sentiment_d_estimacio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0070]",
+                  "field_id": "openehr-field:sha256:1305f4befe690c628bc24e66ca2b18138f7632f75bb1548c639d0234d73f9988",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.sentiment_d_utilitat",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0076]",
+                  "field_id": "openehr-field:sha256:ca4a6c9a8fd2de451915672a648a713ba487938c1b7d32a4898b0de2b25d7799",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.interes_per_novetats",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0083]",
+                  "field_id": "openehr-field:sha256:87dec1223a2b06b2957e4bb670d1cccb7649501f724d67df65bb630f910cd294",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.sentiment_d_alegria",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0089]",
+                  "field_id": "openehr-field:sha256:8d51bcca67e05b007b2157897419e967a158b4b3712d0a8fec64959569a8a1b0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_del_benestar_emocional_wemwbs.puntuacio_de_l_escala_del_benestar_emocional_wemwbs",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0111]",
+                  "field_id": "openehr-field:sha256:878728c8f65e0ce09aa57238e8a1d3460991c98bd23636d8662da70340d227c2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.escala_del_benestar_emocional_wemwbs.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "91c36675049404b6d60c4a575e3dda4ffe388967c556e7fc6d262cef4ec7333c"
+}

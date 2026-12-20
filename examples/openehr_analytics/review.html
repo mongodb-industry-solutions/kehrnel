@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>openEHR · Composition review</title>
+<style>
+:root{font:14px/1.5 system-ui,sans-serif;color:#001e2b;background:#f5f8f7}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select,input{border:1px solid #bccaca;border-radius:6px;background:#fff;color:inherit;padding:8px 12px}button{cursor:pointer}button:hover{background:#e6f6ee}button:disabled{opacity:.45;cursor:default}button.primary{background:#00684a;color:white;border-color:#00684a}a{color:#00684a}header{padding:16px 28px;background:white;border-bottom:1px solid #d9e3e1;display:flex;align-items:center;gap:18px}header strong{color:#00684a}.tag{font-size:12px;border:1px solid #cbded4;padding:3px 9px;border-radius:20px;color:#00684a}main{padding:24px 28px}h1{font-size:28px;margin:0 0 6px;letter-spacing:-.7px}h2{margin:0;font-size:19px}h3{margin:0 0 10px;font-size:15px}p{margin:6px 0 14px}.muted{color:#576c76}.intro{max-width:980px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:20px 0}.stat{background:white;border:1px solid #d7e3df;border-radius:9px;padding:15px 18px}.stat strong{display:block;font-size:27px;font-weight:600}.stat span{color:#576c76;font-size:12px}.panel{border:1px solid #d7e3df;border-radius:9px;background:white;overflow:hidden}.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:14px;border-bottom:1px solid #d7e3df}.tools label{display:grid;gap:4px;font-size:12px;color:#45616b}.tools select{max-width:400px}.tools input{max-width:280px}.pager{padding:10px 14px;display:flex;align-items:center;gap:12px;font-size:13px}.scroll{overflow:auto;max-height:calc(100vh - 310px);min-height:300px}table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;background:#f0f6f3;color:#405d67;font-weight:600;position:sticky;top:0;z-index:1;border-bottom:1px solid #cbdad3;white-space:nowrap}th,td{padding:11px 14px;border-bottom:1px solid #e5eeea;vertical-align:top}td.num,th.num{text-align:right}tbody tr:hover{background:#f5fbf8}td code{font-size:11px}.record button{font-family:ui-monospace,monospace;font-size:12px;text-align:left;padding:0;border:0;color:#00684a;background:transparent;white-space:nowrap}.status{display:inline-block;border-radius:4px;padding:2px 6px;background:#e3f4e9;color:#005f43;white-space:nowrap;font-size:11px}.status.rejected{background:#fff0da;color:#805008}.status.needs_rules{background:#fff0da;color:#805008}.summary{margin-bottom:18px}.summary summary{padding:13px 16px;cursor:pointer;color:#00684a}.summary .scroll{min-height:0;max-height:360px}.notice{padding:10px 14px;background:#f0f7f4;border-left:3px solid #00684a;font-size:12px}.error{color:#913a1e;background:#fff0e9;padding:12px}.empty{padding:40px;text-align:center;color:#576c76}footer{padding:18px 28px;color:#576c76;font-size:12px}dialog{border:1px solid #c5d6d0;border-radius:12px;padding:0;width:min(1200px,96vw);height:90vh;color:#001e2b;box-shadow:0 20px 70px #001e2b33}dialog::backdrop{background:#001e2b77}.dialog-head{padding:18px 22px;border-bottom:1px solid #d7e3df;display:flex;justify-content:space-between;align-items:start;gap:20px}.dialog-head code{overflow-wrap:anywhere;font-size:12px}.dialog-body{padding:18px 22px;overflow:auto;height:calc(100% - 110px)}.fact-scroll{overflow:auto;margin-top:10px}.fact-scroll td{min-width:140px}.fact-scroll td.clinical{min-width:320px;width:55%}pre{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f7;border:1px solid #dce8e2;border-radius:6px;padding:12px;margin:6px 0;max-height:400px;overflow:auto}details.payload{margin:10px 0}details.payload summary{color:#00684a;cursor:pointer}.detail-meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0;font-size:12px}.template-name{max-width:300px;overflow-wrap:anywhere;font-size:12px}.count{font-weight:650;font-size:16px}#error:empty{display:none}.coverage-warn{color:#973b13;font-weight:600}
+@media(max-width:760px){header,main{padding:14px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:10px}.stat strong{font-size:23px}h1{font-size:24px}.tools{align-items:stretch}.tools label{width:100%}.tools select,.tools input{max-width:100%;width:100%}.scroll{max-height:70vh}header{flex-wrap:wrap;gap:8px}.dialog-body{padding:12px}.dialog-head{padding:12px}.dialog-head h2{font-size:16px}.tag{font-size:11px}}
+</style></head>
+<body>
+<header><strong>MongoDB · openEHR</strong><span>Composition review</span><span class="tag">Private local validation</span><a id="conflict-examples" href="/conflicts" hidden>IBM conflict examples</a></header>
+<main>
+<h1>From each composition to its clinical facts</h1>
+<p class="muted intro">Inspect the IBM source sample after conversion with the generated template rules. Open a composition to see its actual fact documents, activity and source reference.</p>
+<div id="error" role="alert"></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<details class="summary panel"><summary>Results by template · counts and coverage</summary><div class="scroll"><table><thead><tr><th>Template</th><th class="num">Sampled</th><th class="num">Converted</th><th class="num">Facts</th><th class="num">Zero facts</th><th class="num">Rejected</th><th class="num">Needs rules</th><th class="num">Unmapped values</th></tr></thead><tbody id="summary-rows"></tbody></table></div></details>
+<div class="panel">
+<div class="tools">
+<label>Template<select id="template"><option value="">All sampled templates</option></select></label>
+<label>Conversion status<select id="status"><option value="">All outcomes</option><option value="projected">Converted</option><option value="rejected">Rejected · needs attention</option><option value="zero">Converted · zero facts</option><option value="needs_rules">Needs template rules</option></select></label>
+<label>Find a composition<input id="search" placeholder="Composition ID" type="search"></label>
+<label>Order<select id="sort"><option value="">Sample order</option><option value="facts">Most facts first</option><option value="date">Most recently recorded</option></select></label>
+<button id="reset">Reset</button>
+</div>
+<div class="pager"><button id="prev">Previous</button><span id="page-info" aria-live="polite">Loading compositions…</span><button id="next">Next</button></div>
+<div class="scroll" id="table-scroll"><table><thead><tr><th>Composition · open to inspect</th><th>Exact template</th><th>Recorded date</th><th class="num">Facts</th><th>Result</th><th class="num">Clinical values</th><th class="num">Unmapped values</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="notice">A dash means conversion was rejected or needs rules; it does not mean zero facts. “Clinical values” counts populated source ELEMENTs, including explicit null flavours. “Unmapped” counts those outside the selected template paths; zero does not prove clinical correctness.</div>
+</div>
+<p class="muted" id="scope" style="font-size:12px;margin-top:14px"></p>
+</main>
+<footer>No projections were published to the analytics database by this review. These locally stored results are a validation sample, not a scale benchmark.</footer>
+<dialog id="detail"><div class="dialog-head"><div><h2 id="detail-title">Composition</h2><code id="detail-id"></code></div><button id="close">Close</button></div><div class="dialog-body" id="detail-body"></div></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? '—' : Number(n).toLocaleString();
+function el(tag, text, cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
+function jsonBlock(value){return el('pre',JSON.stringify(value,null,2));}
+function payload(title,value){const d=el('details',undefined,'payload');d.append(el('summary',title),jsonBlock(value));return d;}
+async function api(path,signal){const response=await fetch(path,{signal,cache:'no-store'});if(!response.ok)throw new Error('Unable to load review ('+response.status+').');return response.json();}
+let page=0, request, detailRequest, selectedRow=null, templateMappings={};
+function statusLabel(row){return row.status==='projected'?(row.fact_count===0?'Converted · zero facts':'Converted'):row.status==='rejected'?'Needs attention':'Needs rules';}
+async function loadRows(){
+ if(request)request.abort(); request=new AbortController(); const own=request;
+ $('page-info').textContent='Loading compositions…';$('prev').disabled=true;$('next').disabled=true;
+ const params=new URLSearchParams({page,template:$('template').value,q:$('search').value,sort:$('sort').value});
+ if($('status').value==='zero')params.set('zero','1');else params.set('status',$('status').value);
+ try{const data=await api('/api/compositions?'+params,own.signal);$('rows').replaceChildren();
+ for(const row of data.rows){const tr=el('tr'), id=el('td',undefined,'record'), open=el('button',row.composition_id);open.onclick=()=>openDetail(row.row_id);id.append(open);tr.append(id,el('td',row.template,'template-name'),el('td',row.recorded_at.slice(0,10)));
+ tr.append(el('td',fmt(row.fact_count),'num count'));const state=el('td'),badge=el('span',statusLabel(row),'status '+row.status);state.append(badge);if(row.error_category)state.append(el('div',row.error_category.replaceAll('_',' '),'muted'));tr.append(state,el('td',fmt(row.clinical_elements),'num'),el('td',fmt(row.unmapped_elements),'num'+(row.unmapped_elements?' coverage-warn':'')));$('rows').append(tr);}
+ if(!data.rows.length){const tr=el('tr'),td=el('td','No compositions match these filters.','empty');td.colSpan=7;tr.append(td);$('rows').append(tr);}
+ $('page-info').textContent=data.total?`${fmt(data.page*50+1)}–${fmt(data.page*50+data.rows.length)} of ${fmt(data.total)} compositions`:'No matching compositions';
+ $('prev').disabled=page===0;$('next').disabled=(page+1)*50>=data.total;$('table-scroll').scrollTop=0;
+ }catch(e){if(e.name!=='AbortError'){$('error').className='error';$('error').textContent=e.message;$('page-info').textContent='Loading failed';}}
+}
+async function openDetail(rowId,factPage=0){
+ selectedRow=rowId;if(detailRequest)detailRequest.abort();detailRequest=new AbortController();
+ $('detail-title').textContent='Loading composition…';$('detail-id').textContent='';$('detail-body').replaceChildren(el('p','Loading generated documents…','muted'));if(!$('detail').open)$('detail').showModal();
+ try{const data=await api('/api/compositions/'+rowId+'?page='+factPage,detailRequest.signal);$('detail-title').textContent=(data.fact_count==null?'Composition':fmt(data.fact_count)+' clinical facts')+' · '+statusLabel(data);$('detail-id').textContent=data.composition_id;const body=$('detail-body');body.replaceChildren(el('p',data.template,'muted'));
+ const meta=el('div',undefined,'detail-meta');meta.append(el('span','Recorded: '+data.recorded_at),el('span','Source nodes: '+fmt(data.source_nodes)),el('span','Populated clinical values: '+fmt(data.clinical_elements)),el('span','Unmapped: '+fmt(data.unmapped_elements)));body.append(meta);
+ if(data.error_message)body.append(el('div',data.error_message,'error'),el('p','No partial facts were accepted for this composition. Resolve the source or mapping issue before publishing.','muted'));
+ if(data.status==='needs_rules'){const m=templateMappings[data.template];const reason={opt_not_found_in_accessible_catalog:'No exact OPT was found in the inspected catalogs.',ambiguous_opt_definitions:'Multiple OPT definitions use this template name. Confirm the authoritative definition before applying a rule.',configuration_review_required:'An OPT is available, but selected fields need a representation or correlation decision.'}[m?.mapping_status]||'No executable rule was applied to this template.';body.append(el('div',reason+' Source metadata and the conversion state remain available below.','notice'));}
+ if(data.fact_count===0)body.append(el('div','Conversion completed with no populated clinical facts. Inspect the activity and the source template before treating this as a clinical absence.','notice'));
+ if(data.facts.length){const table=el('table'),head=el('thead'),titles=el('tr');['Fact','Clinical payload · business fields','Context and trace'].forEach(t=>titles.append(el('th',t)));head.append(titles);table.append(head);const tbody=el('tbody');data.facts.forEach((fact,i)=>{const tr=el('tr'),name=el('td'),clinical=el('td',undefined,'clinical'),context=el('td');name.append(el('strong',String(factPage*20+i+1)+'. '+(fact.context?.kind||'Clinical fact').replaceAll('_',' ')),payload('Fact ID',fact._id));clinical.append(jsonBlock(fact.clinical));if(fact.quality)clinical.append(payload('Recorded quality',fact.quality));context.append(payload('Context',fact.context),payload('Lineage',fact.lineage),payload('Complete fact document',fact));tr.append(name,clinical,context);tbody.append(tr);});table.append(tbody);const scroll=el('div',undefined,'fact-scroll');scroll.append(table);body.append(scroll);
+ const pager=el('div',undefined,'pager'),prev=el('button','Previous facts'),next=el('button','Next facts');prev.disabled=factPage===0;next.disabled=(factPage+1)*20>=data.fact_count;prev.onclick=()=>openDetail(rowId,factPage-1);next.onclick=()=>openDetail(rowId,factPage+1);pager.append(prev,el('span',`${fmt(factPage*20+1)}–${fmt(factPage*20+data.facts.length)} of ${fmt(data.fact_count)} facts`),next);body.append(pager);}
+ for(const [key,title] of [['activity','Activity · one composition'],['source_ref','Source reference · shared traceability'],['state','Conversion state and rule revision']])if(data.projection[key])body.append(payload(title,data.projection[key]));
+ }catch(e){if(e.name!=='AbortError')$('detail-body').replaceChildren(el('p',e.message,'error'));}
+}
+$('close').onclick=()=>{$('detail').close();if(detailRequest)detailRequest.abort();};
+$('prev').onclick=()=>{page--;loadRows();};$('next').onclick=()=>{page++;loadRows();};
+for(const id of ['template','status','sort'])$(id).onchange=()=>{page=0;loadRows();};
+let timer;$('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{page=0;loadRows();},250);};
+$('reset').onclick=()=>{clearTimeout(timer);for(const id of ['template','status','sort','search'])$(id).value='';page=0;loadRows();};
+async function init(){try{const s=await api('/api/summary');$('conflict-examples').hidden=!s.has_conflict_examples;templateMappings=Object.fromEntries((s.template_mapping||[]).map(m=>[m.template,m]));const fields=[['sampled','Compositions sampled'],['converted','Successfully converted'],['facts','Clinical facts generated'],['zero_facts','Converted with zero facts'],['rejected','Rejected · needs attention']];if(s.totals.needs_rules)fields.push(['needs_rules','Decoded · needs template rules']);for(const [key,label] of fields){const div=el('div',undefined,'stat');div.append(el('strong',fmt(s.totals[key])),el('span',label));$('stats').append(div);}
+ for(const row of s.templates){const option=el('option',row.template);option.value=row.template;$('template').append(option);const tr=el('tr');const templateCell=el('td',row.template);const mapping=(s.template_mapping||[]).find(m=>m.template===row.template);if(mapping)templateCell.append(el('div',mapping.mapping_status==='default_draft_generated'?'Exact OPT · default draft':mapping.mapping_status.replaceAll('_',' '),'muted'));tr.append(templateCell);for(const k of ['sampled','converted','facts','zero_facts','rejected','needs_rules','unmapped_elements'])tr.append(el('td',fmt(row[k]),'num'));$('summary-rows').append(tr);}
+ $('scope').textContent=`${s.source_database}.${s.source_collection} · ${s.method} ${s.scope} Completed: ${s.finished_at}.`;
+ if(!s.complete){$('error').className='error';$('error').textContent='This review run was interrupted. Counts cover only the records processed before it stopped.';}
+ await loadRows();}catch(e){$('error').className='error';$('error').textContent=e.message;}}
+init();
+</script>
+</body></html>

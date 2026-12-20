@@ -27,7 +27,7 @@ The retired `legacy-source-blueprint/internal` prototype recorded source instanc
 optional profile-defined functional interactions, integration posture,
 semantic/context requirements, intended consumptions and constraints.
 `strategy-candidate/v1` is the deterministic, read-only compilation result.
-It may select a supported strategy or describe a generated strategy candidate,
+It may select a supported strategy, evaluate an explicitly preferred preview, or describe a generated strategy candidate,
 but it cannot install code or activate a runtime. See
 [Source-aware strategy compilation](./source-aware-strategy-compilation.md).
 
@@ -103,7 +103,7 @@ Kehrnel release.
 
 - **Primary:** `openehr.rps_dual`, `openehr.rps_dual_ibm`
 - **Supported:** `fhir.resource_store`, `cdisc.sdr`
-- **Preview:** ContextObjects, genomics, standalone SNOMED and X12 packs
+- **Preview:** DICOM metadata, ContextObjects, genomics, standalone SNOMED and X12 packs
 
 Primary and supported entries are release-blocking. Preview entries must remain
 safe and discoverable but do not imply supported runtime behavior. The policy
@@ -182,3 +182,5 @@ directories. A reproducible executable release must therefore bind the
 `packageDigest` to an immutable Core/runtime artifact reference and all
 external dependency locks. A later staged-package format may widen that
 boundary; it must use a new scope identifier rather than changing v1 meaning.
+
+The DICOM metadata starter adds an explicitly selected evaluation preview to the existing source-aware catalog bridge. Candidates retain `PREVIEW_STRATEGY_SELECTED` and require review; the canonical participant/interaction Builder and Implementation Package activation are still separate work. See [DICOM builder handoff](./dicom-builder-handoff.md).

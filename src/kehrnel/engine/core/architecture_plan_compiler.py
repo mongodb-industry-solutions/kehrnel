@@ -22,7 +22,9 @@ from kehrnel.contracts import (
     CandidateStatus,
     CapabilityAvailability,
     CompilationIssue,
+    DeliveryLevel,
     InteractionBehavior,
+    InteractionPattern,
     InterfaceKind,
     IssueSeverity,
     MaterializationKind,
@@ -101,13 +103,21 @@ def _strategy_id_for_interface(kind: InterfaceKind, preferred: set[str]) -> str 
         return next((item for item in supported if item in preferred), supported[0])
     if kind is InterfaceKind.FHIR:
         return "fhir.resource_store"
+    if kind is InterfaceKind.DICOM and "dicom.tiered_store" in preferred:
+        return "dicom.tiered_store"
     return None
 
 
-def _load_supported_strategy(strategy_id: str):
+def _load_supported_strategy(strategy_id: str, *, allow_dicom_preview: bool = False):
     portfolio = load_strategy_portfolio()
     entry = portfolio.entry_for(strategy_id)
-    if entry is None or not entry.release_blocking:
+    explicit_dicom_preview = (
+        allow_dicom_preview
+        and strategy_id == "dicom.tiered_store"
+        and entry is not None
+        and entry.track.value == "preview"
+    )
+    if entry is None or not (entry.release_blocking or explicit_dicom_preview):
         raise ArchitectureResolutionError(
             f"strategy '{strategy_id}' is not in the supported release portfolio"
         )
@@ -139,6 +149,8 @@ def _strategy_ref(manifest) -> ArtifactRef:
 def _strategy_supports_composition(manifest) -> bool:
     """Return whether a reviewed strategy can build a derived data product."""
 
+    if manifest.id == "dicom.tiered_store":
+        return False  # Published DICOM data-product composition is not implemented.
     return bool(
         {"transform", "semantic_materialization"}
         & set(manifest.capabilities or [])
@@ -162,6 +174,111 @@ def _binding_for(
     )
 
 
+def _fhir_r5_condition_execution_binding(manifest) -> SemanticExecutionBindingV1:
+    """Native Condition storage/search scope; not a general FHIR conformance claim."""
+    authority = _artifact_ref("fhir-structure-definition", "fhir-r5-condition", {
+        "standard": "HL7 FHIR", "release": "R5", "version": "5.0.0",
+        "resourceType": "Condition", "status": "reviewed-bounded",
+    })
+    paths = [
+        {
+            "semanticPath": "Condition", "physicalPath": "Condition",
+            "valueType": "FHIR_R5_RESOURCE", "repeated": True,
+            "correlationKey": "subject.reference", "indexRefs": ["id_unique"],
+            "reconstructionRule": "Return canonical FHIR R5 Condition JSON using the operational-field denylist; preserve primitive extensions.",
+        },
+        {
+            "semanticPath": "Condition.code.coding", "physicalPath": "_search.code_systemCode",
+            "valueType": "system-qualified-token", "repeated": True,
+            "correlationKey": "Condition.id", "indexRefs": ["idx_code_system_code"],
+            "reconstructionRule": "Match exact system|code tokens resolved by the tenant terminology gateway; canonical coding remains at code.coding.",
+        },
+        {
+            "semanticPath": "Condition.onset[x]", "physicalPath": "_search._dates.onset-date",
+            "valueType": "FHIR-date-interval", "repeated": True,
+            "correlationKey": "Condition.id", "indexRefs": ["idx_search_dates_wildcard"],
+            "reconstructionRule": "Use release-owned FHIR onset-date interval projections on the same Condition; return canonical onset[x].",
+        },
+        {
+            "semanticPath": "Condition.subject.reference", "physicalPath": "_search.subjectId",
+            "valueType": "FHIR-reference", "repeated": False,
+            "indexRefs": ["idx_subject_id"],
+            "reconstructionRule": "Return the canonical subject.reference; distinct patients are calculated from matching Condition resources.",
+        },
+    ]
+    payload = {
+        "contract": "semantic-execution-binding/v1",
+        "semanticAuthorityRef": authority.to_wire(), "strategyRef": _strategy_ref(manifest).to_wire(),
+        "pathBindings": paths,
+        "consumers": [
+            {"consumerId": consumer, "kind": kind,
+             "componentRef": _component_ref("fhir.resource_store", component).to_wire()}
+            for consumer, kind, component in [
+                ("fhir-resource-store-preparation", "preparation", "preparation"),
+                ("fhir-search-planner", "query_planner", "query-planner"),
+                ("fhir-search-executor", "executor", "executor"),
+            ]
+        ],
+        "writerInteractionIds": [], "queryInteractionIds": [],
+    }
+    return SemanticExecutionBindingV1(**payload, artifactRef=_artifact_ref(
+        "semantic-execution-binding", "fhir-r5-condition-resource-store", payload))
+
+
+def _dicom_execution_binding(manifest) -> SemanticExecutionBindingV1:
+    """Bind the installed application metadata contract, not DICOMweb or diagnoses."""
+
+    operation = next((op for op in manifest.ops if op.name == "dicom_query"), None)
+    contract = next((item for item in manifest.interaction_contracts
+                     if item.contract == "dicom-query/v1"), None)
+    if operation is None or contract is None or "mongo_pipeline" not in contract.engines:
+        raise ArchitectureResolutionError("The installed DICOM metadata query contract is unavailable.")
+    authority = _artifact_ref("dicom-metadata-contract", "dicom.metadata-query", {
+        "interactionContract": contract.model_dump(mode="json", exclude_none=True),
+        "inputSchema": operation.input_schema,
+    })
+    payload = {
+        "contract": "semantic-execution-binding/v1",
+        "semanticAuthorityRef": authority.to_wire(),
+        "strategyRef": _strategy_ref(manifest).to_wire(),
+        "pathBindings": [
+            {"semanticPath": "Study.PatientID", "physicalPath": "studies._kehrnel.patientId",
+             "valueType": "string", "correlationKey": "tenantId+centerId",
+             "indexRefs": ["idx_dicom_study_patient_day"],
+             "reconstructionRule": "Preserve the source patient identifier within its authoritative center."},
+            {"semanticPath": "Study.Day", "physicalPath": "studies._kehrnel.day",
+             "valueType": "date", "temporalPolicy": "UTC day derived from source dt",
+             "indexRefs": ["idx_dicom_study_day"]},
+            {"semanticPath": "Study.Series.Modality", "physicalPath": "studies._kehrnel.seriesFacets.modality",
+             "valueType": "string", "repeated": True, "correlationKey": "seriesFacets element",
+             "indexRefs": ["idx_dicom_study_modality_day"]},
+            {"semanticPath": "Series.StudyInstanceUID", "physicalPath": "series._kehrnel.studyUid",
+             "valueType": "uid", "indexRefs": ["idx_dicom_series_study"]},
+            {"semanticPath": "Instance.SeriesInstanceUID", "physicalPath": "instances._kehrnel.seriesUid",
+             "valueType": "uid", "indexRefs": ["idx_dicom_instance_series_order"]},
+            {"semanticPath": "Instance.InstanceNumber", "physicalPath": "instances._kehrnel.instanceNumber",
+             "valueType": "integer", "correlationKey": "tenantId+centerId+seriesUid+sopUid",
+             "indexRefs": ["idx_dicom_instance_series_order"],
+             "reconstructionRule": "Numeric browsing order with missing values last; geometric order remains external."},
+            {"semanticPath": "Research.PromotedAttribute", "physicalPath": "research.attrs",
+             "valueType": "configured string or number", "repeated": True,
+             "correlationKey": "SOP row and attribute element",
+             "indexRefs": ["idx_dicom_research_strings", "idx_dicom_research_numbers"],
+             "reconstructionRule": "Use only active promoted top-level tags, with explicit partial coverage and instance result grain."},
+        ],
+        "consumers": [
+            {"consumerId": "dicom-query-planner", "kind": "query_planner",
+             "componentRef": _component_ref(manifest.id, "query-planner").to_wire()},
+            {"consumerId": "dicom-query-executor", "kind": "executor",
+             "componentRef": _component_ref(manifest.id, "executor").to_wire()},
+        ],
+        "writerInteractionIds": [],
+        "queryInteractionIds": [],
+    }
+    return SemanticExecutionBindingV1(**payload, artifactRef=_artifact_ref(
+        "semantic-execution-binding", "dicom.metadata-query.tiered-store", payload))
+
+
 def load_architecture_resolution_inputs() -> ArchitectureResolutionInputCatalog:
     """Publish content-addressed, reviewed inputs for architecture resolution.
 
@@ -181,6 +298,11 @@ def load_architecture_resolution_inputs() -> ArchitectureResolutionInputCatalog:
             "searchNodeCount": 1,
         },
         "capabilities": [
+            {
+                "capabilityId": "mongodb.indexed_queries",
+                "availability": "available",
+                "constraints": {},
+            },
             {
                 "capabilityId": "mongodb.transactions",
                 "availability": "available",
@@ -340,7 +462,9 @@ def load_architecture_resolution_inputs() -> ArchitectureResolutionInputCatalog:
     return ArchitectureResolutionInputCatalog(
         contract="architecture-resolution-input-catalog/v1",
         targetCapabilityProfiles=[target],
-        semanticExecutionBindings=[openehr_binding, fhir_binding],
+        semanticExecutionBindings=[openehr_binding, fhir_binding, _dicom_execution_binding(
+            _load_supported_strategy("dicom.tiered_store", allow_dicom_preview=True)),
+            _fhir_r5_condition_execution_binding(fhir_manifest)],
     )
 
 
@@ -349,6 +473,10 @@ def _capability_requirements(
     interactions,
 ) -> list[TargetCapabilityRequirement]:
     requirements: list[TargetCapabilityRequirement] = []
+    if strategy_id == "dicom.tiered_store":
+        requirements.append(TargetCapabilityRequirement(
+            capabilityId="mongodb.indexed_queries", required=True,
+            rationale="Bounded DICOM metadata queries use MongoDB aggregation and regular catalog/series indexes."))
     if strategy_id.startswith("openehr.") and any(
         item.behavior in WRITE_BEHAVIORS for item in interactions
     ):
@@ -432,6 +560,28 @@ def compile_architecture_resolution(
                 )
             )
             continue
+        if strategy_id == "dicom.tiered_store":
+            if request.delivery_level is DeliveryLevel.PRODUCTION_IMPLEMENTATION:
+                issues.append(CompilationIssue(
+                    code="DICOM_PREVIEW_REQUIRES_EVALUATION", severity=IssueSeverity.BLOCKING,
+                    message="DICOM preview resolution requires explicit public_demonstration or customer_evaluation deliveryLevel.",
+                    refs=[interaction.interaction_id, strategy_id]))
+                continue
+            installed = _strategy_ref(_load_supported_strategy(strategy_id, allow_dicom_preview=True))
+            if installed not in blueprint.preferred_foundation_refs:
+                issues.append(CompilationIssue(
+                    code="DICOM_STRATEGY_REFERENCE_REQUIRED", severity=IssueSeverity.BLOCKING,
+                    message="Select the exact installed DICOM preview strategy version and digest.",
+                    refs=[interaction.interaction_id, strategy_id]))
+                continue
+            if (interaction.interface.protocol_version != "dicom-query/v1"
+                    or interaction.behavior not in {InteractionBehavior.READ, InteractionBehavior.QUERY}
+                    or interaction.pattern is not InteractionPattern.REQUEST_RESPONSE):
+                issues.append(CompilationIssue(
+                    code="DICOM_INTERACTION_UNSUPPORTED", severity=IssueSeverity.BLOCKING,
+                    message="Canonical DICOM resolution currently supports request/response metadata queries only; pixel delivery, DICOMweb, intake and Search are separate integrations.",
+                    refs=[interaction.interaction_id, strategy_id]))
+                continue
         interactions_by_strategy[strategy_id].append(interaction)
 
     strategy_instances: list[ResolvedStrategyInstance] = []
@@ -441,7 +591,12 @@ def compile_architecture_resolution(
     strategy_manifests = {}
 
     for strategy_id in sorted(interactions_by_strategy):
-        manifest = _load_supported_strategy(strategy_id)
+        manifest = _load_supported_strategy(strategy_id, allow_dicom_preview=strategy_id == "dicom.tiered_store")
+        if strategy_id == "dicom.tiered_store":
+            issues.append(CompilationIssue(
+                code="DICOM_PREVIEW_SELECTED", severity=IssueSeverity.REVIEW,
+                message=f"DICOM metadata resolution is for {request.delivery_level.value}; canonical package activation and production qualification remain pending.",
+                refs=[strategy_id]))
         strategy_manifests[strategy_id] = manifest
         strategy_ref = _strategy_ref(manifest)
         strategy_refs[strategy_id] = strategy_ref
@@ -469,6 +624,30 @@ def compile_architecture_resolution(
                     )
                 )
                 continue
+            if strategy_id == "dicom.tiered_store" and binding != _dicom_execution_binding(manifest):
+                issues.append(CompilationIssue(
+                    code="DICOM_SEMANTIC_BINDING_UNREVIEWED", severity=IssueSeverity.BLOCKING,
+                    message="DICOM metadata queries require the exact published native execution binding.",
+                    refs=[scope_id, binding.artifact_ref.id]))
+                continue
+            if strategy_id == "fhir.resource_store":
+                reviewed_releases = {"fhir-r4-observation": "R4", "fhir-r5-condition": "R5"}
+                expected_release = reviewed_releases.get(binding.semantic_authority_ref.id)
+                mismatched = [item.interaction_id for item in interactions
+                    if item.semantic_scope_id == scope_id and item.interface.kind is InterfaceKind.FHIR
+                    and item.interface.protocol_version != expected_release]
+                if expected_release and mismatched:
+                    issues.append(CompilationIssue(
+                        code="FHIR_EXECUTION_BINDING_RELEASE_MISMATCH", severity=IssueSeverity.BLOCKING,
+                        message=f"Native execution binding requires FHIR {expected_release}; choose an authority matching the interaction release.",
+                        refs=[scope_id, binding.artifact_ref.id, *mismatched]))
+                    continue
+                if binding.semantic_authority_ref.id == "fhir-r5-condition" and binding != _fhir_r5_condition_execution_binding(manifest):
+                    issues.append(CompilationIssue(
+                        code="FHIR_SEMANTIC_BINDING_UNREVIEWED", severity=IssueSeverity.BLOCKING,
+                        message="The bounded R5 Condition scope requires the exact published native execution binding.",
+                        refs=[scope_id, binding.artifact_ref.id]))
+                    continue
             scoped_interaction_ids = {
                 item.interaction_id
                 for item in interactions
@@ -551,13 +730,62 @@ def compile_architecture_resolution(
         interactions = interactions_by_strategy[strategy_id]
         resource_prefix = strategy_id.replace(".", "-")
         canonical_resource = f"{resource_prefix}-canonical"
-        resource_ownership.append(
-            ResourceOwnership(
-                resourceId=canonical_resource,
-                resourceKind="collection-family",
-                ownerStrategyInstanceId=instance_id,
+        if strategy_id == "dicom.tiered_store":
+            for name in ("studies", "series", "instances", "research"):
+                resource_ownership.append(ResourceOwnership(
+                    resourceId=f"{resource_prefix}-{name}",
+                    resourceKind="optional-projection" if name == "research" else "collection",
+                    ownerStrategyInstanceId=instance_id))
+        else:
+            resource_ownership.append(
+                ResourceOwnership(
+                    resourceId=canonical_resource,
+                    resourceKind="collection-family",
+                    ownerStrategyInstanceId=instance_id,
+                )
             )
-        )
+        # Native FHIR searches still require projections and regular indexes,
+        # even when the architecture only consumes existing resources.
+        for scope_id in sorted({item.semantic_scope_id for item in interactions}):
+            native_binding = selected_bindings.get((scope_id, strategy_id))
+            query_ids = sorted(item.interaction_id for item in interactions
+                if item.semantic_scope_id == scope_id and item.behavior in QUERY_BEHAVIORS)
+            if (strategy_id != "fhir.resource_store" or native_binding is None
+                    or native_binding.semantic_authority_ref.id != "fhir-r5-condition" or not query_ids):
+                continue
+            projection_resource = f"{resource_prefix}-{scope_id}-search-projections"
+            index_resource = f"{resource_prefix}-{scope_id}-indexes"
+            for resource, kind in [(projection_resource, "search-projection"), (index_resource, "mongo-index-set")]:
+                resource_ownership.append(ResourceOwnership(
+                    resourceId=resource, resourceKind=kind, ownerStrategyInstanceId=instance_id))
+            for suffix, kind, inputs, outputs, failure in [
+                ("prepare-projections", PreparationStageKind.MATERIALIZE, [canonical_resource], [projection_resource],
+                 "Use fhir_denormalize for existing Condition resources or the normal validated import boundary; block the terminology query while projection coverage is incomplete."),
+                ("ensure-indexes", PreparationStageKind.INDEX, [projection_resource], [index_resource],
+                 "Use fhir_ensure_indexes and verify the generated index manifest; do not report readiness while required indexes are missing."),
+            ]:
+                preparation_stages.append(PreparationStage(
+                    stageId=f"{resource_prefix}-{scope_id}-{suffix}", kind=kind, trigger=PreparationTrigger.BATCH,
+                    strategyInstanceId=instance_id, interactionIds=query_ids, bindingRefs=[native_binding.artifact_ref],
+                    inputResources=inputs, outputResources=outputs, failureBehavior=failure))
+            materializations.append(MaterializationPlanV1(
+                materializationId=projection_resource, kind=MaterializationKind.PROJECTION,
+                ownerStrategyInstanceId=instance_id, servesInteractionIds=query_ids,
+                rationale="System-qualified code, onset-date interval and subject projections serve native R5 Condition search without replacing canonical resources.",
+                maintenance=MaterializationMaintenance(
+                    updateMode="synchronous", rebuildSource=canonical_resource,
+                    deletionBehavior="Projection siblings follow canonical Condition updates and deletes through the normal persistence boundary.",
+                    recoveryBehavior="Re-project Condition through fhir_denormalize after a projection-version change and re-check fhir_stats readiness.",
+                    retirementCondition="No active Condition query or write uses these projections; retain canonical resources.")))
+            materializations.append(MaterializationPlanV1(
+                materializationId=index_resource, kind=MaterializationKind.INDEX,
+                ownerStrategyInstanceId=instance_id, servesInteractionIds=query_ids,
+                rationale="Ordinary MongoDB indexes serve this FHIR search; Atlas Search is not required for the native FHIR lane.",
+                maintenance=MaterializationMaintenance(
+                    updateMode="synchronous", rebuildSource=canonical_resource,
+                    deletionBehavior="MongoDB maintains index entries when canonical Conditions change or are deleted.",
+                    recoveryBehavior="Compare fhir_index_manifest and run fhir_ensure_indexes; report drift without deleting customer-owned indexes.",
+                    retirementCondition="Review strategy-owned indexes only after no active query or write needs them; never remove customer indexes automatically.")))
         for interaction in sorted(interactions, key=lambda item: item.interaction_id):
             binding = selected_bindings.get(
                 (interaction.semantic_scope_id, strategy_id)
@@ -588,6 +816,34 @@ def compile_architecture_resolution(
                     if strategy_id.startswith("openehr.") and cohort
                     else "native-indexed-query"
                 )
+                runtime_constraints = {
+                    "requestTimePlannerRequired": True,
+                    "targetCapabilityProfileDigest": request.target_capability_profile.artifact_ref.digest,
+                }
+                if strategy_id == "fhir.resource_store" and binding.semantic_authority_ref.id == "fhir-r5-condition":
+                    runtime_constraints.update({
+                        "fhirRelease": "R5", "resourceType": "Condition",
+                        "projectionReadinessRequired": True, "readinessOperation": "fhir_stats",
+                        "projectionPreparationOperation": "fhir_denormalize",
+                        "indexPreparationOperation": "fhir_ensure_indexes",
+                        "indexManifestOperation": "fhir_index_manifest",
+                        "runtimeProofRequired": True,
+                    })
+                if strategy_id == "dicom.tiered_store":
+                    mechanism = "dicom-bounded-metadata-query"
+                    query_operation = next(op for op in strategy_manifests[strategy_id].ops if op.name == "dicom_query")
+                    runtime_constraints.update({
+                        "deliveryLevel": request.delivery_level.value,
+                        "operation": "dicom_query",
+                        "inputContract": "dicom-query/v1",
+                        "inputSchemaDigest": _digest(query_operation.input_schema),
+                        "engine": "mongo_pipeline",
+                        "queryCatalogOperation": "dicom_query_catalog",
+                        "authorizationFromActiveEnvironmentRequired": True,
+                        "activeCollectionBindingsRequired": True,
+                        "researchRequiresActiveProjectionAndAllowPartial": True,
+                        "canonicalPackageActivationSupported": False,
+                    })
                 plan_family_id = f"{interaction.interaction_id}-eligible-plan"
                 query_plan_families.append(
                     QueryPlanFamily(
@@ -596,10 +852,7 @@ def compile_architecture_resolution(
                         strategyInstanceId=instance_id,
                         semanticBindingRef=binding.artifact_ref,
                         mechanism=mechanism,
-                        runtimeConstraints={
-                            "requestTimePlannerRequired": True,
-                            "targetCapabilityProfileDigest": request.target_capability_profile.artifact_ref.digest,
-                        },
+                        runtimeConstraints=runtime_constraints,
                         fallbackPlanFamilyIds=[],
                     )
                 )

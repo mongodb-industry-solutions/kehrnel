@@ -1,0 +1,18 @@
+{
+  "database": "openehr_analytics",
+  "source_namespace": "ctti-ibm-pre",
+  "collection_prefix": "analytics_",
+  "rollup_partitions": 64,
+  "max_transaction_bytes": 33554432,
+  "max_transaction_facts": 50000,
+  "source": {
+    "format": "ibm",
+    "profile": "ctti_ibm_legacy_v1",
+    "fields": {
+      "template": "template",
+      "version": "version",
+      "committed_at": "creation_date"
+    }
+  },
+  "rules": []
+}

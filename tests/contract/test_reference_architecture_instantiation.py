@@ -66,12 +66,13 @@ def _digest(result) -> str:
 def test_bundled_templates_are_content_addressed_and_pin_exact_sources():
     templates = load_solution_blueprint_templates()
 
-    assert len(templates) == 3
+    assert len(templates) == 4
     by_id = {template.artifact_ref.id: template for template in templates}
     assert set(by_id) == {
         "template.healthcare.openehr-cdr-starter",
         "template.healthcare.fhir-repository-starter",
         "template.pharmaceutical.cdisc-sdr-starter",
+        "template.healthcare.dicom-metadata-starter",
     }
     for template in templates:
         assert template.artifact_ref.digest == blueprint_template_content_digest(

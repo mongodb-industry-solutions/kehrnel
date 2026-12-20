@@ -1,0 +1,76 @@
+{
+  "scope": "bounded cached PRE samples; dictionaries verified against audit revision",
+  "tested": 31,
+  "projected": 0,
+  "facts": 0,
+  "compatibility_exceptions": 30,
+  "metadata_accepted": 30,
+  "still_held": {
+    "A related clinical subject requires an explicit identity binding": 30,
+    "Conflicting source archetype identities; review archetype_node_id and archetype_details before projection": 1
+  },
+  "templates": [
+    {
+      "template": "LATCH_v1",
+      "tested": 3
+    },
+    {
+      "template": "PO_Attention_to_the_mother_during_labour_v0.11_FORMULARIS",
+      "tested": 3
+    },
+    {
+      "template": "PO_Attention_to_the_mother_during_labour_v0.16_FORMULARIS",
+      "tested": 3
+    },
+    {
+      "template": "PO_Attention_to_the_mother_during_labour_v0.17_FORMULARIS",
+      "tested": 2
+    },
+    {
+      "template": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+      "tested": 1
+    },
+    {
+      "template": "PO_Foetus_pregnancy_follow_up_v0.14_FORMULARIS",
+      "tested": 3
+    },
+    {
+      "template": "PO_Mothers_Puerperium_v0.17_FORMULARIS",
+      "tested": 1
+    },
+    {
+      "template": "PO_Mothers_Puerperium_v0.18_FORMULARIS",
+      "tested": 1
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.11_FORMULARIS",
+      "tested": 2
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.13_FORMULARIS",
+      "tested": 2
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.15_FORMULARIS",
+      "tested": 1
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.16_FORMULARIS",
+      "tested": 3
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.20_FORMULARIS",
+      "tested": 1
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+      "tested": 3
+    },
+    {
+      "template": "PO_Obstetric_process_v0.6_FORMULARIS",
+      "tested": 2
+    }
+  ],
+  "source_modified": false,
+  "target_writes": false
+}

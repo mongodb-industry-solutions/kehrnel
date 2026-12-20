@@ -1,0 +1,1276 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "hc3_clinical_variables_and_scales_v0.4",
+    "uid": "bf6b94fb-b6a2-4dd5-9b24-4db54a62d40a",
+    "concept": "hc3_clinical_variables_and_scales_v0.4",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "14.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.encounter.v1",
+    "source_digest": "sha256:1b34903e1608deceb43333310f9baa4a478265eaede03822355844308fa585ec"
+  },
+  "catalog_digest": "sha256:4d370106f363be169478d65176c7134db0690709f12a3d3dbf6c212433f4de70",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:ed752f58fd4cc0ca36b79c17bc4b2b994273978a478e7375290c33829161d9b7",
+      "semantic_key": "openehr-semantic-key:sha256:c002b6beaeeec54a5ad218a78185b4043b06ed270447a2e65d3d45b56712cd80",
+      "label": "INR Result",
+      "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "anticoagulant_treatment.inr_result"
+    },
+    {
+      "field_id": "openehr-field:sha256:5deab151f5a3fbaaab9114bf2021476f75c078b022572cc29f8cf6f1d3016a0a",
+      "semantic_key": "openehr-semantic-key:sha256:8094301196b5c2dfeab09fa0a6de2f4fed8e94d4b318f9a8a251400fa1cf6477",
+      "label": "Lower end of therapeutic range",
+      "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "anticoagulant_treatment.lower_end_of_therapeutic_range"
+    },
+    {
+      "field_id": "openehr-field:sha256:cce968a8cf115fb1ca2c86dbf33a73a739731a1d1e593893dc462122f12d837d",
+      "semantic_key": "openehr-semantic-key:sha256:fd720c9de78b2fd7851187c92b88008cb5094e6e592237737d89ede8a635032a",
+      "label": "Upper end of the therapeutic range",
+      "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "anticoagulant_treatment.upper_end_of_the_therapeutic_range"
+    },
+    {
+      "field_id": "openehr-field:sha256:195f590f17c439579de99a9fad354cac7e35f0caee4ef95fd521bd07926a6789",
+      "semantic_key": "openehr-semantic-key:sha256:9b3a6166fa459d85b5cac1f79bcd96273f57348af727afb9575b941594ff7cbd",
+      "label": "Days to next revision",
+      "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "anticoagulant_treatment.days_to_next_revision"
+    },
+    {
+      "field_id": "openehr-field:sha256:8190f9670b2556b7403d61e34f739edd0fc3357da5472c9c8cef8bf00a96100c",
+      "semantic_key": "openehr-semantic-key:sha256:c8b21527a11bd5159c8a2e86502530382f675775bbabeee8ce97d6f6f279aa6e",
+      "label": "Warfarin dosage",
+      "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "anticoagulant_treatment.warfarin_dosage"
+    },
+    {
+      "field_id": "openehr-field:sha256:3869a2a0222a4f6ad4876704c17654969a531de70f92c07543e3ae0314ecdf1e",
+      "semantic_key": "openehr-semantic-key:sha256:1ea60d434eefe8c29c997df893a956834a865e6ffa7c849f40984311b1688c8f",
+      "label": "Acenocoumarol dosage",
+      "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "anticoagulant_treatment.acenocoumarol_dosage"
+    },
+    {
+      "field_id": "openehr-field:sha256:97e61e3ff8bd12fea830af1f9bbc84ab4c9b1af632496a350a26e34843ac3ce9",
+      "semantic_key": "openehr-semantic-key:sha256:0e2f75a229216187aa50512ebe313eeeb2fb8474a07a0c700e7109fe4acbafb2",
+      "label": "Control modality",
+      "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "anticoagulant_treatment.control_modality"
+    },
+    {
+      "field_id": "openehr-field:sha256:60128b36a4ea4216146cfac5d162c2ab948d2f6edf899e98eb1538479631e3ba",
+      "semantic_key": "openehr-semantic-key:sha256:dd11c94b1aa4a7a474357fc8f2c416efbc91c8bec9b14fce21defcc39a4b8189",
+      "label": "Systolic",
+      "path": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]"
+      ],
+      "business_key": "blood_pressure.systolic__dd11c94b"
+    },
+    {
+      "field_id": "openehr-field:sha256:34e9e9922ec068443defc09855a791432e88ed645b5c3b45545a8cbdb566da24",
+      "semantic_key": "openehr-semantic-key:sha256:beba49d9a7c6a69c9a70b957fe9b3096df3d891d3205125d94ab7f4e0ce38487",
+      "label": "Diastolic",
+      "path": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]/data[at0003]/items[at0005]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]"
+      ],
+      "business_key": "blood_pressure.diastolic__beba49d9"
+    },
+    {
+      "field_id": "openehr-field:sha256:58f75a2f20550de792f6c237d64c3613117919fcd45d11fa4ed40493962924b5",
+      "semantic_key": "openehr-semantic-key:sha256:df9af2b5af0143d2136a41c978f26c5dba965d8f931acbf10e908d800314cd37",
+      "label": "Control arm",
+      "path": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/protocol[at0011]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]"
+      ],
+      "business_key": "blood_pressure.control_arm"
+    },
+    {
+      "field_id": "openehr-field:sha256:a555c2aec26c9fd8024d7992d656ce72ba24d48174700950891b46edbe18b44c",
+      "semantic_key": "openehr-semantic-key:sha256:0e527d0aa347cc3a08e0a9265f6cde11c74c52b14e022cfeed4042d422f57b81",
+      "label": "Weight",
+      "path": "/content[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]/data[at0001]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]"
+      ],
+      "business_key": "body_weight.weight__0e527d0a"
+    },
+    {
+      "field_id": "openehr-field:sha256:0369dd55a2a5f20839938894402adab70dc5625cec04b71bc0bfe60843907db9",
+      "semantic_key": "openehr-semantic-key:sha256:d06bf8136f63a936a2ffa48c99e61286c33150665bfdb1b47e4f9e068844146a",
+      "label": "Clinical attribute name",
+      "path": "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "clinical_attribute.clinical_attribute_name"
+    },
+    {
+      "field_id": "openehr-field:sha256:0f0b4362cb2458d54bb3fc0b1a42a8b7358453447164c23fbefaf83b7ec393b1",
+      "semantic_key": "openehr-semantic-key:sha256:c47b2dee2aa6f90b3e6b275793785357d4f70a5cc96b86bdb9dc33fcedea4c2f",
+      "label": "Result",
+      "path": "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "clinical_attribute.result"
+    },
+    {
+      "field_id": "openehr-field:sha256:716b64af1e34d819eff5d65af8dcf0eea8ace112060aa77f6ee9b5613dc9b7d6",
+      "semantic_key": "openehr-semantic-key:sha256:72d74b181ab6cb0398c6ef18f05c279e702f2bf6f382840d420bf6889d26b1cc",
+      "label": "Scale name",
+      "path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "clinical_scale.scale_name"
+    },
+    {
+      "field_id": "openehr-field:sha256:36200e099c46a901ff08b163332dde680fc544e0c01a26e0fd2f0eb1f19af445",
+      "semantic_key": "openehr-semantic-key:sha256:3a1b37bd89d414c6aeb34b67dfd520a25ac5b663ad680438213a8af2965c7de9",
+      "label": "Result",
+      "path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+      "value_types": [],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "clinical_scale.result"
+    },
+    {
+      "field_id": "openehr-field:sha256:3059528050bbbb2d320aba0ddb95582ac2a693295f40f0073cce0826ee4330a6",
+      "semantic_key": "openehr-semantic-key:sha256:283f00c05676b383018ef61b0a57dab68bd6bf10b7b005076576636fc3fd11c2",
+      "label": "Scale item name",
+      "path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]"
+      ],
+      "business_key": "clinical_scale.scale_item_name"
+    },
+    {
+      "field_id": "openehr-field:sha256:36d065f928299c376f0befa2150493978847b85d0d88190e0e16021fd7cd9be9",
+      "semantic_key": "openehr-semantic-key:sha256:0f99285abce3b924392ddd2c5483d1cf47e735339c87c101d8d7ff5b683ff626",
+      "label": "Item result",
+      "path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]/items[at0008]",
+      "value_types": [],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "clinical_scale.item_result"
+    },
+    {
+      "field_id": "openehr-field:sha256:3fd84748a1d999a3af4bdc04d87d4a2adf7e3aca501f9b8f1aa3808ad96f0cd9",
+      "semantic_key": "openehr-semantic-key:sha256:b66f728b658a2fcf0071987800d4e54792a9324793f879774fba4e0247973195",
+      "label": "Height/Length",
+      "path": "/content[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "height.height_length__b66f728b"
+    },
+    {
+      "field_id": "openehr-field:sha256:2983b909b0bd6fe00e5d361f450513dc05d3696f8aac4706bced6792b5e80ba0",
+      "semantic_key": "openehr-semantic-key:sha256:85f60b11450def11293f61926c9ab9cb450acede1621700e6df6b19ca68f8340",
+      "label": "Document authorisation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2248af3c5f39bbea6b5a72ae205c2b76338e0de46061be94451e9850c6e55e0a",
+      "semantic_key": "openehr-semantic-key:sha256:d7b6c735883b9a0b77e24a5e836b9907f5260466cf408e1fdcd3fe1ee50b966f",
+      "label": "Document creation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d19af2a140642987561085bc3e21b6f7e8892949d6079047fd212bd396722b38",
+      "semantic_key": "openehr-semantic-key:sha256:7155576ebf5b7234d1f61fd2937d2cd79637c477ad8f4c4efbe3d4b05337ce56",
+      "label": "Economic code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:09c890efcdc314efdbbc58447731f818e7e369b3694fa28abde04103e23b6526",
+      "semantic_key": "openehr-semantic-key:sha256:ff705410e3dd55920290fe69e05e8e4a4e49875a0450613eee0fe6a172af3690",
+      "label": "Responsible region",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:88b2ebab783b79f856a16765abc8815fb82a080b37431d33573ea46282d24365",
+      "semantic_key": "openehr-semantic-key:sha256:1ee7cfe536cd9b5af8069a85019f6830d20f328d86ab5df8cd36f19a9ce4db1f",
+      "label": "Performing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ab4910a44b7419b01485cabeeade24b9610cc13ca95a86bf60327c5b1ede4fe2",
+      "semantic_key": "openehr-semantic-key:sha256:3b3e6bd2fe2e2d66a6f22610f593e89607507a93ec10ea95f98bbe6538bf6875",
+      "label": "Performing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7746d7073b5c80bbba694f80eeb25ec82b12753fd56ee58aa20e27f2e5445262",
+      "semantic_key": "openehr-semantic-key:sha256:6ad7d95f1cbfbe660e63ab69e44ff95a1d5e510e1493572a796f145a1eb751d4",
+      "label": "Performing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:aefd42a029303acf690c18ea0485e2217042d4c2070355c82324b87f5b174238",
+      "semantic_key": "openehr-semantic-key:sha256:7e2ed623793e7ef24b104f13ddf9e0842660b0f6028c7439f382c744d825125a",
+      "label": "Publishing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:172d66170c17255417ba4c6024cbac2f509c7bad2e70ecdaebbb066bacf090b1",
+      "semantic_key": "openehr-semantic-key:sha256:a0a48894117655be0ca5b1c46fa26c890ff455699dd447579129e79f35451c9d",
+      "label": "Publishing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8450117056a06c493bc81e73364977923bed122831de874730ce7ea0ef584bc9",
+      "semantic_key": "openehr-semantic-key:sha256:804981f3b4b1d62855f4074981d8167d5dbcf36dc74f717c7d8bffaece3341d5",
+      "label": "Publishing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:35546f14adc3762510850efde888116d1b3960cd27317509fb82e34433420f96",
+      "semantic_key": "openehr-semantic-key:sha256:798b46aab591a9522a009c6d5f2e22761c0bd7aff4cb8ca9b74306acb437a660",
+      "label": "Requesting centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b034d0fcf38237229543c6445cba3312d48475a8cc8f38f8eeca64d3215ae871",
+      "semantic_key": "openehr-semantic-key:sha256:91be2da4540c7fc60eeec71d0281337cfbb385f5773d6cfd43c5082353655bfd",
+      "label": "Requesting SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:104b36c6dc4d6ccb969e0bcb14841a9ee9a0ffe8b1e58a10f0afe8c7fef7268e",
+      "semantic_key": "openehr-semantic-key:sha256:62194bb49ae4367940f787c5bab8f0292bc3426a7fdb28c8fcdd34bd746d4710",
+      "label": "Requesting UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:30057a607a400bc17a5a0fbaaf5aa042885175a0a3dc9f42c9862490c7b0bb3f",
+      "semantic_key": "openehr-semantic-key:sha256:c863cfa1ef40b0041841f3737b467d09e923e25ef4a9d0bfa72ad85e5a1f724d",
+      "label": "Custodial centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b6ee720d290b4c1f8eeac06f7d4a6cf4bc45a404336543971f49c808b8e1c4a5",
+      "semantic_key": "openehr-semantic-key:sha256:db80c7cf0371c4d30b367ca7dde7d486248622ca4dd7cf842c6105e62a6465f8",
+      "label": "Custodial SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9f549ff408f7d51b6cf6001bc3f3984734ed5bb048ca6d0754d555301f589288",
+      "semantic_key": "openehr-semantic-key:sha256:ec42203883da2d1e3c1832ede06d7994d3e60729ef92443f0273a05c64584790",
+      "label": "Custodial UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:63e4828231a2f95faedd88dfd1f35beb38b87a9fe82ca41807e90e3ec2c1fd4f",
+      "semantic_key": "openehr-semantic-key:sha256:210e842863b41c4f1d68229a63909907dbc4142b07e012cc68d42bd61cc6b0cb",
+      "label": "Document publication date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d8674d69adf2a41d85b8737bd89d9ab033a52095228ef7468ec8e4509e55463a",
+      "semantic_key": "openehr-semantic-key:sha256:7e54547212e09826caef466afecfd0f83e7e3e3af603467e01a4cb8c82311627",
+      "label": "Author specialty",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2210652843f99287336d7e591d8250f01e8ee3e78f89cf9792ca1212a5ca32f9",
+      "semantic_key": "openehr-semantic-key:sha256:4d78c5bd62829006690805bd5e02093315ba9a92a5ba1439703dc5f69b86dff2",
+      "label": "Class code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:85032181ede2851812e804fd3f4fc8b5638ea7131b0aad3fa325b338be3ca223",
+      "semantic_key": "openehr-semantic-key:sha256:ecac1ee048411b4b714db2a1eb9526dbe9638f602cfd4a2eb91387d4089218ae",
+      "label": "Document type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a1701e82d3943cfae1823dcbe65c7066c702acb21054a0f04993f540ebc7ef7a",
+      "semantic_key": "openehr-semantic-key:sha256:a4dc9e3eb1555583452041aeccbe90e078a2707ba20d686cc543418a6f09ec48",
+      "label": "Confidentiality code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ae507291c267ce00321b02994293e04bc2a64752dd5f5e07068e5d235266355f",
+      "semantic_key": "openehr-semantic-key:sha256:d312c35b5eeb77bc840ab57c2bfef592d06665f846afda670be9fcaba27f6de7",
+      "label": "Practice setting code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0b6a3007b15e51c93efec63a66f14c8253f77dd8a68e3fb3bed2785c3c0e6ee5",
+      "semantic_key": "openehr-semantic-key:sha256:61cb003ef60e15ebc3adb373489c238bd28011783b27d414b99c0b7adc4c7b6a",
+      "label": "Document_media",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e6770be983b43dd08d217451819141fc92eefcdc3a907ea86fc2169ce815b2c3",
+      "semantic_key": "openehr-semantic-key:sha256:036cb4ea0f07966cf0ddf3d136784154a9f20943ad7d6feeee4e48ad67069cd8",
+      "label": "Event code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:82a5ea1f2a318da40c39f910a079f65ae1039ef0668c862bfe7c1fc862fef58b",
+      "semantic_key": "openehr-semantic-key:sha256:538979f0b819d65bcd825a210937f34a7698d823cd9dc1c2b94476ac34d1657f",
+      "label": "Health care facility type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "VALUE_REPRESENTATION_REVIEW",
+      "field_id": "openehr-field:sha256:36200e099c46a901ff08b163332dde680fc544e0c01a26e0fd2f0eb1f19af445"
+    },
+    {
+      "code": "VALUE_REPRESENTATION_REVIEW",
+      "field_id": "openehr-field:sha256:36d065f928299c376f0befa2150493978847b85d0d88190e0e16021fd7cd9be9"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "b2e51e83a37c099c60ddd178c46f0bbb603f019f9b9e6fe66bcccded9f98d3db",
+    "revision": "b2e51e83a37c099c60ddd178c46f0bbb603f019f9b9e6fe66bcccded9f98d3db",
+    "catalog": {
+      "variables": [
+        {
+          "key": "anticoagulant_treatment.acenocoumarol_dosage",
+          "label": "Acenocoumarol dosage",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1ea60d434eefe8c29c997df893a956834a865e6ffa7c849f40984311b1688c8f",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anticoagulant_treatment.control_modality",
+          "label": "Control modality",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0e2f75a229216187aa50512ebe313eeeb2fb8474a07a0c700e7109fe4acbafb2",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anticoagulant_treatment.days_to_next_revision",
+          "label": "Days to next revision",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9b3a6166fa459d85b5cac1f79bcd96273f57348af727afb9575b941594ff7cbd",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anticoagulant_treatment.inr_result",
+          "label": "INR Result",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c002b6beaeeec54a5ad218a78185b4043b06ed270447a2e65d3d45b56712cd80",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anticoagulant_treatment.lower_end_of_therapeutic_range",
+          "label": "Lower end of therapeutic range",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8094301196b5c2dfeab09fa0a6de2f4fed8e94d4b318f9a8a251400fa1cf6477",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anticoagulant_treatment.upper_end_of_the_therapeutic_range",
+          "label": "Upper end of the therapeutic range",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fd720c9de78b2fd7851187c92b88008cb5094e6e592237737d89ede8a635032a",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anticoagulant_treatment.warfarin_dosage",
+          "label": "Warfarin dosage",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c8b21527a11bd5159c8a2e86502530382f675775bbabeee8ce97d6f6f279aa6e",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "blood_pressure.control_arm",
+          "label": "Control arm",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:df9af2b5af0143d2136a41c978f26c5dba965d8f931acbf10e908d800314cd37",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "blood_pressure.diastolic__beba49d9",
+          "label": "Diastolic",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:beba49d9a7c6a69c9a70b957fe9b3096df3d891d3205125d94ab7f4e0ce38487",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "blood_pressure.systolic__dd11c94b",
+          "label": "Systolic",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:dd11c94b1aa4a7a474357fc8f2c416efbc91c8bec9b14fce21defcc39a4b8189",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "body_weight.weight__0e527d0a",
+          "label": "Weight",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0e527d0aa347cc3a08e0a9265f6cde11c74c52b14e022cfeed4042d422f57b81",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_attribute.clinical_attribute_name",
+          "label": "Clinical attribute name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d06bf8136f63a936a2ffa48c99e61286c33150665bfdb1b47e4f9e068844146a",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_attribute.result",
+          "label": "Result",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c47b2dee2aa6f90b3e6b275793785357d4f70a5cc96b86bdb9dc33fcedea4c2f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_scale.scale_item_name",
+          "label": "Scale item name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:283f00c05676b383018ef61b0a57dab68bd6bf10b7b005076576636fc3fd11c2",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_scale.scale_name",
+          "label": "Scale name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:72d74b181ab6cb0398c6ef18f05c279e702f2bf6f382840d420bf6889d26b1cc",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "height.height_length__b66f728b",
+          "label": "Height/Length",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b66f728b658a2fcf0071987800d4e54792a9324793f879774fba4e0247973195",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "hc3_clinical_variables_and_scales_v0.4",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]",
+              "kind": "anticoagulant_treatment_42dd1eac",
+              "label": "Anticoagulant treatment",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "anticoagulant_treatment.inr_result",
+                  "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:ed752f58fd4cc0ca36b79c17bc4b2b994273978a478e7375290c33829161d9b7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "anticoagulant_treatment.lower_end_of_therapeutic_range",
+                  "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                  "field_id": "openehr-field:sha256:5deab151f5a3fbaaab9114bf2021476f75c078b022572cc29f8cf6f1d3016a0a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "anticoagulant_treatment.upper_end_of_the_therapeutic_range",
+                  "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+                  "field_id": "openehr-field:sha256:cce968a8cf115fb1ca2c86dbf33a73a739731a1d1e593893dc462122f12d837d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "anticoagulant_treatment.days_to_next_revision",
+                  "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+                  "field_id": "openehr-field:sha256:195f590f17c439579de99a9fad354cac7e35f0caee4ef95fd521bd07926a6789",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "anticoagulant_treatment.warfarin_dosage",
+                  "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+                  "field_id": "openehr-field:sha256:8190f9670b2556b7403d61e34f739edd0fc3357da5472c9c8cef8bf00a96100c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "anticoagulant_treatment.acenocoumarol_dosage",
+                  "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+                  "field_id": "openehr-field:sha256:3869a2a0222a4f6ad4876704c17654969a531de70f92c07543e3ae0314ecdf1e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "anticoagulant_treatment.control_modality",
+                  "path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+                  "field_id": "openehr-field:sha256:97e61e3ff8bd12fea830af1f9bbc84ab4c9b1af632496a350a26e34843ac3ce9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.anticoagulant_treatment.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]",
+              "kind": "blood_pressure_1c315758",
+              "label": "Blood pressure",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "blood_pressure.systolic__dd11c94b",
+                  "path": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:60128b36a4ea4216146cfac5d162c2ab948d2f6edf899e98eb1538479631e3ba",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "blood_pressure.diastolic__beba49d9",
+                  "path": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/data[at0001]/events[at0006]/data[at0003]/items[at0005]",
+                  "field_id": "openehr-field:sha256:34e9e9922ec068443defc09855a791432e88ed645b5c3b45545a8cbdb566da24",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "blood_pressure.control_arm",
+                  "path": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]/protocol[at0011]/items[at0014]",
+                  "field_id": "openehr-field:sha256:58f75a2f20550de792f6c237d64c3613117919fcd45d11fa4ed40493962924b5",
+                  "scope": "same_entry",
+                  "missing_policy": "omit_optional",
+                  "inherit": "ancestor"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.blood_pressure.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]",
+              "kind": "body_weight_82a1eef7",
+              "label": "Body weight",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "body_weight.weight__0e527d0a",
+                  "path": "/content[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]/data[at0001]/items[at0004]",
+                  "field_id": "openehr-field:sha256:a555c2aec26c9fd8024d7992d656ce72ba24d48174700950891b46edbe18b44c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.body_weight.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]/data[at0001]/events[at0002]",
+              "kind": "clinical_attribute_62edf28c",
+              "label": "Clinical attribute",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_attribute.clinical_attribute_name",
+                  "path": "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:0369dd55a2a5f20839938894402adab70dc5625cec04b71bc0bfe60843907db9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "clinical_attribute.result",
+                  "path": "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                  "field_id": "openehr-field:sha256:0f0b4362cb2458d54bb3fc0b1a42a8b7358453447164c23fbefaf83b7ec393b1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.clinical_attribute.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]",
+              "kind": "clinical_scale_463340ad",
+              "label": "Clinical Scale",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_scale.scale_name",
+                  "path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:716b64af1e34d819eff5d65af8dcf0eea8ace112060aa77f6ee9b5613dc9b7d6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+              "kind": "clinical_scale_scale_items_b470606b",
+              "label": "Clinical Scale · Scale items",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_scale.scale_item_name",
+                  "path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]/items[at0005]",
+                  "field_id": "openehr-field:sha256:3059528050bbbb2d320aba0ddb95582ac2a693295f40f0073cce0826ee4330a6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.clinical_scale.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]",
+              "kind": "height_length_ce37f47d",
+              "label": "Height/Length",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "height.height_length__b66f728b",
+                  "path": "/content[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:3fd84748a1d999a3af4bdc04d87d4a2adf7e3aca501f9b8f1aa3808ad96f0cd9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.height.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "7599afd1e7478790db467c58d4b9f3c0503e5b4a8cda10c34f3d9495893e26de"
+}

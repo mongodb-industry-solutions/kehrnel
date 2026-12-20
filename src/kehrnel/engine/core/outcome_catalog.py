@@ -293,7 +293,7 @@ def assert_outcome_catalog_links(
         for strategy_ref in architecture.strategy_refs:
             manifest = strategy_by_ref[_exact_ref_key(strategy_ref)]
             normalized_domain = str(manifest.domain).strip().lower()
-            if normalized_domain in {"openehr", "fhir", "cdisc"} and (
+            if normalized_domain in {"openehr", "fhir", "cdisc", "dicom"} and (
                 normalized_domain not in consumption_kinds
             ):
                 raise IndustryOutcomeCatalogError(

@@ -64,14 +64,65 @@
     },
     {
       "contract": "source-category/v1",
-      "artifactRef": {"kind": "source-category", "id": "healthcare.imaging", "version": "1.0.0", "digest": "sha256:c609daf0674120f8a9676faacd4cf5a31e40b209a16708b70f0fd23481391785"},
-      "catalog": {"role": "source_category", "provenance": "mongodb_curated", "paths": [{"industry": "healthcare", "segments": ["source-categories", "imaging"]}], "tags": ["ris", "pacs", "dicom", "vna"]},
+      "artifactRef": {
+        "kind": "source-category",
+        "id": "healthcare.imaging",
+        "version": "1.0.0",
+        "digest": "sha256:13bc960427d7106221f4656397352ef6ea62b074cf48d6f5aa1c3922f378721b"
+      },
+      "catalog": {
+        "role": "source_category",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "source-categories",
+              "imaging"
+            ]
+          }
+        ],
+        "tags": [
+          "ris",
+          "pacs",
+          "dicom",
+          "vna"
+        ]
+      },
       "name": "Medical imaging",
       "description": "Imaging orders, modality worklists, DICOM studies, reports and archives.",
       "capabilityMaturity": "specified",
-      "semanticDomains": ["imaging-order", "study", "series", "instance", "report"],
-      "functionalInteractions": [{"interactionId": "perform-imaging-study", "label": "Perform imaging study", "description": "Schedule, acquire, interpret and publish an imaging study.", "semanticConceptIds": ["healthcare.imaging.study"]}],
-      "referenceProfileRefs": [{"kind": "source-profile", "id": "app.bahmni.reference", "version": "1.0.0", "digest": "sha256:7e567bad1d749067d79db8cb81b47e4329c7b78e8d1ae970e62a12553a8e16c1"}]
+      "semanticDomains": [
+        "imaging-order",
+        "study",
+        "series",
+        "instance",
+        "report"
+      ],
+      "functionalInteractions": [
+        {
+          "interactionId": "perform-imaging-study",
+          "label": "Perform imaging study",
+          "description": "Schedule, acquire, interpret and publish an imaging study.",
+          "semanticConceptIds": [
+            "healthcare.imaging.study"
+          ]
+        }
+      ],
+      "referenceProfileRefs": [
+        {
+          "kind": "source-profile",
+          "id": "app.bahmni.reference",
+          "version": "1.0.0",
+          "digest": "sha256:7e567bad1d749067d79db8cb81b47e4329c7b78e8d1ae970e62a12553a8e16c1"
+        },
+        {
+          "kind": "source-profile",
+          "id": "exchange.dicom-metadata-json",
+          "version": "0.1.0",
+          "digest": "sha256:5352c75dc6e9b7e32a973afdd530f03b867f31acc0077687f9f517d28f5f01c7"
+        }
+      ]
     },
     {
       "contract": "source-category/v1",
@@ -130,7 +181,7 @@
     },
     {
       "contract": "source-category/v1",
-      "artifactRef": {"kind": "source-category", "id": "healthcare.interoperability", "version": "1.0.0", "digest": "sha256:2581456059c9de4e9504aad6a0a7029c9ce0b3a1b0665877245075010b6fb85b"},
+      "artifactRef": {"kind": "source-category", "id": "healthcare.interoperability", "version": "1.0.0", "digest": "sha256:b6e4902c8d2e90aa65423360a93f3ec244cb4b2b5c157be71e47e7e7775e84ec"},
       "catalog": {"role": "source_category", "provenance": "mongodb_curated", "paths": [{"industry": "healthcare", "segments": ["source-categories", "interoperability"]}], "tags": ["hie", "fhir", "openehr", "hl7"]},
       "name": "Interoperability and health information exchange",
       "description": "Standards-native inbound and outbound exchange across organizations and systems.",
@@ -139,7 +190,8 @@
       "functionalInteractions": [{"interactionId": "exchange-health-record", "label": "Exchange health record", "description": "Receive, validate, route and publish standards-native health records.", "semanticConceptIds": ["healthcare.exchange.record"]}],
       "referenceProfileRefs": [
         {"kind": "source-profile", "id": "exchange.fhir-r4-json", "version": "1.0.0", "digest": "sha256:ab1b61787c648554ea050d8be72da2bfced0a10fea94942dd440b2ae060f25e6"},
-        {"kind": "source-profile", "id": "exchange.openehr-json", "version": "1.0.0", "digest": "sha256:25879a28eaac9ebccf2935d51c39839405eeb1ad4bbe8a5a4763af2039e95186"}
+        {"kind": "source-profile", "id": "exchange.openehr-json", "version": "1.0.0", "digest": "sha256:25879a28eaac9ebccf2935d51c39839405eeb1ad4bbe8a5a4763af2039e95186"},
+        {"kind": "source-profile", "id": "exchange.fhir-r5-json", "version": "1.0.0", "digest": "sha256:1605263c73ba56d168962cace1f4576c56a064ed0e3574fdd0ba46142044ba09"}
       ]
     },
     {
@@ -332,14 +384,15 @@
     },
     {
       "contract": "source-category/v1",
-      "artifactRef": {"kind": "source-category", "id": "pharmaceutical.standards-exchange", "version": "1.0.0", "digest": "sha256:a94e07e46d326218d1c865ce8e2c5493e2165dbff728df0077102cce9959a793"},
+      "artifactRef": {"kind": "source-category", "id": "pharmaceutical.standards-exchange", "version": "1.0.0", "digest": "sha256:21fd49e18379b36d8bd0ba75b4cc71c31703ba4ac4a336a78a847ce9f1033f80"},
       "catalog": {"role": "source_category", "provenance": "mongodb_curated", "paths": [{"industry": "pharmaceutical", "segments": ["source-categories", "standards-exchange"]}], "tags": ["cdisc", "fhir", "submission"]},
       "name": "Standards-native exchange",
       "description": "Inbound or outbound records already encoded in healthcare or pharmaceutical standards.",
       "capabilityMaturity": "specified",
       "semanticDomains": ["standard-record", "exchange", "validation", "provenance"],
       "functionalInteractions": [{"interactionId": "exchange-standard-record", "label": "Exchange standard record", "description": "Validate, ingest, transform and publish a standards-native record.", "semanticConceptIds": ["pharmaceutical.exchange.record"]}],
-      "referenceProfileRefs": [{"kind": "source-profile", "id": "exchange.fhir-r4-json", "version": "1.0.0", "digest": "sha256:ab1b61787c648554ea050d8be72da2bfced0a10fea94942dd440b2ae060f25e6"}]
+      "referenceProfileRefs": [{"kind": "source-profile", "id": "exchange.fhir-r4-json", "version": "1.0.0", "digest": "sha256:ab1b61787c648554ea050d8be72da2bfced0a10fea94942dd440b2ae060f25e6"},
+        {"kind": "source-profile", "id": "exchange.fhir-r5-json", "version": "1.0.0", "digest": "sha256:1605263c73ba56d168962cace1f4576c56a064ed0e3574fdd0ba46142044ba09"}]
     },
     {
       "contract": "source-category/v1",

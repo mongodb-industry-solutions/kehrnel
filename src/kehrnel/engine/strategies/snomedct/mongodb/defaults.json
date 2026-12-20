@@ -1,5 +1,5 @@
 {
-  "database": "snomedct",
+  "database": "snomed-ct-mongodb",
   "release": {
     "id": "20260601",
     "label": "SNOMED CT International + Spain + Medicines extension"
@@ -18,7 +18,10 @@
     "usage_events": "snomed_usage_events",
     "sidecar_enabled": true
   },
-  "languages": ["es", "en"],
+  "languages": [
+    "es",
+    "en"
+  ],
   "ingest": {
     "batch_size": 1000,
     "include_descendants": false,

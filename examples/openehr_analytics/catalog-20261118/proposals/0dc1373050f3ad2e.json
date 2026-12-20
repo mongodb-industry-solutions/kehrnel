@@ -1,0 +1,670 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "ICIQ_v3",
+    "uid": "c8d27c76-ed45-450a-915b-65a9962f9838",
+    "concept": "ICIQ_v3",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v0",
+    "source_digest": "sha256:0dc1373050f3ad2e807f080c593f507a98be96d6617ce6b29a6eec2a3b1c2825"
+  },
+  "catalog_digest": "sha256:d0ab5d3cc086a0ce30d81529da98c93a79a1a4ae131820cbe1a4c56fc277c144",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:e586b2eec5677e44657005f5bd8e64376ec2e0c424974a563ce8ace008aee096",
+      "semantic_key": "openehr-semantic-key:sha256:4a9bb9ec7a1a2e3d3e6aa5688986ba12c145b0dbd0ead5feabed503bfaf44532",
+      "label": "Freqüència",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "iciq.frequencia"
+    },
+    {
+      "field_id": "openehr-field:sha256:02185364906d5b700174dfa50c900391c42e534c498870aeb1be1141e63e55f9",
+      "semantic_key": "openehr-semantic-key:sha256:d3825d6e667a23055db16f94a3e68487935130ca26540c70d1dbe2b005cf8540",
+      "label": "Quantitat",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "iciq.quantitat"
+    },
+    {
+      "field_id": "openehr-field:sha256:8e2e1e380bd1213bf6524a11f3fad1ba0556181d0129d593a657f5464bac3fad",
+      "semantic_key": "openehr-semantic-key:sha256:74a54863259f3e6f03e803571fcdd8345e362b639c2d88024017f506c3685722",
+      "label": "Afectacions a la vida diaria",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "iciq.afectacions_a_la_vida_diaria"
+    },
+    {
+      "field_id": "openehr-field:sha256:a06282671433b25285a8ed12276109a1067522b77110af1c800f2a28da0a71b3",
+      "semantic_key": "openehr-semantic-key:sha256:be149b5ed134c39c9cb58635952563a1c64ebf16974bf8b5431677389814ff0e",
+      "label": "Quan perds orina?",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "iciq.quan_perds_orina"
+    },
+    {
+      "field_id": "openehr-field:sha256:658727dcbc282020951a56c7205eca97797cfe9e223dfff94a7dcd209bc50b2d",
+      "semantic_key": "openehr-semantic-key:sha256:c8a302e64785f0412ed1acd9f45d29c7c464cca5a443a7a058038c6e8e898ad5",
+      "label": "Puntuació ICIQ",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0036]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "iciq.puntuacio_iciq"
+    },
+    {
+      "field_id": "openehr-field:sha256:20d91c76679add249fb6bc7d669a82c7e032c62392761cc3e696eaab56c84cfc",
+      "semantic_key": "openehr-semantic-key:sha256:2f273981f7e5f431da6f3e4a3eb83e8eefe4d2940fc4ca4c265972fedb9a4541",
+      "label": "Interpretació de la puntuació",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/protocol[at0037]/items[openEHR-EHR-CLUSTER.intepretacio_resultat.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "intepretacio_resultat.interpretacio_de_la_puntuacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:514d875c942e1e302772793f57e9111c42d3a6f478707fb97f0621ecf56e1299",
+      "semantic_key": "openehr-semantic-key:sha256:83918f7bed3685424aaea4d31e9e8a873d4681a8bd2b309c40b7df0e89ce1ad1",
+      "label": "Interpretació de la observació",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/protocol[at0037]/items[openEHR-EHR-CLUSTER.intepretacio_resultat.v0]/items[at0009]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "intepretacio_resultat.interpretacio_de_la_observacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:61381420ccf22923c7cc585023ddd9ce53019d3c293b06403d770c5507f23981",
+      "semantic_key": "openehr-semantic-key:sha256:849ecf41cda8b5df79248c16c81ccb0e9799e799adfb79531731edbf4ca8444f",
+      "label": "Emplenar formulari professional",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/protocol[at0037]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.emplenar_formulari_professional__849ecf41"
+    },
+    {
+      "field_id": "openehr-field:sha256:64977d67a7a86df56f3afde615c437ebc3bbc4c9f896c1c08491ced1c6bea34d",
+      "semantic_key": "openehr-semantic-key:sha256:ac085b239574360f73e0c35a976b2643a3531ef3e570afca8636c127c6a26371",
+      "label": "Emplenar formulari pacient",
+      "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/protocol[at0037]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.emplenar_formulari_pacient__ac085b23"
+    },
+    {
+      "field_id": "openehr-field:sha256:fd4b8df5c36604b76a6be95abfbd62a0fd164e6777dfe7f721fd2c8676edf2bc",
+      "semantic_key": "openehr-semantic-key:sha256:762c0777e620d5fa1b57c098037a28624b037669cba331f87996663fe27eaa93",
+      "label": "Especialitat autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5f3faeda0685e1704e7caeaff12226b4379513c3558a2dd775a2ee40d1fb066e",
+      "semantic_key": "openehr-semantic-key:sha256:ff4a693a3ec1798f58bd19b4cd094e3da613ae954535398d9efb222e02e0bb57",
+      "label": "Tipus document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5955bc69b4891f89964e50967d2e1cb2d2db5bc7deb7f8fc63c2ca5df2de0cd5",
+      "semantic_key": "openehr-semantic-key:sha256:390db0a1c2a71069d0c545e520de35cf61f7f07b1be6157f19ce88597aa0ee01",
+      "label": "*Document type (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c4fd98bbc9f65f9bc6b812ea50f31f6edf6c60b9554809f62355014e2ee6eae6",
+      "semantic_key": "openehr-semantic-key:sha256:6b8d7c6b937ffb5e84496ddb61f84d27c3e139f20388f5a470944168a65008a6",
+      "label": "Codi de condifencialitat",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:789d51aea970a3df642e46957f0f4966cc03530959aa445f06ceed0c8d1e794c",
+      "semantic_key": "openehr-semantic-key:sha256:9bbfc27c9878099aab01706ccfdd1aae825f9427874e355a26300d5d94582a1e",
+      "label": "Codi especialitat clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1ff2cd8d16422480f971e2fb1f34b84d8c3a2f10a1e1f985451131201ca87249",
+      "semantic_key": "openehr-semantic-key:sha256:422620b2d49add4c3b100a2b181021b5e834aa3be62c08600d80ac49ab0e69ec",
+      "label": "Document multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9ff8d16f039626447b83ed0ee55f526f880d15510766d43435106d9618394d79",
+      "semantic_key": "openehr-semantic-key:sha256:24333612f5789a2537f7ace1c4564b9b3f00e8dd57e37a70aa6d2b0dd31bd6ca",
+      "label": "Codi de l'event",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7aec8cbe41607072b01f66625272d49aa4d72093a61bef7fd7595cb6a00a50f8",
+      "semantic_key": "openehr-semantic-key:sha256:18780488d05271e84df19ff499324536e91110ceccbfc2df244d374650e6489d",
+      "label": "Centre publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:844d4cf870cf56b5432ce09fe584dad9ee1714f3e036b444225af3659f556d25",
+      "semantic_key": "openehr-semantic-key:sha256:282ad3a2d689ff622dcf1ef6b2bc3ab38ff981148cffd5807f40b32c37f72133",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1a58d5f4957e5259888ef9ecc2c1f28f033038ab57f80230948fc16147245695",
+      "semantic_key": "openehr-semantic-key:sha256:37851365c5af1a6f27d86325907b9b09551fce82daeb27bc4f1d2d1b9189ca17",
+      "label": "UP publicadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a45802897dff950be7d9424303af7b035ed1deb76e8a13cce15261115dd2e539",
+      "semantic_key": "openehr-semantic-key:sha256:e13b86df16821f82703dc666aafaad3e9c62c761bfbb5374085ab8f1b850c2d3",
+      "label": "Centre realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:92aad00a6c87ec35b37bfbceaa35c77f0a44aaaea2240c0deee60264184975d1",
+      "semantic_key": "openehr-semantic-key:sha256:bf8908554614afa6e6c8d61dd8f3f79730b17811766c88a93dd118955e7aae1f",
+      "label": "SA realitzador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4a631f6af321f9a22e99e8fc4a97fa30ced2019a63917157eaf6f9d6ec225f23",
+      "semantic_key": "openehr-semantic-key:sha256:041dee53a66e59bdd3769833fa8a28cd9ff0985262450e52535772bd7819e475",
+      "label": "UP realitzadora",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ce54c6510d7dde9bf665d2a7897d45745f1dd41b35622826d900ba44bd581c91",
+      "semantic_key": "openehr-semantic-key:sha256:449006b9f017d39854d88d6abdd92606599778c8972535e66fa670b829523bc5",
+      "label": "Centre custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:57bdfa5041af5c0273421f2eb4f0102ba118a8b2e4a52d0e2af0cccaa7960138",
+      "semantic_key": "openehr-semantic-key:sha256:4139221027e07c55afa9ffc98aa0b0a06b1b7e7b965d2b91df2af38614ce84bc",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0024]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:113113757a258fb7c5a79208047c7e8c761c35bd54b2d820be6013a039be77d7",
+      "semantic_key": "openehr-semantic-key:sha256:135dc0cb25cccb123d1bb6d64710fd4e27eef307c7f40247be643c7ab7a7e8bb",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0025]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6915770fdacb82ef6a199e1f8d89bdb355559568f1cf3f442d749eb9e145c8e0",
+      "semantic_key": "openehr-semantic-key:sha256:74b1183266b782f91356273bb2c496492b6e1d01b14f04e49ac31f3c193f3663",
+      "label": "Centre solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9369de6c61b83324c4486561abb104f1c82725df3deed91ad0dcc30f587f5071",
+      "semantic_key": "openehr-semantic-key:sha256:4274b15ad529afa9a3461289a036bf16c305bafc6807ef47942353ee9453d450",
+      "label": "SA solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c648a4a890a0fc26d043ef18080bef94ae19e69df4404af9c0a254237a96f460",
+      "semantic_key": "openehr-semantic-key:sha256:cb5ebe7ad207dad291d72cd655932ee33e017263f9cbf725c1218c04f81c7a4a",
+      "label": "UP solicita",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:000e9fc39da91c8aabd5c6a317d70168b3d8d8caf4bce530e189a9c60a4302e0",
+      "semantic_key": "openehr-semantic-key:sha256:f375a0089b807d50ca0b7336e258d1a843e4f7e40864fdf3ad0cacc7f13879d4",
+      "label": "Data autorització document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0029]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:86d0282465795cd34ebe22d16138f19ce931bc4600cc8fc6cd11aa38aedd02bb",
+      "semantic_key": "openehr-semantic-key:sha256:8ad43dd7bb1fa7d0b0788494e5ed5d3e1093948d685c09ec5d2c02ab66c69158",
+      "label": "Data publicació document",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d070b933d4ab1f43f998dd58d6c3a57f275d90125feefe0ec2f363dba7f4faf7",
+      "semantic_key": "openehr-semantic-key:sha256:df425075f95deb59bed47b06f0980cdc35d5c406db2f2e8424f85efd77f08048",
+      "label": "CCAA responsable",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0031]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9b66f685f8b39c60221f9b2351e099deb30dc1b90a65b0347d81e97a8b029a3e",
+      "semantic_key": "openehr-semantic-key:sha256:0d06769fdbf2b7dfc64f5abe78675035ebbb066c5ed5a439bae5f80cb6bef93f",
+      "label": "Codi regim economic",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:20d91c76679add249fb6bc7d669a82c7e032c62392761cc3e696eaab56c84cfc"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:514d875c942e1e302772793f57e9111c42d3a6f478707fb97f0621ecf56e1299"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:61381420ccf22923c7cc585023ddd9ce53019d3c293b06403d770c5507f23981"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:64977d67a7a86df56f3afde615c437ebc3bbc4c9f896c1c08491ced1c6bea34d"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "a7612a574bb59ca1c16f2967ecf1679a2b6bc938ccf9e1c93db324f810b0617d",
+    "revision": "a7612a574bb59ca1c16f2967ecf1679a2b6bc938ccf9e1c93db324f810b0617d",
+    "catalog": {
+      "variables": [
+        {
+          "key": "iciq.afectacions_a_la_vida_diaria",
+          "label": "Afectacions a la vida diaria",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:74a54863259f3e6f03e803571fcdd8345e362b639c2d88024017f506c3685722",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "iciq.frequencia",
+          "label": "Freqüència",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4a9bb9ec7a1a2e3d3e6aa5688986ba12c145b0dbd0ead5feabed503bfaf44532",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "iciq.puntuacio_iciq",
+          "label": "Puntuació ICIQ",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c8a302e64785f0412ed1acd9f45d29c7c464cca5a443a7a058038c6e8e898ad5",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "iciq.quan_perds_orina",
+          "label": "Quan perds orina?",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:be149b5ed134c39c9cb58635952563a1c64ebf16974bf8b5431677389814ff0e",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "iciq.quantitat",
+          "label": "Quantitat",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d3825d6e667a23055db16f94a3e68487935130ca26540c70d1dbe2b005cf8540",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "ICIQ_v3",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]",
+              "kind": "iciq_5806acfd",
+              "label": "ICIQ",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "iciq.frequencia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:e586b2eec5677e44657005f5bd8e64376ec2e0c424974a563ce8ace008aee096",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "iciq.quantitat",
+                  "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+                  "field_id": "openehr-field:sha256:02185364906d5b700174dfa50c900391c42e534c498870aeb1be1141e63e55f9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "iciq.afectacions_a_la_vida_diaria",
+                  "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+                  "field_id": "openehr-field:sha256:8e2e1e380bd1213bf6524a11f3fad1ba0556181d0129d593a657f5464bac3fad",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "iciq.quan_perds_orina",
+                  "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+                  "field_id": "openehr-field:sha256:a06282671433b25285a8ed12276109a1067522b77110af1c800f2a28da0a71b3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "iciq.puntuacio_iciq",
+                  "path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0036]",
+                  "field_id": "openehr-field:sha256:658727dcbc282020951a56c7205eca97797cfe9e223dfff94a7dcd209bc50b2d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.iciq.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "bd3976e38767b0e368ff77c8dcd1106674f4062b2d0ab2bb848b229784351095"
+}

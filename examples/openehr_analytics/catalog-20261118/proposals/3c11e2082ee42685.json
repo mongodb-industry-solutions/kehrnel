@@ -1,0 +1,1051 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "KIDSCREEN_10_nens_v1",
+    "uid": "efe4c596-1d37-4105-900c-6e8b46e25377",
+    "concept": "KIDSCREEN_10_nens_v1",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:3c11e2082ee426858158c8d89070bd25e726c7e7e712a638c4ab2b88668a09f1"
+  },
+  "catalog_digest": "sha256:3079eea8b3ae7e4fc906de22cf1472653e41f79cd57f69004624ca9bd071766f",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:d34f12a2ab5f05f48480c1377f6a48f397d42766f6a8b34c5b2006b840b1daca",
+      "semantic_key": "openehr-semantic-key:sha256:18587bc984439187aa5c7e030272ee56d2261e29f57086ffd9381780e7a921f5",
+      "label": "Sentirse bien",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.sentirse_bien"
+    },
+    {
+      "field_id": "openehr-field:sha256:0eadc69f0ae5eab6e1e4b21c7f6784e71989a2ed0b1cbfb43e12e0577f012941",
+      "semantic_key": "openehr-semantic-key:sha256:f10dad7519a5d1c8b3f3a6a97b3c1c2f253f3d5ca6e42840b4cfae6fd16cbb17",
+      "label": "Energía",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.energia"
+    },
+    {
+      "field_id": "openehr-field:sha256:f69d7f2ea4fa9006682246af5760dedd737a6db150d61c69c0e46ac7fc3d53b1",
+      "semantic_key": "openehr-semantic-key:sha256:bf6e2e197cce6991299095ae9af58d0d674e068f67bae27a93380d3119916e40",
+      "label": "Tristeza",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.tristeza"
+    },
+    {
+      "field_id": "openehr-field:sha256:9d0dbcd9ead0fcfebaf85c577d70126f4812359c19e5b343e293220fc7091210",
+      "semantic_key": "openehr-semantic-key:sha256:d4373f2bbec39a71e7dbee55c1ab2e59fe292fd818173557f1e111d417a09fa7",
+      "label": "Soledad",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.soledad"
+    },
+    {
+      "field_id": "openehr-field:sha256:32e34da6a757ea2ef00844bf17e1add3e5ebeb4e5fe49e79fb8b8feca01cdc38",
+      "semantic_key": "openehr-semantic-key:sha256:6cf298692f1d73095c31152d1f0ce8f18566a845d44fbdd2b85bb7946c1b92b4",
+      "label": "Tiempo",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.tiempo"
+    },
+    {
+      "field_id": "openehr-field:sha256:2c561507582e9e39573a97136bf52470a33c662d8f00ac2a63e012deaf8a24a4",
+      "semantic_key": "openehr-semantic-key:sha256:93e61910a409649d65f2c998761163ea6088b674c8ee0ad1430a36e4b9e77adf",
+      "label": "Trato justo padres",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.trato_justo_padres"
+    },
+    {
+      "field_id": "openehr-field:sha256:40b83251af713d07f8819235aa293858b6110e201c0e8ed84cf67a9b9245ae14",
+      "semantic_key": "openehr-semantic-key:sha256:abadb1eb8fe04fd6867705466fe49f18a6f50be718630ceb90a23f9303e91136",
+      "label": "Divertirse con amigos",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.divertirse_con_amigos"
+    },
+    {
+      "field_id": "openehr-field:sha256:0ed748cf56769c3488cbda3c8e0dfe062647fae980240cbc64f87803872bf8b0",
+      "semantic_key": "openehr-semantic-key:sha256:bad2cb3a98f83f1d781557dd55e26e74c57ce8df2ac12fb0c5247858f3625620",
+      "label": "Tiempo libre",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0046]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.tiempo_libre"
+    },
+    {
+      "field_id": "openehr-field:sha256:7b51d38ead7709923f4fd317553e182b39536f64bde4c68c518808e432a4573c",
+      "semantic_key": "openehr-semantic-key:sha256:4f6ce22ae0723948b5c61e8326effb4372f3a2c1e556cf62de1a97a9177d7c68",
+      "label": "Colegio",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.colegio"
+    },
+    {
+      "field_id": "openehr-field:sha256:e4ade507287b1d03127fc33a80d29a8c7c774b7ed6be12127172977bc9d1cacf",
+      "semantic_key": "openehr-semantic-key:sha256:90b8e84e2a7babf6c5fe02164b55aae8e1ace7103f0564856136816314947fb0",
+      "label": "Prestar atención",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0058]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.prestar_atencion"
+    },
+    {
+      "field_id": "openehr-field:sha256:ffd107dd0ee340199a9db8f49e18d7ec64c8f247c651cf06f81b1b18b2ec8cb7",
+      "semantic_key": "openehr-semantic-key:sha256:b2a2e6e514a8259c6da7561b93ce5b356a4f489ad12ae65d70ee6d17fe02847c",
+      "label": "Puntuación",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.puntuacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:aa45d184e18e21311717df5416ac39866dc3bb473582f6044a8c701768d21cde",
+      "semantic_key": "openehr-semantic-key:sha256:5e0aaaf3cb3a688a34a152602c6db99b09b6b96b9969d65bd091a673c35b4e94",
+      "label": "Salud general",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0067]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "kidscreen_10_nens.salud_general"
+    },
+    {
+      "field_id": "openehr-field:sha256:34176942c7c92d0f6c3313275bb8991df7211ed3cf171d76a66388a2d87a7bcb",
+      "semantic_key": "openehr-semantic-key:sha256:689d78f1fa69d01ad319e4d79f11fcc6216d7ec4c8490804e8175266f1faf1a3",
+      "label": "Interpretación de la puntuación",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/protocol[at0065]/items[openEHR-EHR-CLUSTER.kids_interpr.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "kids_interpr.interpretacion_de_la_puntuacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:70c44c2ab6463dfd0cd6fb744d987fbf96c8c623e9b7b2dc9ac54abd9e3685d3",
+      "semantic_key": "openehr-semantic-key:sha256:d22f64228ca720acb93dc33864eb4262a89ed58b3c1ce7b61c7e603c3402e054",
+      "label": "Interpretación de la observación",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/protocol[at0065]/items[openEHR-EHR-CLUSTER.kids_interpr.v0]/items[at0005]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "kids_interpr.interpretacion_de_la_observacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:9fdcedd490f16cb16c577c6d50abb7ba4570ea02a0903175a81f0f662e680526",
+      "semantic_key": "openehr-semantic-key:sha256:69b1d5f50d804459d298584f9aff2f85019b20ee1e9fe24e4093698e58105ea3",
+      "label": "Cumplimentar formulario profesional",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/protocol[at0065]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_profesional__69b1d5f5"
+    },
+    {
+      "field_id": "openehr-field:sha256:c5b16bf4fb100e349f6437c68e298f5fdd0bf411eec71f9057788c171807d6e5",
+      "semantic_key": "openehr-semantic-key:sha256:23d6ed4f9e0e992bb086562b761a4c57b655cbc6afff83f6621775205e366e07",
+      "label": "Cumplimentar formulario paciente",
+      "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/protocol[at0065]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_paciente__23d6ed4f"
+    },
+    {
+      "field_id": "openehr-field:sha256:e8249961247d4a90f45557daebfb4259cef174231d0c055f57affffd9309ee71",
+      "semantic_key": "openehr-semantic-key:sha256:af77a374aeff4819d55be502eeba7d5f107c9ebd6c0f516d881c1e18451878ca",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b65961bc98d5c4eaca19365d57e6337d5ce4a12dea8ae5e5900fd2672ece773d",
+      "semantic_key": "openehr-semantic-key:sha256:a140006564dcf323e1262d63eb436d91f5bbdf1c3db22d5ea1455b3e2f14f4d9",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:17feb5fcb03632cbd034372e7954d1312c9e59a7ff6d11a1e9dd4d58b81c3198",
+      "semantic_key": "openehr-semantic-key:sha256:b1f1fde0e71b291b7df178b235d2eda5254c5f113ce7a609bf2e3427b406b9ea",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d82d280060fed9c110ade4749e188c44492e47d58b8708392ec6e9c76a2d30f9",
+      "semantic_key": "openehr-semantic-key:sha256:8b4bb8acf7b70cc6a0560146b631a2c0eeba8bbf44242942620afc65f3c946b0",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:314e65f5b890aa462e6d2579ce71e41c6ef846f49a3848fe5631ef3a684abf33",
+      "semantic_key": "openehr-semantic-key:sha256:3cfd62a943b3d8d67d135dae6aa6969690e971fb8a1b6ae479f5fca96308ff99",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6cea47a715e4775866955c757ff0716f1c8655143925e06a90bac5c6acc99079",
+      "semantic_key": "openehr-semantic-key:sha256:1d7302b093c118bd0e8f52d5a2dda5f26e0f19cdf011515a5ee08020f1173639",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:57887bd6e51378cba685f6d86bcc2546ea9b718dcbc3d6ad720ab2309bd36384",
+      "semantic_key": "openehr-semantic-key:sha256:d78dc02cac9e284950c93a68c43aa873585830627bd62bd53117c58b68047a2f",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:03c801a6e5d8b2ea2bda30069dbcd92e4161a0254ea0ee7df81e32a4586e7e4d",
+      "semantic_key": "openehr-semantic-key:sha256:864bc70f7ed5c13be51ed811f39c94422d842094f28b5086db209e8addccd85c",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5c2bda21782debd784c144589235f80db36da6a4ec6d07d5b044b0064decbd4e",
+      "semantic_key": "openehr-semantic-key:sha256:532b93f50d9e7e5271f92d65616cde67a770c7f9893d2876037da18207f0cb4c",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3ba6236560e7cda603d14f033684bc791fad4c491c8813c09d167f72533e7f4d",
+      "semantic_key": "openehr-semantic-key:sha256:48c9f30b6412f0b6b1019eda208dd33d8fd2e099e2254b336cd655764dddeb1e",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:71724bb84fc5435cdf1763a96b31e918670d8ab274cbedbb035a0d3b01daa05c",
+      "semantic_key": "openehr-semantic-key:sha256:768b309e2d6320c50914b49a959fca41a24dc8c95ef6977ee4bb28c28ccccae3",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8756d635638f72fd4099dec2729567c0e9d250deb2739ad4d95520f3d3872e14",
+      "semantic_key": "openehr-semantic-key:sha256:bf8fc5ce12ec18b3ba549a722301e630992db66b2fea16f73c4ae0806ea490ae",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fb072c67ef735d26a49a6eaa5845ba1dca4981c19c463bea603bedc50dfb45d3",
+      "semantic_key": "openehr-semantic-key:sha256:ef3beee98deb9835baea2395ac69c7bc9b21e907f33715df3b2d064faa6a3d42",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d74b4255365282a2b7bd0a97997f17e8457732d7a9b4d6df296a5c5e6e40e92c",
+      "semantic_key": "openehr-semantic-key:sha256:949c1c38f6fbc61b6ec514cc8f048d760e2a0e18522816a0ea9795522a78a93d",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a56c006e3362812e72d081b4e6c75b40f19925eb441e2ba9fbbfdd21efefa347",
+      "semantic_key": "openehr-semantic-key:sha256:fbcffd6b191feed7a90a1b7cb6d8d231a58a826f16238720a5021ef14527be58",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:21135603d0677ea771fd1a0b667e8735c3d601b564ae8eb9dae394e0d841e0f8",
+      "semantic_key": "openehr-semantic-key:sha256:62c79af293ccd336c958a036212ddd5826d863062c1f415c53eac76c2932ee8d",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:492b2f700d861279c6aca174abe5bd5c8885d570c1d92d9e9f5a283d3c4041e1",
+      "semantic_key": "openehr-semantic-key:sha256:bac476f06219c4b251366e17aacf801b2cd7fef7a35495cf15d97b86b09dfcd0",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c543c6d4528e524d84bdd265be63e6a0bf672372c959511b36af63933f3ee002",
+      "semantic_key": "openehr-semantic-key:sha256:9976a7b7d77d9de535c579771fc0b1d847460df4df878c004c1ebd942c276609",
+      "label": "Especialidad del autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4e100c9ed95f93834cde8f839d74297e6ce83549366aa6b9fe336db456356e6a",
+      "semantic_key": "openehr-semantic-key:sha256:8349ade2a2ae2c95539d425ee9889aa41f9f7428672322e6f5727b300d903dd1",
+      "label": "Código de clasificación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1773055ac5ddd2546415f6d7e2112908bb36be69e198eff20f63446b04aee873",
+      "semantic_key": "openehr-semantic-key:sha256:6eed839ef00f40dff114d81723c5dce830bbf1f34760620e1390e07404b94381",
+      "label": "Tipo de documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:95978c469d90000bed57a5605ba495efd5c555eb95cbf3beb0df9ff83c358b9d",
+      "semantic_key": "openehr-semantic-key:sha256:f34c280c96baeac63612f8e6666be8ede4933d0725e9fa9a1fd8bbc2d48b4a55",
+      "label": "Código de confidencialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5a4d03e3f843fe0136626eca19a553e820ead337cb621f38bc742160f929df4d",
+      "semantic_key": "openehr-semantic-key:sha256:e2cf2a23c19fbf8dd9c420cf6025da472eba4007c2804abdb62979450f11822d",
+      "label": "Código de especialidad clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:590247cd80d12ac9ea5bd57b2b92f0663efaf4ac985ca7aef4469a4fb30b35e2",
+      "semantic_key": "openehr-semantic-key:sha256:7eeb37f189fb4ce8d880540204bd2cb2c2cb535037784715227cd60c46ef5c20",
+      "label": "Documento multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0b3dc9855a7d140465900730ae6275fabd1346b0677feb0bef534a95053ea8e9",
+      "semantic_key": "openehr-semantic-key:sha256:225c764fcaab8a0c0c1fe479318315ef1545162c82c60f01533abe7d1e67089b",
+      "label": "Código de evento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:dbc17413f4a33addf6b959e28905453a1235d1390abccb11a7131bd2ea594d0f",
+      "semantic_key": "openehr-semantic-key:sha256:09497ab8575521c890010bef390c1cd1a2bbc1201a9a88f07acc9579e165ee1e",
+      "label": "Tipo de centro sanitario",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:34176942c7c92d0f6c3313275bb8991df7211ed3cf171d76a66388a2d87a7bcb"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:70c44c2ab6463dfd0cd6fb744d987fbf96c8c623e9b7b2dc9ac54abd9e3685d3"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:9fdcedd490f16cb16c577c6d50abb7ba4570ea02a0903175a81f0f662e680526"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:c5b16bf4fb100e349f6437c68e298f5fdd0bf411eec71f9057788c171807d6e5"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "f51af2dceb72fc8be3b7170e553b4bf2f0453176020ec965975aba575f2dfb55",
+    "revision": "f51af2dceb72fc8be3b7170e553b4bf2f0453176020ec965975aba575f2dfb55",
+    "catalog": {
+      "variables": [
+        {
+          "key": "kidscreen_10_nens.colegio",
+          "label": "Colegio",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4f6ce22ae0723948b5c61e8326effb4372f3a2c1e556cf62de1a97a9177d7c68",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.divertirse_con_amigos",
+          "label": "Divertirse con amigos",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:abadb1eb8fe04fd6867705466fe49f18a6f50be718630ceb90a23f9303e91136",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.energia",
+          "label": "Energía",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f10dad7519a5d1c8b3f3a6a97b3c1c2f253f3d5ca6e42840b4cfae6fd16cbb17",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.prestar_atencion",
+          "label": "Prestar atención",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:90b8e84e2a7babf6c5fe02164b55aae8e1ace7103f0564856136816314947fb0",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.puntuacion",
+          "label": "Puntuación",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b2a2e6e514a8259c6da7561b93ce5b356a4f489ad12ae65d70ee6d17fe02847c",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.salud_general",
+          "label": "Salud general",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5e0aaaf3cb3a688a34a152602c6db99b09b6b96b9969d65bd091a673c35b4e94",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.sentirse_bien",
+          "label": "Sentirse bien",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:18587bc984439187aa5c7e030272ee56d2261e29f57086ffd9381780e7a921f5",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.soledad",
+          "label": "Soledad",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d4373f2bbec39a71e7dbee55c1ab2e59fe292fd818173557f1e111d417a09fa7",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.tiempo",
+          "label": "Tiempo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6cf298692f1d73095c31152d1f0ce8f18566a845d44fbdd2b85bb7946c1b92b4",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.tiempo_libre",
+          "label": "Tiempo libre",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bad2cb3a98f83f1d781557dd55e26e74c57ce8df2ac12fb0c5247858f3625620",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.trato_justo_padres",
+          "label": "Trato justo padres",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:93e61910a409649d65f2c998761163ea6088b674c8ee0ad1430a36e4b9e77adf",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "kidscreen_10_nens.tristeza",
+          "label": "Tristeza",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bf6e2e197cce6991299095ae9af58d0d674e068f67bae27a93380d3119916e40",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "KIDSCREEN_10_nens_v1",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]",
+              "kind": "kidscreen_10_nens_c0efe593",
+              "label": "kidscreen_10_nens",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "kidscreen_10_nens.sentirse_bien",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:d34f12a2ab5f05f48480c1377f6a48f397d42766f6a8b34c5b2006b840b1daca",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.energia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+                  "field_id": "openehr-field:sha256:0eadc69f0ae5eab6e1e4b21c7f6784e71989a2ed0b1cbfb43e12e0577f012941",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.tristeza",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+                  "field_id": "openehr-field:sha256:f69d7f2ea4fa9006682246af5760dedd737a6db150d61c69c0e46ac7fc3d53b1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.soledad",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+                  "field_id": "openehr-field:sha256:9d0dbcd9ead0fcfebaf85c577d70126f4812359c19e5b343e293220fc7091210",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.tiempo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+                  "field_id": "openehr-field:sha256:32e34da6a757ea2ef00844bf17e1add3e5ebeb4e5fe49e79fb8b8feca01cdc38",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.trato_justo_padres",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+                  "field_id": "openehr-field:sha256:2c561507582e9e39573a97136bf52470a33c662d8f00ac2a63e012deaf8a24a4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.divertirse_con_amigos",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+                  "field_id": "openehr-field:sha256:40b83251af713d07f8819235aa293858b6110e201c0e8ed84cf67a9b9245ae14",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.tiempo_libre",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0046]",
+                  "field_id": "openehr-field:sha256:0ed748cf56769c3488cbda3c8e0dfe062647fae980240cbc64f87803872bf8b0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.colegio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+                  "field_id": "openehr-field:sha256:7b51d38ead7709923f4fd317553e182b39536f64bde4c68c518808e432a4573c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.prestar_atencion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0058]",
+                  "field_id": "openehr-field:sha256:e4ade507287b1d03127fc33a80d29a8c7c774b7ed6be12127172977bc9d1cacf",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.puntuacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+                  "field_id": "openehr-field:sha256:ffd107dd0ee340199a9db8f49e18d7ec64c8f247c651cf06f81b1b18b2ec8cb7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "kidscreen_10_nens.salud_general",
+                  "path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0067]",
+                  "field_id": "openehr-field:sha256:aa45d184e18e21311717df5416ac39866dc3bb473582f6044a8c701768d21cde",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.kidscreen_10_nens.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "80e4ea5e2960e781872b35b1a6afb50bb437eab943c6c27ae53fddf9342551a1"
+}

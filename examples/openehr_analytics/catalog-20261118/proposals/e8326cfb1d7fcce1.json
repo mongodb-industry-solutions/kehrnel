@@ -1,0 +1,2477 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "Visita_Ambulatoria_v0.1",
+    "uid": "02f14f72-4ce2-4d89-ba41-c5297f5c04d6",
+    "concept": "Visita_Ambulatoria_v0.1",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "73.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.encounter.v1",
+    "source_digest": "sha256:e8326cfb1d7fcce1941718107b5bf496a0377247caf8c740e542162d6bfd54d9"
+  },
+  "catalog_digest": "sha256:ccfa5561e618aefa94bd65958600a8f8ef3086ff41bb08adeab0377ae74feb37",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:054ac74aa44eb58976907a368b7d8d83bbce546769c7ae8252de38384c1ad7f0",
+      "semantic_key": "openehr-semantic-key:sha256:5fdc6f6d702475dbddae3599935986189522f9e74c0c759a9a13a79575d470b6",
+      "label": "Synopsis",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]"
+      ],
+      "business_key": "clinical_synopsis.synopsis"
+    },
+    {
+      "field_id": "openehr-field:sha256:88d8983e2a87dbc176d234cc4a4b759b03e60adddcf1352a3e5a452f7483ca81",
+      "semantic_key": "openehr-semantic-key:sha256:eee944f7b048616bdd3270f3ae27915f963cfb455deee41178436bcfd8de1bfd",
+      "label": "PLAN",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.plan_note.v0]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.plan_note.v0]"
+      ],
+      "business_key": "plan_note.plan"
+    },
+    {
+      "field_id": "openehr-field:sha256:903d0a752803fabe2c16250861b24a9bdeef8eebd229737137273c4afa08a2ea",
+      "semantic_key": "openehr-semantic-key:sha256:13e9defcce4dd2753a6906f5c01865a3087527cd8d3d6d8f1e3eb84f82bc3b28",
+      "label": "Problem/Diagnosis name",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']"
+      ],
+      "business_key": "problem_diagnosis.problem_diagnosis_name"
+    },
+    {
+      "field_id": "openehr-field:sha256:2ec57c17364ec70ce87cf858d711cf48a917c05b621b18507f5cdeeb2d138318",
+      "semantic_key": "openehr-semantic-key:sha256:4b6e5279401e148dde6f488025e8d30517111e62b146a85f8e2644838882f188",
+      "label": "Date/time clinically recognised",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0003]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']"
+      ],
+      "business_key": "problem_diagnosis.date_time_clinically_recognised__4b6e5279"
+    },
+    {
+      "field_id": "openehr-field:sha256:718fc3d92a2016f2e5e8f699776f4f5c747f8a405302cc273a082cc91f3a6da2",
+      "semantic_key": "openehr-semantic-key:sha256:7f2f3d2a308e4d610e510a7a61cf0a2f1f49ddccc7f9354a393da65c06743ca1",
+      "label": "Date/time of resolution",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']"
+      ],
+      "business_key": "problem_diagnosis.date_time_of_resolution"
+    },
+    {
+      "field_id": "openehr-field:sha256:8ead74a2cb7d1f7a5af2a0ebd59285562bbf397491ca750c12161ffb92f8a76a",
+      "semantic_key": "openehr-semantic-key:sha256:99f42a6d5b8609bd5e32a990899f97dacaa572892eac8b858245cb6b73c6e791",
+      "label": "Comment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0069]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']"
+      ],
+      "business_key": "problem_diagnosis.comment"
+    },
+    {
+      "field_id": "openehr-field:sha256:578d070104fc33f0b5f44920e6e9667e7cd91b22e5898ef70acc5311865cf235",
+      "semantic_key": "openehr-semantic-key:sha256:071f2655bddc767e71fd3a15f00d83ce3b47ed311c9cd5d1af50f29cd40cfdd9",
+      "label": "Diagnostic certainty",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0073]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']"
+      ],
+      "business_key": "problem_diagnosis.diagnostic_certainty"
+    },
+    {
+      "field_id": "openehr-field:sha256:de17995ac1ce31fafc30c1cef29360b5eefb5490418c0d4ca0d1f1a532fd5671",
+      "semantic_key": "openehr-semantic-key:sha256:ce46ded071fd7115d1c17c3e75cfd5b47866ef2cfea4b6177014edee52ef8591",
+      "label": "Date/time of onset",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0077]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']"
+      ],
+      "business_key": "problem_diagnosis.date_time_of_onset"
+    },
+    {
+      "field_id": "openehr-field:sha256:2d91e3d333b8bb021817902e76cbabb2fea1e9fc67c2a10f9f1ed0d5b98f73d5",
+      "semantic_key": "openehr-semantic-key:sha256:60496a8ce745fb4273f3da9216ddd2d455f76c3e9a8b8d869153341441f70c23",
+      "label": "Date identified",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]"
+      ],
+      "business_key": "clinical_evidence.date_identified__60496a8c"
+    },
+    {
+      "field_id": "openehr-field:sha256:87ea401ba02bc0f5b44635a9947fc6ea8488a54078988caae1556425f358115f",
+      "semantic_key": "openehr-semantic-key:sha256:378b654af28893afa8a83e853ad86f127f04f46f43365947dbba0a2decc01ca7",
+      "label": "Comment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0023]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]"
+      ],
+      "business_key": "clinical_evidence.comment"
+    },
+    {
+      "field_id": "openehr-field:sha256:860ef270f8afcb93f000208ae6a1c9e49ea917897032be1a72bcfa3f1c3e41dc",
+      "semantic_key": "openehr-semantic-key:sha256:05c8d63e79bf4f7d0bcb04c299b634a496c252c62083a479ecd8d9b88944dd7b",
+      "label": "Current/Past?",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0060]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]"
+      ],
+      "business_key": "problem_qualifier.current_past"
+    },
+    {
+      "field_id": "openehr-field:sha256:dfda40e26467dff1d43b49beea7471c240e241793435c6976ee45693c1833eae",
+      "semantic_key": "openehr-semantic-key:sha256:31a5f9b6ccb2450fe022c6a46f293aec620c124a22bb20326de6498bb3b3ea91",
+      "label": "Problem/Diagnosis name",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']"
+      ],
+      "business_key": "problem_diagnosis.problem_diagnosis_name__31a5f9b6"
+    },
+    {
+      "field_id": "openehr-field:sha256:50a64b5aa2cd72ed095a4874776aaab6617f8e09df600c8669c0469aa93ec724",
+      "semantic_key": "openehr-semantic-key:sha256:4012728d7164e48a8c0cfbe812a2a005c2ded77e749a5c38fd4bb29267399d32",
+      "label": "Date/time clinically recognised",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0003]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']"
+      ],
+      "business_key": "problem_diagnosis.date_time_clinically_recognised__4012728d"
+    },
+    {
+      "field_id": "openehr-field:sha256:39c354127bea801997663daed048887df5402db93dc1a667e0c0e70c431a19a2",
+      "semantic_key": "openehr-semantic-key:sha256:a1c1777b2c94d65c3ae1b028672a4e2f0f606e669ec31ab6564442f47d29fbcb",
+      "label": "Date/time of resolution",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']"
+      ],
+      "business_key": "problem_diagnosis.date_time_of_resolution__a1c1777b"
+    },
+    {
+      "field_id": "openehr-field:sha256:4becb1fa349cc52c8c54a7734ef4ac45da9f5a6b0659ae1c55225c38db2efb2e",
+      "semantic_key": "openehr-semantic-key:sha256:08092372ff3f2fec0b8ba7474ac14a2bd0614d92e6dec36ee61f636fd3b1104b",
+      "label": "Comment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0069]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']"
+      ],
+      "business_key": "problem_diagnosis.comment__08092372"
+    },
+    {
+      "field_id": "openehr-field:sha256:55a75e1ae71fbd57709d2991212944588ae91b2403e13d6ed116b2544a6e6528",
+      "semantic_key": "openehr-semantic-key:sha256:fd4029ebfff4fb550cb980ab6fd1bb1d81c020911535dc5f347a81317118cbf4",
+      "label": "Diagnostic certainty",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0073]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']"
+      ],
+      "business_key": "problem_diagnosis.diagnostic_certainty__fd4029eb"
+    },
+    {
+      "field_id": "openehr-field:sha256:f519fbad5e23f1832f5f76f416589196650c4b5b6ec8d4ac1ca8d518be4087df",
+      "semantic_key": "openehr-semantic-key:sha256:9725b1f7b6f0c3d947260c40d37fb5ea2f62f86a8a79cd62ee253823e197cfd8",
+      "label": "Date/time of onset",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0077]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']"
+      ],
+      "business_key": "problem_diagnosis.date_time_of_onset__9725b1f7"
+    },
+    {
+      "field_id": "openehr-field:sha256:1a6153302d86ce6f929b1651350cfbb23b39a14c88dd509f87b9389be7251b72",
+      "semantic_key": "openehr-semantic-key:sha256:393782c9aaa49dd6fc87aa47266dfcfc5f8ab64637a345c74c6bf7f68a780bf5",
+      "label": "Date identified",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]"
+      ],
+      "business_key": "clinical_evidence.date_identified__393782c9"
+    },
+    {
+      "field_id": "openehr-field:sha256:a5698507855963bdf623495ae1dbbf016ad4e2e7f5864afaed6f22089f46ecd9",
+      "semantic_key": "openehr-semantic-key:sha256:aca1790af38768f98861b67767249740626bc0a50b8ac3ee45902134ad4c6106",
+      "label": "Comment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0023]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]"
+      ],
+      "business_key": "clinical_evidence.comment__aca1790a"
+    },
+    {
+      "field_id": "openehr-field:sha256:2c115b0bf6d19e1f5628171bf67e4f2f59fd41f6d402704e03405501a1b201e6",
+      "semantic_key": "openehr-semantic-key:sha256:5bb4784eb4675477c6c6072bc766e6a281cf6eda34a11b192f2454b1416eb75a",
+      "label": "Current/Past?",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0060]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]"
+      ],
+      "business_key": "problem_qualifier.current_past__5bb4784e"
+    },
+    {
+      "field_id": "openehr-field:sha256:1b4589cb3c49ec610f3e2f8978199f784d68bc153cf0bcbc7369385b2050ba0d",
+      "semantic_key": "openehr-semantic-key:sha256:426939ad60c00ebae1e677c806e64e599272bfd2b19139a5eb8abf21cec493fb",
+      "label": "Problem/Diagnosis name",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.problem_diagnosis_name__426939ad"
+    },
+    {
+      "field_id": "openehr-field:sha256:b050a4b1c6db0b81cfe66367bc4e20541de4f63f3a0af69b5fd96f5a9e3b5ba2",
+      "semantic_key": "openehr-semantic-key:sha256:5ca7acdadefe514dbfa5f7314b0cd5e508a6126d23eef1a6f9cd889f59c42ad8",
+      "label": "Date/time clinically recognised",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0003]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.date_time_clinically_recognised__5ca7acda"
+    },
+    {
+      "field_id": "openehr-field:sha256:10fd161a51c88c7011b14b4441bf6c5a6175bca338057356e99c16927f8500e9",
+      "semantic_key": "openehr-semantic-key:sha256:3e884e689b28ac0352e002766c3d0a82c80d7c2efef8c469ca00709fb834159f",
+      "label": "Severity",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.severity"
+    },
+    {
+      "field_id": "openehr-field:sha256:736e07f578c088a228a3b386a6b2b902a88710779137298ed2244f3e8ad0b278",
+      "semantic_key": "openehr-semantic-key:sha256:fa8e95c605fbfce585880f470877c9ad6ee49359eed3a720c220370430a4c61f",
+      "label": "Lateralitat",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.lateralitat"
+    },
+    {
+      "field_id": "openehr-field:sha256:632b93a9c7f5cfc276e50c89889d9997c4e90b52ba0b15d64197f08e71fcd70a",
+      "semantic_key": "openehr-semantic-key:sha256:1ccaf1b9e1132087f18b1f6d3edf3facf7c2082e47da3f4091f6d2e6c931110e",
+      "label": "Date/time of resolution",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.date_time_of_resolution__1ccaf1b9"
+    },
+    {
+      "field_id": "openehr-field:sha256:9f32eaa05b7d96fc7eaa14135720b706c2c5a2aae9297fbbb1dbb67139b1bd5a",
+      "semantic_key": "openehr-semantic-key:sha256:e075aee2d4021d3f3a5e0c7c5860b3560601c1ef9fbed40315569e4da2565328",
+      "label": "Comment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0069]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.comment__e075aee2"
+    },
+    {
+      "field_id": "openehr-field:sha256:e9eaabee87a4a49ac4fb239d909c1ebd549be7d8f8fd6971c782dd39e72e7327",
+      "semantic_key": "openehr-semantic-key:sha256:4bc76342ba474c2236cc29283d469b98dafbb0d2c95a79a31df165c4340a8edc",
+      "label": "Diagnostic certainty",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0073]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.diagnostic_certainty__4bc76342"
+    },
+    {
+      "field_id": "openehr-field:sha256:0b615dd998ff6e2deaee719a8c92d15d382f7fbd1b2538e5bfcf34b0ec662d21",
+      "semantic_key": "openehr-semantic-key:sha256:52f58887bf6d3e13b7fd1cb8951c694c738a3dab92d829b240ac85a2e16133f6",
+      "label": "Date/time of onset",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0077]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.date_time_of_onset__52f58887"
+    },
+    {
+      "field_id": "openehr-field:sha256:c8e26b0aad8916968af863a20881d77e5660b298282b869e34419aeb9cb080be",
+      "semantic_key": "openehr-semantic-key:sha256:ad6b1d29c99736967cc5dc0830ccd8efb164deb60bbc1a0056e0b75a7258ee0b",
+      "label": "Date identified",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]"
+      ],
+      "business_key": "clinical_evidence.date_identified__ad6b1d29"
+    },
+    {
+      "field_id": "openehr-field:sha256:2054bc77432796f6a0e17daec917fcaa04cf057545ca2034b9459c97575db164",
+      "semantic_key": "openehr-semantic-key:sha256:582ba48c15f9fc98a80a84f808edba9a3960a4767d1370f164b1a1f3532058be",
+      "label": "Comment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0023]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]"
+      ],
+      "business_key": "clinical_evidence.comment__582ba48c"
+    },
+    {
+      "field_id": "openehr-field:sha256:9bc2afdaa01db0073b8c507ace30bd4bd12f79bdf450f04eca287a3c352fe2b4",
+      "semantic_key": "openehr-semantic-key:sha256:2c6902d427827a622fb356d207410ac5852f102f411fb16779e98fda6d3a1df2",
+      "label": "Data de sospita clínica",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.data_sospita_clinica.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.data_sospita_clinica.v0]"
+      ],
+      "business_key": "data_sospita_clinica.data_de_sospita_clinica"
+    },
+    {
+      "field_id": "openehr-field:sha256:086609c38e13f24da0e500a61b7286b1055f209b6a8c3bb330080427f28309e6",
+      "semantic_key": "openehr-semantic-key:sha256:184d0f43f7b56854d77aac7307ef3b78e3b6b4a7398fed17904e0c6b9e07f6e1",
+      "label": "Diagnostic status",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]"
+      ],
+      "business_key": "problem_qualifier.diagnostic_status"
+    },
+    {
+      "field_id": "openehr-field:sha256:0a37f2a7ef7747c026062f595844c491bf8f4bd6fe27b176a2b928faecc2bfdd",
+      "semantic_key": "openehr-semantic-key:sha256:2743cdce3c58fd217cb5a1eb718c52263d20d30be16e2446c045e0a48fd78e03",
+      "label": "Current/Past?",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0060]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]"
+      ],
+      "business_key": "problem_qualifier.current_past__2743cdce"
+    },
+    {
+      "field_id": "openehr-field:sha256:2aa55710018d32a839c04627e6440bb0a3df2248df76a463004413689b739784",
+      "semantic_key": "openehr-semantic-key:sha256:f9def51dd2626e34bae9c51508711d1c50089259aa09689b3d3d5e177c27e812",
+      "label": "Relevance of the problem or diagnosis ECAP",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.relevance.v0]/items[at0043]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.relevance.v0]"
+      ],
+      "business_key": "relevance.relevance_of_the_problem_or_diagnosis_ecap"
+    },
+    {
+      "field_id": "openehr-field:sha256:1e07a563e9819b27c3340322dd11f3b94c6b1171d6deba9e7920653d45ac7913",
+      "semantic_key": "openehr-semantic-key:sha256:09e599e1bc14ec3cab2252d75f0c799b52fb3660eaca1312e7d81817752b9542",
+      "label": "Last updated",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/protocol[at0032]/items[at0070]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']"
+      ],
+      "business_key": "problem_diagnosis.last_updated"
+    },
+    {
+      "field_id": "openehr-field:sha256:adfe76357a27068b6039f91162157b0e1ed15b847b786aea10706f89dae07636",
+      "semantic_key": "openehr-semantic-key:sha256:47688c7a673deb9a74b43a64ba96574a7bd33f33f00c914aa8c326bfb6fc0309",
+      "label": "Problema o diagnostic associat a consulta seguiment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]/data[at0001]/items[at0004 and name/value='Motiu de consulta']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]"
+      ],
+      "business_key": "reason_for_encounter.problema_o_diagnostic_associat_a_consulta_seguiment"
+    },
+    {
+      "field_id": "openehr-field:sha256:7a6cd2cb1500ff06d7aadc3a5a45de748f7c6f3b98898e58387c55d581f498c7",
+      "semantic_key": "openehr-semantic-key:sha256:f8c988a37a18e3d601d337a21616b4451cafc2206eca6612ca45a066f4e8b931",
+      "label": "Problema o diagnostic associat a consulta seguiment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]/data[at0001]/items[at0004 and name/value='Problema o diagnostic associat a consulta seguiment']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]"
+      ],
+      "business_key": "reason_for_encounter.problema_o_diagnostic_associat_a_consulta_seguiment__f8c988a3"
+    },
+    {
+      "field_id": "openehr-field:sha256:55c75dbe1e86dab015f74380d3b6fa72dd48cc11a9f0325a3293805d90d439e3",
+      "semantic_key": "openehr-semantic-key:sha256:5c096386b55044f4c573c4a1505e86c744471ca7fdc646758573945f55a4613f",
+      "label": "Description",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "exam.description__5c096386"
+    },
+    {
+      "field_id": "openehr-field:sha256:555f7f4684d9f84dfc68a74cb411f5935a7cc89ed26bc02e4586ed1d2b6ebc57",
+      "semantic_key": "openehr-semantic-key:sha256:c7814d54c91c4a3f363efc72ea3d50e3477c99d3b56e0d718273a997bf62c321",
+      "label": "Curs clinic",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "progress_note.curs_clinic"
+    },
+    {
+      "field_id": "openehr-field:sha256:bf0ba69602aabd15acb572743302036e355eb0a655a730c3e2f076890d303308",
+      "semantic_key": "openehr-semantic-key:sha256:886b2b4dd7149e031554b16b4c8cd5aa518d36bd5a65acaf2512afafdd96c80f",
+      "label": "Story",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.story.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.story.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "story.story"
+    },
+    {
+      "field_id": "openehr-field:sha256:b7710e7e05a971f00e305ec50869a322ee0f615b29e820d122c0ac3796ae0509",
+      "semantic_key": "openehr-semantic-key:sha256:325ef1633e3c11d217076f4a9fb1ddf9a920f241c1fdf179a4d4730c5478f6e9",
+      "label": "Document authorisation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c88a99c4d65086a9a686af6247f8e2f747e4729f84bd129ee3af447725174418",
+      "semantic_key": "openehr-semantic-key:sha256:2ab8bd1949cb89ce805d466af00fda11ba5cd4e02063646c08031ff601fdc147",
+      "label": "Document creation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:512f8df4abc56ad4d5feaa78f76e823acda74312e47e5740f9a4dee9063a87e4",
+      "semantic_key": "openehr-semantic-key:sha256:d86dc7e7ae11bc1e46b37312be59c8c978b953580c4b99c3b365ce9c1b53f01c",
+      "label": "Economic code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4ce07060030ef4f31334e389683d3062c25c9baed7973433e45979ab743504f5",
+      "semantic_key": "openehr-semantic-key:sha256:b0cded37dec2ea9a8cd1c924eb5ce3fe0052fee2d85e45c41c3f2bc64f22af0c",
+      "label": "Responsible region",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:35b97bb0a825c442b0dbcae7fc9d6653b07e7fb89a02de34e09b84c0218bedbf",
+      "semantic_key": "openehr-semantic-key:sha256:d4bddd8aed59736535a3e304e84f9d8528605aa6eb9029c4f0d3a4e69dda5748",
+      "label": "Performing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:aa89d275a8baf0b597b29274e8b0b2b306b41c53ba24625284231f64fd282bda",
+      "semantic_key": "openehr-semantic-key:sha256:9388aab9724b70f79d6f0ce2f0d7cc5d04e1857055276d71083f9c6b0d06e84d",
+      "label": "Performing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:adcf23a2585767c0c2bb49683c34be030019267381e4228674be298beaae0a82",
+      "semantic_key": "openehr-semantic-key:sha256:223039d5674b2df2022f1ccb8ed680c8b0a358cff88dcb14fd83090f1b01b20f",
+      "label": "Performing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6ab79e7b0e7e51388a2054221a4bcc394cb4d658c2f0cc4cf0f9364fc1d22afc",
+      "semantic_key": "openehr-semantic-key:sha256:e4a011ccaa266bc0d48d9d40fdc95a3ed6be950574f7bf3bf6184774b6f1b4e6",
+      "label": "Performing EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4375124721e35f45872f3fc39b0f8ff81d53b4544085d77c675f49895b1eaa88",
+      "semantic_key": "openehr-semantic-key:sha256:6d44944527ca55e2647a0312b1d6ffdc6c0fc502fe9654c1db5b4ccaa6e2bd1e",
+      "label": "Publishing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f10df6dcc37471cab45995b8b0e1346671f22096b451ae936967b5f026c464c2",
+      "semantic_key": "openehr-semantic-key:sha256:b9c0933d73753c6f70712152ac897140c120f8a8c343577bf57c618efa113945",
+      "label": "Publishing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1a2768434aa2278b379f2fa8bdbfa28267ac32db5201b733df6ee4673a0941ff",
+      "semantic_key": "openehr-semantic-key:sha256:ba2b6ee0edccddc5286dd93677b12125d7b1aa34d8f958a53968a7fa14c0c453",
+      "label": "Publishing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9cee9838974ed9f9a7351db83e3d2fb9eefc51271b1fddf225499b546ff8f8f4",
+      "semantic_key": "openehr-semantic-key:sha256:3ffda4cc08f160d7974195ad4da484718091a503a86ac50d3fee0d0972468290",
+      "label": "Publishing EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8dfc100b86df1613015183f67aec8d7cb808e614881ee6c01d2abcc84f348c1e",
+      "semantic_key": "openehr-semantic-key:sha256:e58a4cc75d238d989240ee7e8fb723da3b1351527e63269806cb3fd3b666b5d0",
+      "label": "Requesting centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5440d5196db75a1a8515ebf1740096870a55325e58c79388207536a0f1d95ab3",
+      "semantic_key": "openehr-semantic-key:sha256:7be79be3f58c0f3a02bfd48d267b89161cb67c0117560078be714392adaa983d",
+      "label": "Requesting SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:121447040c7195717fb16b2f2dabd2d39f0ac6a43e180a5c867fb91239cf54fc",
+      "semantic_key": "openehr-semantic-key:sha256:92f08d738726c27858fdb635acec988f38414df8ccadfb5b582c11911680d815",
+      "label": "Requesting UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:df97dcb230585ef4cb6128d3580fe8e6c0916d1019f1ca12644e9eabd00923d3",
+      "semantic_key": "openehr-semantic-key:sha256:8fc67322c14f52c45552bd26fb802c1a2e06686748447c8166f7e1e087a6a994",
+      "label": "Requesting EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0029]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a0ad3c121cf9e76c85a914855e1a748f8adb27f93bcce102c2659b214a2448e2",
+      "semantic_key": "openehr-semantic-key:sha256:f8d03a3cd24756b92db7bda35f62bfa87694f041cf7bc48c358466eec60aae97",
+      "label": "Custodial centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f6f92b9f5c4d59b83ed1514ce207f7a5b7c3b6bd5e568aa3afef3423938be724",
+      "semantic_key": "openehr-semantic-key:sha256:eed229a895640280e413b30250e02ea6aa8b07b0200f98e54f6fa01505fb75b2",
+      "label": "Custodial SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a40b847d3fac49bea85e0429ee2c2fd76ea92f300eab0fa7b6ca317d19cf7082",
+      "semantic_key": "openehr-semantic-key:sha256:b10af65c4562d2fa3bd051a8ada68c55272c43626b2afa1d6c4d34fde1b03986",
+      "label": "Custodial UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4e7988a53c4a9196d262784a9bc3371c427af4f80a785ea3a47f743f71ea06bb",
+      "semantic_key": "openehr-semantic-key:sha256:9ee0586fdb30418fd8ac373188322ae08172e4e1a5e5840d5814243249aabd43",
+      "label": "Custodial EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ab7e1ac07e8b2c2a626ba34cf881e1acebc3465586e893207b13daaa929197c6",
+      "semantic_key": "openehr-semantic-key:sha256:3271f95e43c03df52198ea4e33d63a935d3f6b21a27a56c6e51b072c7bf04e85",
+      "label": "Document publication date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:088e7de9aed0ab62ba468335945147f9aede3944bb0c9580f009b67ca429fc20",
+      "semantic_key": "openehr-semantic-key:sha256:7b6ef6a03e20779df3c0a5322978126cc903b0a07e4e4126f35da546b087caf2",
+      "label": "Nursing diagnosis related to the clinical note",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.clinical_context.v0]/items[at0029 and name/value='Diagnosis medical']/items[at0030]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a686ecc63edf38b9efab05bc0e75a30df5b95a10d33e98818987586eb9266867",
+      "semantic_key": "openehr-semantic-key:sha256:95654ce776eb1fb6e558042a488b80cae3135a2cc41013fd40c82e1968c880e8",
+      "label": "Date of registration of the nursing diagnosis related to the clinical note",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.clinical_context.v0]/items[at0029 and name/value='Diagnosis medical']/items[at0031]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:097e3a6aa07ec6cc3803c4bb0ed0562a09fa89f950ba34a6ee659e81e687f559",
+      "semantic_key": "openehr-semantic-key:sha256:a3fd4f07f18be197fa51d4ac38e152046fc196d6eb3d17725c109b6688954060",
+      "label": "Nursing diagnosis related to the clinical note",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.clinical_context.v0]/items[at0029 and name/value='Diagnosis nursing']/items[at0030]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:19c9c5e96cf2a13d4197f384eafb04eecb1404f8bf6896d4f0deb94fc63afc65",
+      "semantic_key": "openehr-semantic-key:sha256:b39f3425914848bcc4ff0742e7cc8ae214e0c83ec59fae83ddc5dae048d7777c",
+      "label": "Date of registration of the nursing diagnosis related to the clinical note",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.clinical_context.v0]/items[at0029 and name/value='Diagnosis nursing']/items[at0031]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7604ef168b504b739ab8ac68f3d89cb360bd25d8ab28aa952fca53b0e576bcc7",
+      "semantic_key": "openehr-semantic-key:sha256:aa1716582c5342b05fa0b003adb8c4d1132599a7315321f34f62c54b9bc079ad",
+      "label": "visit mode",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.clinical_note_mode.v0]/items[at0044]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1d6d699cb576a62b4353076200faab9ad2bf2213b1962dfc7245b67e0b85b249",
+      "semantic_key": "openehr-semantic-key:sha256:50dfe0b68b83ffaa6458d7a640be9f88d188fa1be2abc78f34fb3573b762cd5a",
+      "label": "Author specialty",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ad414d63c3b062c927cb2fdfa21516eaf228534a73e2831a936bd1d7f352f33d",
+      "semantic_key": "openehr-semantic-key:sha256:acef8f97a8c962e1df4a01aeafb656bf7193a8d9d538e8c7e5fe983ac2829fe7",
+      "label": "Practice setting code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "e4594ad28afde42aa75077d319d423f90f7f95e76fc76d478e6bb27033348240",
+    "revision": "e4594ad28afde42aa75077d319d423f90f7f95e76fc76d478e6bb27033348240",
+    "catalog": {
+      "variables": [
+        {
+          "key": "clinical_evidence.comment",
+          "label": "Comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:378b654af28893afa8a83e853ad86f127f04f46f43365947dbba0a2decc01ca7",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_evidence.comment__582ba48c",
+          "label": "Comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:582ba48c15f9fc98a80a84f808edba9a3960a4767d1370f164b1a1f3532058be",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_evidence.comment__aca1790a",
+          "label": "Comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:aca1790af38768f98861b67767249740626bc0a50b8ac3ee45902134ad4c6106",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_evidence.date_identified__393782c9",
+          "label": "Date identified",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:393782c9aaa49dd6fc87aa47266dfcfc5f8ab64637a345c74c6bf7f68a780bf5",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_evidence.date_identified__60496a8c",
+          "label": "Date identified",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:60496a8ce745fb4273f3da9216ddd2d455f76c3e9a8b8d869153341441f70c23",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_evidence.date_identified__ad6b1d29",
+          "label": "Date identified",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ad6b1d29c99736967cc5dc0830ccd8efb164deb60bbc1a0056e0b75a7258ee0b",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_synopsis.synopsis",
+          "label": "Synopsis",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5fdc6f6d702475dbddae3599935986189522f9e74c0c759a9a13a79575d470b6",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "data_sospita_clinica.data_de_sospita_clinica",
+          "label": "Data de sospita clínica",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2c6902d427827a622fb356d207410ac5852f102f411fb16779e98fda6d3a1df2",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "exam.description__5c096386",
+          "label": "Description",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5c096386b55044f4c573c4a1505e86c744471ca7fdc646758573945f55a4613f",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "plan_note.plan",
+          "label": "PLAN",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:eee944f7b048616bdd3270f3ae27915f963cfb455deee41178436bcfd8de1bfd",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.comment",
+          "label": "Comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:99f42a6d5b8609bd5e32a990899f97dacaa572892eac8b858245cb6b73c6e791",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.comment__08092372",
+          "label": "Comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:08092372ff3f2fec0b8ba7474ac14a2bd0614d92e6dec36ee61f636fd3b1104b",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.comment__e075aee2",
+          "label": "Comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e075aee2d4021d3f3a5e0c7c5860b3560601c1ef9fbed40315569e4da2565328",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_clinically_recognised__4012728d",
+          "label": "Date/time clinically recognised",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4012728d7164e48a8c0cfbe812a2a005c2ded77e749a5c38fd4bb29267399d32",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_clinically_recognised__4b6e5279",
+          "label": "Date/time clinically recognised",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4b6e5279401e148dde6f488025e8d30517111e62b146a85f8e2644838882f188",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_clinically_recognised__5ca7acda",
+          "label": "Date/time clinically recognised",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5ca7acdadefe514dbfa5f7314b0cd5e508a6126d23eef1a6f9cd889f59c42ad8",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_of_onset",
+          "label": "Date/time of onset",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ce46ded071fd7115d1c17c3e75cfd5b47866ef2cfea4b6177014edee52ef8591",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_of_onset__52f58887",
+          "label": "Date/time of onset",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:52f58887bf6d3e13b7fd1cb8951c694c738a3dab92d829b240ac85a2e16133f6",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_of_onset__9725b1f7",
+          "label": "Date/time of onset",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9725b1f7b6f0c3d947260c40d37fb5ea2f62f86a8a79cd62ee253823e197cfd8",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_of_resolution",
+          "label": "Date/time of resolution",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7f2f3d2a308e4d610e510a7a61cf0a2f1f49ddccc7f9354a393da65c06743ca1",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_of_resolution__1ccaf1b9",
+          "label": "Date/time of resolution",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1ccaf1b9e1132087f18b1f6d3edf3facf7c2082e47da3f4091f6d2e6c931110e",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_time_of_resolution__a1c1777b",
+          "label": "Date/time of resolution",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a1c1777b2c94d65c3ae1b028672a4e2f0f606e669ec31ab6564442f47d29fbcb",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.diagnostic_certainty",
+          "label": "Diagnostic certainty",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:071f2655bddc767e71fd3a15f00d83ce3b47ed311c9cd5d1af50f29cd40cfdd9",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.diagnostic_certainty__4bc76342",
+          "label": "Diagnostic certainty",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4bc76342ba474c2236cc29283d469b98dafbb0d2c95a79a31df165c4340a8edc",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.diagnostic_certainty__fd4029eb",
+          "label": "Diagnostic certainty",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fd4029ebfff4fb550cb980ab6fd1bb1d81c020911535dc5f347a81317118cbf4",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.last_updated",
+          "label": "Last updated",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:09e599e1bc14ec3cab2252d75f0c799b52fb3660eaca1312e7d81817752b9542",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.lateralitat",
+          "label": "Lateralitat",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fa8e95c605fbfce585880f470877c9ad6ee49359eed3a720c220370430a4c61f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.problem_diagnosis_name",
+          "label": "Problem/Diagnosis name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:13e9defcce4dd2753a6906f5c01865a3087527cd8d3d6d8f1e3eb84f82bc3b28",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.problem_diagnosis_name__31a5f9b6",
+          "label": "Problem/Diagnosis name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:31a5f9b6ccb2450fe022c6a46f293aec620c124a22bb20326de6498bb3b3ea91",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.problem_diagnosis_name__426939ad",
+          "label": "Problem/Diagnosis name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:426939ad60c00ebae1e677c806e64e599272bfd2b19139a5eb8abf21cec493fb",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.severity",
+          "label": "Severity",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3e884e689b28ac0352e002766c3d0a82c80d7c2efef8c469ca00709fb834159f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_qualifier.current_past",
+          "label": "Current/Past?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:05c8d63e79bf4f7d0bcb04c299b634a496c252c62083a479ecd8d9b88944dd7b",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_qualifier.current_past__2743cdce",
+          "label": "Current/Past?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2743cdce3c58fd217cb5a1eb718c52263d20d30be16e2446c045e0a48fd78e03",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_qualifier.current_past__5bb4784e",
+          "label": "Current/Past?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5bb4784eb4675477c6c6072bc766e6a281cf6eda34a11b192f2454b1416eb75a",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_qualifier.diagnostic_status",
+          "label": "Diagnostic status",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:184d0f43f7b56854d77aac7307ef3b78e3b6b4a7398fed17904e0c6b9e07f6e1",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "progress_note.curs_clinic",
+          "label": "Curs clinic",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c7814d54c91c4a3f363efc72ea3d50e3477c99d3b56e0d718273a997bf62c321",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "reason_for_encounter.problema_o_diagnostic_associat_a_consulta_seguiment",
+          "label": "Problema o diagnostic associat a consulta seguiment",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:47688c7a673deb9a74b43a64ba96574a7bd33f33f00c914aa8c326bfb6fc0309",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "reason_for_encounter.problema_o_diagnostic_associat_a_consulta_seguiment__f8c988a3",
+          "label": "Problema o diagnostic associat a consulta seguiment",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f8c988a37a18e3d601d337a21616b4451cafc2206eca6612ca45a066f4e8b931",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "relevance.relevance_of_the_problem_or_diagnosis_ecap",
+          "label": "Relevance of the problem or diagnosis ECAP",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f9def51dd2626e34bae9c51508711d1c50089259aa09689b3d3d5e177c27e812",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "story.story",
+          "label": "Story",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:886b2b4dd7149e031554b16b4c8cd5aa518d36bd5a65acaf2512afafdd96c80f",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "Visita_Ambulatoria_v0.1",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+              "kind": "clinical_synopsis_1e23e15e",
+              "label": "Clinical synopsis",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_synopsis.synopsis",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:054ac74aa44eb58976907a368b7d8d83bbce546769c7ae8252de38384c1ad7f0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.plan_note.v0]",
+              "kind": "plan_note_9b0839a4",
+              "label": "Plan note",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "plan_note.plan",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.plan_note.v0]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:88d8983e2a87dbc176d234cc4a4b759b03e60adddcf1352a3e5a452f7483ca81",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.plan_note.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']",
+              "kind": "diagnostic_infermeria_legacy_bf3dfe50",
+              "label": "DIAGNOSTIC infermeria legacy",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_diagnosis.problem_diagnosis_name",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:903d0a752803fabe2c16250861b24a9bdeef8eebd229737137273c4afa08a2ea",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_clinically_recognised__4b6e5279",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0003]",
+                  "field_id": "openehr-field:sha256:2ec57c17364ec70ce87cf858d711cf48a917c05b621b18507f5cdeeb2d138318",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_of_resolution",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0030]",
+                  "field_id": "openehr-field:sha256:718fc3d92a2016f2e5e8f699776f4f5c747f8a405302cc273a082cc91f3a6da2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.comment",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0069]",
+                  "field_id": "openehr-field:sha256:8ead74a2cb7d1f7a5af2a0ebd59285562bbf397491ca750c12161ffb92f8a76a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.diagnostic_certainty",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0073]",
+                  "field_id": "openehr-field:sha256:578d070104fc33f0b5f44920e6e9667e7cd91b22e5898ef70acc5311865cf235",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_of_onset",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[at0077]",
+                  "field_id": "openehr-field:sha256:de17995ac1ce31fafc30c1cef29360b5eefb5490418c0d4ca0d1f1a532fd5671",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]",
+              "kind": "diagnostic_infermeria_legacy_clinical_evidence_2071bbc9",
+              "label": "DIAGNOSTIC infermeria legacy · Clinical evidence",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_evidence.date_identified__60496a8c",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+                  "field_id": "openehr-field:sha256:2d91e3d333b8bb021817902e76cbabb2fea1e9fc67c2a10f9f1ed0d5b98f73d5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "clinical_evidence.comment",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0023]",
+                  "field_id": "openehr-field:sha256:87ea401ba02bc0f5b44635a9947fc6ea8488a54078988caae1556425f358115f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]",
+              "kind": "diagnostic_infermeria_legacy_problem_diagnosis_qualifie_14b757b7",
+              "label": "DIAGNOSTIC infermeria legacy · Problem/Diagnosis qualifier",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_qualifier.current_past",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0060]",
+                  "field_id": "openehr-field:sha256:860ef270f8afcb93f000208ae6a1c9e49ea917897032be1a72bcfa3f1c3e41dc",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria legacy']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']",
+              "kind": "diagnostic_infermeria_bf3dfe50",
+              "label": "DIAGNOSTIC infermeria",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_diagnosis.problem_diagnosis_name__31a5f9b6",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:dfda40e26467dff1d43b49beea7471c240e241793435c6976ee45693c1833eae",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_clinically_recognised__4012728d",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0003]",
+                  "field_id": "openehr-field:sha256:50a64b5aa2cd72ed095a4874776aaab6617f8e09df600c8669c0469aa93ec724",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_of_resolution__a1c1777b",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0030]",
+                  "field_id": "openehr-field:sha256:39c354127bea801997663daed048887df5402db93dc1a667e0c0e70c431a19a2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.comment__08092372",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0069]",
+                  "field_id": "openehr-field:sha256:4becb1fa349cc52c8c54a7734ef4ac45da9f5a6b0659ae1c55225c38db2efb2e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.diagnostic_certainty__fd4029eb",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0073]",
+                  "field_id": "openehr-field:sha256:55a75e1ae71fbd57709d2991212944588ae91b2403e13d6ed116b2544a6e6528",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_of_onset__9725b1f7",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[at0077]",
+                  "field_id": "openehr-field:sha256:f519fbad5e23f1832f5f76f416589196650c4b5b6ec8d4ac1ca8d518be4087df",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]",
+              "kind": "diagnostic_infermeria_clinical_evidence_2071bbc9",
+              "label": "DIAGNOSTIC infermeria · Clinical evidence",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_evidence.date_identified__393782c9",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+                  "field_id": "openehr-field:sha256:1a6153302d86ce6f929b1651350cfbb23b39a14c88dd509f87b9389be7251b72",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "clinical_evidence.comment__aca1790a",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0023]",
+                  "field_id": "openehr-field:sha256:a5698507855963bdf623495ae1dbbf016ad4e2e7f5864afaed6f22089f46ecd9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]",
+              "kind": "diagnostic_infermeria_problem_diagnosis_qualifier_14b757b7",
+              "label": "DIAGNOSTIC infermeria · Problem/Diagnosis qualifier",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_qualifier.current_past__5bb4784e",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0060]",
+                  "field_id": "openehr-field:sha256:2c115b0bf6d19e1f5628171bf67e4f2f59fd41f6d402704e03405501a1b201e6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC infermeria']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']",
+              "kind": "diagnostic_medic_bf3dfe50",
+              "label": "DIAGNOSTIC medic",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_diagnosis.problem_diagnosis_name__426939ad",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:1b4589cb3c49ec610f3e2f8978199f784d68bc153cf0bcbc7369385b2050ba0d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_clinically_recognised__5ca7acda",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0003]",
+                  "field_id": "openehr-field:sha256:b050a4b1c6db0b81cfe66367bc4e20541de4f63f3a0af69b5fd96f5a9e3b5ba2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.severity",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0005]",
+                  "field_id": "openehr-field:sha256:10fd161a51c88c7011b14b4441bf6c5a6175bca338057356e99c16927f8500e9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.lateralitat",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0012]",
+                  "field_id": "openehr-field:sha256:736e07f578c088a228a3b386a6b2b902a88710779137298ed2244f3e8ad0b278",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "problem_diagnosis.date_time_of_resolution__1ccaf1b9",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0030]",
+                  "field_id": "openehr-field:sha256:632b93a9c7f5cfc276e50c89889d9997c4e90b52ba0b15d64197f08e71fcd70a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.comment__e075aee2",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0069]",
+                  "field_id": "openehr-field:sha256:9f32eaa05b7d96fc7eaa14135720b706c2c5a2aae9297fbbb1dbb67139b1bd5a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.diagnostic_certainty__4bc76342",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0073]",
+                  "field_id": "openehr-field:sha256:e9eaabee87a4a49ac4fb239d909c1ebd549be7d8f8fd6971c782dd39e72e7327",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_time_of_onset__52f58887",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[at0077]",
+                  "field_id": "openehr-field:sha256:0b615dd998ff6e2deaee719a8c92d15d382f7fbd1b2538e5bfcf34b0ec662d21",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.last_updated",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/protocol[at0032]/items[at0070]",
+                  "field_id": "openehr-field:sha256:1e07a563e9819b27c3340322dd11f3b94c6b1171d6deba9e7920653d45ac7913",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]",
+              "kind": "diagnostic_medic_clinical_evidence_2071bbc9",
+              "label": "DIAGNOSTIC medic · Clinical evidence",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_evidence.date_identified__ad6b1d29",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+                  "field_id": "openehr-field:sha256:c8e26b0aad8916968af863a20881d77e5660b298282b869e34419aeb9cb080be",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "clinical_evidence.comment__582ba48c",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0023]",
+                  "field_id": "openehr-field:sha256:2054bc77432796f6a0e17daec917fcaa04cf057545ca2034b9459c97575db164",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.data_sospita_clinica.v0]",
+              "kind": "diagnostic_medic_data_sospita_clinica_7c55a085",
+              "label": "DIAGNOSTIC medic · Data_sospita_clinica",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "data_sospita_clinica.data_de_sospita_clinica",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.data_sospita_clinica.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:9bc2afdaa01db0073b8c507ace30bd4bd12f79bdf450f04eca287a3c352fe2b4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]",
+              "kind": "diagnostic_medic_problem_diagnosis_qualifier_14b757b7",
+              "label": "DIAGNOSTIC medic · Problem/Diagnosis qualifier",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_qualifier.diagnostic_status",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0004]",
+                  "field_id": "openehr-field:sha256:086609c38e13f24da0e500a61b7286b1055f209b6a8c3bb330080427f28309e6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_qualifier.current_past__2743cdce",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0060]",
+                  "field_id": "openehr-field:sha256:0a37f2a7ef7747c026062f595844c491bf8f4bd6fe27b176a2b928faecc2bfdd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.relevance.v0]",
+              "kind": "diagnostic_medic_relevance_22a7bd8a",
+              "label": "DIAGNOSTIC medic · Relevance",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "relevance.relevance_of_the_problem_or_diagnosis_ecap",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']/data[at0001]/items[openEHR-EHR-CLUSTER.relevance.v0]/items[at0043]",
+                  "field_id": "openehr-field:sha256:2aa55710018d32a839c04627e6440bb0a3df2248df76a463004413689b739784",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1 and name/value='DIAGNOSTIC medic']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]",
+              "kind": "reason_for_encounter_3ef21766",
+              "label": "Reason for encounter",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "reason_for_encounter.problema_o_diagnostic_associat_a_consulta_seguiment",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]/data[at0001]/items[at0004 and name/value='Motiu de consulta']",
+                  "field_id": "openehr-field:sha256:adfe76357a27068b6039f91162157b0e1ed15b847b786aea10706f89dae07636",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "reason_for_encounter.problema_o_diagnostic_associat_a_consulta_seguiment__f8c988a3",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]/data[at0001]/items[at0004 and name/value='Problema o diagnostic associat a consulta seguiment']",
+                  "field_id": "openehr-field:sha256:7a6cd2cb1500ff06d7aadc3a5a45de748f7c6f3b98898e58387c55d581f498c7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]",
+              "kind": "physical_examination_findings_b3a10e04",
+              "label": "Physical examination findings",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "exam.description__5c096386",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:55c75dbe1e86dab015f74380d3b6fa72dd48cc11a9f0325a3293805d90d439e3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.exam.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]",
+              "kind": "curs_clinic_no_estructurat_a9ec33e2",
+              "label": "Curs Clinic NO estructurat",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "progress_note.curs_clinic",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.progress_note.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:555f7f4684d9f84dfc68a74cb411f5935a7cc89ed26bc02e4586ed1d2b6ebc57",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.progress_note.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.story.v1]/data[at0001]/events[at0002]",
+              "kind": "story_history_1db678b0",
+              "label": "Story/History",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "story.story",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.story.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:bf0ba69602aabd15acb572743302036e355eb0a655a730c3e2f076890d303308",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.story.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "5f6658be900dddf926885afd6f386e7b973abef10e29914d509a9f503f5f5693"
+}

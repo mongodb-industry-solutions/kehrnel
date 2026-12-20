@@ -1,0 +1,1629 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "ESAS-r_v2",
+    "uid": "379837f1-5179-4545-865c-4654f8634ed6",
+    "concept": "ESAS-r_v2",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "2.0.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:9f9c2f94ecf35d2dcfa706b7aca0ce1f91c87f94c0c823c7edf62b049e730628"
+  },
+  "catalog_digest": "sha256:d756a8a9297937e79a6ea51c15a0d16849f3ea683fd426936a15fdc28c00a321",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:617462b73462a476e6433b8ba21e7488e1b3774eec259b7bc03c7049a2856ffd",
+      "semantic_key": "openehr-semantic-key:sha256:c0b36252e7ef719ea8a5901435530753781c91ee45f845ae3364bad9e022d8e1",
+      "label": "Dolor",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.dolor"
+    },
+    {
+      "field_id": "openehr-field:sha256:e46a02abfb435b1d0e287f084273c6f445504f6182bb152727bb846e412af138",
+      "semantic_key": "openehr-semantic-key:sha256:c7b65d178edf981904dafb2d73883c499014d2dcc0d16aa5b8fe5c2bee3e9a77",
+      "label": "Cansancio",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.cansancio"
+    },
+    {
+      "field_id": "openehr-field:sha256:ec1a44f74643b993b1923769c4c8e586e70ea21b47c9d04d5b85b6e29f037e5b",
+      "semantic_key": "openehr-semantic-key:sha256:f8e80c23fb5eff9fc53962e81ffeb385d337402194240e72cd43a1173e579752",
+      "label": "Somnolencia",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.somnolencia"
+    },
+    {
+      "field_id": "openehr-field:sha256:9f1a5ff3c1a7d567fccd8fe876821a4933e41388fe85dfb3d2a796adb986242b",
+      "semantic_key": "openehr-semantic-key:sha256:d25f71d1f47223dac2eb518168c8e24816941821c705711ddad670625e2f8662",
+      "label": "Náuseas",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.nauseas"
+    },
+    {
+      "field_id": "openehr-field:sha256:e124799141810b423bbc51023f32cd621d5cbcdcfa18fc5595e6053d30258d72",
+      "semantic_key": "openehr-semantic-key:sha256:faff50a029613859e73f8c54f5da804008134cfb23f359c86c08a21e274df36a",
+      "label": "Falta de apetito",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.falta_de_apetito"
+    },
+    {
+      "field_id": "openehr-field:sha256:f762e055c3070022bfacf3af778c4e863c32a594df4a659c9f88eae8a96aeb92",
+      "semantic_key": "openehr-semantic-key:sha256:e2fceb4536123fcb438386b4256a0eac53783ef1b5e6dc18dfdeee11d992d6a2",
+      "label": "Dificultad respiración",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.dificultad_respiracion"
+    },
+    {
+      "field_id": "openehr-field:sha256:a6612dd18122f8898100d68bdd81ee85aece9235ea0e28c3a1ffa4702df5d0ab",
+      "semantic_key": "openehr-semantic-key:sha256:436a75a4db5aa9292ddbd0f7e7fc29c9783294a007faddd779c106ffbe990fc0",
+      "label": "Desánimo",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0076]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.desanimo"
+    },
+    {
+      "field_id": "openehr-field:sha256:1d696feec980cb6b47d51c5c09cada0307bc8bccd4d477b65234826c0fb4a8a5",
+      "semantic_key": "openehr-semantic-key:sha256:0332d62169d4dbdf80c9aa2507e9df6a73e3cfa9ab4d52d9985e10269c3a6ab8",
+      "label": "Ansiedad",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0088]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.ansiedad"
+    },
+    {
+      "field_id": "openehr-field:sha256:f7c59a50ff5b7228280c70bffbf18298d877092490769d5569de71556d8fe55f",
+      "semantic_key": "openehr-semantic-key:sha256:9cd0c7279fae1f2f16029066288ccdfaa5f46b23b244cc1f9e9fb8d2bdccc8c1",
+      "label": "Dificultad para dormir",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0100]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.dificultad_para_dormir"
+    },
+    {
+      "field_id": "openehr-field:sha256:28e197279b4f739e5659df7a59f169b2634b8737ff85d6b9c30469dfee63d464",
+      "semantic_key": "openehr-semantic-key:sha256:726101f74598f1c70cf687811e9591370a79e194e8d82eaa32af82aa44a04042",
+      "label": "Falta de bienestar",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0112]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.falta_de_bienestar"
+    },
+    {
+      "field_id": "openehr-field:sha256:b78ef585502a6fe6fe0d2363ca3cbdea10801e5b880454f69a2e66c815776111",
+      "semantic_key": "openehr-semantic-key:sha256:6c8d618d08bb92e8962d645d136da20fa3898e16f57f805fcfb079b29874ab80",
+      "label": "Otro problema",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0124]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.otro_problema"
+    },
+    {
+      "field_id": "openehr-field:sha256:3c46ba68ce0172be097a9e8b77528473b02ef6b220154d0aedcfda2b2a815a9e",
+      "semantic_key": "openehr-semantic-key:sha256:192301c0c88b9674d5b243e032c46675ddd0508f567e102b22566ab31d2ab3c3",
+      "label": "Nombre del problema",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0137]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "edmonton.nombre_del_problema"
+    },
+    {
+      "field_id": "openehr-field:sha256:845ac61ac5fbf229eec78df5fda6b8add60a5a0469849120a8241cec05aed7dc",
+      "semantic_key": "openehr-semantic-key:sha256:52900fbcf71288398baca3d6c8d9de653447485c081dbf8e11583b9233608bd6",
+      "label": "Cumplimentar formulario profesional",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_profesional__52900fbc"
+    },
+    {
+      "field_id": "openehr-field:sha256:7f68f5a9e9077f6bcbf893f7c8eb3666a8eca5268bd13240067bb310ad97484c",
+      "semantic_key": "openehr-semantic-key:sha256:c1291d9746179064826a0b8cb60087b0a1fb38170c3019ad5be242c97517965c",
+      "label": "Cumplimentar formulario paciente",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_paciente__c1291d97"
+    },
+    {
+      "field_id": "openehr-field:sha256:a085442c310c53df32fe327f30eff8e83bea1b88dd5c9f17f62b7c810a6084e3",
+      "semantic_key": "openehr-semantic-key:sha256:54c4419508358169c95d67409f81122181f593b58f04c1f15174324ca11b0a14",
+      "label": "Dolor",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0001]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dolor"
+    },
+    {
+      "field_id": "openehr-field:sha256:19f55e12b4e547f92ec8814e6d24c651d712099e626288212cce58895f3c4afe",
+      "semantic_key": "openehr-semantic-key:sha256:7a22791db455bf986cc7d5fd2fe75693d78553a0dff862eac22ddd986c128caa",
+      "label": "Cansancio",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0002]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.cansancio"
+    },
+    {
+      "field_id": "openehr-field:sha256:19fb23d93ba5a4923c14564e9ff6cddc4d817679cc21e63d89a5e8e26be356ce",
+      "semantic_key": "openehr-semantic-key:sha256:a04c691bec61eb38b33f09bd8502d6639b0fa7b3e4ec7bc9bd352f37385f3c8b",
+      "label": "Somnolencia",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0003]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.somnolencia"
+    },
+    {
+      "field_id": "openehr-field:sha256:2dd6b242842a02241054a40917940fbff983d406b4d9e7884421d476616b25b7",
+      "semantic_key": "openehr-semantic-key:sha256:771fc27727e7c74febc7b24e48a292d2674af5d102fa11e2a9ae07a4a99f19a8",
+      "label": "Náuseas",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.nauseas"
+    },
+    {
+      "field_id": "openehr-field:sha256:299b70a51e12e546f9d067a1e68e36d7c1dc2d16826056828e806ff4c4018ffb",
+      "semantic_key": "openehr-semantic-key:sha256:2b7365d4b0540221b71afdcd6c47e890f9d24fc3eec3b61370c3af712292c67c",
+      "label": "Falta de apetito",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0005]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.falta_de_apetito"
+    },
+    {
+      "field_id": "openehr-field:sha256:a88426ffe8687f6bffdc0e1ffcc3294536386169fa48b76e8a0a61a1d94ec818",
+      "semantic_key": "openehr-semantic-key:sha256:080304e5078813bbb91c8e47a3e0b31628ab586cb6550ea21da28caa6f6ca9bc",
+      "label": "Dificultad respiración",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0006]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dificultad_respiracion"
+    },
+    {
+      "field_id": "openehr-field:sha256:8268ca47722a6b755dc9b2fb0c3075da0b6e2fbc818c13d7fc6c4e4c96e4217c",
+      "semantic_key": "openehr-semantic-key:sha256:f98f8bb38faecb3149c9d5645d9b2acd5157848f3afdf0f3bb204af06a9d5684",
+      "label": "Desánimo",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0007]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.desanimo"
+    },
+    {
+      "field_id": "openehr-field:sha256:410651e76029ca9de899fa88e432100b54c9475ccfa90e6ab2b21c094d5c940f",
+      "semantic_key": "openehr-semantic-key:sha256:51dc75dfec973445d76e53ed3da4905289cc4b2b6050fddde3cd27941ac8058f",
+      "label": "Ansiedad",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0008]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.ansiedad"
+    },
+    {
+      "field_id": "openehr-field:sha256:ee31381faa052e9b06a46c92537a71f2b92c3d4c85c51836f73f6c0be23969e0",
+      "semantic_key": "openehr-semantic-key:sha256:b1cdf32bc23bcaf576091567af4412b25d18ceb01a08a3c40cc1da74e6e16b05",
+      "label": "Dificultad para dormir",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0009]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dificultad_para_dormir"
+    },
+    {
+      "field_id": "openehr-field:sha256:2dd228881a01068b477a105e8e985e50e63281453c01eef553cccc2ad0ece8f4",
+      "semantic_key": "openehr-semantic-key:sha256:2e7c05da7bf453555d15696bbf9ec00d0895021098b37f4edffa72195cfed507",
+      "label": "Falta de bienestar",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0010]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.falta_de_bienestar"
+    },
+    {
+      "field_id": "openehr-field:sha256:0275d318a086e78f119231527f36ec38b7c18d1e570710966d702743f18bd5f3",
+      "semantic_key": "openehr-semantic-key:sha256:9d7f347be4cdbde1640483006582b8dc4d927fae75433f1bc673a8f5c746f310",
+      "label": "Otro problema",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0011]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.otro_problema"
+    },
+    {
+      "field_id": "openehr-field:sha256:2fdb874b21cc0eeb2513320090b3fbd6995d72f76896e86c14f68859abe3a471",
+      "semantic_key": "openehr-semantic-key:sha256:4158e013586a6f574c13685a77c2ffdf994616ed005e20bfc3a7abeba083fa6a",
+      "label": "Resultado total",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0012]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.resultado_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:06a5d60e33518666e326b0fe7244b52572c5011a3f3abd8e32477b6a084a3cf5",
+      "semantic_key": "openehr-semantic-key:sha256:40b958998f16922bdac5c8eb548ebb3fcc8b4ef3e672c2399969b93183ba6e0e",
+      "label": "Dolor",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0013]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dolor__40b95899"
+    },
+    {
+      "field_id": "openehr-field:sha256:5f48e7c73e7662713973bf62b44db757fe15acb7cb6440a815def625b0cc8c5d",
+      "semantic_key": "openehr-semantic-key:sha256:0351896d6770593d7c46f636c2c8add99f9f1156da150f6c0005ff1688b389b4",
+      "label": "Cansancio",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0014]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.cansancio__0351896d"
+    },
+    {
+      "field_id": "openehr-field:sha256:076050b676ecb5b82ac995e6631e2a89da84a080acce7cb31319b04f61a70702",
+      "semantic_key": "openehr-semantic-key:sha256:830567cda6148e9927741ff362db0e57f9fec53a3c3affa65b8e2ce7c3c7189c",
+      "label": "Somnolencia",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0015]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.somnolencia__830567cd"
+    },
+    {
+      "field_id": "openehr-field:sha256:cdaf068e5bbfa9c4eacad06361004796ed17f9facd1fe017d4887eafe39c0bdc",
+      "semantic_key": "openehr-semantic-key:sha256:a26a3d406405e0d241346b39059a4d642af7ffee026df2160485e378c0a2f445",
+      "label": "Náuseas",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.nauseas__a26a3d40"
+    },
+    {
+      "field_id": "openehr-field:sha256:a323257ca6490eecc8ad06f32aac6f6c3547c5c53eb4c1d1eba0c83c62524284",
+      "semantic_key": "openehr-semantic-key:sha256:0bb6d27e3ad7938eebdd6deb42a7f3c4d320e8dc92a441b5ef588de11fdb36eb",
+      "label": "Falta de apetito",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0017]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.falta_de_apetito__0bb6d27e"
+    },
+    {
+      "field_id": "openehr-field:sha256:4229029c40f043fa2ca8d9fbc3a8335601539b65d6b0d48844d51bd3b1bf569f",
+      "semantic_key": "openehr-semantic-key:sha256:8a9f0078f50bc9554f296c6cbae93d71dccc1dd7a419ea61dc956f9ace03f1b5",
+      "label": "Dificultad respiración",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0019]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dificultad_respiracion__8a9f0078"
+    },
+    {
+      "field_id": "openehr-field:sha256:c2710561dec84f400dd29afa8fa57d406965b96f8a295f380044009da1b63309",
+      "semantic_key": "openehr-semantic-key:sha256:5db9b01d087189db2b3ab274d254d27ec7e366e0577ef959720feb77dbb381b6",
+      "label": "Desánimo",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0020]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.desanimo__5db9b01d"
+    },
+    {
+      "field_id": "openehr-field:sha256:28c22cfe77774ac825d4ad59932a7ad6525aa9bfc6ef244d5583b8c34e63f940",
+      "semantic_key": "openehr-semantic-key:sha256:6a70f69010a9f516568653a4eeb30d43ee4f1405d128342bd2554818958665f0",
+      "label": "Ansiedad",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0021]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.ansiedad__6a70f690"
+    },
+    {
+      "field_id": "openehr-field:sha256:9d5e0ba0a7927da24dc5fea3b1e7f2b143632e8c49a9a9f439770948051da276",
+      "semantic_key": "openehr-semantic-key:sha256:cf7a6afeca48153db7a2335cc84bf656547b5e927d7abc8c0d65cd490aa75a14",
+      "label": "Dificultad para dormir",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0022]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dificultad_para_dormir__cf7a6afe"
+    },
+    {
+      "field_id": "openehr-field:sha256:07815f061b8e751a79fe6d747c8d11e2f766d2fcde1f1cab8e8d78d7291879f4",
+      "semantic_key": "openehr-semantic-key:sha256:ec35f446bc20c809df0b37e77c7416d65f4f752323aa5948cc5f7d8ccd7f9d6f",
+      "label": "Falta de bienestar",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0023]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.falta_de_bienestar__ec35f446"
+    },
+    {
+      "field_id": "openehr-field:sha256:71577e30da6701d9743dfb47ed72d55454b9ae36f2968670addf6be485a1ebd3",
+      "semantic_key": "openehr-semantic-key:sha256:b1a6af9cf1b7afafba3931c8c603aa78ac904152da3867a051aa4b539f0fa8bd",
+      "label": "Otro problema",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0024]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.otro_problema__b1a6af9c"
+    },
+    {
+      "field_id": "openehr-field:sha256:009479207d7447ed9d2e5af865d28861012fda9b2c1b0a9e884d38405be8be8e",
+      "semantic_key": "openehr-semantic-key:sha256:99396820898ab5b57a98a53b7033d4944aca6b494978c7e81104edff31249f60",
+      "label": "Resultado total",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0025]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.resultado_total__99396820"
+    },
+    {
+      "field_id": "openehr-field:sha256:902269576cec2deb580acc2004cacf3ab077a0ba2149ad5cf6120023039055cf",
+      "semantic_key": "openehr-semantic-key:sha256:5a1c69afaf45be1cdcc640e9b6cb18023561ff56b4683479fa42e9e542c0e143",
+      "label": "Dolor",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0026]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dolor__5a1c69af"
+    },
+    {
+      "field_id": "openehr-field:sha256:3c07b1acfa0727f682e6fa8dd25a38d2d776a48c2a8e968f86a4cb8ce94d16ea",
+      "semantic_key": "openehr-semantic-key:sha256:3fe1618db10d571bf8a4af0749438fc95c9bdf02055bf4dbc9e3f8d99dff0bf8",
+      "label": "Cansancio",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0027]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.cansancio__3fe1618d"
+    },
+    {
+      "field_id": "openehr-field:sha256:d4548f2b5858714537b63ce6fa47693be122baa1132d144b54f34850a4afa3cc",
+      "semantic_key": "openehr-semantic-key:sha256:10d6ea4d55b9cb0454e38953c6b49b0e57d4860677344ffbfd4c323593c9e75d",
+      "label": "Somnolencia",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0028]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.somnolencia__10d6ea4d"
+    },
+    {
+      "field_id": "openehr-field:sha256:5a71331ab5b27fe6bba45441e1f6883abca7730d0c6125d5c97c3323184f5f87",
+      "semantic_key": "openehr-semantic-key:sha256:824a56d18a754b3347ab883ebaff5b5c996f07657733a4e213f211d6f8c757f7",
+      "label": "Náuseas",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0029]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.nauseas__824a56d1"
+    },
+    {
+      "field_id": "openehr-field:sha256:ba93eaf9df400f23a398fd81e1ddc33c6aade7ca26ea71f931008c64a8a58be4",
+      "semantic_key": "openehr-semantic-key:sha256:f2e641ff49857187fa5aed945c339f99150da31abdda84e229fc3da05e692096",
+      "label": "Falta de apetito",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0030]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.falta_de_apetito__f2e641ff"
+    },
+    {
+      "field_id": "openehr-field:sha256:d0790a4dd4d1c441a1e5db3722f1e010716bc508eb59dd03af4f1e130893ba0f",
+      "semantic_key": "openehr-semantic-key:sha256:ab7eb426ecac3599f5356466901fe90fb5014ce05f275a33c9c1127588c7e568",
+      "label": "Dificultad respiración",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0031]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dificultad_respiracion__ab7eb426"
+    },
+    {
+      "field_id": "openehr-field:sha256:eae8f85158d4a9270a7ba77e18340b82193ed7c820aefd376ee29c5e3156b064",
+      "semantic_key": "openehr-semantic-key:sha256:7c99e4beee01d92ae48ff3dfeeb8212d0cd7db61f5abb3015efa37c45f2b0bfb",
+      "label": "Desánimo",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0032]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.desanimo__7c99e4be"
+    },
+    {
+      "field_id": "openehr-field:sha256:f5610cfd3feea4711a718f652c9ab72a2c7ae6e0a85ee1c56aeb623537132ba4",
+      "semantic_key": "openehr-semantic-key:sha256:da77e74630b1f5ac1473b66754a3090d445ac7e5cfe3d2327feaf6a474ef2313",
+      "label": "Ansiedad",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0033]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.ansiedad__da77e746"
+    },
+    {
+      "field_id": "openehr-field:sha256:666dc1179fe47421f97f1c269c093da1374d310f3c3aa952ffe59eccdcf98a8e",
+      "semantic_key": "openehr-semantic-key:sha256:71845be80df6ea0c13bf04b9388076e21b3f5fce1a9f78ece8eb50c631864be0",
+      "label": "Dificultad para dormir",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0034]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.dificultad_para_dormir__71845be8"
+    },
+    {
+      "field_id": "openehr-field:sha256:1910e20febf2cc25a6bbe578e0b858386dce9fade48835cd6a20858b3000cb4a",
+      "semantic_key": "openehr-semantic-key:sha256:b6797e0796662a4a534bf9648fe6374ca159e91298fd1d82cb06c09167ca9490",
+      "label": "Falta de bienestar",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0035]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.falta_de_bienestar__b6797e07"
+    },
+    {
+      "field_id": "openehr-field:sha256:ccb7f070b2d875cbe38237225ae8445ee04f7ec77fb821d48b964b23845f0e9c",
+      "semantic_key": "openehr-semantic-key:sha256:b09c19fbb601c9b8c1e5eb40cfe15fdfb7f8e17caaacd5ba6edc78421e833ea5",
+      "label": "Otro problema",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0036]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.otro_problema__b09c19fb"
+    },
+    {
+      "field_id": "openehr-field:sha256:7435e956603cef649658ee97ffdbb00932e70b22f9908f81de1ded7e16271dd8",
+      "semantic_key": "openehr-semantic-key:sha256:8fbe5b5746c54d8a41ee1044c08c7d200b95e503f652287596dc289d63a0358c",
+      "label": "Resultado total",
+      "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/protocol[at0138]/items[openEHR-EHR-CLUSTER.resul_interpre_esas_r.v0]/items[at0037]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "resul_interpre_esas_r.resultado_total__8fbe5b57"
+    },
+    {
+      "field_id": "openehr-field:sha256:f2e166c04ad9724a7584d74307cf3226fcf1e78cefd97185ec3aff02b1e561eb",
+      "semantic_key": "openehr-semantic-key:sha256:8d4929a39b0daf6393b5d3a2dab39c6cbe5d4968005ac5bc58ae89b9c68f32e0",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:20b778fb9feebff5e4da8d6e985f7cc2bf278f2b552ebd7d1f36e694ed530f2f",
+      "semantic_key": "openehr-semantic-key:sha256:a567421323283bfbf50f39c95d18dcec7d461fdda26d5164732efe6687a56e72",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ad86ccffc9c49eac38ac6e83390dccb6f2ad17fc46851438094ed4b5f1de1b3e",
+      "semantic_key": "openehr-semantic-key:sha256:f206c978199e8af810fd5f68578b6672825ff38b9a22c504852a1ff59d924ac6",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:cf0cf8a2dc11e1581f8a176b40d4c711afdd7cb7b64ae0dec56b54b7f05999c6",
+      "semantic_key": "openehr-semantic-key:sha256:6d155482f098d0c03b7f172477d2d4b6cc71ec70d5a15c9e1b245cdf3e16b9e3",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ab2440e2b108b446101cc4b780c885d35e443369dbd3e9ad787f676bc0208196",
+      "semantic_key": "openehr-semantic-key:sha256:994837a163423fd6635597918dcfbbe85358b25bb7f90d891e425477d3a46786",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4f384d81878fdd380272cab73a7c8cdcc6fa02ce7c828004eb310131d692232c",
+      "semantic_key": "openehr-semantic-key:sha256:b694391017f5e0966e2b9610a137b5f53e65d17ab210004b2a14e71c3b700e70",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:68b46adcd4adf9e8169cf139ffcb36ebaac3be51514a7452975e668b221ebee9",
+      "semantic_key": "openehr-semantic-key:sha256:65b7e54e47e02e7e950a4deb9843feb1bb37db7a068d8281dde50a97da4a59bc",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:52f847884389e7fdd02f2707c9bffd589f605ceb6bf840b0beaa6231d13eb94c",
+      "semantic_key": "openehr-semantic-key:sha256:1cbacca441827ca59f236d18b0aafa8425956c729747708d8a1dfbb56b4a3568",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:76316e606b117ff4475a9fda1c0673a39cc92cefe8adf42e1bab5dde00e22842",
+      "semantic_key": "openehr-semantic-key:sha256:b1b94cb8d3ad0d7166533f76ac1a9d7ebc7d7cf350a868813e30dbf1455cbccd",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4e60a96a9d28f62b9daadd17aac27a2fe84c89abd92e36a6591f0eb693c7a49d",
+      "semantic_key": "openehr-semantic-key:sha256:b339401d62d38218e6d30729051d453cce27b6d4c3508ceffec32ad3a89de0b2",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1f8b67734b4b37cc03c1c072d555b9cf0f3d54b33f42c9758a799c901c78be09",
+      "semantic_key": "openehr-semantic-key:sha256:95da24dadba574f1e8dc28c29d0e534101c3f640378e814d31c4843a62a94939",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9368961b372a2fe0f5f816a0a85c23238dd0e3488585477ea0e88a94934ca860",
+      "semantic_key": "openehr-semantic-key:sha256:1148fc44753b3a5cb47344013e7a841b6b0e252536ba03daf42721f919e9efa5",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9516aa4a75d2313dc3232097d470141924481661aea4116317ce008d5a108e5b",
+      "semantic_key": "openehr-semantic-key:sha256:d81874e955cf9b56a1aba0025711dd6d529b850c00068b58d69fb95fdb30622d",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4096d16698160f408ad3fb10e9df6e7648dfe15fa920c4c24d4a9003e22f4804",
+      "semantic_key": "openehr-semantic-key:sha256:b9383fdb69c92c65e9dc5c26c29eadbfc7d5e125e6e3b8c62632f64e0610434b",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3f585f4a46458c57d34da347d4e09c46f84aae8283fff8cbf0c5205975f6a6d8",
+      "semantic_key": "openehr-semantic-key:sha256:e1d6f7da71d9d9a7e3fff34541797bbcfc35ad981c00db29d3773ab53086df28",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5e4f4277fa3577fbc8b5f75ffc6ccda42f5a2a28659d2d765493336fc782895e",
+      "semantic_key": "openehr-semantic-key:sha256:7f2bff161b24c25b8bc519bbab66cfadd211f6029a3139469cc6037877869953",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:067367df22c89b6cba5367809e97e7d400e748bdf45175bc01e5b52ab5ddd7cf",
+      "semantic_key": "openehr-semantic-key:sha256:253a70f2c6c6b571da8d6794d9357ede016522058ea43de80f1963f2c1149883",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b96d6cd3f6694a5be2dca04cf7e349b5220d5e56305d6b7b44409506d7e6bdfb",
+      "semantic_key": "openehr-semantic-key:sha256:0ad831bd87d05dc69f806d4bd44e71ddb7eaa4d1eaed45484f902965811fb9a8",
+      "label": "Especialidad del autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4693be8db1f16e1f524e0a987fe59664b8f8770bdb61bfe19219f72d69d010e2",
+      "semantic_key": "openehr-semantic-key:sha256:20c0d1ecb342ef643993402175ec3999372e157142c743e43837687cbf3c1011",
+      "label": "Código de clasificación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2d7e52537f539c86879aa5530eda726467b5636e43266a4362277264d7b71134",
+      "semantic_key": "openehr-semantic-key:sha256:d79c940f1204bace40256da4778139cda28c2ebf979a6305fca1a1b9224909d8",
+      "label": "Tipo de documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c4cbae5f1d312f45c158cbc498aabf6bc5aaeeb1acb4559b161c33d813357536",
+      "semantic_key": "openehr-semantic-key:sha256:27b352f1ec858190ffe0262808e6359a3c0b1fa3f194638720f86f18a0940624",
+      "label": "Código de confidencialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f136bd029eae340181390fdc6092f821a8f5a755748580180466182ad43a56f0",
+      "semantic_key": "openehr-semantic-key:sha256:f0eaf1a392ec55a96fd366334241394726109f2bbd1de6d41f48ec6c80381275",
+      "label": "Código de especialidad clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c4892196390c70fdcb96ff81d51ec43352503f1a5a1102f2c0e1c75e22eee1df",
+      "semantic_key": "openehr-semantic-key:sha256:8e8dab5c1f8ef2eaed6f5169d457e5a3f7f47a8411f5399b0188bcf941de9be8",
+      "label": "Documento multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fb544fbf0a0c634aecaa46421a3b769cb825849748d6b21d3d801d210567f6a5",
+      "semantic_key": "openehr-semantic-key:sha256:9ee8b777526f757ea5a866e2d4bf2dcbf56f7b7ccf8545f95673d44d175943b2",
+      "label": "Código de evento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fef9b84c2a5df62ff0c76c1c6037325ca493b165d15badc71afdf441b2037d5a",
+      "semantic_key": "openehr-semantic-key:sha256:08b33b334d007c436548605a3a73703ab8df09fb0e4c837db30b99d6ba1d1e7a",
+      "label": "Tipo de centro sanitario",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:845ac61ac5fbf229eec78df5fda6b8add60a5a0469849120a8241cec05aed7dc"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:7f68f5a9e9077f6bcbf893f7c8eb3666a8eca5268bd13240067bb310ad97484c"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:a085442c310c53df32fe327f30eff8e83bea1b88dd5c9f17f62b7c810a6084e3"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:19f55e12b4e547f92ec8814e6d24c651d712099e626288212cce58895f3c4afe"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:19fb23d93ba5a4923c14564e9ff6cddc4d817679cc21e63d89a5e8e26be356ce"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:2dd6b242842a02241054a40917940fbff983d406b4d9e7884421d476616b25b7"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:299b70a51e12e546f9d067a1e68e36d7c1dc2d16826056828e806ff4c4018ffb"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:a88426ffe8687f6bffdc0e1ffcc3294536386169fa48b76e8a0a61a1d94ec818"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:8268ca47722a6b755dc9b2fb0c3075da0b6e2fbc818c13d7fc6c4e4c96e4217c"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:410651e76029ca9de899fa88e432100b54c9475ccfa90e6ab2b21c094d5c940f"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:ee31381faa052e9b06a46c92537a71f2b92c3d4c85c51836f73f6c0be23969e0"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:2dd228881a01068b477a105e8e985e50e63281453c01eef553cccc2ad0ece8f4"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:0275d318a086e78f119231527f36ec38b7c18d1e570710966d702743f18bd5f3"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:2fdb874b21cc0eeb2513320090b3fbd6995d72f76896e86c14f68859abe3a471"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:06a5d60e33518666e326b0fe7244b52572c5011a3f3abd8e32477b6a084a3cf5"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:5f48e7c73e7662713973bf62b44db757fe15acb7cb6440a815def625b0cc8c5d"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:076050b676ecb5b82ac995e6631e2a89da84a080acce7cb31319b04f61a70702"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:cdaf068e5bbfa9c4eacad06361004796ed17f9facd1fe017d4887eafe39c0bdc"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:a323257ca6490eecc8ad06f32aac6f6c3547c5c53eb4c1d1eba0c83c62524284"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:4229029c40f043fa2ca8d9fbc3a8335601539b65d6b0d48844d51bd3b1bf569f"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:c2710561dec84f400dd29afa8fa57d406965b96f8a295f380044009da1b63309"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:28c22cfe77774ac825d4ad59932a7ad6525aa9bfc6ef244d5583b8c34e63f940"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:9d5e0ba0a7927da24dc5fea3b1e7f2b143632e8c49a9a9f439770948051da276"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:07815f061b8e751a79fe6d747c8d11e2f766d2fcde1f1cab8e8d78d7291879f4"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:71577e30da6701d9743dfb47ed72d55454b9ae36f2968670addf6be485a1ebd3"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:009479207d7447ed9d2e5af865d28861012fda9b2c1b0a9e884d38405be8be8e"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:902269576cec2deb580acc2004cacf3ab077a0ba2149ad5cf6120023039055cf"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:3c07b1acfa0727f682e6fa8dd25a38d2d776a48c2a8e968f86a4cb8ce94d16ea"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:d4548f2b5858714537b63ce6fa47693be122baa1132d144b54f34850a4afa3cc"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:5a71331ab5b27fe6bba45441e1f6883abca7730d0c6125d5c97c3323184f5f87"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:ba93eaf9df400f23a398fd81e1ddc33c6aade7ca26ea71f931008c64a8a58be4"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:d0790a4dd4d1c441a1e5db3722f1e010716bc508eb59dd03af4f1e130893ba0f"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:eae8f85158d4a9270a7ba77e18340b82193ed7c820aefd376ee29c5e3156b064"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:f5610cfd3feea4711a718f652c9ab72a2c7ae6e0a85ee1c56aeb623537132ba4"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:666dc1179fe47421f97f1c269c093da1374d310f3c3aa952ffe59eccdcf98a8e"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:1910e20febf2cc25a6bbe578e0b858386dce9fade48835cd6a20858b3000cb4a"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:ccb7f070b2d875cbe38237225ae8445ee04f7ec77fb821d48b964b23845f0e9c"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:7435e956603cef649658ee97ffdbb00932e70b22f9908f81de1ded7e16271dd8"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "0d7933ebf15391162bb42f797eabdce0af3b9054b2ce89f8809267ad002a1428",
+    "revision": "0d7933ebf15391162bb42f797eabdce0af3b9054b2ce89f8809267ad002a1428",
+    "catalog": {
+      "variables": [
+        {
+          "key": "edmonton.ansiedad",
+          "label": "Ansiedad",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0332d62169d4dbdf80c9aa2507e9df6a73e3cfa9ab4d52d9985e10269c3a6ab8",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.cansancio",
+          "label": "Cansancio",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c7b65d178edf981904dafb2d73883c499014d2dcc0d16aa5b8fe5c2bee3e9a77",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.desanimo",
+          "label": "Desánimo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:436a75a4db5aa9292ddbd0f7e7fc29c9783294a007faddd779c106ffbe990fc0",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.dificultad_para_dormir",
+          "label": "Dificultad para dormir",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9cd0c7279fae1f2f16029066288ccdfaa5f46b23b244cc1f9e9fb8d2bdccc8c1",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.dificultad_respiracion",
+          "label": "Dificultad respiración",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e2fceb4536123fcb438386b4256a0eac53783ef1b5e6dc18dfdeee11d992d6a2",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.dolor",
+          "label": "Dolor",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c0b36252e7ef719ea8a5901435530753781c91ee45f845ae3364bad9e022d8e1",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.falta_de_apetito",
+          "label": "Falta de apetito",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:faff50a029613859e73f8c54f5da804008134cfb23f359c86c08a21e274df36a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.falta_de_bienestar",
+          "label": "Falta de bienestar",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:726101f74598f1c70cf687811e9591370a79e194e8d82eaa32af82aa44a04042",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.nauseas",
+          "label": "Náuseas",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d25f71d1f47223dac2eb518168c8e24816941821c705711ddad670625e2f8662",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.nombre_del_problema",
+          "label": "Nombre del problema",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:192301c0c88b9674d5b243e032c46675ddd0508f567e102b22566ab31d2ab3c3",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.otro_problema",
+          "label": "Otro problema",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6c8d618d08bb92e8962d645d136da20fa3898e16f57f805fcfb079b29874ab80",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "edmonton.somnolencia",
+          "label": "Somnolencia",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f8e80c23fb5eff9fc53962e81ffeb385d337402194240e72cd43a1173e579752",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "ESAS-r_v2",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]",
+              "kind": "cuestionario_de_evaluacion_de_sintomas_de_edmonton_esas_1a3b7ee9",
+              "label": "Cuestionario de evaluación de síntomas de Edmonton (ESAS-r)",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "edmonton.dolor",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:617462b73462a476e6433b8ba21e7488e1b3774eec259b7bc03c7049a2856ffd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.cansancio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+                  "field_id": "openehr-field:sha256:e46a02abfb435b1d0e287f084273c6f445504f6182bb152727bb846e412af138",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.somnolencia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+                  "field_id": "openehr-field:sha256:ec1a44f74643b993b1923769c4c8e586e70ea21b47c9d04d5b85b6e29f037e5b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.nauseas",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+                  "field_id": "openehr-field:sha256:9f1a5ff3c1a7d567fccd8fe876821a4933e41388fe85dfb3d2a796adb986242b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.falta_de_apetito",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+                  "field_id": "openehr-field:sha256:e124799141810b423bbc51023f32cd621d5cbcdcfa18fc5595e6053d30258d72",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.dificultad_respiracion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+                  "field_id": "openehr-field:sha256:f762e055c3070022bfacf3af778c4e863c32a594df4a659c9f88eae8a96aeb92",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.desanimo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0076]",
+                  "field_id": "openehr-field:sha256:a6612dd18122f8898100d68bdd81ee85aece9235ea0e28c3a1ffa4702df5d0ab",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.ansiedad",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0088]",
+                  "field_id": "openehr-field:sha256:1d696feec980cb6b47d51c5c09cada0307bc8bccd4d477b65234826c0fb4a8a5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.dificultad_para_dormir",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0100]",
+                  "field_id": "openehr-field:sha256:f7c59a50ff5b7228280c70bffbf18298d877092490769d5569de71556d8fe55f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.falta_de_bienestar",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0112]",
+                  "field_id": "openehr-field:sha256:28e197279b4f739e5659df7a59f169b2634b8737ff85d6b9c30469dfee63d464",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.otro_problema",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0124]",
+                  "field_id": "openehr-field:sha256:b78ef585502a6fe6fe0d2363ca3cbdea10801e5b880454f69a2e66c815776111",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "edmonton.nombre_del_problema",
+                  "path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0137]",
+                  "field_id": "openehr-field:sha256:3c46ba68ce0172be097a9e8b77528473b02ef6b220154d0aedcfda2b2a815a9e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.edmonton.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "148f80c3b8d4339eba536f8cfab4ba88894031110b513beb2242c51135c8c399"
+}

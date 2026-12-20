@@ -103,6 +103,7 @@ class ConsumptionKind(str, Enum):
     FHIR = "fhir"
     OPENEHR = "openehr"
     CDISC = "cdisc"
+    DICOM = "dicom"
     MQL = "mql"
     APPLICATION_API = "application_api"
     COHORT = "cohort"
@@ -283,7 +284,7 @@ class SourceCategoryCatalog(ContractModel):
 
 
 class MappingRoute(ContractModel):
-    target_model: Literal["openehr", "fhir", "cdisc", "custom_operational"]
+    target_model: Literal["openehr", "fhir", "cdisc", "dicom", "custom_operational"]
     mode: MappingMode
     readiness: MappingReadiness
     strategy_ids: List[str] = Field(default_factory=list)
@@ -868,7 +869,7 @@ class SourceCompilationPlan(ContractModel):
     ingestion_mode: IngestionMode
     integration_posture: IntegrationPosture
     interaction_ids: Optional[List[str]] = None
-    target_model: Literal["openehr", "fhir", "cdisc", "custom_operational"]
+    target_model: Literal["openehr", "fhir", "cdisc", "dicom", "custom_operational"]
     mapping_mode: MappingMode
     mapping_ref: Optional[str] = None
     simulation_mapping_refs: Optional[List[ArtifactRef]] = None

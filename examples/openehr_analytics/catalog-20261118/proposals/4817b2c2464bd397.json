@@ -1,0 +1,2878 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "air_adverse_reaction_record_v0.7.5",
+    "uid": "491247ea-8d7e-4651-80e2-eb10c25066d0",
+    "concept": "air_adverse_reaction_record_v0.7.5",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.7.5",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.encounter.v1",
+    "source_digest": "sha256:4817b2c2464bd397de49c2e71fb0da19ed95050c9b2c26230eeeca500cf389bc"
+  },
+  "catalog_digest": "sha256:3ef0e42852ff80a99380ab20d2f2f3ba13f178b779fdd53ab00e64c05f73145c",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:a81c3d005c86b472aa3a68856b4daa28c39cee3d342fb04599491a74848bb79f",
+      "semantic_key": "openehr-semantic-key:sha256:ef346858518fa35ae33b38ded47a57578512032fc3b4027c29de86441683e835",
+      "label": "Administrative gender",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.gender.v1]/data[at0002]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.gender.v1]"
+      ],
+      "business_key": "gender.administrative_gender__ef346858"
+    },
+    {
+      "field_id": "openehr-field:sha256:1097ddfb07c8c790da2f7010b7806a475759fe27561b1425da4616801d96ebcc",
+      "semantic_key": "openehr-semantic-key:sha256:7bbcf650df6a3f7eb6021303a025f11f607fbb9db6a2070d4199ce4eede063a2",
+      "label": "Chronological age",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.age_assertion.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_DURATION"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.age_assertion.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "age_assertion.chronological_age__7bbcf650"
+    },
+    {
+      "field_id": "openehr-field:sha256:3e8fd9e91045b938c48527e56189378e1873576fd552f68299d759a7a48a9e2d",
+      "semantic_key": "openehr-semantic-key:sha256:9ba0104698718a64e5313d9bc69ecef6381c12085ac7eeaa63e101664faaa767",
+      "label": "Weight",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]/data[at0001]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]"
+      ],
+      "business_key": "body_weight.weight__9ba01046"
+    },
+    {
+      "field_id": "openehr-field:sha256:4eae82de1e419fa2fafcc1958f58946449b4eee5adff921d9aae8e88a10c6271",
+      "semantic_key": "openehr-semantic-key:sha256:3f790c244b66d9e048cc1d48b2f49611eae254ed004b9423cbf45ada9e386297",
+      "label": "Height/Length",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "height.height_length__3f790c24"
+    },
+    {
+      "field_id": "openehr-field:sha256:aa93dddd730125e8b689a6df432b09b75b49ba4691bfd03b092553850e2a7a1e",
+      "semantic_key": "openehr-semantic-key:sha256:b575d0455ea742e13d609303f28514a1f7591b46f7b3156d05a82f2710065aca",
+      "label": "Substance",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.substance__b575d045"
+    },
+    {
+      "field_id": "openehr-field:sha256:4e18598ff3505e5525c5553ff99dadd599f360b1039f297def7e85bb81fdac9d",
+      "semantic_key": "openehr-semantic-key:sha256:80f64cf036b0ad56b439440fdcbc5522666b179189a7f1ac32bb42d0a910321d",
+      "label": "Comment",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0006]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.comment__80f64cf0"
+    },
+    {
+      "field_id": "openehr-field:sha256:166928a175075d44ffa4245496748b97359e0fd1ca2e691aa0aaca23913241d0",
+      "semantic_key": "openehr-semantic-key:sha256:3baadae094b6f286daf2d609e046de147569de0d7bbed3226a782acf60b454f4",
+      "label": "Reaction mechanism",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0058]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.reaction_mechanism__3baadae0"
+    },
+    {
+      "field_id": "openehr-field:sha256:182622b4eb607d71dbb1ea349b4da2c5b0bc4692be774b7af4e3e78605dc6306",
+      "semantic_key": "openehr-semantic-key:sha256:3ff24ecc40704ee0e49debaace8a9b17b1c8fdbe60ccd8234951adbf6997d646",
+      "label": "Verification status",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0063]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.verification_status__3ff24ecc"
+    },
+    {
+      "field_id": "openehr-field:sha256:0ea13afaf9e0a112cc72f59408ec84dc8481bfcc5dcbecab85cb393dbfb0e853",
+      "semantic_key": "openehr-semantic-key:sha256:70559e05fcc71834236cd5c8b7c390486a89e472b807c9534b89a8f08dd6cc8f",
+      "label": "Criticality",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0101]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.criticality__70559e05"
+    },
+    {
+      "field_id": "openehr-field:sha256:774df4beb0352dc1f7275682ce301b121975e012bca6b5854c614525b6150e89",
+      "semantic_key": "openehr-semantic-key:sha256:6edbe3022c829563a3d7ab4e840e8ddc0f7c0ed191dc1a4d54a71ae8fd36fb77",
+      "label": "Category",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0120]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.category__6edbe302"
+    },
+    {
+      "field_id": "openehr-field:sha256:825e11b49596cb19523ba700621750d1fbf153fc3364054d038c27963a0f03af",
+      "semantic_key": "openehr-semantic-key:sha256:35f3aabf551484b0c4c213f08cf6011d80fa695b500ffae1f4fc57d3006881ed",
+      "label": "Status",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0130]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.status"
+    },
+    {
+      "field_id": "openehr-field:sha256:58a3a71718559767b7e41adfc2bcc2667b05728720c2e6d8b5a04df38cd92960",
+      "semantic_key": "openehr-semantic-key:sha256:022b6b829bb67b2823863c6421f58526e10f90615e47bc23aeb1ccc07a84a43b",
+      "label": "Onset of first reaction",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0133]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]"
+      ],
+      "business_key": "adverse_reaction_risk.onset_of_first_reaction__022b6b82"
+    },
+    {
+      "field_id": "openehr-field:sha256:ac66d3c6f9cc21173e7162759e9deda74fef54089ca6e8ec5e4e129e0457c658",
+      "semantic_key": "openehr-semantic-key:sha256:7490a685b7098792223f2b5004e57eaff2b3520e6d8781174e7f807963c64c54",
+      "label": "Specific substance",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]"
+      ],
+      "business_key": "adverse_reaction_event.specific_substance__7490a685"
+    },
+    {
+      "field_id": "openehr-field:sha256:66b98ee72ae882411454bb2a4d9c1d1a4ed9a27dafe8f389bb0fbbf69756aa4e",
+      "semantic_key": "openehr-semantic-key:sha256:729a8bddb242db7ce2ce15f5ffeaa74223b690b8063d5bea1115ba7f1395a6e5",
+      "label": "Manifestation",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0006]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]"
+      ],
+      "business_key": "adverse_reaction_event.manifestation__729a8bdd"
+    },
+    {
+      "field_id": "openehr-field:sha256:f654e1d20c76644f168522b5c9af82fbdfd5b04a57d1bbd5f6e304c92e273e10",
+      "semantic_key": "openehr-semantic-key:sha256:9d3237ebf4b14440ecfb04e8fbd37e3e1e629503b2e31f56c92e62c233ea1baf",
+      "label": "Onset of reaction",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0008]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]"
+      ],
+      "business_key": "adverse_reaction_event.onset_of_reaction__9d3237eb"
+    },
+    {
+      "field_id": "openehr-field:sha256:eea186c2509732c582b6b47e5a563e8df1273ec4ee3695443479474bed0f3b6e",
+      "semantic_key": "openehr-semantic-key:sha256:e0a6718029312f4d3687a0c750353c3e1413d572fd1ba5e4cc303a863d07d9fd",
+      "label": "Duration of reaction",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0009]",
+      "value_types": [
+        "DV_DURATION"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]"
+      ],
+      "business_key": "adverse_reaction_event.duration_of_reaction__e0a67180"
+    },
+    {
+      "field_id": "openehr-field:sha256:24273bf142a68eb9788fbd315cea01c0f15b9e27a1d0875317c7b86ae056da18",
+      "semantic_key": "openehr-semantic-key:sha256:52d394bcde01db7df7e3692461ea3937088dd174c89973b96a03a78b3462d7f6",
+      "label": "Severity of reaction",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0010]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]"
+      ],
+      "business_key": "adverse_reaction_event.severity_of_reaction__52d394bc"
+    },
+    {
+      "field_id": "openehr-field:sha256:9b3d0514d157cd9d52369ebec9fc02b155abf9121facdf2cb75c9a214af15e26",
+      "semantic_key": "openehr-semantic-key:sha256:e54a02bf35ac6dd69dd0cec5fb0610b9f7e54677552c20fb479343a759a7dd04",
+      "label": "Non-structured dosage",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0024]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]"
+      ],
+      "business_key": "adverse_reaction_event.non_structured_dosage"
+    },
+    {
+      "field_id": "openehr-field:sha256:aec77f6bf3facec21d8b53bf9764117ac27aa1d2cdee0d4c65bfe4e20fd2f0a1",
+      "semantic_key": "openehr-semantic-key:sha256:00582745c014daa681ec4f0eef739d2bdcb224e1873fa04b9a504eb648a7a74c",
+      "label": "Route",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]"
+      ],
+      "business_key": "administration_details.route__00582745"
+    },
+    {
+      "field_id": "openehr-field:sha256:be61074824d4b1d9829a4d4f7d007431c7f43618852465298717b017725cb93b",
+      "semantic_key": "openehr-semantic-key:sha256:35ee7c342a11bdbcfcebe80e3aba69d14bbeafd160da740aebff37192b1b7703",
+      "label": "Onset of use",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0011]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]"
+      ],
+      "business_key": "administration_details.onset_of_use__35ee7c34"
+    },
+    {
+      "field_id": "openehr-field:sha256:644feb05e11f28dc58e5eac31bf5e90891357b96fc0af0c453ef3f1102773b90",
+      "semantic_key": "openehr-semantic-key:sha256:bf3a1e5295f953877199233c955d78fff6a169450531f0c34630ad2516f28fca",
+      "label": "Cessation of use",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0012]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]"
+      ],
+      "business_key": "administration_details.cessation_of_use__bf3a1e52"
+    },
+    {
+      "field_id": "openehr-field:sha256:1e00b674e04df013e86f19b4e6341a778bc9d47b97813feb96ca37fe7607012b",
+      "semantic_key": "openehr-semantic-key:sha256:65257dfb454230defa79b7feaaeb7991d8798e363afd6e826ad180ce31e298cc",
+      "label": "Sequence number",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0014]/items[at0009]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0014]"
+      ],
+      "business_key": "administration_details.sequence_number__65257dfb"
+    },
+    {
+      "field_id": "openehr-field:sha256:144927261461b1da4094afc69e6c82b987868ccd8a6e98ce303c648b7c746893",
+      "semantic_key": "openehr-semantic-key:sha256:4aceee73f3881e771298f0886f7d52b6f0b7e8f132431636740ec09a61e864b2",
+      "label": "Administration date",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0014]/items[at0010]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0014]"
+      ],
+      "business_key": "administration_details.administration_date__4aceee73"
+    },
+    {
+      "field_id": "openehr-field:sha256:ada13f5005ecfb534908e7150533516915f5595b955211e379401e6657b186f4",
+      "semantic_key": "openehr-semantic-key:sha256:ec30cc60282cb59696c9631e6050595232eb4cf811544c7d3a18a891b172a06c",
+      "label": "Body site name",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[openEHR-EHR-CLUSTER.anatomical_location.v1]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[openEHR-EHR-CLUSTER.anatomical_location.v1]"
+      ],
+      "business_key": "anatomical_location.body_site_name__ec30cc60"
+    },
+    {
+      "field_id": "openehr-field:sha256:940d8f86037c46da220752a0c1ed659e813f27f32bd0be49ea45361f0c085ec4",
+      "semantic_key": "openehr-semantic-key:sha256:bb9449895eef9ee311d061ca0ca5502d45e4347b2538dc273359f09c84b458eb",
+      "label": "Laterality",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[openEHR-EHR-CLUSTER.anatomical_location.v1]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[openEHR-EHR-CLUSTER.anatomical_location.v1]"
+      ],
+      "business_key": "anatomical_location.laterality__bb944989"
+    },
+    {
+      "field_id": "openehr-field:sha256:6f6f129f431db9127a323053d8b20050366d5a7c81d51338070682d448862a4d",
+      "semantic_key": "openehr-semantic-key:sha256:a63d06c8468e660531aadbcc9f05382101385a869918fb6f4367c235183e108f",
+      "label": "Has the adverse drug reaction required medical attention?",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0001]"
+      ],
+      "business_key": "adverse_reaction_additional_details.has_the_adverse_drug_reaction_required_medical_attentio__a63d06c8"
+    },
+    {
+      "field_id": "openehr-field:sha256:e331e5e36938bf6947e6403cb8f21f52d8896daadf759934754e96739c98bd03",
+      "semantic_key": "openehr-semantic-key:sha256:a97db2ae33ff92cb9bc612cf3fc57a09dd0dc39ad39187c4cd7576fa9e2871c2",
+      "label": "Attention required",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0001]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0001]"
+      ],
+      "business_key": "adverse_reaction_additional_details.attention_required__a97db2ae"
+    },
+    {
+      "field_id": "openehr-field:sha256:6a80f6ba15834826970e36f668c9fb25466bf589051a17305cfe0aceb6ca909c",
+      "semantic_key": "openehr-semantic-key:sha256:43a193d83a6b8195c79cd5a4f6985caecf64437dc2d46878ac5ef51bd7f42cad",
+      "label": "Has the adverse drug reaction required any treatment?",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0008]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]"
+      ],
+      "business_key": "adverse_reaction_additional_details.has_the_adverse_drug_reaction_required_any_treatment__43a193d8"
+    },
+    {
+      "field_id": "openehr-field:sha256:047074bc9052ed5ebae26bd32b9e8ac6f4a16861e0c7f6b516b03d789f43e1a4",
+      "semantic_key": "openehr-semantic-key:sha256:92407909c2f945e9a2577662c6ade9d222f9e09e27b646cf650c1f98a7794f52",
+      "label": "Treatment required",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]"
+      ],
+      "business_key": "adverse_reaction_additional_details.treatment_required__92407909"
+    },
+    {
+      "field_id": "openehr-field:sha256:505cf74e8ce2e368bcbf81cf24f5cc41f1a09f853d5ba9cbb52984079c222b74",
+      "semantic_key": "openehr-semantic-key:sha256:a93165f3e20444017fa8be74c523ad6a5249a09977db252a888f9be2b5a858b8",
+      "label": "Prescription/vaccination indication",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]"
+      ],
+      "business_key": "adverse_reaction_additional_details.prescription_vaccination_indication__a93165f3"
+    },
+    {
+      "field_id": "openehr-field:sha256:040ed7b572ace31fea46f9c6f32a600e6a29b7da3b7cff7617c898bdcf36ecf7",
+      "semantic_key": "openehr-semantic-key:sha256:a325091bfc915926a9473108a08a3225ddc2832272f56aaf6afd0729152b1bd3",
+      "label": "Is the causative agent a vaccine?",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0012]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]"
+      ],
+      "business_key": "adverse_reaction_additional_details.is_the_causative_agent_a_vaccine__a325091b"
+    },
+    {
+      "field_id": "openehr-field:sha256:dcdb2e6d9cc10c91dd6bd83cf3199a741144ea922c4835aa460928c77e5a915d",
+      "semantic_key": "openehr-semantic-key:sha256:ea10d21c74797a0152c172b4f551d6cd7829b9d6de11311403f5231b421d9602",
+      "label": "Medication plan",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0013]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]"
+      ],
+      "business_key": "adverse_reaction_additional_details.medication_plan__ea10d21c"
+    },
+    {
+      "field_id": "openehr-field:sha256:3bf2ae683f039b26fae869ae3d153aa4b98fcac844f048e9d72b83b3252f8c91",
+      "semantic_key": "openehr-semantic-key:sha256:feb56e903140567b96a45de38d9c8bdb4fa1d0200e2fd07ec1670c18fa824d95",
+      "label": "Actions taken",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]"
+      ],
+      "business_key": "adverse_reaction_additional_details.actions_taken__feb56e90"
+    },
+    {
+      "field_id": "openehr-field:sha256:e69fe8e7361eda22750ec07db7847671f42699808f74ed3822e0e9c0de50f2b2",
+      "semantic_key": "openehr-semantic-key:sha256:e1b02cb72f34f94382ee853ff7d25c3ad4c7fae2c2407546d7451f08f8a8e329",
+      "label": "Date/time of death",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0014]/items[at0015]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0014]"
+      ],
+      "business_key": "adverse_reaction_additional_details.date_time_of_death__e1b02cb7"
+    },
+    {
+      "field_id": "openehr-field:sha256:5b0fac1ba28fdf0ae0781d75edd042fb3f827ebf8bce0c7efd5218fea30235d0",
+      "semantic_key": "openehr-semantic-key:sha256:84bd0fa78ac3d94bcb94f87e6a0054a546045372e3bc0c8c88178e0440a6b174",
+      "label": "Autopsy",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0014]/items[at0016]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0014]"
+      ],
+      "business_key": "adverse_reaction_additional_details.autopsy__84bd0fa7"
+    },
+    {
+      "field_id": "openehr-field:sha256:6de42b1136572fcef110c82cffabb767daa1ed535629095ad4cc58e96600e2ac",
+      "semantic_key": "openehr-semantic-key:sha256:f5861a6f1b2c3c7b9cb51999b4756b375b3460a5b6f5d610eb5f340c59bd1789",
+      "label": "Certainty - Additional details",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]"
+      ],
+      "business_key": "adverse_reaction_additional_details.certainty_additional_details__f5861a6f"
+    },
+    {
+      "field_id": "openehr-field:sha256:7a5d15c313e4a647d7d7d3eaeda7d6824a89cdf7c86683adfeb21edc81faee4c",
+      "semantic_key": "openehr-semantic-key:sha256:45b7514f09783ad6b4a6a542153faefc1738823d961446cb21292b3c46512329",
+      "label": "Observations",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0020]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]"
+      ],
+      "business_key": "adverse_reaction_additional_details.observations__45b7514f"
+    },
+    {
+      "field_id": "openehr-field:sha256:08fecb105c67b6751c33155429b6d2201c8f7eb31ec29af3b22396c59de4b735",
+      "semantic_key": "openehr-semantic-key:sha256:34c5774c6ec4520abbfdeb3e9fe8d565e1b4e362adfecfce1bd60bff75a7548e",
+      "label": "Dose",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]/items[at0144]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]"
+      ],
+      "business_key": "dosage.dose__34c5774c"
+    },
+    {
+      "field_id": "openehr-field:sha256:4b05ff81aae654851485c4a9298d88d2b333534222614b26b288c680a4d23f47",
+      "semantic_key": "openehr-semantic-key:sha256:db2e8b80caf58ebd0c4502fbe63dbf3e0dd50c5012cd4dd30c7321ff9e4b3a1a",
+      "label": "Interval",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]/items[openEHR-EHR-CLUSTER.timing_daily.v1]/items[at0014]",
+      "value_types": [
+        "DV_DURATION"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]/items[openEHR-EHR-CLUSTER.timing_daily.v1]"
+      ],
+      "business_key": "timing_daily.interval__db2e8b80"
+    },
+    {
+      "field_id": "openehr-field:sha256:b0222e808e1d0c5f798607b6b4bdca3c92b4c4de5c737795367819b946a60b76",
+      "semantic_key": "openehr-semantic-key:sha256:6177c42830690902ae7578757a19f5f8cb2449ad6c051a7825fb29cc3516daa2",
+      "label": "Name",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.name__6177c428"
+    },
+    {
+      "field_id": "openehr-field:sha256:0a9e42260aa528f7eb579614c67c109acc1df4b9c8a8d4258fe36317d5e7ee4c",
+      "semantic_key": "openehr-semantic-key:sha256:0694e988a88352e9994aa8d164cdc324fa5883a73ce4f001f7306be9d67e5115",
+      "label": "Batch ID",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0150]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.batch_id__0694e988"
+    },
+    {
+      "field_id": "openehr-field:sha256:ad2788cef2fd94c5485d1419235a5dfb6e2f93853e805df1c8060a2602012fe3",
+      "semantic_key": "openehr-semantic-key:sha256:37c2325d6730a09bdd8a5641b993b2ae5528334d1db5e4c6eb178aa0b1f40f2d",
+      "label": "Role",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0127]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.role__37c2325d"
+    },
+    {
+      "field_id": "openehr-field:sha256:babe74413911c3e094e0034fe184dcd3f5aea2f5367d9b9604de59738871ffdf",
+      "semantic_key": "openehr-semantic-key:sha256:a194796666e18e7cff74ed2a6da2771921a218db33e3dda432900d0352ad7220",
+      "label": "Component name",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.component_name"
+    },
+    {
+      "field_id": "openehr-field:sha256:cc74c84347f0be775e3afd30039c0c711d8ac2fa4947ecf7a216af482eaba605",
+      "semantic_key": "openehr-semantic-key:sha256:925d2955598c60308bbc0b774a6028a130e8a2dbde48e15d3a19b8e72d5033e2",
+      "label": "Progression",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0102]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]"
+      ],
+      "business_key": "problem_qualifier.progression__925d2955"
+    },
+    {
+      "field_id": "openehr-field:sha256:d39b8f60c8f0149f179e316649ab91c28d21260877a92b306569812f59a24cdb",
+      "semantic_key": "openehr-semantic-key:sha256:8a979cd7b247f623ec4a54fc4079872eff42fb4c0f15f0627d14e7f2058cb2a1",
+      "label": "Date refuted",
+      "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/protocol[at0042]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/protocol[at0042]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]"
+      ],
+      "business_key": "clinical_evidence.date_refuted"
+    },
+    {
+      "field_id": "openehr-field:sha256:1c7f650ef3ff50196e94c40054aaa69bea82dbe8ae7ac87c771cfb2ea26795eb",
+      "semantic_key": "openehr-semantic-key:sha256:92778cb7b1e9200cbd220dbf06b3adee5b1f27c67ae97306dae4164597180144",
+      "label": "Document authorisation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:80257c9af60f934b130e626cc1d424dbda5f867fcf789772576074fc2137b026",
+      "semantic_key": "openehr-semantic-key:sha256:c4fee72eb28e403666b05882eb9193f5f0a2a4a6ce353ec9e8a2caa65541781d",
+      "label": "Document creation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ab0d167d9f24b5cb421228595080968bafb74bfa870881907879f0a1a5e5e0e8",
+      "semantic_key": "openehr-semantic-key:sha256:d4a765fea33190e6e8662c5b1a841a9e62212ba0a4fd477b649fea4b22eb9aa6",
+      "label": "Economic code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:60eccb6ad1df959801f89a54260070715c3df237341cceef9c024ac4512a8664",
+      "semantic_key": "openehr-semantic-key:sha256:35a2980fef41c9fe7f22e0daf1763832924e8b070464cd4eb42248da74fcc2da",
+      "label": "Responsible region",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3c3e836fa9def03516d56c6437b7edb2fd0d9d8ba639f9818220e2b8a3a77c2f",
+      "semantic_key": "openehr-semantic-key:sha256:727f436c4b9143d89979480fe5a08100840ca4fb07021a1e3d6f763db7ed1974",
+      "label": "Performing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:61f5c7f9bdc0699b7a554a99b83b846ac78b8d2c98aa619841bab08ced6044fa",
+      "semantic_key": "openehr-semantic-key:sha256:3d3e60112bb9c628ba76419ee28c2ca7e987cef0e1c3fa0de059d91bddfce81c",
+      "label": "Performing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0c3d7521fb52298ca6d94765186f83d0d2c64e50dfba88a888ed94fdffb43850",
+      "semantic_key": "openehr-semantic-key:sha256:6e3ac6d86b685edcbee7dd043f9c7668eeef706abdf45af4679f6375330f3b28",
+      "label": "Performing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fe4e55184ce4b10a5cd9dc190f45bfbcfb6c8fc3a400db87ed19239fedc113fc",
+      "semantic_key": "openehr-semantic-key:sha256:0cfd39e83dcf9da1ff73983dc70a1812293d69e93ef910c98d1e91b817bfabab",
+      "label": "Performing EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:80117369666885d2818fa09388d89bc3d6cba4f6ae916248c1ec5311bea71a65",
+      "semantic_key": "openehr-semantic-key:sha256:a97147f769109218c157ef06de09c5071e54369294e5b366b9c0effd66de77e0",
+      "label": "Publishing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:50ce489cc855bfa76c19e5466f186139d326c747c1edfb29f769116f37250f0c",
+      "semantic_key": "openehr-semantic-key:sha256:d737e72adf3114f039b5bc4653f69cb8c1e8e159e98033d59879773eeab81876",
+      "label": "Publishing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6bcd24b8850b7868ebfa19aa4c13e250ab206d0a05c103a0b7b02a49b780de16",
+      "semantic_key": "openehr-semantic-key:sha256:8eb3afa867c52490ac749eb76ee5a6aee2b6aa9b38c2223d52e7d6bcb7bbabce",
+      "label": "Publishing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6fc4b5500d8a9124ac5fffe29fd4148cbe91f100c56cc914165042f8ab52718e",
+      "semantic_key": "openehr-semantic-key:sha256:9886b04df1d4705aea2ec0aeb24a468c1754c10a4e79eedd5162164ac32801a9",
+      "label": "Publishing EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6b23fd3601d7c51d0c452bd3e23465701ca7e04199d991fa678ae4e90203780e",
+      "semantic_key": "openehr-semantic-key:sha256:7d9777f262249d2fd235e350e8894d95a71ae28a27f60c7eeae8fe51b5439903",
+      "label": "Requesting centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:18eae96606b9cb3366ea07945375eafe673681bf1d8bdc9c494dc8b0a7aef52e",
+      "semantic_key": "openehr-semantic-key:sha256:1d68b590739eb279e7236377f72d3d017af0888068dfc17c9eb49a468d6680b3",
+      "label": "Requesting SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9b078cf425e7f966a9739086b4841fbd192d8ad4044479205bf3c7019b317bb3",
+      "semantic_key": "openehr-semantic-key:sha256:380fb4726e2266798fd242640f7d10de29963bc196ba269052e104b6c0700d5f",
+      "label": "Requesting UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ed51e3e343db8aeb298d554fdb200026982e850a7574d5faf35eb4abe1929078",
+      "semantic_key": "openehr-semantic-key:sha256:bf2694b8d4639562cf1175d2b6c78f3748863b91ee9f7b91ae2213b87f31a14b",
+      "label": "Requesting EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0029]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7a758b3cb7797cc17180579a90e4a742e3d57e6d28326dffe311eed5290bad72",
+      "semantic_key": "openehr-semantic-key:sha256:025ebb3b0bddfcb60dcfb7bad447fe7993bfcef168e011c77a2d1edba3c6d371",
+      "label": "Custodial centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8f4eaf4fce363b2825abbd0ab8a0b4197d0675642386274f00cd8f7cf4ead744",
+      "semantic_key": "openehr-semantic-key:sha256:1727f8545cd1ba22d0fd82b4b3d4d79256d387a8134729f10de0ccad0e2ae3ce",
+      "label": "Custodial SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3209d1e3a90c912dc526e9bba17fa73ebccffdbc46502e0dd1abba7f9151e3e8",
+      "semantic_key": "openehr-semantic-key:sha256:2c80706e82b6147bebd5e22277980e19cf43fa67625a68f85cc79d5646719b71",
+      "label": "Custodial UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:96e565a43f32d6e6ac66eed0810c5a4401844f6d42ee84e08765ef85b2c51710",
+      "semantic_key": "openehr-semantic-key:sha256:a7568eef1430920a500a5b7ea3c416523c4be85e1f9c818778b898e6ac101bfe",
+      "label": "Custodial EP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9f99c4c898d0b1de2f2b4df927233c346dd97689c8016d2bb2f43eb66e118fbe",
+      "semantic_key": "openehr-semantic-key:sha256:71b2efb01200bd70e401187c360c4bfc625c48727c0c718e3a9bfc34769b64cf",
+      "label": "Document publication date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f29e0652303ab8c9bc703ab3d65a0aaead11df5bf26b5ac306e3c20030a36a99",
+      "semantic_key": "openehr-semantic-key:sha256:b1d0dc2805f062dc5e8740f9d976a66d471089165233bafd072a35ec1955bf75",
+      "label": "Modification reason",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.motiu_actualitzacio_registre.v0]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8a34bf6161df6d30d6a3dbed8c898b54e2c483d9efb3f1e6bfd70692b1cab1c0",
+      "semantic_key": "openehr-semantic-key:sha256:ce3e386c0510cba10a29d40bdc91f47c8c72dc1c7faca5e825ccaf1c131a1332",
+      "label": "Inactivation reason",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.motiu_actualitzacio_registre.v0]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:68d472a863ccffb9ee75fa388ea0eda4f4d67803254c67f10264d11f7e810514",
+      "semantic_key": "openehr-semantic-key:sha256:da67ad1d4b5345a9d831cc422116d14416ee653e40a72a618d888826fa0a4638",
+      "label": "Notified to Pharmacovigilance?",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.pharmacovigilance_notification_details.v0]/items[at0001]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:984bb8d0373c86c7cfd6645da3c809aefb77babdeaf9d0f739a8c5c4ab47f496",
+      "semantic_key": "openehr-semantic-key:sha256:de540831ac0123556aa3cbf090142a5e472c390e9a83d6adfa01562734a787a4",
+      "label": "Notification ID",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.pharmacovigilance_notification_details.v0]/items[at0002]",
+      "value_types": [
+        "DV_IDENTIFIER"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:438d6437660374ebe0305c1c135d686a842c1aa288953b9d1d3e7c76b4ce0c3a",
+      "semantic_key": "openehr-semantic-key:sha256:1827b8d9cc634155548bc61f3a040e10467cc004255f2ef0765a872041dc0e14",
+      "label": "Notification date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.pharmacovigilance_notification_details.v0]/items[at0003]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:58ffb9e30f85d86b5e39b0b92ece03cd5995596cbcb9348df143c4dac1e9feb9",
+      "semantic_key": "openehr-semantic-key:sha256:cf986df4c8584d5c4a977cac957c3fa3b97ae3958122258d85bce446e10b2bd2",
+      "label": "Author specialty",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4e90fc64511cac6878d0af6aded4ac737067e9d1934eeb39d4eb36efd83b53ef",
+      "semantic_key": "openehr-semantic-key:sha256:44244a466c624e61df861588d7a881fb6e10ad6b8f2dab1db0a1e7ecda869c20",
+      "label": "Class code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:27da170eb8f0c9cc8790ce6f9ee485836c658993baa451cbfe447feea9ad0bfc",
+      "semantic_key": "openehr-semantic-key:sha256:2b899edfc8c423285d60a30cb6b53578f8ee4f6de7f8f85f0d8828b8c3b946e3",
+      "label": "Document type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2f94479dccc262ce57ada508262aea80f085e75e1ab8d07cb7d87dbd6d47de73",
+      "semantic_key": "openehr-semantic-key:sha256:c073f6efef9407ba9ff49323ba01f09857a9361de3bdc4c838f4f9389c315c69",
+      "label": "Confidentiality code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:910ddf4a56dcffed5a33352c3546be63e8251dd987d76d2123b3304b4197e7d9",
+      "semantic_key": "openehr-semantic-key:sha256:da3893bd6c095e5edddd40bb69a1a3181fd04f5e69a0f7e58cc95f2040c84a43",
+      "label": "Practice setting code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2f2cd3779e4f6ab80b9d81d84393cecf70de12b5b29cc0515efffd20779e60ce",
+      "semantic_key": "openehr-semantic-key:sha256:9834a8b9eedc81db7b56c6d56b72255728c3acd64cc6860afd555346dcf482ab",
+      "label": "Document_media",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:75630b9d471fa2e7518ecc7ed5e09d9b757a9cf21e8e92b6f95d2affcb2328cd",
+      "semantic_key": "openehr-semantic-key:sha256:2dd6e7ba6289aaa05b38c52834f602e3c644da1645efc384f6d6b77557f216e2",
+      "label": "Event code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:377627b421bbb0423cd139da9432a4be0df5401a2d3462167bd616cd410056b2",
+      "semantic_key": "openehr-semantic-key:sha256:874463f84fc8f7bd6cd60055aa88ec1b4d47d5234803a1b41b0e81b52f77949e",
+      "label": "Health care facility type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "5c43f8dd8629a3edaabd0210da8583aca2f296cf331e9ae28b2c311eff89c264",
+    "revision": "5c43f8dd8629a3edaabd0210da8583aca2f296cf331e9ae28b2c311eff89c264",
+    "catalog": {
+      "variables": [
+        {
+          "key": "administration_details.administration_date__4aceee73",
+          "label": "Administration date",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4aceee73f3881e771298f0886f7d52b6f0b7e8f132431636740ec09a61e864b2",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "administration_details.cessation_of_use__bf3a1e52",
+          "label": "Cessation of use",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bf3a1e5295f953877199233c955d78fff6a169450531f0c34630ad2516f28fca",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "administration_details.onset_of_use__35ee7c34",
+          "label": "Onset of use",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:35ee7c342a11bdbcfcebe80e3aba69d14bbeafd160da740aebff37192b1b7703",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "administration_details.route__00582745",
+          "label": "Route",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:00582745c014daa681ec4f0eef739d2bdcb224e1873fa04b9a504eb648a7a74c",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "administration_details.sequence_number__65257dfb",
+          "label": "Sequence number",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:65257dfb454230defa79b7feaaeb7991d8798e363afd6e826ad180ce31e298cc",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.actions_taken__feb56e90",
+          "label": "Actions taken",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:feb56e903140567b96a45de38d9c8bdb4fa1d0200e2fd07ec1670c18fa824d95",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.attention_required__a97db2ae",
+          "label": "Attention required",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a97db2ae33ff92cb9bc612cf3fc57a09dd0dc39ad39187c4cd7576fa9e2871c2",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.autopsy__84bd0fa7",
+          "label": "Autopsy",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:84bd0fa78ac3d94bcb94f87e6a0054a546045372e3bc0c8c88178e0440a6b174",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.certainty_additional_details__f5861a6f",
+          "label": "Certainty - Additional details",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f5861a6f1b2c3c7b9cb51999b4756b375b3460a5b6f5d610eb5f340c59bd1789",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.date_time_of_death__e1b02cb7",
+          "label": "Date/time of death",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e1b02cb72f34f94382ee853ff7d25c3ad4c7fae2c2407546d7451f08f8a8e329",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.has_the_adverse_drug_reaction_required_any_treatment__43a193d8",
+          "label": "Has the adverse drug reaction required any treatment?",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:43a193d83a6b8195c79cd5a4f6985caecf64437dc2d46878ac5ef51bd7f42cad",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.has_the_adverse_drug_reaction_required_medical_attentio__a63d06c8",
+          "label": "Has the adverse drug reaction required medical attention?",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a63d06c8468e660531aadbcc9f05382101385a869918fb6f4367c235183e108f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.is_the_causative_agent_a_vaccine__a325091b",
+          "label": "Is the causative agent a vaccine?",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a325091bfc915926a9473108a08a3225ddc2832272f56aaf6afd0729152b1bd3",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.medication_plan__ea10d21c",
+          "label": "Medication plan",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ea10d21c74797a0152c172b4f551d6cd7829b9d6de11311403f5231b421d9602",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.observations__45b7514f",
+          "label": "Observations",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:45b7514f09783ad6b4a6a542153faefc1738823d961446cb21292b3c46512329",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.prescription_vaccination_indication__a93165f3",
+          "label": "Prescription/vaccination indication",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a93165f3e20444017fa8be74c523ad6a5249a09977db252a888f9be2b5a858b8",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_additional_details.treatment_required__92407909",
+          "label": "Treatment required",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:92407909c2f945e9a2577662c6ade9d222f9e09e27b646cf650c1f98a7794f52",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_event.duration_of_reaction__e0a67180",
+          "label": "Duration of reaction",
+          "type": "raw",
+          "rm_types": [
+            "DV_DURATION"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e0a6718029312f4d3687a0c750353c3e1413d572fd1ba5e4cc303a863d07d9fd",
+          "query_facets": {
+            "DV_DURATION": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_event.manifestation__729a8bdd",
+          "label": "Manifestation",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:729a8bddb242db7ce2ce15f5ffeaa74223b690b8063d5bea1115ba7f1395a6e5",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_event.non_structured_dosage",
+          "label": "Non-structured dosage",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e54a02bf35ac6dd69dd0cec5fb0610b9f7e54677552c20fb479343a759a7dd04",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_event.onset_of_reaction__9d3237eb",
+          "label": "Onset of reaction",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9d3237ebf4b14440ecfb04e8fbd37e3e1e629503b2e31f56c92e62c233ea1baf",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_event.severity_of_reaction__52d394bc",
+          "label": "Severity of reaction",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:52d394bcde01db7df7e3692461ea3937088dd174c89973b96a03a78b3462d7f6",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_event.specific_substance__7490a685",
+          "label": "Specific substance",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7490a685b7098792223f2b5004e57eaff2b3520e6d8781174e7f807963c64c54",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.category__6edbe302",
+          "label": "Category",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6edbe3022c829563a3d7ab4e840e8ddc0f7c0ed191dc1a4d54a71ae8fd36fb77",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.comment__80f64cf0",
+          "label": "Comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:80f64cf036b0ad56b439440fdcbc5522666b179189a7f1ac32bb42d0a910321d",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.criticality__70559e05",
+          "label": "Criticality",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:70559e05fcc71834236cd5c8b7c390486a89e472b807c9534b89a8f08dd6cc8f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.onset_of_first_reaction__022b6b82",
+          "label": "Onset of first reaction",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:022b6b829bb67b2823863c6421f58526e10f90615e47bc23aeb1ccc07a84a43b",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.reaction_mechanism__3baadae0",
+          "label": "Reaction mechanism",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3baadae094b6f286daf2d609e046de147569de0d7bbed3226a782acf60b454f4",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.status",
+          "label": "Status",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:35f3aabf551484b0c4c213f08cf6011d80fa695b500ffae1f4fc57d3006881ed",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.substance__b575d045",
+          "label": "Substance",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b575d0455ea742e13d609303f28514a1f7591b46f7b3156d05a82f2710065aca",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "adverse_reaction_risk.verification_status__3ff24ecc",
+          "label": "Verification status",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3ff24ecc40704ee0e49debaace8a9b17b1c8fdbe60ccd8234951adbf6997d646",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "age_assertion.chronological_age__7bbcf650",
+          "label": "Chronological age",
+          "type": "raw",
+          "rm_types": [
+            "DV_DURATION"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7bbcf650df6a3f7eb6021303a025f11f607fbb9db6a2070d4199ce4eede063a2",
+          "query_facets": {
+            "DV_DURATION": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anatomical_location.body_site_name__ec30cc60",
+          "label": "Body site name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ec30cc60282cb59696c9631e6050595232eb4cf811544c7d3a18a891b172a06c",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "anatomical_location.laterality__bb944989",
+          "label": "Laterality",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:bb9449895eef9ee311d061ca0ca5502d45e4347b2538dc273359f09c84b458eb",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "body_weight.weight__9ba01046",
+          "label": "Weight",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9ba0104698718a64e5313d9bc69ecef6381c12085ac7eeaa63e101664faaa767",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_evidence.date_refuted",
+          "label": "Date refuted",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8a979cd7b247f623ec4a54fc4079872eff42fb4c0f15f0627d14e7f2058cb2a1",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "dosage.dose__34c5774c",
+          "label": "Dose",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:34c5774c6ec4520abbfdeb3e9fe8d565e1b4e362adfecfce1bd60bff75a7548e",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "gender.administrative_gender__ef346858",
+          "label": "Administrative gender",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ef346858518fa35ae33b38ded47a57578512032fc3b4027c29de86441683e835",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "height.height_length__3f790c24",
+          "label": "Height/Length",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3f790c244b66d9e048cc1d48b2f49611eae254ed004b9423cbf45ada9e386297",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.batch_id__0694e988",
+          "label": "Batch ID",
+          "type": "raw",
+          "rm_types": [
+            "DV_IDENTIFIER",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0694e988a88352e9994aa8d164cdc324fa5883a73ce4f001f7306be9d67e5115",
+          "query_facets": {
+            "DV_IDENTIFIER": [
+              {
+                "facet": "id",
+                "aql_path_suffix": "/value/id"
+              },
+              {
+                "facet": "issuer",
+                "aql_path_suffix": "/value/issuer"
+              },
+              {
+                "facet": "assigner",
+                "aql_path_suffix": "/value/assigner"
+              },
+              {
+                "facet": "type",
+                "aql_path_suffix": "/value/type"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.component_name",
+          "label": "Component name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a194796666e18e7cff74ed2a6da2771921a218db33e3dda432900d0352ad7220",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.name__6177c428",
+          "label": "Name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6177c42830690902ae7578757a19f5f8cb2449ad6c051a7825fb29cc3516daa2",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.role__37c2325d",
+          "label": "Role",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:37c2325d6730a09bdd8a5641b993b2ae5528334d1db5e4c6eb178aa0b1f40f2d",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_qualifier.progression__925d2955",
+          "label": "Progression",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:925d2955598c60308bbc0b774a6028a130e8a2dbde48e15d3a19b8e72d5033e2",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "timing_daily.interval__db2e8b80",
+          "label": "Interval",
+          "type": "raw",
+          "rm_types": [
+            "DV_DURATION"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:db2e8b80caf58ebd0c4502fbe63dbf3e0dd50c5012cd4dd30c7321ff9e4b3a1a",
+          "query_facets": {
+            "DV_DURATION": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "air_adverse_reaction_record_v0.7.5",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.gender.v1]",
+              "kind": "gender_5830cbd5",
+              "label": "Gender",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "gender.administrative_gender__ef346858",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.gender.v1]/data[at0002]/items[at0022]",
+                  "field_id": "openehr-field:sha256:a81c3d005c86b472aa3a68856b4daa28c39cee3d342fb04599491a74848bb79f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-EVALUATION.gender.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.age_assertion.v1]/data[at0001]/events[at0002]",
+              "kind": "age_assertion_28a65425",
+              "label": "Age assertion",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "age_assertion.chronological_age__7bbcf650",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.age_assertion.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:1097ddfb07c8c790da2f7010b7806a475759fe27561b1425da4616801d96ebcc",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.age_assertion.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]",
+              "kind": "body_weight_82a1eef7",
+              "label": "Body weight",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "body_weight.weight__9ba01046",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.body_weight.v2]/data[at0002]/events[at0003]/data[at0001]/items[at0004]",
+                  "field_id": "openehr-field:sha256:3e8fd9e91045b938c48527e56189378e1873576fd552f68299d759a7a48a9e2d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.body_weight.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]",
+              "kind": "height_length_ce37f47d",
+              "label": "Height/Length",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "height.height_length__3f790c24",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.height.v2]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:4eae82de1e419fa2fafcc1958f58946449b4eee5adff921d9aae8e88a10c6271",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.height.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+              "kind": "adverse_reaction_risk_5562ce5f",
+              "label": "Adverse reaction risk",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "adverse_reaction_risk.substance__b575d045",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:aa93dddd730125e8b689a6df432b09b75b49ba4691bfd03b092553850e2a7a1e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_risk.comment__80f64cf0",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0006]",
+                  "field_id": "openehr-field:sha256:4e18598ff3505e5525c5553ff99dadd599f360b1039f297def7e85bb81fdac9d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_risk.reaction_mechanism__3baadae0",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0058]",
+                  "field_id": "openehr-field:sha256:166928a175075d44ffa4245496748b97359e0fd1ca2e691aa0aaca23913241d0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_risk.verification_status__3ff24ecc",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0063]",
+                  "field_id": "openehr-field:sha256:182622b4eb607d71dbb1ea349b4da2c5b0bc4692be774b7af4e3e78605dc6306",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_risk.criticality__70559e05",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0101]",
+                  "field_id": "openehr-field:sha256:0ea13afaf9e0a112cc72f59408ec84dc8481bfcc5dcbecab85cb393dbfb0e853",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_risk.category__6edbe302",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0120]",
+                  "field_id": "openehr-field:sha256:774df4beb0352dc1f7275682ce301b121975e012bca6b5854c614525b6150e89",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_risk.status",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0130]",
+                  "field_id": "openehr-field:sha256:825e11b49596cb19523ba700621750d1fbf153fc3364054d038c27963a0f03af",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_risk.onset_of_first_reaction__022b6b82",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0133]",
+                  "field_id": "openehr-field:sha256:58a3a71718559767b7e41adfc2bcc2667b05728720c2e6d8b5a04df38cd92960",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]",
+              "kind": "adverse_reaction_risk_adverse_reaction_event_8b456eb6",
+              "label": "Adverse reaction risk · Adverse reaction event",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "adverse_reaction_event.specific_substance__7490a685",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0001]",
+                  "field_id": "openehr-field:sha256:ac66d3c6f9cc21173e7162759e9deda74fef54089ca6e8ec5e4e129e0457c658",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_event.manifestation__729a8bdd",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0006]",
+                  "field_id": "openehr-field:sha256:66b98ee72ae882411454bb2a4d9c1d1a4ed9a27dafe8f389bb0fbbf69756aa4e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "adverse_reaction_event.onset_of_reaction__9d3237eb",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0008]",
+                  "field_id": "openehr-field:sha256:f654e1d20c76644f168522b5c9af82fbdfd5b04a57d1bbd5f6e304c92e273e10",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_event.duration_of_reaction__e0a67180",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0009]",
+                  "field_id": "openehr-field:sha256:eea186c2509732c582b6b47e5a563e8df1273ec4ee3695443479474bed0f3b6e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_event.severity_of_reaction__52d394bc",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0010]",
+                  "field_id": "openehr-field:sha256:24273bf142a68eb9788fbd315cea01c0f15b9e27a1d0875317c7b86ae056da18",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_event.non_structured_dosage",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[at0024]",
+                  "field_id": "openehr-field:sha256:9b3d0514d157cd9d52369ebec9fc02b155abf9121facdf2cb75c9a214af15e26",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]",
+              "kind": "adverse_reaction_risk_administration_details_4300ba23",
+              "label": "Adverse reaction risk · Administration details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "administration_details.route__00582745",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:aec77f6bf3facec21d8b53bf9764117ac27aa1d2cdee0d4c65bfe4e20fd2f0a1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "administration_details.onset_of_use__35ee7c34",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0011]",
+                  "field_id": "openehr-field:sha256:be61074824d4b1d9829a4d4f7d007431c7f43618852465298717b017725cb93b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "administration_details.cessation_of_use__bf3a1e52",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0012]",
+                  "field_id": "openehr-field:sha256:644feb05e11f28dc58e5eac31bf5e90891357b96fc0af0c453ef3f1102773b90",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0014]",
+              "kind": "adverse_reaction_risk_administration_sequence_416eefbf",
+              "label": "Adverse reaction risk · Administration sequence",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "administration_details.sequence_number__65257dfb",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0014]/items[at0009]",
+                  "field_id": "openehr-field:sha256:1e00b674e04df013e86f19b4e6341a778bc9d47b97813feb96ca37fe7607012b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "administration_details.administration_date__4aceee73",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[at0014]/items[at0010]",
+                  "field_id": "openehr-field:sha256:144927261461b1da4094afc69e6c82b987868ccd8a6e98ce303c648b7c746893",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[openEHR-EHR-CLUSTER.anatomical_location.v1]",
+              "kind": "adverse_reaction_risk_anatomical_location_7ab1f6f4",
+              "label": "Adverse reaction risk · Anatomical location",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "anatomical_location.body_site_name__ec30cc60",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[openEHR-EHR-CLUSTER.anatomical_location.v1]/items[at0001]",
+                  "field_id": "openehr-field:sha256:ada13f5005ecfb534908e7150533516915f5595b955211e379401e6657b186f4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "anatomical_location.laterality__bb944989",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.administration_details.v0]/items[openEHR-EHR-CLUSTER.anatomical_location.v1]/items[at0002]",
+                  "field_id": "openehr-field:sha256:940d8f86037c46da220752a0c1ed659e813f27f32bd0be49ea45361f0c085ec4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0001]",
+              "kind": "adverse_reaction_risk_attention_required_83cd09f7",
+              "label": "Adverse reaction risk · Attention required",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "adverse_reaction_additional_details.has_the_adverse_drug_reaction_required_medical_attentio__a63d06c8",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:6f6f129f431db9127a323053d8b20050366d5a7c81d51338070682d448862a4d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_additional_details.attention_required__a97db2ae",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0001]/items[at0003]",
+                  "field_id": "openehr-field:sha256:e331e5e36938bf6947e6403cb8f21f52d8896daadf759934754e96739c98bd03",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]",
+              "kind": "adverse_reaction_risk_treatment_required_f34af12d",
+              "label": "Adverse reaction risk · Treatment required",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "adverse_reaction_additional_details.has_the_adverse_drug_reaction_required_any_treatment__43a193d8",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0008]",
+                  "field_id": "openehr-field:sha256:6a80f6ba15834826970e36f668c9fb25466bf589051a17305cfe0aceb6ca909c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_additional_details.treatment_required__92407909",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0009]",
+                  "field_id": "openehr-field:sha256:047074bc9052ed5ebae26bd32b9e8ac6f4a16861e0c7f6b516b03d789f43e1a4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]",
+              "kind": "adverse_reaction_risk_medical_treatment_details_82892d95",
+              "label": "Adverse reaction risk · Medical treatment details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "adverse_reaction_additional_details.prescription_vaccination_indication__a93165f3",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0011]",
+                  "field_id": "openehr-field:sha256:505cf74e8ce2e368bcbf81cf24f5cc41f1a09f853d5ba9cbb52984079c222b74",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_additional_details.is_the_causative_agent_a_vaccine__a325091b",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0012]",
+                  "field_id": "openehr-field:sha256:040ed7b572ace31fea46f9c6f32a600e6a29b7da3b7cff7617c898bdcf36ecf7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_additional_details.medication_plan__ea10d21c",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0013]",
+                  "field_id": "openehr-field:sha256:dcdb2e6d9cc10c91dd6bd83cf3199a741144ea922c4835aa460928c77e5a915d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_additional_details.actions_taken__feb56e90",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0007]/items[at0010]/items[at0019]",
+                  "field_id": "openehr-field:sha256:3bf2ae683f039b26fae869ae3d153aa4b98fcac844f048e9d72b83b3252f8c91",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0014]",
+              "kind": "adverse_reaction_risk_patient_death_0066199e",
+              "label": "Adverse reaction risk · Patient death",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "adverse_reaction_additional_details.date_time_of_death__e1b02cb7",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0014]/items[at0015]",
+                  "field_id": "openehr-field:sha256:e69fe8e7361eda22750ec07db7847671f42699808f74ed3822e0e9c0de50f2b2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_additional_details.autopsy__84bd0fa7",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0014]/items[at0016]",
+                  "field_id": "openehr-field:sha256:5b0fac1ba28fdf0ae0781d75edd042fb3f827ebf8bce0c7efd5218fea30235d0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]",
+              "kind": "adverse_reaction_risk_adverse_reaction_additional_detai_989cb2fe",
+              "label": "Adverse reaction risk · Adverse reaction additional details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "adverse_reaction_additional_details.certainty_additional_details__f5861a6f",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0017]",
+                  "field_id": "openehr-field:sha256:6de42b1136572fcef110c82cffabb767daa1ed535629095ad4cc58e96600e2ac",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "adverse_reaction_additional_details.observations__45b7514f",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.adverse_reaction_additional_details.v0]/items[at0020]",
+                  "field_id": "openehr-field:sha256:7a5d15c313e4a647d7d7d3eaeda7d6824a89cdf7c86683adfeb21edc81faee4c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]",
+              "kind": "adverse_reaction_risk_dosage_50015f44",
+              "label": "Adverse reaction risk · Dosage",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "dosage.dose__34c5774c",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]/items[at0144]",
+                  "field_id": "openehr-field:sha256:08fecb105c67b6751c33155429b6d2201c8f7eb31ec29af3b22396c59de4b735",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]/items[openEHR-EHR-CLUSTER.timing_daily.v1]",
+              "kind": "adverse_reaction_risk_timing_daily_9be28609",
+              "label": "Adverse reaction risk · Timing - daily",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "timing_daily.interval__db2e8b80",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.dosage.v2]/items[openEHR-EHR-CLUSTER.timing_daily.v1]/items[at0014]",
+                  "field_id": "openehr-field:sha256:4b05ff81aae654851485c4a9298d88d2b333534222614b26b288c680a4d23f47",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]",
+              "kind": "adverse_reaction_risk_medication_details_d738e978",
+              "label": "Adverse reaction risk · Medication details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication.name__6177c428",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+                  "field_id": "openehr-field:sha256:b0222e808e1d0c5f798607b6b4bdca3c92b4c4de5c737795367819b946a60b76",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication.batch_id__0694e988",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0150]",
+                  "field_id": "openehr-field:sha256:0a9e42260aa528f7eb579614c67c109acc1df4b9c8a8d4258fe36317d5e7ee4c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]",
+              "kind": "adverse_reaction_risk_component_details_7a12d292",
+              "label": "Adverse reaction risk · Component details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication.role__37c2325d",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0127]",
+                  "field_id": "openehr-field:sha256:ad2788cef2fd94c5485d1419235a5dfb6e2f93853e805df1c8060a2602012fe3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication.component_name",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+                  "field_id": "openehr-field:sha256:babe74413911c3e094e0034fe184dcd3f5aea2f5367d9b9604de59738871ffdf",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]",
+              "kind": "adverse_reaction_risk_problem_diagnosis_qualifier_2d2a15a8",
+              "label": "Adverse reaction risk · Problem/Diagnosis qualifier",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_qualifier.progression__925d2955",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]/items[openEHR-EHR-CLUSTER.problem_qualifier.v2]/items[at0102]",
+                  "field_id": "openehr-field:sha256:cc74c84347f0be775e3afd30039c0c711d8ac2fa4947ecf7a216af482eaba605",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/protocol[at0042]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]",
+              "kind": "adverse_reaction_risk_clinical_evidence_ffe02866",
+              "label": "Adverse reaction risk · Clinical evidence",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_evidence.date_refuted",
+                  "path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/protocol[at0042]/items[openEHR-EHR-CLUSTER.clinical_evidence.v1]/items[at0006]",
+                  "field_id": "openehr-field:sha256:d39b8f60c8f0149f179e316649ab91c28d21260877a92b306569812f59a24cdb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adverse_reaction_list.v0]/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "2de4e4e56d57e63c10f277a32996f02935f9858790b1680ac5a63898f2c7cf3a"
+}

@@ -33,6 +33,9 @@ from kehrnel.engine.core.strategy_candidate_compiler import compile_strategy_can
 
 
 _COMPILED_MECHANISMS: dict[str, frozenset[AccessMechanism]] = {
+    "dicom.tiered_store": frozenset(
+        {AccessMechanism.DIRECT_DOCUMENT, AccessMechanism.TARGETED_INDEX}
+    ),
     "openehr.rps_dual": frozenset(
         {
             AccessMechanism.DIRECT_DOCUMENT,
@@ -137,6 +140,7 @@ def _required_mechanisms(
     elif consumption.kind in {
         ConsumptionKind.OPENEHR,
         ConsumptionKind.CDISC,
+        ConsumptionKind.DICOM,
         ConsumptionKind.MQL,
         ConsumptionKind.APPLICATION_API,
         ConsumptionKind.COHORT,
@@ -147,6 +151,7 @@ def _required_mechanisms(
             in {
                 ConsumptionKind.OPENEHR,
                 ConsumptionKind.CDISC,
+                ConsumptionKind.DICOM,
                 ConsumptionKind.COHORT,
                 ConsumptionKind.AGENT_TOOLS,
             }

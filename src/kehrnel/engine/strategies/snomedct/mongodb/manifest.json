@@ -102,8 +102,8 @@
     "requires_database": true,
     "readiness_op": "snomed_readiness",
     "database": {
-      "naming_hint": "<environment database>_<domain>",
-      "example": "hdl_demo_snomedct"
+      "naming_hint": "Use the strategy default or a reviewed separate SNOMED database.",
+      "example": "snomed-ct-mongodb"
     },
     "conditions": [
       {

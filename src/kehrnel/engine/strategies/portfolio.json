@@ -124,6 +124,60 @@
         ],
         "tags": ["claims", "edi", "preview"]
       }
+    },
+    {
+      "strategyId": "dicom.tiered_store",
+      "track": "preview",
+      "priority": 140,
+      "releaseBlocking": false,
+      "statement": "Executable DICOM metadata preview; customer sample correctness is validated separately from deployment-scale performance.",
+      "catalog": {
+        "role": "target_strategy",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "dicom",
+              "medical-imaging"
+            ]
+          }
+        ],
+        "tags": [
+          "dicom",
+          "medical-imaging",
+          "tiered-metadata",
+          "preview"
+        ]
+      }
+    },
+    {
+      "strategyId": "openehr.analytics",
+      "track": "preview",
+      "priority": 150,
+      "releaseBlocking": false,
+      "statement": "Executable clinical projection and lifecycle preview; IBM compatibility and production throughput require qualification.",
+      "catalog": {
+        "role": "target_strategy",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "openehr",
+              "analytics"
+            ]
+          }
+        ],
+        "tags": [
+          "clinical-facts",
+          "analytics",
+          "ibm",
+          "preview"
+        ]
+      }
     }
   ]
 }

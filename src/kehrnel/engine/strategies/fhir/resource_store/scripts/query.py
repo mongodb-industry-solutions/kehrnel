@@ -1255,8 +1255,15 @@ async def execute_fhir_query(
             # when the session is USED, not created). Gate on real replica-set support.
             if client is not None:
                 try:
-                    hello = collection.database.client.admin.command("hello")
-                    is_replica_set = bool(hello.get("setName"))
+                    # PyMongo maintains this description as servers change. Avoid
+                    # a redundant network hello on every warm query; retain the
+                    # initial probe for drivers without a known topology.
+                    topology = getattr(getattr(client, "topology_description", None), "topology_type_name", None)
+                    if topology in {"ReplicaSetWithPrimary", "ReplicaSetNoPrimary", "Single", "Sharded", "LoadBalanced"}:
+                        is_replica_set = topology.startswith("ReplicaSet")
+                    else:
+                        hello = client.admin.command("hello")
+                        is_replica_set = bool(hello.get("setName"))
                 except Exception:
                     is_replica_set = False
                 if is_replica_set:

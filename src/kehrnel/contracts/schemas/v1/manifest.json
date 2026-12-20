@@ -1,6 +1,6 @@
 {
   "contract": "contract-schema-manifest/v1",
-  "contractDigest": "sha256:5b7053f6d006f2521f8f725d04273f110f28d975f370a3d0568878861a478098",
+  "contractDigest": "sha256:f84e4fdda19bd3555fd1fb2049c795b18e58219d4794120ace8c8cfab9f55078",
   "files": [
     {
       "path": "action-availability.schema.json",
@@ -24,8 +24,8 @@
     },
     {
       "path": "architecture-resolution-request.schema.json",
-      "sha256": "5ecdfe989044dbefc24089adfc8480ad8926fee3aa837686d71f21347610194e",
-      "size": 28026
+      "sha256": "b0d5fbf04612e33ceffabce1e71940b179f38a68e840a5611a44b6af7623c68b",
+      "size": 28366
     },
     {
       "path": "architecture-resolution-result.schema.json",
@@ -94,13 +94,13 @@
     },
     {
       "path": "implementation-package-assembly.schema.json",
-      "sha256": "68921b2caf12371300352f526325b21f37564b5ed8d565507ca96639911a4be5",
-      "size": 51964
+      "sha256": "c8fc674fecc9ba8df1d97654c93125094f603f9a0123db449951e5b78fbbe0ca",
+      "size": 52111
     },
     {
       "path": "implementation-package-build-request.schema.json",
-      "sha256": "b5e6fdcacf316f31787c5a0d26538562a8f775ada2d5ad65875e2d48811a34f4",
-      "size": 30743
+      "sha256": "e3ceccd0ed33d89a29da5410506842bef8824040109c7056d4760fde10bf85fd",
+      "size": 30890
     },
     {
       "path": "implementation-package-deployment-receipt.schema.json",
@@ -204,8 +204,8 @@
     },
     {
       "path": "implementation-package-proof-request.schema.json",
-      "sha256": "b983189482b96243a7c73239d2b7e4147f4e75fe23a6b5636077fc79ab6fcf19",
-      "size": 34353
+      "sha256": "b7252efd5a7fa8f16a6ef59d1e1829bb54a9c87c5d282c4331165e3248a3e3ab",
+      "size": 34500
     },
     {
       "path": "implementation-package-proof-run.schema.json",
@@ -244,13 +244,13 @@
     },
     {
       "path": "industry-outcome-catalog.schema.json",
-      "sha256": "2047b49b0c3b1362afa6917a399472d031526835b9b06ed366b58ac4533e29bc",
-      "size": 31031
+      "sha256": "28f9f4cd32532c0bdf1e3957585b83fb2f863f7019bdabaa749361185cc4beaf",
+      "size": 31048
     },
     {
       "path": "interaction-contract.schema.json",
-      "sha256": "9421f03b302bde3114122419c645158d530d427b5526ff4013ff986dc66c5355",
-      "size": 7526
+      "sha256": "41f9fa30cf652deadbe9266423d17da7036397092f40572a65242074e8f4a762",
+      "size": 7543
     },
     {
       "path": "interaction-promotion-evidence.schema.json",
@@ -299,8 +299,8 @@
     },
     {
       "path": "modeler-proposal-validation-request.schema.json",
-      "sha256": "7c33c3c156d7a9046be247722cf94cafcc6dd809a5678bd8dcf9ada3e4d4d8fb",
-      "size": 43720
+      "sha256": "310ff42789104989b942eca7b79584614a4e7fd557868f8c7bcd83bf6af9ee1a",
+      "size": 43737
     },
     {
       "path": "modeler-proposal-validation-result.schema.json",
@@ -354,8 +354,8 @@
     },
     {
       "path": "reference-architecture.schema.json",
-      "sha256": "8850e349b2b9b7246c7258caee05d221df765a4dd12fa29f3f8cd46ce253caf8",
-      "size": 8223
+      "sha256": "5538217116f2d608c3ccbcb6b447d70fa85da74cd375a845e184f81bd4eef9ad",
+      "size": 8240
     },
     {
       "path": "resolved-architecture-plan.schema.json",
@@ -399,13 +399,13 @@
     },
     {
       "path": "solution-blueprint-canonicalization-result.schema.json",
-      "sha256": "52e4e0259e424c736a278960a3298500638d99228ca83faa511b9d0eb09c6398",
-      "size": 21451
+      "sha256": "2729dc33c97c830d2efec7dd85e5ad555b37a6576bda31545c736635745c170c",
+      "size": 21468
     },
     {
       "path": "solution-blueprint.schema.json",
-      "sha256": "9d8a81b2128e0c3374d2e0148baf1bf3d58cd12be61422b40ef4008a2c21a7e2",
-      "size": 19304
+      "sha256": "85cb3cc0618b78d7aa7c091d3630ef58d68da66f194b7814443890396880f904",
+      "size": 19321
     },
     {
       "path": "source-category-catalog.schema.json",
@@ -419,13 +419,13 @@
     },
     {
       "path": "source-profile-catalog.schema.json",
-      "sha256": "4a2f6e6648922e33093d5bde994c1336524febc509ca71e5107ab07aa11016e5",
-      "size": 13210
+      "sha256": "84bdab283ae3c6a278c4a4e1577185dbd132226587c9d2478495b6f0924b7191",
+      "size": 13231
     },
     {
       "path": "source-profile.schema.json",
-      "sha256": "c89e6ef0db8e2fcb164512809f736665c70c2366757587edffaef623cf3b8183",
-      "size": 12311
+      "sha256": "31cc8e6b6ea9d757b24c1ffd1cdd927e30032cc5d5eb9256bc555020521d9d24",
+      "size": 12332
     },
     {
       "path": "strategy-manifest.schema.json",

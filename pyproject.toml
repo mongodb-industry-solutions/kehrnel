@@ -105,6 +105,7 @@ fhir-search-to-mql = { path = "./src/kehrnel/engine/domains/fhir/libs/fhir-searc
 [project.scripts]
 kehrnel = "kehrnel.cli.unified:main"
 kehrnel-api      = "kehrnel.api.app:main"
+kehrnel-openehr-analytics = "kehrnel.engine.domains.openehr.analytics.cli:main"
 
 # ---------------------------------------------------------------------------
 # Use src/ layout and auto-discover ALL subpackages

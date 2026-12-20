@@ -1,0 +1,979 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "hc3_imaging_test_result_v0.4",
+    "uid": "8dbe13d6-3e11-4e48-951f-dd99d65bc5c0",
+    "concept": "hc3_imaging_test_result_v0.4",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "15.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.report.v1",
+    "source_digest": "sha256:589104a5489da2fb4456804f8188ad07e69b0715b37780007cba37dbd50b5ead"
+  },
+  "catalog_digest": "sha256:14385f31934c19265a96613f904a371a070b14c531a33d7eb4d489363e639983",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:38a62e3eba78046c5d0f8b7c17b7da0c6bdbdb8fa916d7b79a47ea7e78914612",
+      "semantic_key": "openehr-semantic-key:sha256:11ea8bc5e486dc89565ec5cf362eb0510db94193fe5ad313ff69ce413cba578b",
+      "label": "Procedure name",
+      "path": "/content[openEHR-EHR-ACTION.procedure.v1]/description[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-ACTION.procedure.v1]"
+      ],
+      "business_key": "procedure.procedure_name__11ea8bc5"
+    },
+    {
+      "field_id": "openehr-field:sha256:6784edb8e3e6685526cc8ac34017ca240fcdfe677729a172edf2c2c7a4253df7",
+      "semantic_key": "openehr-semantic-key:sha256:e7cb97f2f095852b53a6f8fe93445ea62202c4899e1ccb6dda32e84c89f48517",
+      "label": "Problem/Diagnosis name",
+      "path": "/content[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-EVALUATION.problem_diagnosis.v1]"
+      ],
+      "business_key": "problem_diagnosis.problem_diagnosis_name__e7cb97f2"
+    },
+    {
+      "field_id": "openehr-field:sha256:aed6dcaef774dfd5c88628fffcf5111acaca5782697462551b240cb444669506",
+      "semantic_key": "openehr-semantic-key:sha256:ee389c3bdcfcd42bb5f74be70a13d42ee760b42d32f4033a477331b39e0a980c",
+      "label": "Study name",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.study_name"
+    },
+    {
+      "field_id": "openehr-field:sha256:dbbd87bdf50d931daac52f57d9c685ac9eb35540894629f0a73686f00183eee4",
+      "semantic_key": "openehr-semantic-key:sha256:e3052eba5488bf645f013828acffc3e30d02b9ea32c6b0a1960b2f61f733115b",
+      "label": "Findings",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.findings"
+    },
+    {
+      "field_id": "openehr-field:sha256:68cf0939262d3ea4f7cbad5a9363dc1a10e6c4a17ff0bcb0397208ee270341b7",
+      "semantic_key": "openehr-semantic-key:sha256:0334f8869c4b7de0e63f06223463f24cc2b1097d1fdcc75ba7176812bb1d5534",
+      "label": "Summary",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.summary"
+    },
+    {
+      "field_id": "openehr-field:sha256:06645a6e40e662b5730e0503a69477e9bbb47b206ae59dcd4427f565106cd326",
+      "semantic_key": "openehr-semantic-key:sha256:0e754b47771c48ded736ae98efda990da0be298ad0b4dad9dc5d65df822f2417",
+      "label": "Imaging diagnosis",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0020 and name/value='Imaging diagnosis']",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.imaging_diagnosis"
+    },
+    {
+      "field_id": "openehr-field:sha256:5261c921a999f8f638ca5edd6487e50a34006bf413588366caa27f6e6b3aff51",
+      "semantic_key": "openehr-semantic-key:sha256:a7c9ad719172ef163339e04a5dce11758b31e587bbb792420537943025d5022a",
+      "label": "Imaging diagnosis",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0020 and name/value='Impression']",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.imaging_diagnosis__a7c9ad71"
+    },
+    {
+      "field_id": "openehr-field:sha256:9751c844129b1a16e68ee43662dd0efcc3b68944522ec46ce42db71b88ea9d09",
+      "semantic_key": "openehr-semantic-key:sha256:e299758d176fc4366f4b47d1cf3e116e9b78f25339b2dbffd92b1db7a45755b5",
+      "label": "Conclusions",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0021]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.conclusions"
+    },
+    {
+      "field_id": "openehr-field:sha256:58723071667b55bc61caa322fb755b9164548883f65c8f2a37228c5f9f1e29c3",
+      "semantic_key": "openehr-semantic-key:sha256:18cfb388f0e97dddfd0156b85ed13e6da7c58620de2c78d2459374a25b160fbf",
+      "label": "Annex",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.annex"
+    },
+    {
+      "field_id": "openehr-field:sha256:1163f4b3ea87e4927f5047fa40d797d2c32ad9e28aa71a37097983ac4f090720",
+      "semantic_key": "openehr-semantic-key:sha256:c7b65d555e23c91490b38e2a05af090c6dc4ce774eb1f73a469a9b3f1e7aadf7",
+      "label": "Previous findings",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0056]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.previous_findings"
+    },
+    {
+      "field_id": "openehr-field:sha256:f32579a9736ec53ca5b2c47f7cd01a81c09c0561b29fa32d7cbffbc2ef3a1330",
+      "semantic_key": "openehr-semantic-key:sha256:ecaf05bbdfac9c609df35a41f64a105b8507fc3278f7aa2a1fae8ff13763a11e",
+      "label": "Recommendation",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.recommendation"
+    },
+    {
+      "field_id": "openehr-field:sha256:34fb212f43c5f25346f3fd540963b6b32f16c0be0ac445f864a52b0f453e694b",
+      "semantic_key": "openehr-semantic-key:sha256:cf41f11f4b6cf66df7b88c0272e85340dc51643f0982893f85a22ff916017ce4",
+      "label": "Procedure comment",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/protocol[at0025]/items[at0049]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.procedure_comment"
+    },
+    {
+      "field_id": "openehr-field:sha256:4b8a6d16781daaeac91b636562547a795ab2b871c2bdd41b0f582efdf17d03a7",
+      "semantic_key": "openehr-semantic-key:sha256:90bf5e15f712879360a68bd81593f2fa145974ad78f97ca905ca523879be665d",
+      "label": "Complications",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/protocol[at0025]/items[at0062]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "imaging_exam_result.complications"
+    },
+    {
+      "field_id": "openehr-field:sha256:c16e2cb78132f41a6c8eea941947f430e6412ec2756d9951fe7db3a4d3cf09a8",
+      "semantic_key": "openehr-semantic-key:sha256:51e26f1e057fd1c58a3210cf06c2968c4c0f13dcfc4a342e04deb97e0e835e76",
+      "label": "Procedure",
+      "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/protocol[at0025]/items[at0088]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "imaging_exam_result.procedure"
+    },
+    {
+      "field_id": "openehr-field:sha256:975a50871639518ed218c48c3997be9acc87539b7415d2816e694f95ec008e3f",
+      "semantic_key": "openehr-semantic-key:sha256:da56b5818f6948767b8d5a55c33220a6cd33914168dbe11a0d53dbe13fe41d8a",
+      "label": "Document authorisation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b9f0fc88bd900b2844d595e0b0a48c919f686d1288763e7302cb7ad0c3dc1fb8",
+      "semantic_key": "openehr-semantic-key:sha256:2f8aa6d06b18348ba6f97f1b391f59856415b0f4890d18b109fc92ea03ada6ac",
+      "label": "Document creation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1ea0dd7d36dc46a3d515b6b0a9239a8e18bf34f457b442298fb421082d1059db",
+      "semantic_key": "openehr-semantic-key:sha256:37473791a70e38acb461bbb21e5fc69fc291d18106bdcadfe128c80bd5f7bc0c",
+      "label": "Economic code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d5d4ada768ebb673c77e7bfcc69cf1476cffb1474f14e9ae5636444449794e46",
+      "semantic_key": "openehr-semantic-key:sha256:a9c5a42c67051a74f2c10ffff9c2ed2814b09a610d0c209b551d7864571860c8",
+      "label": "Responsible region",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:48fb0554abd7a455d7c799109d6a10a503750ac2ade5a444e83059ea124535ff",
+      "semantic_key": "openehr-semantic-key:sha256:e0225ca903e1c13746137c852925f55cc38559890a0decc991a2e9b3bd8d4fc2",
+      "label": "Performing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1e2f167e735fc7fd4639c8215a248c87737666507469abe8c9ef53c84f55fc95",
+      "semantic_key": "openehr-semantic-key:sha256:d32c41a650c3f62b05c65c8dad2212ccbe69f8e6c46373b8891d31b357a4a24f",
+      "label": "Performing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7a71c7e89a85899ff22487b3c03771ab7820ff16a8f8e08c53a70b332eb0529a",
+      "semantic_key": "openehr-semantic-key:sha256:be1f36fd07efc6540ebbec9639523e2aa89be4f012ea21418838515beed79554",
+      "label": "Performing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c658cabe286d6b1272859841bd778ffdf7574e822dce1e19e52e157f43f3572f",
+      "semantic_key": "openehr-semantic-key:sha256:7bfdfc97268eb6ba120bb5444af37a7392ca95a3b348bb0c44d0fa0adcc961a2",
+      "label": "Publishing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d79acb3e867f42f64175b515700f65c39925c815f0b365a37fa95618ed033415",
+      "semantic_key": "openehr-semantic-key:sha256:dabe1b0cccef9d78e01d757c268a9bd272b48bdf28b41e0ed2f719ac9bad38b4",
+      "label": "Publishing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1d1130f0be2a0c0eda6e6f043dd978160efd38730ee526eb05aebb4fe14e58b4",
+      "semantic_key": "openehr-semantic-key:sha256:37b82301c916d407aaa5e4129cf79186b672c6bbbea3bea3ad6f11db87a9ab8e",
+      "label": "Publishing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:65781fa1bffc282eb050b5ff306f290fe40c8ec0906d708e45980158645b2963",
+      "semantic_key": "openehr-semantic-key:sha256:2c8ae213ede639299e0ac1f5571c46b9a4a794e9d0c3860c5743a6738f210a5d",
+      "label": "Requesting centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6cea7954c58e2107b188e37bbceb1a21025a30fb1defe4270b2a0e0f069eeded",
+      "semantic_key": "openehr-semantic-key:sha256:fe8b284d383332b55000a1f9d525f676b6400abe9a03e6221b288ef54e12e09a",
+      "label": "Requesting SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3b3d685231545c59b166f236c6bba66e9ce83f0219b91a2573d1ef4089ac670d",
+      "semantic_key": "openehr-semantic-key:sha256:168bc3ead8cd269cce8176b2588cbd131ffd140e055077a1977ca67d73c5b761",
+      "label": "Requesting UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:75d9325ac2252c772a1467a7c4e7f29b0f3434689e3e585dec1f674b884f5b89",
+      "semantic_key": "openehr-semantic-key:sha256:03b1fc3b2efc60da869d01a57cabc7e1a8a0c823a410ee34444fec82a2ee90c2",
+      "label": "Custodial centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d3f8c7651d56f72a4010ed409af64a789d463be96065d67f6954a98cd7d2180b",
+      "semantic_key": "openehr-semantic-key:sha256:c3b238bc8731b919ea2ed8899e8baa4f9a8c4eedb77cf37881027c13cf959f2c",
+      "label": "Custodial SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:45cd3fa00eb26c6b4ae746c8e79a60b23f7f9599e3f9f92fbd1478521d41b73b",
+      "semantic_key": "openehr-semantic-key:sha256:a850584682891498b129099377f54f9a8d6224795e2b787444531643f8af259c",
+      "label": "Custodial UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:88bef36f0520b14428247af95591d4886ec70379504099ebb4e4101143c6b652",
+      "semantic_key": "openehr-semantic-key:sha256:faf2e01c3978191f0aefa0a82a2dae989d7937aa2d1dcfd2d3079ce1da10bd53",
+      "label": "Document publication date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fb19ec223303ae3e6a6287c3fa284483326c32aa68f189158254ec7efa2f4f83",
+      "semantic_key": "openehr-semantic-key:sha256:edf1d18329ccdb8092472a3cf0f88099459bfff4e01c710c5e869bea58caf381",
+      "label": "Author specialty",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6719d670afb233f12cbbb154caa0ed990328f2313cc75353f463c6009e57b745",
+      "semantic_key": "openehr-semantic-key:sha256:d6add6267cb925996c2ff57db07ea5ad1c2ebfbc7c5ccbc11b4252380e8c1c54",
+      "label": "Class code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9b232bad83a73b0463eee5cbd6d040b3cf0d19081194a09bbb082b141b001a6e",
+      "semantic_key": "openehr-semantic-key:sha256:d31ce9aff9e6b96c0f52a6e9630b35bb761e733d23f20d757e50a4aa52a68da5",
+      "label": "Document type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:366f4de4ee6886353d7053ed0909cd74c3ae5285d31ec27412c97491ccd8651b",
+      "semantic_key": "openehr-semantic-key:sha256:94381e14bc5edd2a496a31f90dfa3f92fa494e386e6bd919de142c6cabaeecf5",
+      "label": "Confidentiality code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1b522913277f89247b5760edb6d9ccd3a6cc96661aa89fc9be4e44aa68f9aff9",
+      "semantic_key": "openehr-semantic-key:sha256:e897fc91e094c5627e07b23223ccd67664af05389748a25cd3c19bb7764a90ed",
+      "label": "Practice setting code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6e6e483381f7d7e9d039043eab24312959775c315814de05cd626ddaa6036ae5",
+      "semantic_key": "openehr-semantic-key:sha256:8b856f6777c7a4c2036859ee1b44aa274c211a6a6fc2e74258f4e3cf892c7a96",
+      "label": "Document_media",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4b81d23243cb113731e17df24ba4f323aeb2b7de0d01e62395b4da7656309900",
+      "semantic_key": "openehr-semantic-key:sha256:f4973c68403906ad5f03ea676b51980f8e8a6b51c39e4043653644f7980aa4c3",
+      "label": "Event code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a8197f12885066578b4c85322db6df65204830cd86f602a7c2007493ceda10e0",
+      "semantic_key": "openehr-semantic-key:sha256:fa7cf0950a2dfd4a703719c2be277a973c2e8a27960daeb0899b3df157eb6e36",
+      "label": "Health care facility type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:c16e2cb78132f41a6c8eea941947f430e6412ec2756d9951fe7db3a4d3cf09a8"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "2b0dea5d5a8ee8d1b6856abe4bdf7c3025e10fc323f22c496f2efbcdf6eff63c",
+    "revision": "2b0dea5d5a8ee8d1b6856abe4bdf7c3025e10fc323f22c496f2efbcdf6eff63c",
+    "catalog": {
+      "variables": [
+        {
+          "key": "imaging_exam_result.annex",
+          "label": "Annex",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:18cfb388f0e97dddfd0156b85ed13e6da7c58620de2c78d2459374a25b160fbf",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.complications",
+          "label": "Complications",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:90bf5e15f712879360a68bd81593f2fa145974ad78f97ca905ca523879be665d",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.conclusions",
+          "label": "Conclusions",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e299758d176fc4366f4b47d1cf3e116e9b78f25339b2dbffd92b1db7a45755b5",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.findings",
+          "label": "Findings",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e3052eba5488bf645f013828acffc3e30d02b9ea32c6b0a1960b2f61f733115b",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.imaging_diagnosis",
+          "label": "Imaging diagnosis",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0e754b47771c48ded736ae98efda990da0be298ad0b4dad9dc5d65df822f2417",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.imaging_diagnosis__a7c9ad71",
+          "label": "Imaging diagnosis",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a7c9ad719172ef163339e04a5dce11758b31e587bbb792420537943025d5022a",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.previous_findings",
+          "label": "Previous findings",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c7b65d555e23c91490b38e2a05af090c6dc4ce774eb1f73a469a9b3f1e7aadf7",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.procedure_comment",
+          "label": "Procedure comment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cf41f11f4b6cf66df7b88c0272e85340dc51643f0982893f85a22ff916017ce4",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.recommendation",
+          "label": "Recommendation",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ecaf05bbdfac9c609df35a41f64a105b8507fc3278f7aa2a1fae8ff13763a11e",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.study_name",
+          "label": "Study name",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ee389c3bdcfcd42bb5f74be70a13d42ee760b42d32f4033a477331b39e0a980c",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "imaging_exam_result.summary",
+          "label": "Summary",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0334f8869c4b7de0e63f06223463f24cc2b1097d1fdcc75ba7176812bb1d5534",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.problem_diagnosis_name__e7cb97f2",
+          "label": "Problem/Diagnosis name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e7cb97f2f095852b53a6f8fe93445ea62202c4899e1ccb6dda32e84c89f48517",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "procedure.procedure_name__11ea8bc5",
+          "label": "Procedure name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:11ea8bc5e486dc89565ec5cf362eb0510db94193fe5ad313ff69ce413cba578b",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "hc3_imaging_test_result_v0.4",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-ACTION.procedure.v1]",
+              "kind": "procedure_3ff418cf",
+              "label": "Procedure",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "procedure.procedure_name__11ea8bc5",
+                  "path": "/content[openEHR-EHR-ACTION.procedure.v1]/description[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:38a62e3eba78046c5d0f8b7c17b7da0c6bdbdb8fa916d7b79a47ea7e78914612",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "ACTION",
+                "entry_path": "/content[openEHR-EHR-ACTION.procedure.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-EVALUATION.problem_diagnosis.v1]",
+              "kind": "problem_diagnosis_bf3dfe50",
+              "label": "Problem/Diagnosis",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_diagnosis.problem_diagnosis_name__e7cb97f2",
+                  "path": "/content[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:6784edb8e3e6685526cc8ac34017ca240fcdfe677729a172edf2c2c7a4253df7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-EVALUATION.problem_diagnosis.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]",
+              "kind": "imaging_examination_result_3d58c6ef",
+              "label": "Imaging examination result",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "imaging_exam_result.study_name",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:aed6dcaef774dfd5c88628fffcf5111acaca5782697462551b240cb444669506",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "imaging_exam_result.findings",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+                  "field_id": "openehr-field:sha256:dbbd87bdf50d931daac52f57d9c685ac9eb35540894629f0a73686f00183eee4",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "imaging_exam_result.summary",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+                  "field_id": "openehr-field:sha256:68cf0939262d3ea4f7cbad5a9363dc1a10e6c4a17ff0bcb0397208ee270341b7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "imaging_exam_result.imaging_diagnosis",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0020 and name/value='Imaging diagnosis']",
+                  "field_id": "openehr-field:sha256:06645a6e40e662b5730e0503a69477e9bbb47b206ae59dcd4427f565106cd326",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "imaging_exam_result.imaging_diagnosis__a7c9ad71",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0020 and name/value='Impression']",
+                  "field_id": "openehr-field:sha256:5261c921a999f8f638ca5edd6487e50a34006bf413588366caa27f6e6b3aff51",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "imaging_exam_result.conclusions",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0021]",
+                  "field_id": "openehr-field:sha256:9751c844129b1a16e68ee43662dd0efcc3b68944522ec46ce42db71b88ea9d09",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "imaging_exam_result.annex",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+                  "field_id": "openehr-field:sha256:58723071667b55bc61caa322fb755b9164548883f65c8f2a37228c5f9f1e29c3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "imaging_exam_result.previous_findings",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0056]",
+                  "field_id": "openehr-field:sha256:1163f4b3ea87e4927f5047fa40d797d2c32ad9e28aa71a37097983ac4f090720",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "imaging_exam_result.recommendation",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+                  "field_id": "openehr-field:sha256:f32579a9736ec53ca5b2c47f7cd01a81c09c0561b29fa32d7cbffbc2ef3a1330",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "imaging_exam_result.procedure_comment",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/protocol[at0025]/items[at0049]",
+                  "field_id": "openehr-field:sha256:34fb212f43c5f25346f3fd540963b6b32f16c0be0ac445f864a52b0f453e694b",
+                  "scope": "same_entry",
+                  "missing_policy": "omit_optional",
+                  "inherit": "ancestor"
+                },
+                {
+                  "key": "imaging_exam_result.complications",
+                  "path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]/protocol[at0025]/items[at0062]",
+                  "field_id": "openehr-field:sha256:4b8a6d16781daaeac91b636562547a795ab2b871c2bdd41b0f582efdf17d03a7",
+                  "scope": "same_entry",
+                  "missing_policy": "omit_optional",
+                  "inherit": "ancestor"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.imaging_exam_result.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "e50a68debbbbea7837efc3f27393d54120e4d32a53030f7e4571a401979e5e37"
+}

@@ -47,12 +47,14 @@ _STANDARD_TARGETS = {
     ConsumptionKind.OPENEHR: "openehr",
     ConsumptionKind.FHIR: "fhir",
     ConsumptionKind.CDISC: "cdisc",
+    ConsumptionKind.DICOM: "dicom",
 }
 
 _TARGET_STRATEGIES = {
     "openehr": ("openehr.rps_dual", "openehr.rps_dual_ibm"),
     "fhir": ("fhir.resource_store",),
     "cdisc": ("cdisc.sdr",),
+    "dicom": ("dicom.tiered_store",),
 }
 
 
@@ -246,8 +248,26 @@ def compile_strategy_candidate(request: StrategyCompilationRequest) -> StrategyC
         if generated:
             selected = generated_strategy_id
         elif selected not in release_blocking:
-            raise StrategyCompilationError(
-                f"compiler selected non-supported strategy '{selected}'"
+            # Preview compilation is an explicit evaluation choice. It cannot
+            # silently select a preview or grant production activation readiness.
+            if (
+                selected not in portfolio.preview_ids
+                or selected not in request.blueprint.preferred_strategy_ids
+            ):
+                raise StrategyCompilationError(
+                    f"compiler selected non-supported strategy '{selected}'; "
+                    "preview evaluation requires an explicit preferredStrategyIds selection"
+                )
+            issues.append(
+                CompilationIssue(
+                    code="PREVIEW_STRATEGY_SELECTED",
+                    severity=IssueSeverity.REVIEW,
+                    message=(
+                        f"Strategy '{selected}' is an explicitly selected evaluation preview. "
+                        "Compilation does not establish production readiness or activate it."
+                    ),
+                    refs=[selected],
+                )
             )
         target_strategy[target] = selected
 

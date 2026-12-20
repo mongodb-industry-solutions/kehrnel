@@ -4,7 +4,7 @@
     "kind": "industry-outcome-catalog",
     "id": "industry-outcomes",
     "version": "0.1.0",
-    "digest": "sha256:ba4adf22ebd44fc97348eb75878f93e2fb0edcdc931432b61193068d6f0fb497"
+    "digest": "sha256:782bcd6edc83e147ded248eeb5e37943676ef9732ec165d43ae715670e5a72ba"
   },
   "catalogId": "industry-outcomes",
   "version": "0.1.0",
@@ -2962,7 +2962,7 @@
         "kind": "data-product",
         "id": "P08",
         "version": "1.0.0",
-        "digest": "sha256:4e643001d874ce9ac503ea5726946337ada49dda4e99cbd3b37e720b9e9d7d34"
+        "digest": "sha256:8efacaece0f4c4733b94719b0b66ad9109b408645a590695cbc3903ff3c4c890"
       },
       "catalog": {
         "role": "data_product",
@@ -3077,6 +3077,12 @@
           "id": "outcome.app104",
           "version": "1.0.0",
           "digest": "sha256:2a79ed2aa5f450462b9b97267a2fab969cab9ac8332bb8577dd0eed642dbbbe5"
+        },
+        {
+          "kind": "outcome-pattern",
+          "id": "outcome.dicom-metadata-exploration",
+          "version": "0.2.0",
+          "digest": "sha256:88b93a35dd64b57e0019874a5e9782e4ad84733f369d736b856f5fdcf9f17a7d"
         }
       ],
       "outputOutcomeRefs": [
@@ -3753,7 +3759,7 @@
         "kind": "data-product",
         "id": "P12",
         "version": "1.0.0",
-        "digest": "sha256:9cb2909f799c37be93ef068b577c85913e24502fd71584d7ca09ab9e54ff42ca"
+        "digest": "sha256:ed574fc4984208f97e5d130221ae5f72ebce0436c9dfcc94aa7623659e362b77"
       },
       "catalog": {
         "role": "data_product",
@@ -3977,6 +3983,12 @@
           "id": "outcome.app114",
           "version": "1.0.0",
           "digest": "sha256:2ced67aa510f086b133644b7c958a90fe74abcbb8d8a72673b65cd82b99d9e9a"
+        },
+        {
+          "kind": "outcome-pattern",
+          "id": "outcome.dicom-metadata-exploration",
+          "version": "0.2.0",
+          "digest": "sha256:88b93a35dd64b57e0019874a5e9782e4ad84733f369d736b856f5fdcf9f17a7d"
         }
       ],
       "outputOutcomeRefs": [
@@ -5140,7 +5152,7 @@
         "kind": "data-product",
         "id": "P19",
         "version": "1.0.0",
-        "digest": "sha256:a619c03dcbebd8c41b7c75b882563c991c9b0721e142696adde7b314a79ce1c0"
+        "digest": "sha256:a78c2c20c9aab684aaa4249c42b5c5f6bea3697080e6f2b250fa8b58cbe85cfc"
       },
       "catalog": {
         "role": "data_product",
@@ -5272,6 +5284,12 @@
           "id": "outcome.app119",
           "version": "1.0.0",
           "digest": "sha256:6a9b6618ad7121ba5a1de2ddf39b7823ec6a70f2b84ba459d84b0f448f4651e3"
+        },
+        {
+          "kind": "outcome-pattern",
+          "id": "outcome.dicom-metadata-exploration",
+          "version": "0.2.0",
+          "digest": "sha256:88b93a35dd64b57e0019874a5e9782e4ad84733f369d736b856f5fdcf9f17a7d"
         }
       ],
       "outputOutcomeRefs": [
@@ -6795,7 +6813,7 @@
         "kind": "architecture-capability",
         "id": "B01",
         "version": "1.0.0",
-        "digest": "sha256:9744d50e722132cf00b8bde9da02c0a7a9627e9de3567ca18fcfa58c232cf037"
+        "digest": "sha256:327f5e8ad29bd434afeefa0bf9d91278497309f83976ec2cda1620d452e77a65"
       },
       "catalog": {
         "role": "architecture_capability",
@@ -7087,7 +7105,14 @@
           "digest": "sha256:1f5efc828d32a5d540ec6f5c5ae0c5460512ea0773450454daa8ea36aca1a062"
         }
       ],
-      "optionalOutcomeRefs": [],
+      "optionalOutcomeRefs": [
+        {
+          "kind": "outcome-pattern",
+          "id": "outcome.dicom-metadata-exploration",
+          "version": "0.2.0",
+          "digest": "sha256:88b93a35dd64b57e0019874a5e9782e4ad84733f369d736b856f5fdcf9f17a7d"
+        }
+      ],
       "reference": "https://www.mongodb.com/docs/manual/data-modeling/",
       "scope": "Proposed module boundary"
     },
@@ -32727,6 +32752,105 @@
       "supportStatus": "evaluation_only",
       "publicationStatus": "draft",
       "evidenceRefs": []
+    },
+    {
+      "contract": "outcome-pattern/v1",
+      "artifactRef": {
+        "kind": "outcome-pattern",
+        "id": "outcome.dicom-metadata-exploration",
+        "version": "0.2.0",
+        "digest": "sha256:88b93a35dd64b57e0019874a5e9782e4ad84733f369d736b856f5fdcf9f17a7d"
+      },
+      "catalog": {
+        "role": "outcome_pattern",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "outcomes",
+              "medical-imaging-metadata"
+            ]
+          }
+        ],
+        "tags": [
+          "dicom",
+          "imaging",
+          "metadata",
+          "preview"
+        ]
+      },
+      "name": "Medical imaging metadata exploration",
+      "summary": "An executable DICOM metadata preview for patient/date/modality browsing, deferred header retrieval and selective tag projections. Pixel delivery and complete clinical cohort publication remain future work.",
+      "industryExperienceIds": [
+        "healthcare"
+      ],
+      "domainIds": [
+        "D07"
+      ],
+      "scenarios": [
+        {
+          "scenarioId": "dicom.metadata-navigation",
+          "name": "Explore a scoped imaging catalog",
+          "actorRoles": [
+            "Imaging application user",
+            "Imaging researcher"
+          ],
+          "trigger": "A user selects a patient, date, modality or promoted acquisition field.",
+          "goal": "Retrieve the relevant catalog page and detailed source metadata when requested.",
+          "observableResult": "Typed study/series/instance rows retain source identity and explicit projection coverage.",
+          "freshnessExpectation": "Catalog import state and partial backfill coverage are explicit.",
+          "authorityInvariant": "The source study/series hierarchy and center ownership remain authoritative; no diagnosis is inferred.",
+          "agentExample": "Find mammography metadata for a promoted manufacturer field and explain the partial coverage.",
+          "successMeasures": [
+            "Viewer queries use a bounded page.",
+            "Detailed metadata roundtrips are verified.",
+            "Tag and value predicates match the same element."
+          ],
+          "interactionIds": [
+            "dicom.retrieve-metadata"
+          ]
+        }
+      ],
+      "sourceCategoryIds": [
+        "healthcare.imaging"
+      ],
+      "dataProductIds": [
+        "P08",
+        "P12",
+        "P19"
+      ],
+      "interactions": [
+        {
+          "interactionId": "dicom.retrieve-metadata",
+          "name": "Retrieve imaging metadata",
+          "description": "Discover active query fields with dicom_query_catalog, run scoped dicom-query/v1 catalog queries, and hydrate bounded retained headers with dicom_get_headers. Research is partial and instance-grained in this preview.",
+          "effect": "retrieve",
+          "autonomyModes": [
+            "direct_application",
+            "agent_assisted"
+          ],
+          "readProductIds": [
+            "P08",
+            "P12",
+            "P19"
+          ],
+          "writeTargets": [],
+          "approvalRequired": false,
+          "auditRequired": true
+        }
+      ],
+      "capabilityMaturity": "compilable",
+      "supportStatus": "evaluation_only",
+      "publicationStatus": "draft",
+      "evidenceRefs": [
+        {
+          "kind": "strategy",
+          "id": "dicom.tiered_store",
+          "version": "0.5.0",
+          "digest": "sha256:865f20bed177e3d3085bd6ce0115e60b5789dfe826c59f817d0cf2b6844f489b"
+        }
+      ]
     }
   ],
   "referenceArchitectures": [
@@ -32736,7 +32860,7 @@
         "kind": "reference-architecture",
         "id": "architecture.healthcare.openehr-cdr",
         "version": "1.0.0",
-        "digest": "sha256:fd1bc0e73576c32d3b067dd4b356462e312d22b5330c56dfffe4387072db1e23"
+        "digest": "sha256:6ca9eca5d07e62e006713cc5bc31ddd96fe9b289fcf36284705511e6f65e83bc"
       },
       "catalog": {
         "role": "reference_architecture",
@@ -32771,7 +32895,7 @@
           "kind": "source-category",
           "id": "healthcare.interoperability",
           "version": "1.0.0",
-          "digest": "sha256:2581456059c9de4e9504aad6a0a7029c9ce0b3a1b0665877245075010b6fb85b"
+          "digest": "sha256:b6e4902c8d2e90aa65423360a93f3ec244cb4b2b5c157be71e47e7e7775e84ec"
         }
       ],
       "sourceProfileRefs": [
@@ -32972,7 +33096,7 @@
         "kind": "reference-architecture",
         "id": "architecture.healthcare.fhir-repository",
         "version": "1.0.0",
-        "digest": "sha256:6b535fa91e2ece8189510958c31bf177d534083e4d41307a4513b094e0d29d2d"
+        "digest": "sha256:cdf430196445b94c46801a8665710f8fcf669b79fc271887197402903b47a4fe"
       },
       "catalog": {
         "role": "reference_architecture",
@@ -33007,7 +33131,7 @@
           "kind": "source-category",
           "id": "healthcare.interoperability",
           "version": "1.0.0",
-          "digest": "sha256:2581456059c9de4e9504aad6a0a7029c9ce0b3a1b0665877245075010b6fb85b"
+          "digest": "sha256:b6e4902c8d2e90aa65423360a93f3ec244cb4b2b5c157be71e47e7e7775e84ec"
         }
       ],
       "sourceProfileRefs": [
@@ -33046,7 +33170,7 @@
           "kind": "strategy",
           "id": "fhir.resource_store",
           "version": "0.13.1",
-          "digest": "sha256:f5310c3bd7583876bef57436a2b83cdb2735128bb4a75120bee33dc43b9cb69a"
+          "digest": "sha256:f093a38b053b9197e598631b1113a8747171ad0a48a69bf5ef3922f9ef0981b9"
         }
       ],
       "mappingRefs": [],
@@ -33055,7 +33179,7 @@
         "kind": "solution-blueprint-template",
         "id": "template.healthcare.fhir-repository-starter",
         "version": "1.0.0",
-        "digest": "sha256:ec1088f39bfd6320f3800c058772c2875aaa2bc177db0b84659d5c897d7690fd"
+        "digest": "sha256:1659fd70c4f7d578aa99e53e19ea81c98b48ab656e7f6b3c62bd417b59319a3c"
       },
       "capabilityMaturity": "compilable",
       "supportStatus": "supported",
@@ -33065,7 +33189,7 @@
           "kind": "strategy",
           "id": "fhir.resource_store",
           "version": "0.13.1",
-          "digest": "sha256:f5310c3bd7583876bef57436a2b83cdb2735128bb4a75120bee33dc43b9cb69a"
+          "digest": "sha256:f093a38b053b9197e598631b1113a8747171ad0a48a69bf5ef3922f9ef0981b9"
         }
       ]
     },
@@ -33075,7 +33199,7 @@
         "kind": "reference-architecture",
         "id": "architecture.pharmaceutical.cdisc-sdr",
         "version": "1.0.0",
-        "digest": "sha256:7c2d83866e48b15cc07f86a0f250bb069a166282b3eee4a714b68ca6431d6124"
+        "digest": "sha256:2d65af9923d6b99d556505bbe57f4c12e5b3aaf74e8545398548b87de55deb63"
       },
       "catalog": {
         "role": "reference_architecture",
@@ -33110,7 +33234,7 @@
           "kind": "source-category",
           "id": "pharmaceutical.standards-exchange",
           "version": "1.0.0",
-          "digest": "sha256:a94e07e46d326218d1c865ce8e2c5493e2165dbff728df0077102cce9959a793"
+          "digest": "sha256:21fd49e18379b36d8bd0ba75b4cc71c31703ba4ac4a336a78a847ce9f1033f80"
         }
       ],
       "sourceProfileRefs": [
@@ -33343,7 +33467,7 @@
         "kind": "reference-architecture",
         "id": "architecture.healthcare.conversation-to-record",
         "version": "1.0.0",
-        "digest": "sha256:15b8a52f40be3fd32872fc1efa19d46f270587c54f05f88db78fbb335cc6c8c5"
+        "digest": "sha256:ed8f6076ee72b8978bc941689ed3a04cb053666ea4b7091089cce196717d18dd"
       },
       "catalog": {
         "role": "reference_architecture",
@@ -33391,7 +33515,7 @@
           "kind": "source-category",
           "id": "healthcare.interoperability",
           "version": "1.0.0",
-          "digest": "sha256:2581456059c9de4e9504aad6a0a7029c9ce0b3a1b0665877245075010b6fb85b"
+          "digest": "sha256:b6e4902c8d2e90aa65423360a93f3ec244cb4b2b5c157be71e47e7e7775e84ec"
         },
         {
           "kind": "source-category",
@@ -33445,7 +33569,7 @@
         "kind": "reference-architecture",
         "id": "architecture.pharmaceutical.protocol-feasibility",
         "version": "1.0.0",
-        "digest": "sha256:353b0e020ea8fb883d4f8ff54285dbc448b1ff25a5495332b36b4950a750412c"
+        "digest": "sha256:b2ec98b3c44af72185e978be15b9e1594cc99b032ef950d7ec4f88087c41957c"
       },
       "catalog": {
         "role": "reference_architecture",
@@ -33499,7 +33623,7 @@
           "kind": "source-category",
           "id": "pharmaceutical.standards-exchange",
           "version": "1.0.0",
-          "digest": "sha256:a94e07e46d326218d1c865ce8e2c5493e2165dbff728df0077102cce9959a793"
+          "digest": "sha256:21fd49e18379b36d8bd0ba75b4cc71c31703ba4ac4a336a78a847ce9f1033f80"
         }
       ],
       "sourceProfileRefs": [],
@@ -33642,6 +33766,110 @@
       "supportStatus": "evaluation_only",
       "publicationStatus": "draft",
       "evidenceRefs": []
+    },
+    {
+      "contract": "reference-architecture/v1",
+      "artifactRef": {
+        "kind": "reference-architecture",
+        "id": "architecture.healthcare.dicom-metadata",
+        "version": "0.1.0",
+        "digest": "sha256:07e2e7be034fabc248ac5aae53c835c31c21acfac229beb9fc48956b0c130642"
+      },
+      "catalog": {
+        "role": "reference_architecture",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "reference-architectures",
+              "medical-imaging",
+              "dicom-metadata"
+            ]
+          }
+        ],
+        "tags": [
+          "dicom",
+          "metadata",
+          "provider-neutral",
+          "preview"
+        ]
+      },
+      "name": "DICOM catalog and deferred metadata preview",
+      "summary": "Preserve study/series identity, filter catalogs, browse bounded instance pages and hydrate retained headers through one provider-neutral metadata strategy. No pixel delivery, complete research cohort or production scale claim.",
+      "architectureKind": "operational_data_layer",
+      "outcomePatternRefs": [
+        {
+          "kind": "outcome-pattern",
+          "id": "outcome.dicom-metadata-exploration",
+          "version": "0.2.0",
+          "digest": "sha256:88b93a35dd64b57e0019874a5e9782e4ad84733f369d736b856f5fdcf9f17a7d"
+        }
+      ],
+      "sourceCategoryRefs": [
+        {
+          "kind": "source-category",
+          "id": "healthcare.imaging",
+          "version": "1.0.0",
+          "digest": "sha256:13bc960427d7106221f4656397352ef6ea62b074cf48d6f5aa1c3922f378721b"
+        }
+      ],
+      "sourceProfileRefs": [
+        {
+          "kind": "source-profile",
+          "id": "exchange.dicom-metadata-json",
+          "version": "0.1.0",
+          "digest": "sha256:5352c75dc6e9b7e32a973afdd530f03b867f31acc0077687f9f517d28f5f01c7"
+        }
+      ],
+      "dataProductIds": [
+        "P08",
+        "P12",
+        "P19"
+      ],
+      "capabilityIds": [
+        "B01"
+      ],
+      "consumptionKinds": [
+        "dicom",
+        "agent_tools"
+      ],
+      "interactionIds": [
+        "dicom.retrieve-metadata"
+      ],
+      "strategyRefs": [
+        {
+          "kind": "strategy",
+          "id": "dicom.tiered_store",
+          "version": "0.5.0",
+          "digest": "sha256:865f20bed177e3d3085bd6ce0115e60b5789dfe826c59f817d0cf2b6844f489b"
+        }
+      ],
+      "mappingRefs": [],
+      "semanticAssetRefs": [],
+      "blueprintTemplateRef": {
+        "kind": "solution-blueprint-template",
+        "id": "template.healthcare.dicom-metadata-starter",
+        "version": "0.1.0",
+        "digest": "sha256:ab4a590e61109739ce2b7a4e66941777a8b5f22f17a077f12bdd36e24935e2d0"
+      },
+      "capabilityMaturity": "compilable",
+      "supportStatus": "evaluation_only",
+      "publicationStatus": "draft",
+      "evidenceRefs": [
+        {
+          "kind": "strategy",
+          "id": "dicom.tiered_store",
+          "version": "0.5.0",
+          "digest": "sha256:865f20bed177e3d3085bd6ce0115e60b5789dfe826c59f817d0cf2b6844f489b"
+        },
+        {
+          "kind": "source-profile",
+          "id": "exchange.dicom-metadata-json",
+          "version": "0.1.0",
+          "digest": "sha256:5352c75dc6e9b7e32a973afdd530f03b867f31acc0077687f9f517d28f5f01c7"
+        }
+      ]
     }
   ],
   "demoExperiences": [
@@ -33651,7 +33879,7 @@
         "kind": "demo-experience",
         "id": "demo.healthcare.openehr-multipatient-aql",
         "version": "1.0.0",
-        "digest": "sha256:84d9db1b4a564f744fc6af6ea0e12a238ae5d52b3b02598ed282fb5167863a48"
+        "digest": "sha256:0fba14420d8d188f018962a79578e86f5f78ce09ba0dad0bb4df4b546cbbfd80"
       },
       "catalog": {
         "role": "demo_experience",
@@ -33685,7 +33913,7 @@
           "kind": "reference-architecture",
           "id": "architecture.healthcare.openehr-cdr",
           "version": "1.0.0",
-          "digest": "sha256:fd1bc0e73576c32d3b067dd4b356462e312d22b5330c56dfffe4387072db1e23"
+          "digest": "sha256:6ca9eca5d07e62e006713cc5bc31ddd96fe9b289fcf36284705511e6f65e83bc"
         }
       ],
       "interactionIds": [
@@ -33872,7 +34100,7 @@
         "kind": "demo-experience",
         "id": "demo.healthcare.fhir-search-and-cohort",
         "version": "1.0.0",
-        "digest": "sha256:0e73428ae2300e6f107d23982ab53d98900099e19efea9373eed61556786966a"
+        "digest": "sha256:bfc0cd62045705195099f10eb070db60fe9e8e6eca946e3c4e9268ca9c3c94b9"
       },
       "catalog": {
         "role": "demo_experience",
@@ -33906,7 +34134,7 @@
           "kind": "reference-architecture",
           "id": "architecture.healthcare.fhir-repository",
           "version": "1.0.0",
-          "digest": "sha256:6b535fa91e2ece8189510958c31bf177d534083e4d41307a4513b094e0d29d2d"
+          "digest": "sha256:cdf430196445b94c46801a8665710f8fcf669b79fc271887197402903b47a4fe"
         }
       ],
       "interactionIds": [
@@ -33940,7 +34168,7 @@
               "kind": "strategy",
               "id": "fhir.resource_store",
               "version": "0.13.1",
-              "digest": "sha256:f5310c3bd7583876bef57436a2b83cdb2735128bb4a75120bee33dc43b9cb69a"
+              "digest": "sha256:f093a38b053b9197e598631b1113a8747171ad0a48a69bf5ef3922f9ef0981b9"
             }
           ]
         }
@@ -33954,7 +34182,7 @@
           "kind": "strategy",
           "id": "fhir.resource_store",
           "version": "0.13.1",
-          "digest": "sha256:f5310c3bd7583876bef57436a2b83cdb2735128bb4a75120bee33dc43b9cb69a"
+          "digest": "sha256:f093a38b053b9197e598631b1113a8747171ad0a48a69bf5ef3922f9ef0981b9"
         }
       ]
     },
@@ -33964,7 +34192,7 @@
         "kind": "demo-experience",
         "id": "demo.pharmaceutical.cdisc-study-workspace",
         "version": "1.0.0",
-        "digest": "sha256:bf73f68209bef5312ab85b18acb305dc08044b6bb6ff9864e6e949d51e942d29"
+        "digest": "sha256:6c268b6d582229254015823184b979de101e75037f237f390b44fdeb8bc14be7"
       },
       "catalog": {
         "role": "demo_experience",
@@ -33998,7 +34226,7 @@
           "kind": "reference-architecture",
           "id": "architecture.pharmaceutical.cdisc-sdr",
           "version": "1.0.0",
-          "digest": "sha256:7c2d83866e48b15cc07f86a0f250bb069a166282b3eee4a714b68ca6431d6124"
+          "digest": "sha256:2d65af9923d6b99d556505bbe57f4c12e5b3aaf74e8545398548b87de55deb63"
         }
       ],
       "interactionIds": [
@@ -34215,7 +34443,7 @@
         "kind": "demo-experience",
         "id": "demo.healthcare.conversation-to-record",
         "version": "1.0.0",
-        "digest": "sha256:5158c9815bfa21d6883499f5adfba45ae1838bb5e2ea46c767bce96586756b5b"
+        "digest": "sha256:cea63befe1626a43b4102b5d393b3ee4917cf81e9dcc51f4815909253ce019e0"
       },
       "catalog": {
         "role": "demo_experience",
@@ -34249,7 +34477,7 @@
           "kind": "reference-architecture",
           "id": "architecture.healthcare.conversation-to-record",
           "version": "1.0.0",
-          "digest": "sha256:15b8a52f40be3fd32872fc1efa19d46f270587c54f05f88db78fbb335cc6c8c5"
+          "digest": "sha256:ed8f6076ee72b8978bc941689ed3a04cb053666ea4b7091089cce196717d18dd"
         }
       ],
       "interactionIds": [
@@ -34298,7 +34526,7 @@
         "kind": "demo-experience",
         "id": "demo.pharmaceutical.protocol-feasibility",
         "version": "1.0.0",
-        "digest": "sha256:93167628d9b91a95eea0722cf1947f7f194b5e0c21db8228c53d00275f197ba3"
+        "digest": "sha256:b883c026097ca0145b3a1d4631a4d6486c9f6547cd28a02200aeed49bfed16b6"
       },
       "catalog": {
         "role": "demo_experience",
@@ -34332,7 +34560,7 @@
           "kind": "reference-architecture",
           "id": "architecture.pharmaceutical.protocol-feasibility",
           "version": "1.0.0",
-          "digest": "sha256:353b0e020ea8fb883d4f8ff54285dbc448b1ff25a5495332b36b4950a750412c"
+          "digest": "sha256:b2ec98b3c44af72185e978be15b9e1594cc99b032ef950d7ec4f88087c41957c"
         }
       ],
       "interactionIds": [

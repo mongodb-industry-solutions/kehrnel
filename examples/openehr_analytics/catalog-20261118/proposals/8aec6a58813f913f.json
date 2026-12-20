@@ -1,0 +1,1933 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "hfs_v2",
+    "uid": "b220df71-f826-4c15-9398-eaf69bde5f52",
+    "concept": "hfs_v2",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "1.0.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:8aec6a58813f913fe40f7f5a337a081cb6c367fb4a1aee8e3541c0a986758d12"
+  },
+  "catalog_digest": "sha256:c7829a69f2d96a9ea2d28cc4e8b4c9f63b39e4bad4d9f8488bcc013e95351dd3",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:f02b7a6f1551cf7b9fed3c8e5282bf324a65c8eedcc1768d0bf3e7cbdfb76aa2",
+      "semantic_key": "openehr-semantic-key:sha256:c2e8da39ceab67bbc9189749380326dbc19ce820048b39e3ec6b2c5125651e15",
+      "label": "No darse cuenta",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.no_darse_cuenta"
+    },
+    {
+      "field_id": "openehr-field:sha256:a358c406b4800320d0a8136c072bce9272fd690fb16a27869794ed5cf7854d90",
+      "semantic_key": "openehr-semantic-key:sha256:9e98e7e680e743a587165450a5591da0b2e6b6ea8b368d7b04025e8ebf916c43",
+      "label": "No llevar comida, fruta o zumo",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.no_llevar_comida_fruta_o_zumo"
+    },
+    {
+      "field_id": "openehr-field:sha256:a9f7d08bc94f9d1523c5b6379cd5ed07c1d793e76b6a01c010ab508e478243e1",
+      "semantic_key": "openehr-semantic-key:sha256:adb69ce570ae57a6ba824efd3c783853081d9ed130b9f169891580b76b7e1a26",
+      "label": "Mareo o desmayo",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.mareo_o_desmayo"
+    },
+    {
+      "field_id": "openehr-field:sha256:47c5b499e480ec9aa6fe7b0fba5a5ab5f21d35c4f1c6f7a11d3b4c6a2c6fe91a",
+      "semantic_key": "openehr-semantic-key:sha256:734b5e52f9b70879199ae60a93ffee8f235357a20df84ed929e469819eea75b3",
+      "label": "Hipoglucemia al dormir",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.hipoglucemia_al_dormir"
+    },
+    {
+      "field_id": "openehr-field:sha256:c04dc90589bd1b55644ffc1846c898bc9f9ffd362c1829aeec63f232f2fa24f5",
+      "semantic_key": "openehr-semantic-key:sha256:a44346efab8d005eb7fd5c1b7449bdc0420687c2dcd8bcac650f53c2c0407e6f",
+      "label": "Estar con amigos o familia",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.estar_con_amigos_o_familia"
+    },
+    {
+      "field_id": "openehr-field:sha256:7bcb9fd0783d233be00e360f80cad45bd988b28fd734d412ac10028807501253",
+      "semantic_key": "openehr-semantic-key:sha256:50953792a7fea7741b93e98597ad404619df2ec05c535fa290d20d91de63072c",
+      "label": "Quedarse solo",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.quedarse_solo"
+    },
+    {
+      "field_id": "openehr-field:sha256:33b718c9248a3a8c7e39c95660a807d3baa955086cf3e23b9ab26b383e1d39d0",
+      "semantic_key": "openehr-semantic-key:sha256:9931b4953cca4800b4322ba359bd27321657c096828bcbc4740f57ff49bb73a3",
+      "label": "Ridículo o parecer borracho",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.ridiculo_o_parecer_borracho"
+    },
+    {
+      "field_id": "openehr-field:sha256:068f932bb2450f6d729039a2126b6b18a882d337e585c5c3ea16ca999989293e",
+      "semantic_key": "openehr-semantic-key:sha256:a6ffe313f054d4fae879345f8708202df261495e2168a4ef6d3ed2cda19432ae",
+      "label": "Perder el control",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.perder_el_control"
+    },
+    {
+      "field_id": "openehr-field:sha256:e86ef23b0bdf305017e30bb635d60c9b4bed9267aad1654b0c5ea99731ff39d9",
+      "semantic_key": "openehr-semantic-key:sha256:de0a427929ffd3c347ff41cdb77971d54fb725e234238f9fd118aaf220f5947f",
+      "label": "No ayuda",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0012]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.no_ayuda"
+    },
+    {
+      "field_id": "openehr-field:sha256:6aa6834d509bc10148bf7402a3f45aa0ba1f8d6b6b2f0f7c6c12f4c45b363f93",
+      "semantic_key": "openehr-semantic-key:sha256:5d2e18d78ea04a6ce77d5ee7ec523689631fe4f76d6b13558b88f1e9681dd530",
+      "label": "Mientras conduce",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.mientras_conduce"
+    },
+    {
+      "field_id": "openehr-field:sha256:a604c1d52541a0fa599d539a1e100d1449794b32fa479b6f9785bd10e6da3c95",
+      "semantic_key": "openehr-semantic-key:sha256:4b8e881082d15c63e32bb1bc1ae8211d82ce38ae8b98ba23e1c5de422fce1156",
+      "label": "Cometer errores o tener accidentes",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.cometer_errores_o_tener_accidentes"
+    },
+    {
+      "field_id": "openehr-field:sha256:0e2b03d50bc502dd38e347b5c4edb4a82c91fb58d864c5bad271d32a61e8d5c9",
+      "semantic_key": "openehr-semantic-key:sha256:72902c0b0285d0385a19b8972b8cceb597f4c042f529edef80a6af6bfbe3679e",
+      "label": "Mala valoración en el trabajo",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.mala_valoracion_en_el_trabajo"
+    },
+    {
+      "field_id": "openehr-field:sha256:259c1c86d158e7faefc67f44978dc792ccf570aa98d14651cecaff0bf42adc04",
+      "semantic_key": "openehr-semantic-key:sha256:a44f83e86dddb29c373112ac79cf3c584d167e18322bb3421416beed86be9de0",
+      "label": "Convulsiones",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.convulsiones"
+    },
+    {
+      "field_id": "openehr-field:sha256:6dca10ce23849c6325af19d5ad23c6cd190af4f6df678c890b7b39b787c15dda",
+      "semantic_key": "openehr-semantic-key:sha256:ba5983439176441c39cdc9aabfa1ad218686919bdf7742fe09ad74d3f2b14757",
+      "label": "Dificultad responsabilidades con otras personas",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.dificultad_responsabilidades_con_otras_personas"
+    },
+    {
+      "field_id": "openehr-field:sha256:36145202cd12a59eed9bdaad1c4c62a12020c398b532cfc1cfd03e20df40e097",
+      "semantic_key": "openehr-semantic-key:sha256:ff88873fde0d3e0d976d9362a133b770ed5ac24dd871cc6072303c9a3e16ea0f",
+      "label": "Complicaciones",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0018]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.complicaciones"
+    },
+    {
+      "field_id": "openehr-field:sha256:fdfd1acfdf3e494427d0aa64b3f4120e36fb45fe0673589b72bd8b51b476c44b",
+      "semantic_key": "openehr-semantic-key:sha256:1b8d53b8364193ab7d6ec8b7b898f5b39ec95f12ab535c1b08a547117d5f75f4",
+      "label": "Hipoglucemia por insulina",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0020]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.hipoglucemia_por_insulina"
+    },
+    {
+      "field_id": "openehr-field:sha256:d8c5a27017bbba5fda417450e13a529fc22f026374a0d8d5e616465fa312b8de",
+      "semantic_key": "openehr-semantic-key:sha256:159015d393097f00cc4e053a63a417fb7e83b725ffe466385c9083f688092aaf",
+      "label": "Reducción medicación",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0021]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.reduccion_medicacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:8377dec4b3037bd8456bd5d200d1594408a660c2acbffee245fa86baf14298f0",
+      "semantic_key": "openehr-semantic-key:sha256:7b0cdcc2535cff0bd95b6089336c8b129a1f6e18d394ce542a6559ab09c083f9",
+      "label": "Llevar siempre azúcares",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.llevar_siempre_azucares"
+    },
+    {
+      "field_id": "openehr-field:sha256:6ccc857c7c1118f664468653e5e842255213e36ed59a5990a4549c0a7eab4a9c",
+      "semantic_key": "openehr-semantic-key:sha256:a193e07ed21211f5eb4e2a744eea05cc080b36ffb5456e3d647ede51d48e082d",
+      "label": "Evitar ejercicio",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.evitar_ejercicio"
+    },
+    {
+      "field_id": "openehr-field:sha256:4ee3cf7e5899313b778775922d814cc16ae204f535858def3ef9d4866fa8ac96",
+      "semantic_key": "openehr-semantic-key:sha256:35f087f9d29f78925cb08abb5f5532b22eb1ac06cc311704005dab3f6a6aded0",
+      "label": "Comprobar glucemia reunión larga/fiesta",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0024]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.comprobar_glucemia_reunion_larga_fiesta"
+    },
+    {
+      "field_id": "openehr-field:sha256:2b85bebdb67a1d81469add4852d3571cd2d8455df7c52156492d274d8806e7fa",
+      "semantic_key": "openehr-semantic-key:sha256:a2ae763f935acdc8f618dd86fb76787e32a29bb32341ba64fff078166ff22732",
+      "label": "Mantener glucemia alta",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0025]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.mantener_glucemia_alta"
+    },
+    {
+      "field_id": "openehr-field:sha256:f39a7f9e9e4e8a84f45cbbebb5fa93389e895b5ce8312145d36822cc3243528f",
+      "semantic_key": "openehr-semantic-key:sha256:1f475570109118722c8faadd5550344456edb8e37c226381ae1c79efbbc71855",
+      "label": "Mantener glucemia alta rato solo",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0026]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.mantener_glucemia_alta_rato_solo"
+    },
+    {
+      "field_id": "openehr-field:sha256:e284c23a121c3f79d89758c0b5f86123deb8abe933b33aa7ffb3308270d35f28",
+      "semantic_key": "openehr-semantic-key:sha256:74ec7f960e9d6b82df0874f01e8bcd973fb525c1f4c55d883ba7e5bca30182c1",
+      "label": "Mantener glucemia alta reunión/fiesta larga",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.mantener_glucemia_alta_reunion_fiesta_larga"
+    },
+    {
+      "field_id": "openehr-field:sha256:61318a0b259e16d1fb5555267f2d2701f37050296ace442979bd572d497b4667",
+      "semantic_key": "openehr-semantic-key:sha256:2c663f4c64d4e07ffdc567549391980d763c8055a79af91795e932898e2a8590",
+      "label": "Puntuación preocupación",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0148]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.puntuacion_preocupacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:2a21d10d7644fadfe600da5f96b292ab6dbfff65abff80ade2ec14a4d5c66911",
+      "semantic_key": "openehr-semantic-key:sha256:4b91bdadc82c6866f6a6f4781e3932a8297787ce427aa7b2b9abe2a43cef6768",
+      "label": "Puntuación comportamiento evitación",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0149]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.puntuacion_comportamiento_evitacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:437d391265f7c2da0ee9798b4dfb28b8a870eb3052bd4f3cffaeedf2454f9f8b",
+      "semantic_key": "openehr-semantic-key:sha256:71617a9f885fa08e7ca797049b8144e3952cf665e041edefa4bc0e5549b6ecf1",
+      "label": "Puntuación comportamiento hiperglucemia",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0150]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.puntuacion_comportamiento_hiperglucemia"
+    },
+    {
+      "field_id": "openehr-field:sha256:a70957efc7ef8d7452627db3d7097f487496d1e214c109196ba21f1248b110e9",
+      "semantic_key": "openehr-semantic-key:sha256:7b6e9e79de93d565e02b61d1da581fdebf6feb4dcb37c5f8d8458c45ee4ade5f",
+      "label": "Puntuación total",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0151]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.puntuacion_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:5ec1927a5d926a02f738abbe857d75416a974246f89a96bec5a26dc8749698c1",
+      "semantic_key": "openehr-semantic-key:sha256:7146760c84d3ded953ad6043a99dccab50bda3669efccf80b5cd6890b7a0dfc8",
+      "label": "Mareo o desmayo",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0154]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "hfs.mareo_o_desmayo__7146760c"
+    },
+    {
+      "field_id": "openehr-field:sha256:58cc390997fc8b501e87942b5b791636b63ef7893a39a4f366591f503c414345",
+      "semantic_key": "openehr-semantic-key:sha256:62fb5d393270818dd7c67a38737fa1beec59bd1570ebe35679fce8adb4906f08",
+      "label": "Interpretación resultado preocupación",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_resultado_preocupacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:0a249f49f9d41a3980a6d6fa259474510d0b94f7f0a954f131996bd55e5791f0",
+      "semantic_key": "openehr-semantic-key:sha256:6c41162cd6b969905a8bb0306c92843268fa540802bfc05c8c15b9a089ffcd27",
+      "label": "Interpretación resultado comportamiento evitación",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_resultado_comportamiento_evitacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:0fa3ee0af5562d1ec6f7b77952b5c736d6bbcd86fb4a1d38dea7a639f49bbf3d",
+      "semantic_key": "openehr-semantic-key:sha256:5c3cb0efe782f2b8c5ffe2fd5b00180510ed1263224e2e183dd4c65556ba3bd4",
+      "label": "Interpretación resultado comportamiento hiperglucemia",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0003]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_resultado_comportamiento_hiperglucemia"
+    },
+    {
+      "field_id": "openehr-field:sha256:e0dc107ee81ac685b483c64101aa13cb9107fb6c8567168721d6d7bb51867eb8",
+      "semantic_key": "openehr-semantic-key:sha256:ee8f06a60c7577483cc5b60e73aca58f47fecb6533dfdc43fa1805a3b7f51f2c",
+      "label": "Interpretación resultado total",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_resultado_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:01f123374466531982517d788a7043226ada03846d412e217b4d4310f4c73065",
+      "semantic_key": "openehr-semantic-key:sha256:a2e70ee517741533ab5f7b76a6edecb8c5f67b2007289b3377adc188c7c4b920",
+      "label": "Interpretación observación preocupación",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0005]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_observacion_preocupacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:31e56bd66528b8060013efaf1b9ac39f45726dd3ac0ca84dbea3c22fa512eaad",
+      "semantic_key": "openehr-semantic-key:sha256:f630d70f3dbee0486752d1aac2a534ab1a83dc291ca2fbc972c958251eef6d80",
+      "label": "Interpretación observación comportamiento evitación",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0006]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_observacion_comportamiento_evitacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:8792b9242728a2fc3653cbc14b71cb57f0a1dc2dd689b204f2bfa844ac3a58ed",
+      "semantic_key": "openehr-semantic-key:sha256:a8f3b1e127ec2893da57b57adf3c1d55a7e002261dbd50fd1da707de2dec9580",
+      "label": "Interpretación observación comportamiento hiperglucemia",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0007]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_observacion_comportamiento_hiperglucemia"
+    },
+    {
+      "field_id": "openehr-field:sha256:eb06d17684bbc3f42f80934fd7d72b9c60409ede268f9c95fd97606899271f52",
+      "semantic_key": "openehr-semantic-key:sha256:e4410deba0e437f9e0d22b84a9626db4c913b80208d069ebffca4fcb6b77767a",
+      "label": "Interpretación observación resultado total",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.interpretacion_hfs.v0]/items[at0008]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_hfs.interpretacion_observacion_resultado_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:18f82a874d56656cb4e315800c3acd270bb7bdb320eea6ad8e27c3bc2868fabe",
+      "semantic_key": "openehr-semantic-key:sha256:826bea5cdff1bc4f744177150fb598953de27c95926d898f9373a75961ce6305",
+      "label": "Cumplimentar formulario profesional",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_profesional__826bea5c"
+    },
+    {
+      "field_id": "openehr-field:sha256:6b41defb19f9b01d9c3a6b39e7cf86e1acc5e0d6127afeffca86e0dd63f74ac5",
+      "semantic_key": "openehr-semantic-key:sha256:14d7a289f09cbf49643ad6216bfbd0fba9b1c3c126dbaca272331eb520690c18",
+      "label": "Cumplimentar formulario paciente",
+      "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/protocol[at0153]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.cumplimentar_formulario_paciente__14d7a289"
+    },
+    {
+      "field_id": "openehr-field:sha256:4c7f79632aa4aa4fed38246de3bd7e050ed95438ba33d0481ab4d4f09184aa4e",
+      "semantic_key": "openehr-semantic-key:sha256:f42b0136d442435dcec81bf196f68f3d2940322faebc0805d71773bf8d47011f",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:649e35c843705747e67cfb7b2c2917d15ec93afa41242734617db9b7263e2168",
+      "semantic_key": "openehr-semantic-key:sha256:e4aef3dfa8832e18b785bc41faf5b3335ffaffa7a85333dbc580faea5b607509",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d69298c853e71014af944b97d07f662ebb720bb87622d61e3f8bd04f1b2cad9d",
+      "semantic_key": "openehr-semantic-key:sha256:b676cace9d5e76e46e1f483359538b478cec19fb1a63dfcde69c1725e75c6b05",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c601417b80e401253e0603b3aa1d0a8c40bded13812cfefa18b5b5b093a5e39a",
+      "semantic_key": "openehr-semantic-key:sha256:045943dfa7b001c84e6f95e73f12627e863ad0000a662fb62476d2a6eb800019",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7ddc564557edbf831d77401063b2ecc69b0115a5a8c37ec76ebe5d762385c134",
+      "semantic_key": "openehr-semantic-key:sha256:c4ebbdff37fbb13ec9ce758b89bad5c5305877fa057081da514073160f5d13f7",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:90faf06a2b8533ad5d73cda138ea20ddbbf65fa2f2812bb06184d627d4f81f58",
+      "semantic_key": "openehr-semantic-key:sha256:6600edfe71a72e406e4fa6fc5c19526bed54e612a1c620a23494071d429d4249",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6c6ae0758d1bc625c9736542f3b1bd87a78bfd3353bcd3139ca865ee046bb67f",
+      "semantic_key": "openehr-semantic-key:sha256:0c4d765667fa2ffcca9c304ce157f0841f51e11d9fabab379bf07fcbe8807e89",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f62ac5ff90b370f722220d099feea18f4034951fa49c2933ba28c2ee7a498203",
+      "semantic_key": "openehr-semantic-key:sha256:6c3bd38b3465b921812132d0ac754298c9b990ede4c175c67ad2f4d87710f5ec",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6ce08520d7e43c46408523014d42eb0a800dfc6c59ca2d09bb7da21cec37a511",
+      "semantic_key": "openehr-semantic-key:sha256:c7e0401c0279f1f3e303ae58a1985c5d2224a85c422a39948f9f38df516fab47",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:14071632e2a09ebd6d76ea405d765c6368ea71eb1811cd9ffabc62ab58245c53",
+      "semantic_key": "openehr-semantic-key:sha256:0e0f2ee9cc1c7f33d7c19c4b38fc6ecb155ffd0149a98b24cd55ca8356f5db70",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8c1c35eb8f94bb8d1d6b4d349e2ab829f5196e4b28e59b020fc2ae59c082e541",
+      "semantic_key": "openehr-semantic-key:sha256:4e26f19d26681cc24510cb6cc48668b53e94819b51ea649c601706abecf1a3ce",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f1560d42549ec227221e788249f9a7c6d16abd0e77e47a94210db39e36e90ded",
+      "semantic_key": "openehr-semantic-key:sha256:57ec9fb231784a2619fa2edbfcd0cf584e52f0cbdab052a8660f4bfdc96af5f9",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5252c788a3e0960ff3be3b874bf05cf113681c5fc4119b4d8b589be616230b61",
+      "semantic_key": "openehr-semantic-key:sha256:086e2e3b0db027ff368edffce90cc1105869c46e5121ee7f1297a709831b2e7a",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:aab567ed84df296b364ebe43c7b35e0eb916beecabc8d714e826861ff51c2711",
+      "semantic_key": "openehr-semantic-key:sha256:385cc0d7647b050f109607e616f8c748d710bd4d0e410c4f2388a980eb870cf7",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bf1ad24c659bd300e026a0f7b532511d21b1ebcd014a21280de516055789b0d8",
+      "semantic_key": "openehr-semantic-key:sha256:0856b7898b818f31f3ba57a85a897607163e29e53b69f09353055343e1931577",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0524f94de5828afc60945d6cc72be417d0475257db26e7746a26ba64cda923bb",
+      "semantic_key": "openehr-semantic-key:sha256:932609a22f249c867511bf0ff6aac7d299c2e6543456b640842de2aafe6d7883",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0e3e861d0a435a8407d9b69e154f23d83cd92277ea6976cb3df9c9a3f63e7a9b",
+      "semantic_key": "openehr-semantic-key:sha256:f36d2b57f7f07cb522db3bf20f5b3b6703111472737bc902fe755a3dc9dbfb33",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:188678460ac420dbb34be7d900bfe2662c681be75942cfa290f25e84d588fc49",
+      "semantic_key": "openehr-semantic-key:sha256:cf0c952865b0d83674c64c73a4139aece3b75726acd967403f4eba459353c411",
+      "label": "Especialidad del autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e42ea7c059b2ccca683528a3c9783d617db949b85021e1c9af0056a1f7576ee1",
+      "semantic_key": "openehr-semantic-key:sha256:c1d4a6aa7763e6b5d7c34cb756fc7414a6120f465fa08998923c24fdac2fd2b8",
+      "label": "Código de clasificación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5bb8d1c59de294edb39229fd6049a589168a8aa9c46f12d58018b08fd253646a",
+      "semantic_key": "openehr-semantic-key:sha256:b7666ae8432980a60cfdb0c9ad9df28879843ae4f792704710d391f476986549",
+      "label": "Tipo de documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:115906ceab19d5df6055506f68fb55945075bce5d8a32c383d20f60e9416ae59",
+      "semantic_key": "openehr-semantic-key:sha256:43d26195e686538cc6b88b66d9d6c62b1dafe0631ba00bf3c238cd0b98c345bf",
+      "label": "Código de confidencialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:67bbdf475b211007a1519224795bb5543a17ef8964b6c17db46d21df4b587bef",
+      "semantic_key": "openehr-semantic-key:sha256:27eedb889612d89e63dc78b56deb01eb011f0ce3e728be3e17c5b12033acd7d2",
+      "label": "Código de especialidad clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2c0d01548461bc181a36c7f0da1c5893cf1fc4cc0dc87fc7830ec59aa9d2b0e0",
+      "semantic_key": "openehr-semantic-key:sha256:0ffc48a6ab3b6528c686508b4bea6bebdcc4b71465fe8735498afce568370122",
+      "label": "Documento multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ba05c614b152f45ebb69b7d4b32047811eaec07a8a583b1da936db7c174ac8b2",
+      "semantic_key": "openehr-semantic-key:sha256:b86ceada320411090f79d2f1f90670fa5d70d70ed2e471e113cfeb151fe51ac4",
+      "label": "Código de evento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:11d3038936f9b311b591cb1972673d0e800e5d5ec2b6ce03995f0c60d7f9df18",
+      "semantic_key": "openehr-semantic-key:sha256:d6373dd83757ebdc9e5ba5827e4054cfac53f34f8d6c19203506ae9741f291e3",
+      "label": "Tipo de centro sanitario",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:58cc390997fc8b501e87942b5b791636b63ef7893a39a4f366591f503c414345"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:0a249f49f9d41a3980a6d6fa259474510d0b94f7f0a954f131996bd55e5791f0"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:0fa3ee0af5562d1ec6f7b77952b5c736d6bbcd86fb4a1d38dea7a639f49bbf3d"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:e0dc107ee81ac685b483c64101aa13cb9107fb6c8567168721d6d7bb51867eb8"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:01f123374466531982517d788a7043226ada03846d412e217b4d4310f4c73065"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:31e56bd66528b8060013efaf1b9ac39f45726dd3ac0ca84dbea3c22fa512eaad"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:8792b9242728a2fc3653cbc14b71cb57f0a1dc2dd689b204f2bfa844ac3a58ed"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:eb06d17684bbc3f42f80934fd7d72b9c60409ede268f9c95fd97606899271f52"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:18f82a874d56656cb4e315800c3acd270bb7bdb320eea6ad8e27c3bc2868fabe"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:6b41defb19f9b01d9c3a6b39e7cf86e1acc5e0d6127afeffca86e0dd63f74ac5"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "aa3df0b6d5ac4b4653f3a1451c5afaa32c4bf1db6b011c38e020ec59f6005c4c",
+    "revision": "aa3df0b6d5ac4b4653f3a1451c5afaa32c4bf1db6b011c38e020ec59f6005c4c",
+    "catalog": {
+      "variables": [
+        {
+          "key": "hfs.cometer_errores_o_tener_accidentes",
+          "label": "Cometer errores o tener accidentes",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4b8e881082d15c63e32bb1bc1ae8211d82ce38ae8b98ba23e1c5de422fce1156",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.complicaciones",
+          "label": "Complicaciones",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ff88873fde0d3e0d976d9362a133b770ed5ac24dd871cc6072303c9a3e16ea0f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.comprobar_glucemia_reunion_larga_fiesta",
+          "label": "Comprobar glucemia reunión larga/fiesta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:35f087f9d29f78925cb08abb5f5532b22eb1ac06cc311704005dab3f6a6aded0",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.convulsiones",
+          "label": "Convulsiones",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a44f83e86dddb29c373112ac79cf3c584d167e18322bb3421416beed86be9de0",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.dificultad_responsabilidades_con_otras_personas",
+          "label": "Dificultad responsabilidades con otras personas",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ba5983439176441c39cdc9aabfa1ad218686919bdf7742fe09ad74d3f2b14757",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.estar_con_amigos_o_familia",
+          "label": "Estar con amigos o familia",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a44346efab8d005eb7fd5c1b7449bdc0420687c2dcd8bcac650f53c2c0407e6f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.evitar_ejercicio",
+          "label": "Evitar ejercicio",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a193e07ed21211f5eb4e2a744eea05cc080b36ffb5456e3d647ede51d48e082d",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.hipoglucemia_al_dormir",
+          "label": "Hipoglucemia al dormir",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:734b5e52f9b70879199ae60a93ffee8f235357a20df84ed929e469819eea75b3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.hipoglucemia_por_insulina",
+          "label": "Hipoglucemia por insulina",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1b8d53b8364193ab7d6ec8b7b898f5b39ec95f12ab535c1b08a547117d5f75f4",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.llevar_siempre_azucares",
+          "label": "Llevar siempre azúcares",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7b0cdcc2535cff0bd95b6089336c8b129a1f6e18d394ce542a6559ab09c083f9",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.mala_valoracion_en_el_trabajo",
+          "label": "Mala valoración en el trabajo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:72902c0b0285d0385a19b8972b8cceb597f4c042f529edef80a6af6bfbe3679e",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.mantener_glucemia_alta",
+          "label": "Mantener glucemia alta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a2ae763f935acdc8f618dd86fb76787e32a29bb32341ba64fff078166ff22732",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.mantener_glucemia_alta_rato_solo",
+          "label": "Mantener glucemia alta rato solo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1f475570109118722c8faadd5550344456edb8e37c226381ae1c79efbbc71855",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.mantener_glucemia_alta_reunion_fiesta_larga",
+          "label": "Mantener glucemia alta reunión/fiesta larga",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:74ec7f960e9d6b82df0874f01e8bcd973fb525c1f4c55d883ba7e5bca30182c1",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.mareo_o_desmayo",
+          "label": "Mareo o desmayo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:adb69ce570ae57a6ba824efd3c783853081d9ed130b9f169891580b76b7e1a26",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.mareo_o_desmayo__7146760c",
+          "label": "Mareo o desmayo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7146760c84d3ded953ad6043a99dccab50bda3669efccf80b5cd6890b7a0dfc8",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.mientras_conduce",
+          "label": "Mientras conduce",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5d2e18d78ea04a6ce77d5ee7ec523689631fe4f76d6b13558b88f1e9681dd530",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.no_ayuda",
+          "label": "No ayuda",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:de0a427929ffd3c347ff41cdb77971d54fb725e234238f9fd118aaf220f5947f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.no_darse_cuenta",
+          "label": "No darse cuenta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c2e8da39ceab67bbc9189749380326dbc19ce820048b39e3ec6b2c5125651e15",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.no_llevar_comida_fruta_o_zumo",
+          "label": "No llevar comida, fruta o zumo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9e98e7e680e743a587165450a5591da0b2e6b6ea8b368d7b04025e8ebf916c43",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.perder_el_control",
+          "label": "Perder el control",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a6ffe313f054d4fae879345f8708202df261495e2168a4ef6d3ed2cda19432ae",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.puntuacion_comportamiento_evitacion",
+          "label": "Puntuación comportamiento evitación",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4b91bdadc82c6866f6a6f4781e3932a8297787ce427aa7b2b9abe2a43cef6768",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.puntuacion_comportamiento_hiperglucemia",
+          "label": "Puntuación comportamiento hiperglucemia",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:71617a9f885fa08e7ca797049b8144e3952cf665e041edefa4bc0e5549b6ecf1",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.puntuacion_preocupacion",
+          "label": "Puntuación preocupación",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2c663f4c64d4e07ffdc567549391980d763c8055a79af91795e932898e2a8590",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.puntuacion_total",
+          "label": "Puntuación total",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7b6e9e79de93d565e02b61d1da581fdebf6feb4dcb37c5f8d8458c45ee4ade5f",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.quedarse_solo",
+          "label": "Quedarse solo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:50953792a7fea7741b93e98597ad404619df2ec05c535fa290d20d91de63072c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.reduccion_medicacion",
+          "label": "Reducción medicación",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:159015d393097f00cc4e053a63a417fb7e83b725ffe466385c9083f688092aaf",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hfs.ridiculo_o_parecer_borracho",
+          "label": "Ridículo o parecer borracho",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9931b4953cca4800b4322ba359bd27321657c096828bcbc4740f57ff49bb73a3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "hfs_v2",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]",
+              "kind": "cuestionario_de_miedo_a_la_hipoglucemia_hfs_f58cc2f2",
+              "label": "Cuestionario de miedo a la hipoglucemia (HFS)",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "hfs.no_darse_cuenta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:f02b7a6f1551cf7b9fed3c8e5282bf324a65c8eedcc1768d0bf3e7cbdfb76aa2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.no_llevar_comida_fruta_o_zumo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                  "field_id": "openehr-field:sha256:a358c406b4800320d0a8136c072bce9272fd690fb16a27869794ed5cf7854d90",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.mareo_o_desmayo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0006]",
+                  "field_id": "openehr-field:sha256:a9f7d08bc94f9d1523c5b6379cd5ed07c1d793e76b6a01c010ab508e478243e1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.hipoglucemia_al_dormir",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+                  "field_id": "openehr-field:sha256:47c5b499e480ec9aa6fe7b0fba5a5ab5f21d35c4f1c6f7a11d3b4c6a2c6fe91a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.estar_con_amigos_o_familia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0008]",
+                  "field_id": "openehr-field:sha256:c04dc90589bd1b55644ffc1846c898bc9f9ffd362c1829aeec63f232f2fa24f5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.quedarse_solo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0009]",
+                  "field_id": "openehr-field:sha256:7bcb9fd0783d233be00e360f80cad45bd988b28fd734d412ac10028807501253",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.ridiculo_o_parecer_borracho",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+                  "field_id": "openehr-field:sha256:33b718c9248a3a8c7e39c95660a807d3baa955086cf3e23b9ab26b383e1d39d0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.perder_el_control",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+                  "field_id": "openehr-field:sha256:068f932bb2450f6d729039a2126b6b18a882d337e585c5c3ea16ca999989293e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.no_ayuda",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0012]",
+                  "field_id": "openehr-field:sha256:e86ef23b0bdf305017e30bb635d60c9b4bed9267aad1654b0c5ea99731ff39d9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.mientras_conduce",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]",
+                  "field_id": "openehr-field:sha256:6aa6834d509bc10148bf7402a3f45aa0ba1f8d6b6b2f0f7c6c12f4c45b363f93",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.cometer_errores_o_tener_accidentes",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+                  "field_id": "openehr-field:sha256:a604c1d52541a0fa599d539a1e100d1449794b32fa479b6f9785bd10e6da3c95",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.mala_valoracion_en_el_trabajo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+                  "field_id": "openehr-field:sha256:0e2b03d50bc502dd38e347b5c4edb4a82c91fb58d864c5bad271d32a61e8d5c9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.convulsiones",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+                  "field_id": "openehr-field:sha256:259c1c86d158e7faefc67f44978dc792ccf570aa98d14651cecaff0bf42adc04",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.dificultad_responsabilidades_con_otras_personas",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+                  "field_id": "openehr-field:sha256:6dca10ce23849c6325af19d5ad23c6cd190af4f6df678c890b7b39b787c15dda",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.complicaciones",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0018]",
+                  "field_id": "openehr-field:sha256:36145202cd12a59eed9bdaad1c4c62a12020c398b532cfc1cfd03e20df40e097",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.hipoglucemia_por_insulina",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0020]",
+                  "field_id": "openehr-field:sha256:fdfd1acfdf3e494427d0aa64b3f4120e36fb45fe0673589b72bd8b51b476c44b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.reduccion_medicacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0021]",
+                  "field_id": "openehr-field:sha256:d8c5a27017bbba5fda417450e13a529fc22f026374a0d8d5e616465fa312b8de",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.llevar_siempre_azucares",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+                  "field_id": "openehr-field:sha256:8377dec4b3037bd8456bd5d200d1594408a660c2acbffee245fa86baf14298f0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.evitar_ejercicio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+                  "field_id": "openehr-field:sha256:6ccc857c7c1118f664468653e5e842255213e36ed59a5990a4549c0a7eab4a9c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.comprobar_glucemia_reunion_larga_fiesta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0024]",
+                  "field_id": "openehr-field:sha256:4ee3cf7e5899313b778775922d814cc16ae204f535858def3ef9d4866fa8ac96",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.mantener_glucemia_alta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0025]",
+                  "field_id": "openehr-field:sha256:2b85bebdb67a1d81469add4852d3571cd2d8455df7c52156492d274d8806e7fa",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.mantener_glucemia_alta_rato_solo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0026]",
+                  "field_id": "openehr-field:sha256:f39a7f9e9e4e8a84f45cbbebb5fa93389e895b5ce8312145d36822cc3243528f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.mantener_glucemia_alta_reunion_fiesta_larga",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+                  "field_id": "openehr-field:sha256:e284c23a121c3f79d89758c0b5f86123deb8abe933b33aa7ffb3308270d35f28",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.puntuacion_preocupacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0148]",
+                  "field_id": "openehr-field:sha256:61318a0b259e16d1fb5555267f2d2701f37050296ace442979bd572d497b4667",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.puntuacion_comportamiento_evitacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0149]",
+                  "field_id": "openehr-field:sha256:2a21d10d7644fadfe600da5f96b292ab6dbfff65abff80ade2ec14a4d5c66911",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.puntuacion_comportamiento_hiperglucemia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0150]",
+                  "field_id": "openehr-field:sha256:437d391265f7c2da0ee9798b4dfb28b8a870eb3052bd4f3cffaeedf2454f9f8b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.puntuacion_total",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0151]",
+                  "field_id": "openehr-field:sha256:a70957efc7ef8d7452627db3d7097f487496d1e214c109196ba21f1248b110e9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "hfs.mareo_o_desmayo__7146760c",
+                  "path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0154]",
+                  "field_id": "openehr-field:sha256:5ec1927a5d926a02f738abbe857d75416a974246f89a96bec5a26dc8749698c1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.hfs.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "2a3db571ff03f08651f397dc9e42ae394cd87c1b512cd5513679ce41493f998c"
+}

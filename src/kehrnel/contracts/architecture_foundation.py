@@ -89,6 +89,7 @@ class InteractionPattern(str, Enum):
 class InterfaceKind(str, Enum):
     REST = "rest"
     FHIR = "fhir"
+    DICOM = "dicom"
     OPENEHR = "openehr"
     AQL = "aql"
     MQL = "mql"
@@ -898,6 +899,7 @@ def resolved_architecture_plan_content_digest(
 class ArchitectureResolutionRequest(ContractModel):
     contract: Literal["architecture-resolution-request/v1"]
     blueprint: SolutionBlueprint
+    delivery_level: DeliveryLevel = DeliveryLevel.PRODUCTION_IMPLEMENTATION
     target_capability_profile: TargetCapabilityProfile
     semantic_execution_bindings: List[SemanticExecutionBindingV1] = Field(
         default_factory=list

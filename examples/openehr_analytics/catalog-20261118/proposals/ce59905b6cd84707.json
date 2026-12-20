@@ -1,0 +1,1001 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "IPAQ_majors_65a_v1",
+    "uid": "7e7da129-829e-4465-ad29-3d0adba89237",
+    "concept": "IPAQ_majors_65a_v1",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:ce59905b6cd847073fc5d618d998dc38d5d0b79332e2b261d332e9c3be124db4"
+  },
+  "catalog_digest": "sha256:dd818f211a911543ef45d493d5d594803809c4bfca153de99716bd2bcc1f12ee",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:ffae8e2898062112137c877ac2f84ad5d71cf76f9da6097ad77e5de9ea478d24",
+      "semantic_key": "openehr-semantic-key:sha256:0910ce5138cd891122bd92e86ff59fe43a2e25a803de375993e803b4fe024511",
+      "label": "Actividad física vigorosa",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.actividad_fisica_vigorosa"
+    },
+    {
+      "field_id": "openehr-field:sha256:c2e891dc6f0dd76673e0e4b609cf6bc4ef4ed30ba582e0c73fa5e306ddd93d78",
+      "semantic_key": "openehr-semantic-key:sha256:17f22539d17f83ca5742710add7d7e7b49fdc1a425dc72397df93ae044334bdf",
+      "label": "Horas diarias actividad física vigorosa",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.horas_diarias_actividad_fisica_vigorosa"
+    },
+    {
+      "field_id": "openehr-field:sha256:67de9bc32dfafb4f453f2aa72aaf6980319a0cd22d0486999fdc5a6d3f980021",
+      "semantic_key": "openehr-semantic-key:sha256:5cfb7c94951c45aed32b4ba5ac213ade458d347ddf9005a7970be6670825432d",
+      "label": "Minutos diarios  actividad física vigorosa",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.minutos_diarios_actividad_fisica_vigorosa"
+    },
+    {
+      "field_id": "openehr-field:sha256:57cd6ce6998267dac436760de6a511807b1e8335bfa5d0c336414f3a554a9d9c",
+      "semantic_key": "openehr-semantic-key:sha256:dbd968651590fe4ed0e3942206d5c951a2ebf26560f824e903d8188f6382b8d5",
+      "label": "Actividad física moderada",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.actividad_fisica_moderada"
+    },
+    {
+      "field_id": "openehr-field:sha256:a906fdd85854dce9dd2b399f97a585ffbd47e0190e3700aa81c0c2fa74641253",
+      "semantic_key": "openehr-semantic-key:sha256:6eaa6ff65ef3ed4ef9cbaf3e50c16fc98c827efee2dc9cde627b1e535e309149",
+      "label": "Horas diarias actividad física moderada",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0026]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.horas_diarias_actividad_fisica_moderada"
+    },
+    {
+      "field_id": "openehr-field:sha256:28f0d8bf0639d9e075d1f0533b4f6b1571e65d1e2f45f7b1aca3d1c9ddfdf4fc",
+      "semantic_key": "openehr-semantic-key:sha256:6875447f673aec1e896acfe914b1711c3f5aa4737ac4582f1afd2325211753e3",
+      "label": "Minutos diarios actividad física moderada",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.minutos_diarios_actividad_fisica_moderada"
+    },
+    {
+      "field_id": "openehr-field:sha256:7c098ad62f3998e9df16fb97581b3098411cfafd461357e4baccbbeacd007aee",
+      "semantic_key": "openehr-semantic-key:sha256:c8a93cc8ee95a96bab2c387a53558daf7ff6fd79681af35f8fb377289a12dca2",
+      "label": "Caminar a la setmana",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.caminar_a_la_setmana"
+    },
+    {
+      "field_id": "openehr-field:sha256:84a0d2ca6210392663c3bb24bedb034a38498bfc399777514c4b012ecd6451e6",
+      "semantic_key": "openehr-semantic-key:sha256:fe77e54acdaabb0b91d549a18089b91d089dce2c98a3d84a20bbe87c94d38b80",
+      "label": "Horas diarias caminanando",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0030]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.horas_diarias_caminanando"
+    },
+    {
+      "field_id": "openehr-field:sha256:1cbbd3ebfad33d7a5754d134a9e387b6051694bd1f7c7dd4cd32657be73ec1da",
+      "semantic_key": "openehr-semantic-key:sha256:9d3248e69c9a7f7dbed956b98ffebeef1fb9312c6773721e25674082c2ce60b4",
+      "label": "Minutos diarios caminando",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0031]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.minutos_diarios_caminando"
+    },
+    {
+      "field_id": "openehr-field:sha256:d5016e24d3eb3b1aa58e4a85bb66afed0267476330b358f229b61a02d248d410",
+      "semantic_key": "openehr-semantic-key:sha256:a4431f5fa8e9d0026464ed935a4a04f53a8c4c6cf3198c99827bd050c633c42e",
+      "label": "Horas sentado al dia",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0032]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.horas_sentado_al_dia"
+    },
+    {
+      "field_id": "openehr-field:sha256:692f969e6556e0cdaad76505505b060d41b1e3a8bc0d5a7eeac3842bcc4f7d89",
+      "semantic_key": "openehr-semantic-key:sha256:e334a763dddb3bf858c1be2b3fec7538ccd474acf4854f357754cebeff2e8de6",
+      "label": "Minutos sentado al dia",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0033]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.minutos_sentado_al_dia"
+    },
+    {
+      "field_id": "openehr-field:sha256:2febe8d6700f3f4807e0fec263cec9e62edfc79224c704dad0e772d93aa796d3",
+      "semantic_key": "openehr-semantic-key:sha256:9f6810c657185b4d2e550052afb75b06301fdc41b42675caee21898b154bad2c",
+      "label": "Resultado",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.resultado"
+    },
+    {
+      "field_id": "openehr-field:sha256:2c4aa82186330cbba837d3c9e912d07e098e1a40756caad31c2a65d39e1724bd",
+      "semantic_key": "openehr-semantic-key:sha256:d2e5ac76a0ff2e322d43b36152579fb596d08d8fa64afe055f54d37657844b73",
+      "label": "Desconoce el tiempo sentado",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0049]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "ipaq_majors_65a.desconoce_el_tiempo_sentado"
+    },
+    {
+      "field_id": "openehr-field:sha256:08e8834b7109996b6d36e052b6781fa8862ade5dacb927e575ef97d336993d83",
+      "semantic_key": "openehr-semantic-key:sha256:c65ac2fe62839c23c2af16741c76523a01291f497cd82f10803b5b26e04bbc42",
+      "label": "Interpretación de la observación",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/protocol[at0013]/items[openEHR-EHR-CLUSTER.interpretacio_ipaq_majors_65a.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacio_ipaq_majors_65a.interpretacion_de_la_observacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:7a63f4355388ba605ce02c0a25fc7c9f59e7e1fb9b4fe37f198a8b26a77fb1d7",
+      "semantic_key": "openehr-semantic-key:sha256:85cee79b5a70303144e2ce855e5bca6aeee435e0c0d184fdf6a1401b46fcf82c",
+      "label": "Llenar formulario profesional",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/protocol[at0013]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.llenar_formulario_profesional__85cee79b"
+    },
+    {
+      "field_id": "openehr-field:sha256:a747af97fc95ca67e4a55137593b5e9f31ad62f72441edc74caa8728d45d10c5",
+      "semantic_key": "openehr-semantic-key:sha256:d2b67edb3b1973c8b8f74dbb7a9cb231b418860f24a508f44ac43851de4d7a32",
+      "label": "Llenar formulario paciente",
+      "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/protocol[at0013]/items[openEHR-EHR-CLUSTER.preguntes_addicionals.v0]/items[at0002]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "preguntes_addicionals.llenar_formulario_paciente__d2b67edb"
+    },
+    {
+      "field_id": "openehr-field:sha256:56d0aae29a7764ffc2897e9527859c11d512a01b14c51c323ad9866748975897",
+      "semantic_key": "openehr-semantic-key:sha256:c9ec4f5e2a3ea8d439add55c83aceecd0719708cb743d8f89de3affee7a199e1",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b30d53b02b1e3a2064a4c249bd7a304d158c5f2c4192cb1470e356b3cca56bf0",
+      "semantic_key": "openehr-semantic-key:sha256:d85dfb4410eb390bc3d2dfc02a518cbc2375e241f749e59adf15dd3380d5634b",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b75859b03e3c0e2385bd2dd4ef7a90648e832190fcff9f8b6b6a50dc36567aca",
+      "semantic_key": "openehr-semantic-key:sha256:e9e5e615989595ee9f999df13cbd6138a6ae39ab8789431ebd7ff646c76689db",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9eff18540dc935584cb28abe4e7e746bfda77a0e4c266ea7cec551008dbc0cb9",
+      "semantic_key": "openehr-semantic-key:sha256:0b2cf2a88ac6f7e5f591f0cd00536763f19c966592bfe880549a0ff76790cea1",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c94a88fd8ee4052bf914427834a431f185e2144c3ff2a816fc7cb5ce9a666a3e",
+      "semantic_key": "openehr-semantic-key:sha256:0476804d7070043d484e6b8376b500919d9a5000ba55fe5773ae09d0269789c7",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e68e6147468db43c3e9c1437a5895f65de756b7379113bf9ce26747a8e871814",
+      "semantic_key": "openehr-semantic-key:sha256:e206896b1c38f57733857f95731d45a3a6e9745cb28ce4063b477b2377661aff",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bd0c8b600c0a8086d8fa65a1d0260657b62501e266028d21d820133030387400",
+      "semantic_key": "openehr-semantic-key:sha256:b3f436ef4fcee1a07ae718ce3a132bd32730aa6f4953d323b2ba7f355c2931ff",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c1c399db9a7faeb123005cd3604b6a9ef7bc528be44186610b6bdc9506056508",
+      "semantic_key": "openehr-semantic-key:sha256:3cb940581e723ed44f88935cea0d9bebe5efd612a94a6d19362a30d9aac00359",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0b08f657198adf26f1beabe51083ea76d61dab06023df289155ae67fb26f55b9",
+      "semantic_key": "openehr-semantic-key:sha256:112fd39ec40ff58fa8f4f599306158e5cecde8d0e3db80e286d69816e7cc51b5",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7de64111cb583f9a021cae1de03b528448d4fd1ff6a06eb7f00533bbaa62aa2f",
+      "semantic_key": "openehr-semantic-key:sha256:aacbfb20eb6b4ae0cbb75834f371e4b67c16b244e43a60dd015632d4cbe0418c",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d750ff7379cc76b99140f917d5a597e26c1ed9d2f166eda72ce79b9a3f5f0e2d",
+      "semantic_key": "openehr-semantic-key:sha256:5b769aa76a793a0f2d0d15ba241a5dfe406d3388d377fe02892e84cedccb8d39",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e054300b8d57da9f24065c74dcd8ccc57e4c49448f34532319f568b9259f714b",
+      "semantic_key": "openehr-semantic-key:sha256:db784ee835c533149ce0e64ddfdcce9b7390977e5bbbba7a64883fe627416bbb",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0492af47957f7848307a6cd67620147c94668c6e1effca3f5ad34781e86b6454",
+      "semantic_key": "openehr-semantic-key:sha256:53bc067a34064c8d82be9e81595ec443542a95df70196f18407f51f4deadbb7d",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:58b738b051a6743cdd22f5c210c6cb334b39326e3508f50d95ab69c6247fc447",
+      "semantic_key": "openehr-semantic-key:sha256:93a66ec1cd210de0eb243c8db48947790ae0f08b0a450552e99abb0e812115a7",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:dd20df08f8789b681fdf2e274e40f38137207e9057c3be1b5f66ac523a589b0d",
+      "semantic_key": "openehr-semantic-key:sha256:37562499c1598b09a365bbb1623092e4fe93bccd8d0b362642198f5fb39780a4",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e045a6919db4bc98e5acdab3ca199337b782e0e5bd716a67a22d078595444f7f",
+      "semantic_key": "openehr-semantic-key:sha256:be616e867a453800065918c57b6a3d89a9d9e153a831e1fb44d30b625dcc51eb",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:28637c47767b26e14a56d777e46b9e7459bc71eed7b94ea4575284ac9b21a05a",
+      "semantic_key": "openehr-semantic-key:sha256:ff5db6f63d1ea5f54d115675ae24b4441b6b2b7ccc43e8b7a3b87297df49868e",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b3a216be5ca3e02a818d7e36257aef6119196354bec38776bd4768652a541177",
+      "semantic_key": "openehr-semantic-key:sha256:df22d9b23d0380dca860e4b008be8cd5e7990821ae8c3a9c2c4d96b24f4d785a",
+      "label": "Especialidad del autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:55497fe382ef747d95bff2c4094991fa95819c637d98e0bb7ec7c8ddc227083c",
+      "semantic_key": "openehr-semantic-key:sha256:07423b0eaee28872a5118bc275aef5088b68b697ac5735cd6cb9f885b85f7b17",
+      "label": "Código de clasificación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8a6ce95ba5fb5c4c395049569d9c182a3ab3e07b4c36d3f10ac1915221d7d1be",
+      "semantic_key": "openehr-semantic-key:sha256:bc2279f6685fa95f85d8dde83f54aad8cce1c623274d6a98efa46e92c6001421",
+      "label": "Tipo de documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0db409ca82e8f4b5b663f360d302e69996a3513d82582972c827521abe017276",
+      "semantic_key": "openehr-semantic-key:sha256:3d8a9a80bdd693dd99bb89ed60b79140f2bab6ae84f0f3fdeb7945dc67d49dfa",
+      "label": "Código de confidencialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:42e8e34c85d81a3af639ca359e7797b4be19967314983f11362cc5c835aba316",
+      "semantic_key": "openehr-semantic-key:sha256:f6ccc59d0d7f957ddef18ba226b03d7d37665c8e96fed5d6433c0ef523b4453e",
+      "label": "Código de especialidad clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:439be3bbd7b30dd1f983a76981e03c41dbf19010b63dc571f8428e369afca051",
+      "semantic_key": "openehr-semantic-key:sha256:dd1011d88f517ec43492a33977c7e59505b3c61615266c2c37e8f559a9e76114",
+      "label": "Documento multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:22a1ee4a19eaeeba6f347bedb6ada8eaa806dcb382f0ca8cd1932507e0f90e09",
+      "semantic_key": "openehr-semantic-key:sha256:51c58aa863215baf6b08358296c3bb35c4480ebc4258770d664668bcb4029166",
+      "label": "Código de evento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2b2f5eb96344ba9bba85b5268f5890c579d941b3092c66f89532cf08e8503eca",
+      "semantic_key": "openehr-semantic-key:sha256:12e1840ffdf496b16e23c2a8b46ff048b72d35cc87136b6228b59b5cbedb9563",
+      "label": "Tipo de centro sanitario",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:08e8834b7109996b6d36e052b6781fa8862ade5dacb927e575ef97d336993d83"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:7a63f4355388ba605ce02c0a25fc7c9f59e7e1fb9b4fe37f198a8b26a77fb1d7"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:a747af97fc95ca67e4a55137593b5e9f31ad62f72441edc74caa8728d45d10c5"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "d344a6c6413b0713c114a4e693e9bdd3fca3a481d781f6afead67e4ba710c557",
+    "revision": "d344a6c6413b0713c114a4e693e9bdd3fca3a481d781f6afead67e4ba710c557",
+    "catalog": {
+      "variables": [
+        {
+          "key": "ipaq_majors_65a.actividad_fisica_moderada",
+          "label": "Actividad física moderada",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:dbd968651590fe4ed0e3942206d5c951a2ebf26560f824e903d8188f6382b8d5",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.actividad_fisica_vigorosa",
+          "label": "Actividad física vigorosa",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0910ce5138cd891122bd92e86ff59fe43a2e25a803de375993e803b4fe024511",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.caminar_a_la_setmana",
+          "label": "Caminar a la setmana",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c8a93cc8ee95a96bab2c387a53558daf7ff6fd79681af35f8fb377289a12dca2",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.desconoce_el_tiempo_sentado",
+          "label": "Desconoce el tiempo sentado",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d2e5ac76a0ff2e322d43b36152579fb596d08d8fa64afe055f54d37657844b73",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.horas_diarias_actividad_fisica_moderada",
+          "label": "Horas diarias actividad física moderada",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6eaa6ff65ef3ed4ef9cbaf3e50c16fc98c827efee2dc9cde627b1e535e309149",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.horas_diarias_actividad_fisica_vigorosa",
+          "label": "Horas diarias actividad física vigorosa",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:17f22539d17f83ca5742710add7d7e7b49fdc1a425dc72397df93ae044334bdf",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.horas_diarias_caminanando",
+          "label": "Horas diarias caminanando",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fe77e54acdaabb0b91d549a18089b91d089dce2c98a3d84a20bbe87c94d38b80",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.horas_sentado_al_dia",
+          "label": "Horas sentado al dia",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a4431f5fa8e9d0026464ed935a4a04f53a8c4c6cf3198c99827bd050c633c42e",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.minutos_diarios_actividad_fisica_moderada",
+          "label": "Minutos diarios actividad física moderada",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6875447f673aec1e896acfe914b1711c3f5aa4737ac4582f1afd2325211753e3",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.minutos_diarios_actividad_fisica_vigorosa",
+          "label": "Minutos diarios  actividad física vigorosa",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5cfb7c94951c45aed32b4ba5ac213ade458d347ddf9005a7970be6670825432d",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.minutos_diarios_caminando",
+          "label": "Minutos diarios caminando",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9d3248e69c9a7f7dbed956b98ffebeef1fb9312c6773721e25674082c2ce60b4",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.minutos_sentado_al_dia",
+          "label": "Minutos sentado al dia",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e334a763dddb3bf858c1be2b3fec7538ccd474acf4854f357754cebeff2e8de6",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "ipaq_majors_65a.resultado",
+          "label": "Resultado",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9f6810c657185b4d2e550052afb75b06301fdc41b42675caee21898b154bad2c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "IPAQ_majors_65a_v1",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]",
+              "kind": "ipaq_majors_65a_f70c61b0",
+              "label": "ipaq_majors_65a",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "ipaq_majors_65a.actividad_fisica_vigorosa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:ffae8e2898062112137c877ac2f84ad5d71cf76f9da6097ad77e5de9ea478d24",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.horas_diarias_actividad_fisica_vigorosa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0014]",
+                  "field_id": "openehr-field:sha256:c2e891dc6f0dd76673e0e4b609cf6bc4ef4ed30ba582e0c73fa5e306ddd93d78",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.minutos_diarios_actividad_fisica_vigorosa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+                  "field_id": "openehr-field:sha256:67de9bc32dfafb4f453f2aa72aaf6980319a0cd22d0486999fdc5a6d3f980021",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.actividad_fisica_moderada",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+                  "field_id": "openehr-field:sha256:57cd6ce6998267dac436760de6a511807b1e8335bfa5d0c336414f3a554a9d9c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.horas_diarias_actividad_fisica_moderada",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0026]",
+                  "field_id": "openehr-field:sha256:a906fdd85854dce9dd2b399f97a585ffbd47e0190e3700aa81c0c2fa74641253",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.minutos_diarios_actividad_fisica_moderada",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+                  "field_id": "openehr-field:sha256:28f0d8bf0639d9e075d1f0533b4f6b1571e65d1e2f45f7b1aca3d1c9ddfdf4fc",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.caminar_a_la_setmana",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+                  "field_id": "openehr-field:sha256:7c098ad62f3998e9df16fb97581b3098411cfafd461357e4baccbbeacd007aee",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.horas_diarias_caminanando",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0030]",
+                  "field_id": "openehr-field:sha256:84a0d2ca6210392663c3bb24bedb034a38498bfc399777514c4b012ecd6451e6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.minutos_diarios_caminando",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0031]",
+                  "field_id": "openehr-field:sha256:1cbbd3ebfad33d7a5754d134a9e387b6051694bd1f7c7dd4cd32657be73ec1da",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.horas_sentado_al_dia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0032]",
+                  "field_id": "openehr-field:sha256:d5016e24d3eb3b1aa58e4a85bb66afed0267476330b358f229b61a02d248d410",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.minutos_sentado_al_dia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0033]",
+                  "field_id": "openehr-field:sha256:692f969e6556e0cdaad76505505b060d41b1e3a8bc0d5a7eeac3842bcc4f7d89",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.resultado",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+                  "field_id": "openehr-field:sha256:2febe8d6700f3f4807e0fec263cec9e62edfc79224c704dad0e772d93aa796d3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "ipaq_majors_65a.desconoce_el_tiempo_sentado",
+                  "path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0049]",
+                  "field_id": "openehr-field:sha256:2c4aa82186330cbba837d3c9e912d07e098e1a40756caad31c2a65d39e1724bd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.ipaq_majors_65a.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "2833963d9a3673512819cb426d3c5e6ab0a7e74f1f29f60addb78b770732d30d"
+}

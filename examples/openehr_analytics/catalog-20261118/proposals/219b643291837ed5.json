@@ -1,0 +1,449 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "Pruebas Herramienta Formularios",
+    "uid": "38e3313a-62a6-4e3e-9ebf-2f7724cbaa0f",
+    "concept": "Pruebas Herramienta Formularios",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.encounter.v1",
+    "source_digest": "sha256:219b643291837ed5437cb9f84c0af3a69d166c5b655e8beb1be9b27f30bfbe53"
+  },
+  "catalog_digest": "sha256:f12345f7fbd39e600f440b90d6c615d0af2c4f42684843a6bda40a0187cf8347",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:bf06350071cbd7df6a2bec7cae6d61f852106eb3c8c4e779442830dd91ec1a8e",
+      "semantic_key": "openehr-semantic-key:sha256:34c8a70c002f3603b33dfcafd78006efbd2d6ecfc6dc060b129ad5eb391fc33d",
+      "label": "Clonación 2",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Clonación 1']",
+      "value_types": [
+        "DV_BOOLEAN",
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']/data[at0001]/events[at0002]"
+      ],
+      "business_key": "symptom_sign_screening.clonacion_2"
+    },
+    {
+      "field_id": "openehr-field:sha256:a3fc39fe120f7caa2e22a8cc65b80a068812c7a709245fd679770580add7ab60",
+      "semantic_key": "openehr-semantic-key:sha256:a076b4dd13fdf22738c2619143e677a2aa6cbd91fefea0f666a1982bb9be36cb",
+      "label": "Clonación 2",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Clonación 2']",
+      "value_types": [
+        "DV_BOOLEAN",
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']/data[at0001]/events[at0002]"
+      ],
+      "business_key": "symptom_sign_screening.clonacion_2__a076b4dd"
+    },
+    {
+      "field_id": "openehr-field:sha256:674ba56c62631bdedec5161652461b6f599fba5b242c3146750372b55d2e7f4d",
+      "semantic_key": "openehr-semantic-key:sha256:f22442e05b4522ddda78b41443bd4da75efa349c90d01ec67b6945ab3f75cd98",
+      "label": "Cluster duplicado 2",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign (2)']/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign (2)']"
+      ],
+      "business_key": "symptom_sign_screening.cluster_duplicado_2"
+    },
+    {
+      "field_id": "openehr-field:sha256:fbeae3f9a09f082973508bd9aa85e8c94150f4b222f5cfbc0b3df311bac7e47a",
+      "semantic_key": "openehr-semantic-key:sha256:ba2e2308741014a896b925ff5d510aa68a6fa611125b8e2a804278c269bbc876",
+      "label": "Cluster duplicado 2",
+      "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign']/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign']"
+      ],
+      "business_key": "symptom_sign_screening.cluster_duplicado_2__ba2e2308"
+    },
+    {
+      "field_id": "openehr-field:sha256:55b81474b8cc945fbe22a3cc889bfa25b872d26ffd5ca6b7d215f47949bf7b54",
+      "semantic_key": "openehr-semantic-key:sha256:ca2d3727d27d49b8f12bae9a0b285adfa880ea05a1c10d3f63ab439c1b5553e2",
+      "label": "Observation (ENTRY) duplicado 2",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire (2)']/data[at0001]/events[at0002]/data[at0003]/items[at0022]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire (2)']/data[at0001]/events[at0002]/data[at0003]/items[at0022]"
+      ],
+      "business_key": "symptom_sign_screening.observation_entry_duplicado_2"
+    },
+    {
+      "field_id": "openehr-field:sha256:761ae38b8f9d00cd9f4bdc3dd090bce30cd546b1f4bb17f27997748517793c90",
+      "semantic_key": "openehr-semantic-key:sha256:1d1089a3b5d6cb0953a17b43d1a079b7ca40e9ebf6e2ec157249d4f07ca48db9",
+      "label": "Observation (ENTRY) duplicado 1",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire']/data[at0001]/events[at0002]/data[at0003]/items[at0022]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire']/data[at0001]/events[at0002]/data[at0003]/items[at0022]"
+      ],
+      "business_key": "symptom_sign_screening.observation_entry_duplicado_1"
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "8d60672cd45fd87e99f0bb26b1c6ad52129cc07a94d6d531e10dd3f722c70f4b",
+    "revision": "8d60672cd45fd87e99f0bb26b1c6ad52129cc07a94d6d531e10dd3f722c70f4b",
+    "catalog": {
+      "variables": [
+        {
+          "key": "symptom_sign_screening.clonacion_2",
+          "label": "Clonación 2",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN",
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:34c8a70c002f3603b33dfcafd78006efbd2d6ecfc6dc060b129ad5eb391fc33d",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ],
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.clonacion_2__a076b4dd",
+          "label": "Clonación 2",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN",
+            "DV_CODED_TEXT",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a076b4dd13fdf22738c2619143e677a2aa6cbd91fefea0f666a1982bb9be36cb",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ],
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.cluster_duplicado_2",
+          "label": "Cluster duplicado 2",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f22442e05b4522ddda78b41443bd4da75efa349c90d01ec67b6945ab3f75cd98",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.cluster_duplicado_2__ba2e2308",
+          "label": "Cluster duplicado 2",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ba2e2308741014a896b925ff5d510aa68a6fa611125b8e2a804278c269bbc876",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.observation_entry_duplicado_1",
+          "label": "Observation (ENTRY) duplicado 1",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1d1089a3b5d6cb0953a17b43d1a079b7ca40e9ebf6e2ec157249d4f07ca48db9",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "symptom_sign_screening.observation_entry_duplicado_2",
+          "label": "Observation (ENTRY) duplicado 2",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ca2d3727d27d49b8f12bae9a0b285adfa880ea05a1c10d3f63ab439c1b5553e2",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "Pruebas Herramienta Formularios",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']/data[at0001]/events[at0002]",
+              "kind": "clonacion_747e2ac3",
+              "label": "Clonación",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "symptom_sign_screening.clonacion_2",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Clonación 1']",
+                  "field_id": "openehr-field:sha256:bf06350071cbd7df6a2bec7cae6d61f852106eb3c8c4e779442830dd91ec1a8e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                },
+                {
+                  "key": "symptom_sign_screening.clonacion_2__a076b4dd",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']/data[at0001]/events[at0002]/data[at0003]/items[at0028 and name/value='Clonación 2']",
+                  "field_id": "openehr-field:sha256:a3fc39fe120f7caa2e22a8cc65b80a068812c7a709245fd679770580add7ab60",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Clonación']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign (2)']",
+              "kind": "cluster_duplicado_specific_symptom_sign_2_f8bf9cb2",
+              "label": "Cluster duplicado · Specific symptom/sign (2)",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "symptom_sign_screening.cluster_duplicado_2",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign (2)']/items[at0004]",
+                  "field_id": "openehr-field:sha256:674ba56c62631bdedec5161652461b6f599fba5b242c3146750372b55d2e7f4d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign']",
+              "kind": "cluster_duplicado_specific_symptom_sign_2_06d8b3c0",
+              "label": "Cluster duplicado · Specific symptom/sign (2)",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "symptom_sign_screening.cluster_duplicado_2__ba2e2308",
+                  "path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']/data[at0001]/events[at0002]/data[at0003]/items[at0022 and name/value='Specific symptom/sign']/items[at0004]",
+                  "field_id": "openehr-field:sha256:fbeae3f9a09f082973508bd9aa85e8c94150f4b222f5cfbc0b3df311bac7e47a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Cluster duplicado']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire (2)']/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+              "kind": "symptom_sign_screening_questionnaire_2_specific_symptom_10798499",
+              "label": "Symptom/sign screening questionnaire (2) · Specific symptom/sign",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "symptom_sign_screening.observation_entry_duplicado_2",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire (2)']/data[at0001]/events[at0002]/data[at0003]/items[at0022]/items[at0004]",
+                  "field_id": "openehr-field:sha256:55b81474b8cc945fbe22a3cc889bfa25b872d26ffd5ca6b7d215f47949bf7b54",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire (2)']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire']/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+              "kind": "symptom_sign_screening_questionnaire_specific_symptom_s_10798499",
+              "label": "Symptom/sign screening questionnaire · Specific symptom/sign",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "symptom_sign_screening.observation_entry_duplicado_1",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire']/data[at0001]/events[at0002]/data[at0003]/items[at0022]/items[at0004]",
+                  "field_id": "openehr-field:sha256:761ae38b8f9d00cd9f4bdc3dd090bce30cd546b1f4bb17f27997748517793c90",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-OBSERVATION.symptom_sign_screening.v1 and name/value='Symptom/sign screening questionnaire']",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "d5c40a4ef53e9a84c652dd5b015a64882a598e269414f4cc2a7c3f3421414fd0"
+}

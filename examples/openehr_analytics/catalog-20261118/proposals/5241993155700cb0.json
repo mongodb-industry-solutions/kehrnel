@@ -1,0 +1,827 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "HC3 Immunization List v0.5",
+    "uid": "3806c87e-40c6-4c85-9b7d-c128dc6de19e",
+    "concept": "HC3 Immunization List v0.5",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "22.0.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.vaccination_list.v0",
+    "source_digest": "sha256:5241993155700cb0e0eba21291668cf91b4965da7a6bb26871a4851a4531d583"
+  },
+  "catalog_digest": "sha256:219ec0618b6b0f05e21986a66fca2779b648079d0b42009de738e4044c080923",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:42d24fea02456dbee41057520e93599c2510f49846889bcc66b0678060b656a7",
+      "semantic_key": "openehr-semantic-key:sha256:d2e51b409530333b9755ebb67e61dee0388dced39f3f2897d28dedc04c9e66d1",
+      "label": "Immunization item",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]"
+      ],
+      "business_key": "medication.immunization_item"
+    },
+    {
+      "field_id": "openehr-field:sha256:7a5d84cee4b6f674e3aa0b2e5fa8eadcef55ff5a356ebeff7503455ee70f1323",
+      "semantic_key": "openehr-semantic-key:sha256:765cebed46a0efd9cb5c7ca0f4595eab97338040d8fac95f3e7f4cccf9fe1ffb",
+      "label": "Reason",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]"
+      ],
+      "business_key": "medication.reason"
+    },
+    {
+      "field_id": "openehr-field:sha256:84a3c50d30fdc66c66ddce277031dd3adc5495b737217592dc5b0754895135cd",
+      "semantic_key": "openehr-semantic-key:sha256:04ff426467d3e0f2d5eefa831fa1f33281cff135bd6bab2e2456858af0879a57",
+      "label": "Body site",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0140]/items[at0141]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0140]"
+      ],
+      "business_key": "medication.body_site"
+    },
+    {
+      "field_id": "openehr-field:sha256:6d07b849e7a4b9265aba39a3585f1a7e5f67c0e6af25693930fad0be1ab0eb2e",
+      "semantic_key": "openehr-semantic-key:sha256:5b03cee4e9f7d054b35de5ebe99626ea995ac17735346028556723029bb034d6",
+      "label": "Route",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0140]/items[at0147]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0140]"
+      ],
+      "business_key": "medication.route"
+    },
+    {
+      "field_id": "openehr-field:sha256:ff3902188596021be3acd2dbc144e477b8366f7b23de81d275bdbc58f2890a60",
+      "semantic_key": "openehr-semantic-key:sha256:c1d151cbbc7836eee8466e74fc4a02055c91f10284edd9c4ddd7c351e5fe70c1",
+      "label": "Expiry",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0003]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.expiry"
+    },
+    {
+      "field_id": "openehr-field:sha256:45178f5b0c85fab065ea036abee4faf0426cbc792b0737ada110e5beb6420aed",
+      "semantic_key": "openehr-semantic-key:sha256:d9a70307279cb28f4436856942a034f7ee3bfbadc64e793557d65f4aa8307b8b",
+      "label": "Name",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.name__d9a70307"
+    },
+    {
+      "field_id": "openehr-field:sha256:823890c79a110e18e3fb1ecefcb73a4f998c3d60882224d5a2c700437837ef7c",
+      "semantic_key": "openehr-semantic-key:sha256:0f5edc797af2eaa58a342027e8ff4f6ad922a10868edb3c0e7392706cedaae9e",
+      "label": "Batch ID",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0150]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.batch_id__0f5edc79"
+    },
+    {
+      "field_id": "openehr-field:sha256:ac1430e4fbf08d07f0103bf4be99f1618fa0214bb973d7d77f5e4fabc512a3c1",
+      "semantic_key": "openehr-semantic-key:sha256:143133007775029f15e66468bafd1db051309c3633af8365e97ff965b2baf9a4",
+      "label": "Name",
+      "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]"
+      ],
+      "business_key": "medication.name__14313300"
+    },
+    {
+      "field_id": "openehr-field:sha256:363df5c50de23602a92ad66a98102227fe9f53c957fc8786f7fade21ee3eda57",
+      "semantic_key": "openehr-semantic-key:sha256:9606e11e8a212aeab3502603a5634b61ebe41c8f970a9c7425fefa43401f20fd",
+      "label": "Document authorisation date",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0473ccf649e272188c6ecab180b4ef7628ccc225910bfa979347a40392dea4b3",
+      "semantic_key": "openehr-semantic-key:sha256:e3c106dc6e178bb7ed25d247441015c93016cdf5fc3eea514df871246763443c",
+      "label": "Document creation date",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:27978f1edc614d7f0e645c0d27db015f741828d7a1a774b951f90b9012b2d5ff",
+      "semantic_key": "openehr-semantic-key:sha256:0ef73b4029669375bee252837729d5f7d90406137bb0a47983bc3e8a872565fb",
+      "label": "Economic code",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ed796e31677afad0f029ebd92c29865a0443bd68a8a8a270725f740b7f4aff59",
+      "semantic_key": "openehr-semantic-key:sha256:50aad2496492b4b912d286e1c25f735c3e815738921afdb663f4b52b99b76067",
+      "label": "Responsible region",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:47117722bb5ec305204eb23a19c086eb7c566ea613006de12c596850948162f9",
+      "semantic_key": "openehr-semantic-key:sha256:a40de25528f24a7def18eebdfe079ae1226993b7e4f3288f7795287c7adcf544",
+      "label": "Performing centre",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:37fa924794c099d8c9286b73a43fd71dde8d60b23619af827ff8ebb191d8e5b1",
+      "semantic_key": "openehr-semantic-key:sha256:8f380c12a73104fd3819dc622694156351afff4c6ea0c2c3fde7a033c2f244d5",
+      "label": "Performing SA",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2927f82ea73589ce1426564362c91051564c53e6b708f9924eccd4bb1597f70e",
+      "semantic_key": "openehr-semantic-key:sha256:a797ac11593ed141a6cce86fa8c28a236de60f3e1e6ddf7a3feee92c639cb460",
+      "label": "Performing UP",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5bde152ac12fda99035ec33d7ca3423daffa559a750f5e81c70773783309737e",
+      "semantic_key": "openehr-semantic-key:sha256:c746917d8e8e960f39d05a867379eae166ac92317989b3fd767ed6a6cc00abdf",
+      "label": "Publishing centre",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f211dd2841522beb80a1de83cc20f549f8d1f05513a54ef3689af7f6bb1345cd",
+      "semantic_key": "openehr-semantic-key:sha256:57557a2d7339b553b237270ccd5ea97bb6f1b65aa1500f0b5d699ec7c7102651",
+      "label": "Publishing SA",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f0f70522d354acafa30514eee200113ca3d3380bcb079f6d7691c447d47cb904",
+      "semantic_key": "openehr-semantic-key:sha256:d36925c0a0ef80806c32d3a6a76341d250a0fa9d88db131ab2857b7b6d435912",
+      "label": "Publishing UP",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4512c0db4470d585b4d4a0ef363e8b9ecdec59274a3efcc38f7d1f05290672ce",
+      "semantic_key": "openehr-semantic-key:sha256:86ce1a1e3d23a9878fbc770a8fbd3f971e476f523d4edf5728cf0fb1f62c05d9",
+      "label": "Requesting centre",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5eedf0969c174ba3ba87b77a9f1fdef595362bd81b955aaad8962ad2ddaad1fa",
+      "semantic_key": "openehr-semantic-key:sha256:e89ad355ea8cf78ca4545da55554c3017579dd8da844ecddc0393c602241fbc2",
+      "label": "Requesting SA",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c20519ccfd2506cdfafe0dbcce6890719e2647f56b120c93338bc1b718954216",
+      "semantic_key": "openehr-semantic-key:sha256:5d1e833dc359cd8767715cf422c0e3ffa206e769c455a78a1983971bb699d4a9",
+      "label": "Requesting UP",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d44d3c1e609e72b573f8bd0c6fef94e83f98367242ec779c23ff0bca19652f8c",
+      "semantic_key": "openehr-semantic-key:sha256:b3076c0f1b8fec5d09c85ee764d85c4431439248c96a5979b16ccd49fa84c5c6",
+      "label": "Custodial centre",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c668ca63638c3fb7b820e37f49eafd180c054c1498e7c23939ba7a7310f1e272",
+      "semantic_key": "openehr-semantic-key:sha256:125a29a76743b5468e62105882c8b36b6790df47b1f35bcca98c62d6f5c3d4b3",
+      "label": "Custodial SA",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:445da5e3fcb1d0789f400fd83714e60f979cf4f6ca63af76227eaf6d612d7f67",
+      "semantic_key": "openehr-semantic-key:sha256:da97e3becc7c24a0db9e0aa0744ed270c04b3f7e2189c66d4b3a6b6285b031a6",
+      "label": "Custodial UP",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d706e72b06d966fcc23cc1eeb6b7b0920bf969a91aad26aed91defe392aaa291",
+      "semantic_key": "openehr-semantic-key:sha256:fbefba3619b3ae9ee3db5a3cc96c39e2b9b62e8de450fe0b4b040ebb1eac2426",
+      "label": "Document publication date",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d8ef949ff8816d263a5829cf8e33e0d51df7da653c04f14c5e54f929220f8a2d",
+      "semantic_key": "openehr-semantic-key:sha256:3efb218799fce23ecc428e98a6e87fead8c5ac22c3fd5e155309235eb4701510",
+      "label": "Author specialty",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f2daa4beab27c16212b6a5743a875efb53e4ae589f28f9d33ae20cd3762f815c",
+      "semantic_key": "openehr-semantic-key:sha256:a16d5f30ed2f227b4b5ab5ced9bd9e09d361d7cfd5b4e69dacd48ba2279895ae",
+      "label": "Class code",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:22e016ba8f2d9520904f6e04eb46a4066e9103cf63ce77496b8b332768b11253",
+      "semantic_key": "openehr-semantic-key:sha256:d084a7a36d23733b36fe858b1f776dd0b76e069a2d20da819e55ed8ad98d488b",
+      "label": "Document type",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:81d045878e68d139efa0b2ebf2026c97fa880b8e9bb75a9dff3c8c8829d7f35a",
+      "semantic_key": "openehr-semantic-key:sha256:55e4e41d83f8c63c3b7fe2a701ef16d4ff2c887b8a04196c6d5b4ded300547ca",
+      "label": "Confidentiality code",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8f615af9f5cac1b2733bd82dacabbf93db9fb61e723e1a43a2e722e7bc65b436",
+      "semantic_key": "openehr-semantic-key:sha256:fb5242b60d4abea3b86ffbbbd15eb49041b965e593d53c6bc8854d885a03da0a",
+      "label": "Practice setting code",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:acb8018ee469e8884c17fc1e8e4316ee14ec192497a71e2f3f5c051e3b1ee945",
+      "semantic_key": "openehr-semantic-key:sha256:871b0ba1623cd1948c6252449dabb999de234312663c8575d2c04849f6b3a0c3",
+      "label": "Document_media",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bd4ada80a62c80ff239957b1562cd350552e0f644c144deaa502fbd089b6575c",
+      "semantic_key": "openehr-semantic-key:sha256:91e5590137d081fb949f12ec125116678e60e3b9496f5d8b4a5ac7b52e784989",
+      "label": "Event code",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:736083b0340b67d13cb2563322a8193a81a351bfbdd223e144bbbb29610a4305",
+      "semantic_key": "openehr-semantic-key:sha256:1ef1c64d699fbef4ee082b90ce27e86c3ec2e478197d0761fd3c25bb0ed11cea",
+      "label": "Health care facility type",
+      "path": "/context/other_context[at0004]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "ce2e8e438ea2c3f70f08bdb2cb15eec83689a37f63f0e0b4b47be699ed411219",
+    "revision": "ce2e8e438ea2c3f70f08bdb2cb15eec83689a37f63f0e0b4b47be699ed411219",
+    "catalog": {
+      "variables": [
+        {
+          "key": "medication.batch_id__0f5edc79",
+          "label": "Batch ID",
+          "type": "raw",
+          "rm_types": [
+            "DV_IDENTIFIER",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0f5edc797af2eaa58a342027e8ff4f6ad922a10868edb3c0e7392706cedaae9e",
+          "query_facets": {
+            "DV_IDENTIFIER": [
+              {
+                "facet": "id",
+                "aql_path_suffix": "/value/id"
+              },
+              {
+                "facet": "issuer",
+                "aql_path_suffix": "/value/issuer"
+              },
+              {
+                "facet": "assigner",
+                "aql_path_suffix": "/value/assigner"
+              },
+              {
+                "facet": "type",
+                "aql_path_suffix": "/value/type"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.body_site",
+          "label": "Body site",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:04ff426467d3e0f2d5eefa831fa1f33281cff135bd6bab2e2456858af0879a57",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.expiry",
+          "label": "Expiry",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c1d151cbbc7836eee8466e74fc4a02055c91f10284edd9c4ddd7c351e5fe70c1",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.immunization_item",
+          "label": "Immunization item",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d2e51b409530333b9755ebb67e61dee0388dced39f3f2897d28dedc04c9e66d1",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.name__14313300",
+          "label": "Name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:143133007775029f15e66468bafd1db051309c3633af8365e97ff965b2baf9a4",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.name__d9a70307",
+          "label": "Name",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d9a70307279cb28f4436856942a034f7ee3bfbadc64e793557d65f4aa8307b8b",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.reason",
+          "label": "Reason",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:765cebed46a0efd9cb5c7ca0f4595eab97338040d8fac95f3e7f4cccf9fe1ffb",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "medication.route",
+          "label": "Route",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5b03cee4e9f7d054b35de5ebe99626ea995ac17735346028556723029bb034d6",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "HC3 Immunization List v0.5",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]",
+              "kind": "immunization_management_64c94c11",
+              "label": "Immunization management",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication.immunization_item",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0020]",
+                  "field_id": "openehr-field:sha256:42d24fea02456dbee41057520e93599c2510f49846889bcc66b0678060b656a7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication.reason",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0021]",
+                  "field_id": "openehr-field:sha256:7a5d84cee4b6f674e3aa0b2e5fa8eadcef55ff5a356ebeff7503455ee70f1323",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "ACTION",
+                "entry_path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0140]",
+              "kind": "immunization_management_administration_details_09b3c78c",
+              "label": "Immunization management · Administration details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication.body_site",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0140]/items[at0141]",
+                  "field_id": "openehr-field:sha256:84a3c50d30fdc66c66ddce277031dd3adc5495b737217592dc5b0754895135cd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication.route",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[at0140]/items[at0147]",
+                  "field_id": "openehr-field:sha256:6d07b849e7a4b9265aba39a3585f1a7e5f67c0e6af25693930fad0be1ab0eb2e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "ACTION",
+                "entry_path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]",
+              "kind": "immunization_management_medication_details_1cbb8eeb",
+              "label": "Immunization management · Medication details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication.expiry",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0003]",
+                  "field_id": "openehr-field:sha256:ff3902188596021be3acd2dbc144e477b8366f7b23de81d275bdbc58f2890a60",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication.name__d9a70307",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+                  "field_id": "openehr-field:sha256:45178f5b0c85fab065ea036abee4faf0426cbc792b0737ada110e5beb6420aed",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "medication.batch_id__0f5edc79",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0150]",
+                  "field_id": "openehr-field:sha256:823890c79a110e18e3fb1ecefcb73a4f998c3d60882224d5a2c700437837ef7c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "ACTION",
+                "entry_path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]",
+              "kind": "immunization_management_constituent_details_9de002d9",
+              "label": "Immunization management · Constituent details",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "medication.name__14313300",
+                  "path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]/description[at0017]/items[openEHR-EHR-CLUSTER.medication.v2]/items[openEHR-EHR-CLUSTER.medication.v2]/items[at0132]",
+                  "field_id": "openehr-field:sha256:ac1430e4fbf08d07f0103bf4be99f1618fa0214bb973d7d77f5e4fabc512a3c1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "ACTION",
+                "entry_path": "/content[openEHR-EHR-SECTION.immunisation_list.v0]/items[openEHR-EHR-ACTION.medication.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "70d702c94c5db74afc7ca3c2d5e133ba348b3c9e4467d44e67da9c1a5e6c0a50"
+}

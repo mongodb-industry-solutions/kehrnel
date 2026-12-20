@@ -1,0 +1,1349 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "Escala Berg_2",
+    "uid": "8f44304a-62e9-4bf7-b846-26bece70f5ad",
+    "concept": "Escala Berg_2",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "1.0.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:4deaf830099cca2527d0696ae25baa7e2a3c7edd3fc0cf9c9089641412704f4e"
+  },
+  "catalog_digest": "sha256:c7f811cc76a0959991283772b7e262f8ee5d29a6039a045b5bd032dd268115bc",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:064f9c8d9dea05302922b60b6422c4a7ec4ad5152afb954a71dcb90533acd9ef",
+      "semantic_key": "openehr-semantic-key:sha256:8cddeacfec650ca538679f3e7a8ec4c7426b82c3bbe960e4eff59f8b0326dcf3",
+      "label": "1. De sedestación a bipedestación",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_1_de_sedestacion_a_bipedestacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:92741f7a4622aece9de4ca670b1440ffde9bbdcea8849c295d799581d15d7e5a",
+      "semantic_key": "openehr-semantic-key:sha256:911f3453db19823a00d5659676c781482d3d9df1cb53e0aee0f3c064932fe5d7",
+      "label": "2. Bipedestación sin ayuda",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_2_bipedestacion_sin_ayuda"
+    },
+    {
+      "field_id": "openehr-field:sha256:dbb921f39a32a71573ecfb56f041a148ef40533d7ac90b0ea201106d7f340668",
+      "semantic_key": "openehr-semantic-key:sha256:2cc073240b5ba46dbfc87f9a0a0885e8f5bb1a406b0dcf705c760ba6fc32a7e0",
+      "label": "3. Sedestación sin apoyar la espalda",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_3_sedestacion_sin_apoyar_la_espalda"
+    },
+    {
+      "field_id": "openehr-field:sha256:43890f60d0866e42fd384958f3123440768d11ac1fe06b398f6ed0ab889f4f68",
+      "semantic_key": "openehr-semantic-key:sha256:eed3a547599e1c8fd088f2b654420023372cb1d7138a0f05c4fbe7f495fe2d15",
+      "label": "4. De bipedestación a sedestación",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_4_de_bipedestacion_a_sedestacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:048dd40ee125b4b8fca11b1c96ca4e5061b0dbf80ac1d91921fee192f6b0a51a",
+      "semantic_key": "openehr-semantic-key:sha256:e83633afa0b3dab8be8c796bd0b87e84996d4d530f1b2c2217a872ba54c852eb",
+      "label": "5. Transferencias",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_5_transferencias"
+    },
+    {
+      "field_id": "openehr-field:sha256:32ea7af615a3507af31758f79e30b07b86861340d72b13ba5bd029645de3fb10",
+      "semantic_key": "openehr-semantic-key:sha256:e992e3b9e25a69463b87967669a616b270964befd5f18e6c4d9dd15ff9c2c103",
+      "label": "6. Bipedestación con ojos cerrados",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_6_bipedestacion_con_ojos_cerrados"
+    },
+    {
+      "field_id": "openehr-field:sha256:a45f204df0bbd4034bc11751b3a4ea5e6510974adcdf264bf418c9049633c538",
+      "semantic_key": "openehr-semantic-key:sha256:6c299c88a884365437091e32c15ee1adc39a7e7bbbaf80fe30f3fca91b70c6ba",
+      "label": "7. Bipedestación con pies juntos",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0041]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_7_bipedestacion_con_pies_juntos"
+    },
+    {
+      "field_id": "openehr-field:sha256:d1480dddb55c3881d3b9579aae0b614f4d05dadbe288d9ffbbbfa5d7e300591d",
+      "semantic_key": "openehr-semantic-key:sha256:96773c640d0e784772d4482661edb636edcffae7c76c17b3f05d5b5b97bb8395",
+      "label": "8. Extender el brazo hacia delante en bipedestación",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0047]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_8_extender_el_brazo_hacia_delante_en_bipedestacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:5086948e6f6ddb049f8dbbad053301bbf0b3b22e621a80b83713b731bbe898d7",
+      "semantic_key": "openehr-semantic-key:sha256:c1ab6b868237d4cdd9caf66160a3e03a25a06857e00481c8986c77edb4c630e6",
+      "label": "9. Coger un objeto del suelo",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0053]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_9_coger_un_objeto_del_suelo"
+    },
+    {
+      "field_id": "openehr-field:sha256:deb443ab2e1471d00db0af94ed818ab335bd41fa684a8ddf02b7ce53c04a58e7",
+      "semantic_key": "openehr-semantic-key:sha256:8e868e7d77ee7fc18f5d0efc0fbdf994e85b6a378026d50ace367d66dad16bea",
+      "label": "10. Girarse para mirar atrás",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_10_girarse_para_mirar_atras"
+    },
+    {
+      "field_id": "openehr-field:sha256:63c5d287a0884dd5381d2eb3fc32b77b104c37dd1ff7bf45d3dee91eb6401f99",
+      "semantic_key": "openehr-semantic-key:sha256:21fcda5cdc9d06aefdd8287c799d36774749eb94146691ea69d704fa5ffe9d4e",
+      "label": "11. Girarse 360 grados",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0065]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_11_girarse_360_grados"
+    },
+    {
+      "field_id": "openehr-field:sha256:dd62ae058c28b7f980e937eadb0b5072350df03c998364a63ec1d1eb0ff8ff7e",
+      "semantic_key": "openehr-semantic-key:sha256:9cad4459d83725703c9526d34893676ef56ad69c5fe6f6d491857f8a111fccab",
+      "label": "12. Colocar alternativamente los pies en un escalón",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0071]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_12_colocar_alternativamente_los_pies_en_un_escalo"
+    },
+    {
+      "field_id": "openehr-field:sha256:9976de3e84e72bb261035b90f8933853e01e89c83cb7a071e1d20d8957231b4b",
+      "semantic_key": "openehr-semantic-key:sha256:93340037f272eac96c3b608ee13834192ad9b8e777fa724ab5bee680f0e0cb5e",
+      "label": "13. Bipedestación con un pie adelantado",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0073]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_13_bipedestacion_con_un_pie_adelantado"
+    },
+    {
+      "field_id": "openehr-field:sha256:ace50660179f6a82df43b4194cc595db642b2093ea125b3cdde2b94d22998827",
+      "semantic_key": "openehr-semantic-key:sha256:f0a3dec16895814e37b3f6964889113ecfa68e085846fe841e71afcfe22700d4",
+      "label": "14. Bipedestación monopodal",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0074]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.value_14_bipedestacion_monopodal"
+    },
+    {
+      "field_id": "openehr-field:sha256:5f0cd15467a0fd4d6a0cdeee17e40d4eedd4cd672eaf97373faf1d42e038315d",
+      "semantic_key": "openehr-semantic-key:sha256:2e71e9bcee4e20f0e7561dac5d6f5146710ef86124252c37c9014ba3fabd1ec4",
+      "label": "Puntuación Escala Berg",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0090]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "escala_berg.puntuacion_escala_berg"
+    },
+    {
+      "field_id": "openehr-field:sha256:b096ee47945bcb0d8bfaac38da6838d4d9614556cfbd46419be39e1cd8a98e3c",
+      "semantic_key": "openehr-semantic-key:sha256:1fadce8e42b4ecd78fc331818cfc509dbad3273ffad403b356fc71f63d9c9d73",
+      "label": "Interpretación puntuación",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/protocol[at0072]/items[openEHR-EHR-CLUSTER.interpretacio_berg.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacio_berg.interpretacion_puntuacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:97a6d0033f51c6ea240ae71f51ad323d557f5b8da26877f6014280b090d565b9",
+      "semantic_key": "openehr-semantic-key:sha256:be389d50733dcc044b4d18bc955f16cec83768696261cede59376680740e4588",
+      "label": "Interpretación observación",
+      "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/protocol[at0072]/items[openEHR-EHR-CLUSTER.interpretacio_berg.v0]/items[at0005]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacio_berg.interpretacion_observacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:92de65dfde2127de35d9444088716a671f3ff6544c24d22eff6e48185554b5d1",
+      "semantic_key": "openehr-semantic-key:sha256:6b7ceaae7723116d738794284886984254aa2347744b6f5b2b9cd70e5cc0d0e5",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a5a4be5154fb137c0768f451a97a9aa20d5e17f43eea389fcf9572ba39044820",
+      "semantic_key": "openehr-semantic-key:sha256:880f01e4c287f33d70a3e01d134470aa1a916565cf4179f8fbc1eb02f0421546",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:179e6d3069164e9f06c77d6d1cdc9555c114c3b1d7c6816fb58b5f5b877ab74e",
+      "semantic_key": "openehr-semantic-key:sha256:465240eb2fd7f58dec5f6aeb84aa317384c3a2401124985e9fe3e562f3028959",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:be00ba071be2db267a07a29d0b5c03f485e22d24dadc604219ec6e5d39a8abad",
+      "semantic_key": "openehr-semantic-key:sha256:cee5594d1fcc81e7cdff698d5558ef03ad2c579ba636c33e94b548ef49159b73",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5935902ee3a8ffcb66788e01fa1c10bfed65a46903ed05965c7b007be628f3eb",
+      "semantic_key": "openehr-semantic-key:sha256:eb65d7c991011c7498eb096698ebec2eb8e7f1689b8ea8c244238c51a2fb80fd",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b32509c78a6c6767432f09dba450dc0aba5b2a5c748b2d6fd148079a0e06fe81",
+      "semantic_key": "openehr-semantic-key:sha256:8a14eb4639e3daac30965f332035b67ec8090c7e67443451144d13512a622c28",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:067bc5d1f9918a5b59b56a774ba9636e92cf215fd1eba6c66b5b319a5492d288",
+      "semantic_key": "openehr-semantic-key:sha256:69410aa60467f864b3d3dc2adf588e6550a6b4c0be681879ca513444ab1856db",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f5cafabf4f1357065be83a027cdd6e4df5c34f517a6071a0a776bcea74a8bc61",
+      "semantic_key": "openehr-semantic-key:sha256:ef53c00a4a0504f7dc659fca6fdfd10bcb3af81dd008e6632342a2ef3c5db6ee",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e5875ed819528e3084ba7c5f5ef571b12e93111b77d005ff0ed72578cbccfdbc",
+      "semantic_key": "openehr-semantic-key:sha256:d7a7ff8ea3e6dedce05f231a62fbfd35873fd6e6740df276f8b2923c1a586e54",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f7b12fe098fb7fbc901d1e981b4a5947dd188676f8e9ad2a961514bb47f687e3",
+      "semantic_key": "openehr-semantic-key:sha256:0afa162720cf125c509e25113e4fba5e0b127c3be5caa9f952f5d8465d982d1a",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c941ea93b9dacd937f90513d610341008f6ee74383c836a4ab2b99b2956b30e5",
+      "semantic_key": "openehr-semantic-key:sha256:afa19d12d7d9a52a1b2b05a77336b68b46be20172651cbcb6bc8eb8481523598",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d1cc946d97d4939bea1a20501272fbc679682663325729271d57f4ab30f884b6",
+      "semantic_key": "openehr-semantic-key:sha256:5a5372db82a55306f34c27517b5d6ea1cfe9efbe731f869241fd57fa734926fd",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5fc65b1bb79e293efee6632c2aea2bc1be98c7db08cdd0cf977f6548cd49ac14",
+      "semantic_key": "openehr-semantic-key:sha256:94d39d5b51fd6b87af3cfae1e421ccf6a0f961e02fcadcb549ce5f51ba52e9d9",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:512f8db3a49d0ff50fbff5ca043ed00fceb23938ebca0b6465d2263bc69ba70e",
+      "semantic_key": "openehr-semantic-key:sha256:6b91c0a5b214a5e93aa01878f58f963fb1c0df138275d091032011542a0332f5",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:43f60eaf446eaac1b878dc342e9cf0bf735e573b0fc9ae33e633fdc4cf40eaec",
+      "semantic_key": "openehr-semantic-key:sha256:b3eb00a6d3a51237895006bbeefd969ae7d49563fd3d858cb301b996dedf03c3",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:eb97e1c88c596f7f8a5003c33fe2e67246e58e98bd37305585173b72446c053d",
+      "semantic_key": "openehr-semantic-key:sha256:ae7ad34f2916e5891862f6e64d95af1716706e464111502b28892511cc22c44b",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a2da9d4a17e834c4f3ba65b33c44f7c24ebf454e44009b3ef1c7762241cd3392",
+      "semantic_key": "openehr-semantic-key:sha256:d7cfa40f8e908a889fb400a0d245eb38e41653d2153ab978120535f6e6ab5aa6",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:273aa11ffb7900a157df5e330516fb67310e177c2c79f939d4fc378141287a84",
+      "semantic_key": "openehr-semantic-key:sha256:5613ecdd4924fbeab528d791c9059d00cd32596a7621da319c4baa5da8b12271",
+      "label": "Especialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:453830c26fca7d0ac0b1f914ae65e8a01d42df253185110b107b2477473920ab",
+      "semantic_key": "openehr-semantic-key:sha256:bb7881a816f9fe9cbbe3b19c3c425e724e6e9b07aef996974440c3dddf4898b2",
+      "label": "*Class code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:280dfc230cb62dd466e7057f721535e3d1e437839cea3c1e0494bda56af284af",
+      "semantic_key": "openehr-semantic-key:sha256:15cdc02642d70216ec4e6123b9b810c1b7e1aff95ee2bde306016181bdbfaed2",
+      "label": "*Document type (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6efeb48cb42a1d22cfebd5fc0cdb42440d810ccc388b5d8869200633ad076b13",
+      "semantic_key": "openehr-semantic-key:sha256:4cf2828aa8bd3ca5c16dad838a347975c4028528809e0e6b768c7e0c575e7b8a",
+      "label": "*Confidentiality code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d365b1427dc1996730f63b5569a0266d38399623ab5431b09926b838c9c864be",
+      "semantic_key": "openehr-semantic-key:sha256:fd7aa320a92dd1577f7dc6b08c14377c081292c55a8676fefa7e8b59866e9c64",
+      "label": "*Practice setting code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:54670d71449c17f85461eebf136ac8b628d09c5a84bb02008591cd0e738f5651",
+      "semantic_key": "openehr-semantic-key:sha256:051f88e62984dd82594a15ddc059a515fa0baa6af06b4091661903a74183fc3a",
+      "label": "*Document_media (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8cf029e854b5d5a45eaa95d721e6a3c58001543396adb079ed9d6e953c3b7a98",
+      "semantic_key": "openehr-semantic-key:sha256:53eea4910140abd6b75a1fbc8d2053d962bbabc394d12d7b8c7a078281539be7",
+      "label": "*Event code (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:13a441651721ed986b6076ad43d3661037a52e3e1db2363de9b3048dbba37cbe",
+      "semantic_key": "openehr-semantic-key:sha256:845cc6c498de937d8e051e6779d8fcd2a3832d7618faaf7bce4745076a073e44",
+      "label": "*Publishing center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e4b838d51e6ebe390f7df76d40d12fdaf9f4bcdbaf92a24e1a1cb67419536b1a",
+      "semantic_key": "openehr-semantic-key:sha256:8cea4ba02015ce3d6ede19ea76f1f6750dbbe6461d783422f9f7d6653e285c82",
+      "label": "*Publishing SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:89ce47417d3d38c6dc0d3d9abebabf675697fdf32040e3a674fea7d2b48bb2ab",
+      "semantic_key": "openehr-semantic-key:sha256:80f5cbd9efb708275b66c2c9789884fa1fdace2930a1aa9ca3e6f9caa1849239",
+      "label": "*Publishing UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0012]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:cece21f8a62695f26598d48181a97a7dfeb2abf82d6ffc57428165696d658211",
+      "semantic_key": "openehr-semantic-key:sha256:7bad27063eaf38fb69536c67eece8f200fe24e8d1b65b10da40cae17a167ff85",
+      "label": "*Realising center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:afd936b6a7b158e79a0278afc88c1229a397cc14708f85b8ab4660631cd6ab49",
+      "semantic_key": "openehr-semantic-key:sha256:48dcc2c2552c1b65b87fa654d32bf6cd88d62fb33c4e6e59f98945349f09dac5",
+      "label": "*Realising SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:24399c0bb2c758925c0cc435b491d9885ae94be692d296372b11f4d53b532a81",
+      "semantic_key": "openehr-semantic-key:sha256:c95353db24dd6559bb7a82270ec0d3bd710051dc246fad4a805039226c47d73f",
+      "label": "*Realising UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0016]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c1cb52a96bf05ebd97506186b5b872b7d7713c630aaa5fdd260ac30b2662b8e0",
+      "semantic_key": "openehr-semantic-key:sha256:725aa6397fc44ed894f22979f054d84c2c128fbfc96878f7929ce1e6debea50e",
+      "label": "*Custodial center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b6742198e8b5fe9528d9c02c0bb2577754e009c186ea3c36ea03581d7981060f",
+      "semantic_key": "openehr-semantic-key:sha256:dd96babc94283cb424b27aecb0fb0ca71976c5ad88e7a513e244eb0663df1fed",
+      "label": "*Custodial SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0024]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e4b562a6033bd4327397038252d95248f1c6f351bb03d35f00c39856fb091ffe",
+      "semantic_key": "openehr-semantic-key:sha256:9e3c5709d8b3a0fa75a007b9d5e2ad724fa9b27a9781bb08d6866895162d5ad6",
+      "label": "*Custodial UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0021]/items[at0025]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1113a0b985504bca735a8616c60bf6043c50fb2a5cf699872ace969f9e975d26",
+      "semantic_key": "openehr-semantic-key:sha256:d6a6ca8e0f13429e17937ed7a05898b45ecc72d078c207ea2d1d00fe0f6863d3",
+      "label": "*Requesting center (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:eb6fdda580f3c6ceee5046542351e05964ccdf5b72a4b0842cefd60f0704d535",
+      "semantic_key": "openehr-semantic-key:sha256:324d6ecec6ed834af7ac2ecf6a5692d71611a1b8923acf10d516b945511109a0",
+      "label": "*Requesting SA (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c263f70f6570515542ed97254f0137a0dc40c6f705e14caa1697a5bef738339c",
+      "semantic_key": "openehr-semantic-key:sha256:55ca6d280a6051e7582a1b2df387fe6b03ce5afbdfa0d839aa86b6adf078be01",
+      "label": "*Requesting UP (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0023]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a702470a99312748cd92e3c28544e1ff3c4f26b828c6c2b6195baf47df8c0f8a",
+      "semantic_key": "openehr-semantic-key:sha256:d5251edf1d66708249b99cab877d3d05de82d424a6423a57a2582536c5b53165",
+      "label": "*Document authorisation date (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0029]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:87c3dbc370f6766b5f46b5cb6c8ae1b56b6da2c602d1680b7f3485e9b78208ee",
+      "semantic_key": "openehr-semantic-key:sha256:49b6ec6e62fc6aade7809eaf887f38d5cb2057743d020362a9f3c8c19a6607ef",
+      "label": "*Document publication date (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0030]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:82af2fd33dabde3d85bc63d046477a97a3cc60fc7d58cebb4d15d09ef1e709b6",
+      "semantic_key": "openehr-semantic-key:sha256:c3759c58ba92947d8ad2cfe61dc031de7f27f60fc7fbadabe80bee8e92e07852",
+      "label": "*Responsible region (en)",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0031]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d07fa5fb9665417838fc7f2125bdb5060ba32d96a77ecdf1ef95d4080854a55c",
+      "semantic_key": "openehr-semantic-key:sha256:257b51acf45d82350592724b3f8b063dc56ff6ecfd9e2c4eb0276ff5e0c632c8",
+      "label": "Codigo regimen economico",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:b096ee47945bcb0d8bfaac38da6838d4d9614556cfbd46419be39e1cd8a98e3c"
+    },
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:97a6d0033f51c6ea240ae71f51ad323d557f5b8da26877f6014280b090d565b9"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "a68bf6ec35f0dbeef8479c7c5be938329c7ffa3c8115ca0f8879a7dac78582db",
+    "revision": "a68bf6ec35f0dbeef8479c7c5be938329c7ffa3c8115ca0f8879a7dac78582db",
+    "catalog": {
+      "variables": [
+        {
+          "key": "escala_berg.puntuacion_escala_berg",
+          "label": "Puntuación Escala Berg",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2e71e9bcee4e20f0e7561dac5d6f5146710ef86124252c37c9014ba3fabd1ec4",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_10_girarse_para_mirar_atras",
+          "label": "10. Girarse para mirar atrás",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8e868e7d77ee7fc18f5d0efc0fbdf994e85b6a378026d50ace367d66dad16bea",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_11_girarse_360_grados",
+          "label": "11. Girarse 360 grados",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:21fcda5cdc9d06aefdd8287c799d36774749eb94146691ea69d704fa5ffe9d4e",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_12_colocar_alternativamente_los_pies_en_un_escalo",
+          "label": "12. Colocar alternativamente los pies en un escalón",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9cad4459d83725703c9526d34893676ef56ad69c5fe6f6d491857f8a111fccab",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_13_bipedestacion_con_un_pie_adelantado",
+          "label": "13. Bipedestación con un pie adelantado",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:93340037f272eac96c3b608ee13834192ad9b8e777fa724ab5bee680f0e0cb5e",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_14_bipedestacion_monopodal",
+          "label": "14. Bipedestación monopodal",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f0a3dec16895814e37b3f6964889113ecfa68e085846fe841e71afcfe22700d4",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_1_de_sedestacion_a_bipedestacion",
+          "label": "1. De sedestación a bipedestación",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8cddeacfec650ca538679f3e7a8ec4c7426b82c3bbe960e4eff59f8b0326dcf3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_2_bipedestacion_sin_ayuda",
+          "label": "2. Bipedestación sin ayuda",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:911f3453db19823a00d5659676c781482d3d9df1cb53e0aee0f3c064932fe5d7",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_3_sedestacion_sin_apoyar_la_espalda",
+          "label": "3. Sedestación sin apoyar la espalda",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2cc073240b5ba46dbfc87f9a0a0885e8f5bb1a406b0dcf705c760ba6fc32a7e0",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_4_de_bipedestacion_a_sedestacion",
+          "label": "4. De bipedestación a sedestación",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:eed3a547599e1c8fd088f2b654420023372cb1d7138a0f05c4fbe7f495fe2d15",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_5_transferencias",
+          "label": "5. Transferencias",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e83633afa0b3dab8be8c796bd0b87e84996d4d530f1b2c2217a872ba54c852eb",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_6_bipedestacion_con_ojos_cerrados",
+          "label": "6. Bipedestación con ojos cerrados",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e992e3b9e25a69463b87967669a616b270964befd5f18e6c4d9dd15ff9c2c103",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_7_bipedestacion_con_pies_juntos",
+          "label": "7. Bipedestación con pies juntos",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6c299c88a884365437091e32c15ee1adc39a7e7bbbaf80fe30f3fca91b70c6ba",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_8_extender_el_brazo_hacia_delante_en_bipedestacio",
+          "label": "8. Extender el brazo hacia delante en bipedestación",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:96773c640d0e784772d4482661edb636edcffae7c76c17b3f05d5b5b97bb8395",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "escala_berg.value_9_coger_un_objeto_del_suelo",
+          "label": "9. Coger un objeto del suelo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c1ab6b868237d4cdd9caf66160a3e03a25a06857e00481c8986c77edb4c630e6",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "Escala Berg_2",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]",
+              "kind": "escala_de_equilibrio_de_berg_bbs_a2b94f18",
+              "label": "Escala de equilibrio de Berg (BBS)",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "escala_berg.value_1_de_sedestacion_a_bipedestacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                  "field_id": "openehr-field:sha256:064f9c8d9dea05302922b60b6422c4a7ec4ad5152afb954a71dcb90533acd9ef",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_2_bipedestacion_sin_ayuda",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+                  "field_id": "openehr-field:sha256:92741f7a4622aece9de4ca670b1440ffde9bbdcea8849c295d799581d15d7e5a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_3_sedestacion_sin_apoyar_la_espalda",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0017]",
+                  "field_id": "openehr-field:sha256:dbb921f39a32a71573ecfb56f041a148ef40533d7ac90b0ea201106d7f340668",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_4_de_bipedestacion_a_sedestacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+                  "field_id": "openehr-field:sha256:43890f60d0866e42fd384958f3123440768d11ac1fe06b398f6ed0ab889f4f68",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_5_transferencias",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0029]",
+                  "field_id": "openehr-field:sha256:048dd40ee125b4b8fca11b1c96ca4e5061b0dbf80ac1d91921fee192f6b0a51a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_6_bipedestacion_con_ojos_cerrados",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+                  "field_id": "openehr-field:sha256:32ea7af615a3507af31758f79e30b07b86861340d72b13ba5bd029645de3fb10",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_7_bipedestacion_con_pies_juntos",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0041]",
+                  "field_id": "openehr-field:sha256:a45f204df0bbd4034bc11751b3a4ea5e6510974adcdf264bf418c9049633c538",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_8_extender_el_brazo_hacia_delante_en_bipedestacio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0047]",
+                  "field_id": "openehr-field:sha256:d1480dddb55c3881d3b9579aae0b614f4d05dadbe288d9ffbbbfa5d7e300591d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_9_coger_un_objeto_del_suelo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0053]",
+                  "field_id": "openehr-field:sha256:5086948e6f6ddb049f8dbbad053301bbf0b3b22e621a80b83713b731bbe898d7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_10_girarse_para_mirar_atras",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+                  "field_id": "openehr-field:sha256:deb443ab2e1471d00db0af94ed818ab335bd41fa684a8ddf02b7ce53c04a58e7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_11_girarse_360_grados",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0065]",
+                  "field_id": "openehr-field:sha256:63c5d287a0884dd5381d2eb3fc32b77b104c37dd1ff7bf45d3dee91eb6401f99",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_12_colocar_alternativamente_los_pies_en_un_escalo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0071]",
+                  "field_id": "openehr-field:sha256:dd62ae058c28b7f980e937eadb0b5072350df03c998364a63ec1d1eb0ff8ff7e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_13_bipedestacion_con_un_pie_adelantado",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0073]",
+                  "field_id": "openehr-field:sha256:9976de3e84e72bb261035b90f8933853e01e89c83cb7a071e1d20d8957231b4b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.value_14_bipedestacion_monopodal",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0074]",
+                  "field_id": "openehr-field:sha256:ace50660179f6a82df43b4194cc595db642b2093ea125b3cdde2b94d22998827",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "escala_berg.puntuacion_escala_berg",
+                  "path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0090]",
+                  "field_id": "openehr-field:sha256:5f0cd15467a0fd4d6a0cdeee17e40d4eedd4cd672eaf97373faf1d42e038315d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.escala_berg.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "67136044cbffc6d1cb20e5439dea82b3a3f49a6eef0b63068fca6cad3b43fe84"
+}

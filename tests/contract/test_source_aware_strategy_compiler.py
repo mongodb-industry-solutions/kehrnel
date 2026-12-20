@@ -150,8 +150,10 @@ def test_catalog_separates_concrete_sources_from_target_strategies():
 
     assert set(by_id) == {
         "exchange.fhir-r4-json",
+        "exchange.fhir-r5-json",
         "exchange.openehr-json",
         "exchange.cdisc-dataset-json",
+        "exchange.dicom-metadata-json",
         "app.openmrs.mysql",
         "app.bahmni.reference",
     }

@@ -51,6 +51,8 @@ def test_portfolio_partitions_every_discoverable_strategy():
         "genomics.variant_first",
         "snomedct.mongodb",
         "x12.co_single",
+        "dicom.tiered_store",
+        "openehr.analytics",
     )
 
 
@@ -106,3 +108,4 @@ def test_portfolio_is_exposed_through_versioned_api(tmp_path):
     assert by_id["openehr.rps_dual"]["releaseBlocking"] is True
     assert by_id["contextobjects.rps"]["track"] == "preview"
     assert by_id["contextobjects.rps"]["releaseBlocking"] is False
+    assert by_id["dicom.tiered_store"]["track"] == "preview"

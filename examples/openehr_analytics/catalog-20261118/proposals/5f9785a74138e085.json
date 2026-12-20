@@ -1,0 +1,2576 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "PO_Newborn_Puerperium_v0.15_FORMULARIS",
+    "uid": "9e1a4871-ce9c-4da0-9bf4-33c7e9fcc512",
+    "concept": "PO_Newborn_Puerperium_v0.15_FORMULARIS",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "45.0.1",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.probs_base_composition.v0",
+    "source_digest": "sha256:5f9785a74138e085c2ef19d879b4dea207018d2943b77b876f01967fafcbbf9e"
+  },
+  "catalog_digest": "sha256:15638166d898a5d5257de18952b89cebe671c5a185f374cbcd4929d059115f41",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:025389fc23949bb23279d7e16fd14ad38789cef4b49a14f48a4e8853e876a36a",
+      "semantic_key": "openehr-semantic-key:sha256:5849242edf6c20b4542153e630856b4a0ca2b121e9eab48fb0487ddc469cb6ee",
+      "label": "Observacions",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]"
+      ],
+      "business_key": "comment.observacions__5849242e"
+    },
+    {
+      "field_id": "openehr-field:sha256:5edf7a291d4601d6ea26865dab824e686ed49ab4eba12a2e672e644cc39688ac",
+      "semantic_key": "openehr-semantic-key:sha256:4107be15f0d0971ae0c7a81048fdc25d9d070aaa76c7df05388d2aa4c92aabc7",
+      "label": "Alletament / alimentació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0001]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.alletament_alimentacio__4107be15"
+    },
+    {
+      "field_id": "openehr-field:sha256:e63e4d2872c152ffd78d665400140e3e90af38fcd40c23bca17cb13eb526cf90",
+      "semantic_key": "openehr-semantic-key:sha256:2c656052ffaac3304e2b93482620d96dde510af920468577c501952c8b990989",
+      "label": "Control pes",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0002]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.control_pes__2c656052"
+    },
+    {
+      "field_id": "openehr-field:sha256:28ef93a29d261cea69ea3a04c00f70e739db5d8401ee3fd7dea61876efcf3ad3",
+      "semantic_key": "openehr-semantic-key:sha256:4ae34268638f874fc02eac289961774b0e4dae98c185f770d2ab2619a0348bd8",
+      "label": "Cures llombrígol",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0003]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.cures_llombrigol__4ae34268"
+    },
+    {
+      "field_id": "openehr-field:sha256:10f4730988ada7ab0bd1a04abd8ec1f1093b5c649622e2b163828a4e9cb9bed8",
+      "semantic_key": "openehr-semantic-key:sha256:3ffedf126d757fd8225a2898c4db1f4ef8f8a756d88a612e8c0f4562ce8d9b92",
+      "label": "Higiene",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0004]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.higiene__3ffedf12"
+    },
+    {
+      "field_id": "openehr-field:sha256:5bf72956cfa020b71e8a3b73fc8228534eeb631058921fb82163a36f99512ae6",
+      "semantic_key": "openehr-semantic-key:sha256:e8d785eab4432d1157bdeb08f93cfd91c3bb4d72494d88c3ba51ac805ae98dea",
+      "label": "Conducta nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0005]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.conducta_nado__e8d785ea"
+    },
+    {
+      "field_id": "openehr-field:sha256:62ab77b3f56fe77f88427b9ea2e9be1e024db15843e5f462905e74c8440ea8a0",
+      "semantic_key": "openehr-semantic-key:sha256:e95565425c685c8f0e32304f40c11754819136efffd91671f5469bc171afafd6",
+      "label": "Signes d'alarma",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0006]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.signes_d_alarma__e9556542"
+    },
+    {
+      "field_id": "openehr-field:sha256:961f4967bca2189f829d88211213419462c3d2f1dfa2634729837b4d1ce38c94",
+      "semantic_key": "openehr-semantic-key:sha256:3d3122de02992efcd6ea50890810b62ee19f3c14c27e09b435c05c690b9f6045",
+      "label": "Carnet de salut",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0007]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.carnet_de_salut__3d3122de"
+    },
+    {
+      "field_id": "openehr-field:sha256:9cfcb001b1536e9b15270593303cee9dcd1f88884980dd943a504a2a502c5d49",
+      "semantic_key": "openehr-semantic-key:sha256:06d57b44affd701e13db3d794f744e52b7a35d5881fd193b7935b638296d8ad5",
+      "label": "Vacunes",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0008]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.vacunes__06d57b44"
+    },
+    {
+      "field_id": "openehr-field:sha256:99afb38e26ae45a98db158ddf9b7ac2ddd9bcfc9d6a9742994660ace05464ba9",
+      "semantic_key": "openehr-semantic-key:sha256:9d3e9c91e11ea0e4ba1f4240c3eb98ec6f1ea61f571401a7bd9eadb0217aa77f",
+      "label": "Informació riscos de consum toxics en la criatura",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0009]",
+      "value_types": [
+        "DV_BOOLEAN"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]"
+      ],
+      "business_key": "educational_activities_newborn_puerperium.informacio_riscos_de_consum_toxics_en_la_criatura__9d3e9c91"
+    },
+    {
+      "field_id": "openehr-field:sha256:1ae131bed9743cab2ae4bdcca8cc5e6a1e01927dca97b13fe348576157133577",
+      "semantic_key": "openehr-semantic-key:sha256:c39232aa9a05c042ea0adb9d7b427a36d0ed9eca6a2491e0abf7efa9cfc39de3",
+      "label": "Pes a l'alta",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0001]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.pes_a_l_alta__c39232aa"
+    },
+    {
+      "field_id": "openehr-field:sha256:1737c8cf31e17fe4c899d2b770cee6344a925314c1cdf3bb8deeb890b36cbcc3",
+      "semantic_key": "openehr-semantic-key:sha256:295ff0bd460c2901f0887b66d844c2b6120392d5303fdf9489716574c909ebbe",
+      "label": "Pes",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0002]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.pes__295ff0bd"
+    },
+    {
+      "field_id": "openehr-field:sha256:d4842f3ef2848f0291bfc09a90150b24f1458ee009c4808a67dd3a3b7b46d7c1",
+      "semantic_key": "openehr-semantic-key:sha256:2de38c04701abc44ead77e6497bc59f6881aed35ef0666b6662976b3cba1f383",
+      "label": "Talla",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0003]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.talla__2de38c04"
+    },
+    {
+      "field_id": "openehr-field:sha256:9e70562e2ee18fe73e62389fbb3840230c3cff310b0a660057f81fef35e24511",
+      "semantic_key": "openehr-semantic-key:sha256:1990164d0a0a7f101a359da895df330f49bb2cb75970dabe7cd8aff7131a0c29",
+      "label": "Perímetre cranial",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0004]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.perimetre_cranial__1990164d"
+    },
+    {
+      "field_id": "openehr-field:sha256:11e4cedac901d6d467f2e5527a712e3530da8c16f75c37e118247f3e28920cff",
+      "semantic_key": "openehr-semantic-key:sha256:c125904df6bfd691928f4e4116c0bb825f328616eee1b1cf3b290a3c4717fbfd",
+      "label": "Crani",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.crani__c125904d"
+    },
+    {
+      "field_id": "openehr-field:sha256:63ea251e85c9f1a066894a3c5611ceab5e5b956d6a6778fb09bcc90c7bf78bf7",
+      "semantic_key": "openehr-semantic-key:sha256:11c1ed380c3c172fbc75177c6e8582888d5244de9573512a046ea7f1f4cada38",
+      "label": "Profilaxi ocular",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.profilaxi_ocular__11c1ed38"
+    },
+    {
+      "field_id": "openehr-field:sha256:b8766da28db1ef167b7ad3682c5e3bd7b638f0c8f70153c26f3ec4ea91615322",
+      "semantic_key": "openehr-semantic-key:sha256:d62153742f2ce012a8a1777dcdcc190e4b3710433e849bd0c446ea007d510a65",
+      "label": "Vitamina K",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.vitamina_k__d6215374"
+    },
+    {
+      "field_id": "openehr-field:sha256:95c915303b375576713da61d5b7660b5162ef9315711b7d773fcf997d952d98b",
+      "semantic_key": "openehr-semantic-key:sha256:19d076757fcc64e4bcf4c301b47e692798a3c412689f7c4f1fdf68c546bdc555",
+      "label": "Cribratge auditiu D",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.cribratge_auditiu_d__19d07675"
+    },
+    {
+      "field_id": "openehr-field:sha256:bb64c20b4ed1b6d86f6603d35d36eb2762d5d9d29cc437c32812cb6dc82a28df",
+      "semantic_key": "openehr-semantic-key:sha256:cc0610b5253145af08d824d6949ee7b2a023dbaf658b6d6c2804c22cffcf39b0",
+      "label": "Cribratge auditiu E",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.cribratge_auditiu_e__cc0610b5"
+    },
+    {
+      "field_id": "openehr-field:sha256:e2c3554810f0f1ae43d4dc033caf317d3f2a8f26fd746547317b296ac66565c6",
+      "semantic_key": "openehr-semantic-key:sha256:9df23276e95b6611bfc010f61b8be41c42b150c6cc8346d4e0762fcb41e329ab",
+      "label": "Cribratge metabolopaties",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0024]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.cribratge_metabolopaties__9df23276"
+    },
+    {
+      "field_id": "openehr-field:sha256:85f69c566cdf59557f1c5bb78a0b9b20eb28914d4b25ced14b2c9a3f3ec5328f",
+      "semantic_key": "openehr-semantic-key:sha256:89205f7eb300bda45fb14660fba3af4d252474c57cf0dc14bdeaf40d20b4ce19",
+      "label": "Cribratge hiperbilirrubinèmia",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0025]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.cribratge_hiperbilirrubinemia__89205f7e"
+    },
+    {
+      "field_id": "openehr-field:sha256:00ec6c389511db235edc097ccc4d8b7cfafe8cdc6b2dfb64f26d8b8dd92b2feb",
+      "semantic_key": "openehr-semantic-key:sha256:4540533e0dedb8f6700f87de0a53fadd364ff3bd4f967e8f57fdcc158501c17b",
+      "label": "Bilirrubina transcutània",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0029]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.bilirrubina_transcutania__4540533e"
+    },
+    {
+      "field_id": "openehr-field:sha256:5a4876dc29058b4ab43b1ac1db304281b2021c8af9f2fee6df1fd343c6821015",
+      "semantic_key": "openehr-semantic-key:sha256:26de5b44d02c83453eb7ef407592d489583b169b44c6c1633a8e7648c569e6e8",
+      "label": "Cribratge de cardiopaties congènites",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0030]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.cribratge_de_cardiopaties_congenites__26de5b44"
+    },
+    {
+      "field_id": "openehr-field:sha256:144a17bcc76ae87a43397b3bad640efae6137a561f059888f230d2c57d2ba7ad",
+      "semantic_key": "openehr-semantic-key:sha256:979bd8d68885b3e61b57c25457be4cc63ac0666485316f645388fe54a4074d06",
+      "label": "Coloració de la pell",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0034]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.coloracio_de_la_pell__979bd8d6"
+    },
+    {
+      "field_id": "openehr-field:sha256:6009bd33ebc85b8ab21ff21af714a1e35164a45d0b0f8704062f84ad1bd61bab",
+      "semantic_key": "openehr-semantic-key:sha256:b621bc302bd0b06a902e23296d38a9c5381fd2a5fed59eac7e6b971d8e16d44a",
+      "label": "Tipus d'alimentació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0041]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.tipus_d_alimentacio__b621bc30"
+    },
+    {
+      "field_id": "openehr-field:sha256:a890c0bade300b5138fb936be6e6b32a6753100053f5fb2486323938abae5559",
+      "semantic_key": "openehr-semantic-key:sha256:1658b10b17fce50b501a717ae8d5e64e2f343c6bd638bc6fd1b8a25d80842777",
+      "label": "Suplements lactància",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0045]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.suplements_lactancia__1658b10b"
+    },
+    {
+      "field_id": "openehr-field:sha256:e04d7872812d277e658cb1d8f36029a0f0c87bee67a704c043def8d95eb3b086",
+      "semantic_key": "openehr-semantic-key:sha256:231acade4a0bd7bd0e25b23fc7d20ad7ccd99dabb9391e2312dc02e60e3d62cf",
+      "label": "Aspecte del cordó umbilical",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0051]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.aspecte_del_cordo_umbilical__231acade"
+    },
+    {
+      "field_id": "openehr-field:sha256:9a1726489e6fa5880cf53eeea45f3279d37222179068df00385c1add1d3c014e",
+      "semantic_key": "openehr-semantic-key:sha256:e5db520df107bb2676257f3468b9043e4e925612ea398f1eecc98d0e15f18fda",
+      "label": "Patró miccional",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0055]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.patro_miccional__e5db520d"
+    },
+    {
+      "field_id": "openehr-field:sha256:377586bfcc74128f18f5bf48779867c8fc621c91e119b0442fd4213930ec3bf7",
+      "semantic_key": "openehr-semantic-key:sha256:1c94dfb3bdd2d07a78f910c0c0996b7a49755317b4761161ed0137a3c69fdd02",
+      "label": "Patró deposicional",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0058]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.patro_deposicional__1c94dfb3"
+    },
+    {
+      "field_id": "openehr-field:sha256:61f500bc5066551b3cff422c2c1be338c8f51f445c3303a1c8ef215ee79b4ba5",
+      "semantic_key": "openehr-semantic-key:sha256:f5d27039972d963b58f5e3a12abe6f53541f5730a75fbe251f71dddec50c29f1",
+      "label": "Vincle mare-nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0062]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.vincle_mare_nado__f5d27039"
+    },
+    {
+      "field_id": "openehr-field:sha256:700e2c014ff6a1d54b3f1a2410774e30d66cb566711e2fd27a02b64519398881",
+      "semantic_key": "openehr-semantic-key:sha256:239f5dbc23b7762d10064f8b7bc206567f535c693d8b10a9f0f7877b1736ea61",
+      "label": "Rh",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0066]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.rh__239f5dbc"
+    },
+    {
+      "field_id": "openehr-field:sha256:118cec1efde4fee446ae62387b1a423116bccdc794ecfc54c4873a2bf5bc819d",
+      "semantic_key": "openehr-semantic-key:sha256:ff60d589dc780c75ed67991e9d76765c734b09de57b5a324023d430f1da55746",
+      "label": "Grup sanguini",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0069]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.grup_sanguini__ff60d589"
+    },
+    {
+      "field_id": "openehr-field:sha256:88d3ee816b2fe89cdb24d1e8f67da7e738e981dc0c305d0a2106ddb41dbf93d7",
+      "semantic_key": "openehr-semantic-key:sha256:8926e0df72acbded3e180c4ac7e7e75609a6a205da63ce0a819fdaae5fbeb8ef",
+      "label": "Destí nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0074]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.desti_nado__8926e0df"
+    },
+    {
+      "field_id": "openehr-field:sha256:f9cb0c4dd218d27d0bca62e6d843265e3ba67c80313f29f2a99cc9d59e0f39ac",
+      "semantic_key": "openehr-semantic-key:sha256:cb5ecd5d5c9c79272d5a5f1bae7f3ecf425049c7152f8a00662273d222b9e3fb",
+      "label": "Hores d'alta hospitalària",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0083]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.hores_d_alta_hospitalaria__cb5ecd5d"
+    },
+    {
+      "field_id": "openehr-field:sha256:b8b90f30ba06e094fc6854fd2aab51811cef6b68a38ce9848a4c7cb1cad3bddd",
+      "semantic_key": "openehr-semantic-key:sha256:ed9d49b1fd07dfe5b0397bf5b08c4f942d6c7876ac6c9b2c419a948de0356735",
+      "label": "Tipus de visita de puerperi",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0088]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.tipus_de_visita_de_puerperi__ed9d49b1"
+    },
+    {
+      "field_id": "openehr-field:sha256:fd6fe823366eee46a0905ba2e14c29756470da4d2dcc356fc415240c3bb0fc69",
+      "semantic_key": "openehr-semantic-key:sha256:c49a6e6f73a9242bdfdee9c823919b971aecfe45dcd54b0d1729b2509868c09e",
+      "label": "Escala Kramer",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0093]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.escala_kramer__c49a6e6f"
+    },
+    {
+      "field_id": "openehr-field:sha256:58c7508a93a0a30a74b4e5e8b38eea422237601f5481206a042d48c20fc63959",
+      "semantic_key": "openehr-semantic-key:sha256:68efbfc208f5553c8cf92c59f3b6b103797d9d97f2d39200108a12082c4d8572",
+      "label": "Escala Martinelli",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0095]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.escala_martinelli__68efbfc2"
+    },
+    {
+      "field_id": "openehr-field:sha256:727d484c292e3a3fbf39f73b02efc9977fd93c4a6c4e9040c4dc00e8ff7beaa0",
+      "semantic_key": "openehr-semantic-key:sha256:c3f7ef5cebcb00734db36f84f1514acd8607f30945cf6f6e6685a9b9ad3487c5",
+      "label": "Escala Tabby",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0096]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.escala_tabby__c3f7ef5c"
+    },
+    {
+      "field_id": "openehr-field:sha256:df2b908391abed9c29ba86f1c63294f403b2b0bfa72da340d10fd22b345e0d51",
+      "semantic_key": "openehr-semantic-key:sha256:4ce8d511541d19799f201f080e7efa760e9cacc8fc97f33f4a7a32cf66ac1e52",
+      "label": "ID fetus/nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0099]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.id_fetus_nado__4ce8d511"
+    },
+    {
+      "field_id": "openehr-field:sha256:1a4e50b8ee9ac066520de334befc33fefa93257e1a0ee6e70424727d8bb19eb6",
+      "semantic_key": "openehr-semantic-key:sha256:a555429a854ac0ee332ba2497cf5ffd58f22cb40c7504c02b79a38a1c175981d",
+      "label": "Estat del fetus/nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0100]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.estat_del_fetus_nado__a555429a"
+    },
+    {
+      "field_id": "openehr-field:sha256:b0f862d6a7097819788158920bd0c5ceae2473821a6cdc6ef47301d583416c04",
+      "semantic_key": "openehr-semantic-key:sha256:d38fef4468aaa174e93dcb98a4e3a4f56e4f17eff4ab0067dbe6dd67bc3c73b2",
+      "label": "Motiu d'eliminació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0101]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.motiu_d_eliminacio__d38fef44"
+    },
+    {
+      "field_id": "openehr-field:sha256:4628c3f1b8bbd79670c192a05f02f73f5fdb8e995d3e97fe37a332aede4b8a9b",
+      "semantic_key": "openehr-semantic-key:sha256:12e82064b5db53ee8a18e1528507b50b5cfe15eadb2b323c70740c1dde045880",
+      "label": "Motiu d'inactivació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0102]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.motiu_d_inactivacio__12e82064"
+    },
+    {
+      "field_id": "openehr-field:sha256:31b62d90da6a93911282ca421348c97f01446bceff95546f1b6431734a24b18d",
+      "semantic_key": "openehr-semantic-key:sha256:35d8726f26aae890d57c964b6acd74a87524ec45aab36443306ede0ac13bc436",
+      "label": "Nom i cognoms del nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0103]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]"
+      ],
+      "business_key": "newborn_puerperium.nom_i_cognoms_del_nado__35d8726f"
+    },
+    {
+      "field_id": "openehr-field:sha256:52a3a73c1b929b1845837fbdd576fe0fe16d964970466031a91381aa755cba20",
+      "semantic_key": "openehr-semantic-key:sha256:a0e73e0fe1c78144745be6253c53e0f110bd34013ae1a29aed4183b16e898b2d",
+      "label": "Escala Latch puntuació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0126]/items[at0094]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0126]"
+      ],
+      "business_key": "newborn_puerperium.escala_latch_puntuacio__a0e73e0f"
+    },
+    {
+      "field_id": "openehr-field:sha256:51532b84f2757298924a18510399969cb99ec5465c567e9f184d236ce9b0fbc6",
+      "semantic_key": "openehr-semantic-key:sha256:56be11beba141e915cff7712ce017aab477ed2431da8b86b167e65fd7ec33ec0",
+      "label": "Escala Latch interpretació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0126]/items[at0121]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0126]"
+      ],
+      "business_key": "newborn_puerperium.escala_latch_interpretacio__56be11be"
+    },
+    {
+      "field_id": "openehr-field:sha256:d648fc2fd18efd30645771ed2d936cb75bbee772ddeaff5f59dc8ec2f2e323f5",
+      "semantic_key": "openehr-semantic-key:sha256:8745b22e03da362322913a22e52dff324e1ae97500df4984143b7ce3285d8301",
+      "label": "Nom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8d6f3222ad0d21cd4327ead281c1f484b0816ab5b1e964e221cbb9647a7c9ed5",
+      "semantic_key": "openehr-semantic-key:sha256:0614a5e14807362dff210c64eb5f80640acc1a70fc86a799ab062e4c8f444fbd",
+      "label": "Primer cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9f12d4dde603d0b240ef62d99d11ca103f174b2953af14c7847e6f3c57f03b27",
+      "semantic_key": "openehr-semantic-key:sha256:461c7ab8dc4c4e354461af3e1e3b10da1187ed0f9c3bb88fef366694e51d17ff",
+      "label": "Segon cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0010]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9ec73c3a8cd90bfc493e588bbadad86d20ed4a93827e75bb58d4ffaa5d82f8cd",
+      "semantic_key": "openehr-semantic-key:sha256:406792edcc2c0b5ee888d1feaa406271c22d905483dff3ae24799216356467b2",
+      "label": "Tipus d'identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:854312c456ff5339f6dcce9a791cd58f397b03e08df7a5dc341ac6350b58bd63",
+      "semantic_key": "openehr-semantic-key:sha256:b1a81f508576cd88d7bc582493c7d6052ca008b2a2c58ab093d7e4dfd9cdcdcb",
+      "label": "Codi identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c7432579220061d24b1783d257199d7cb994940f609e9bee1775aa9b7051fbe5",
+      "semantic_key": "openehr-semantic-key:sha256:d4ae7c72136a4684bf48ee20250457a36efba118fc08d3b1cebcb08cbee240fd",
+      "label": "Codi Categoria professional",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d40525e28da563bc36a3ab3915a81a515a8018c844667cc2fc9322f12d6c1d3b",
+      "semantic_key": "openehr-semantic-key:sha256:5bbf120f54f8324fbc5df3988e08b19ee933e1b9c38ca73f902269c5949719c0",
+      "label": "Descripció Categoria professional",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a8aecd27abbd61191cb54a6fb8c51d025f654a1a48091ade7b28e6801fa4bfbe",
+      "semantic_key": "openehr-semantic-key:sha256:13d10552c145daa8225ecd69698d8e5755acadc9228073333c5ec188c4500459",
+      "label": "Data autorització document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:245a0862498bce8173babc687b46daa9e07715be5f5119b440c247cf814db534",
+      "semantic_key": "openehr-semantic-key:sha256:236d11785724096575e67c5bec617c69f90479d4bc4da9ba3136360e8226d68a",
+      "label": "Data creació document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:cc33610a6fe8dd3b09cb794289cb07bd2700c259a000a204fc15a4746a07c397",
+      "semantic_key": "openehr-semantic-key:sha256:6918a42d3d20b7557d547260e85d3943fd7f838f6ff94d1a277a0450464c3512",
+      "label": "Règim econòmic",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4e74032415b2b9605948d0f489301f4d4069de037ffac4675295c6011c78abd3",
+      "semantic_key": "openehr-semantic-key:sha256:1d73cb9e5a55232385322420392ccd30b1572ad01be492b575ab48d7e049edc1",
+      "label": "Regió sanitària",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5bad04581f5f977aa7fbd510ff21afa64c77bca98278f89c37287506592d4a61",
+      "semantic_key": "openehr-semantic-key:sha256:bc92938516728bbe41cbcc22355f08497f54803760e5d40865452900ff4a095c",
+      "label": "Centre sanitari que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:dc3771f73103ff789ceda12e282e192b13c07963847242ce4317cd378293ee08",
+      "semantic_key": "openehr-semantic-key:sha256:15405a8ffb5d4331aaf8b86c571227799a01f01f061afd813f41ede6235358ce",
+      "label": "Servei Assistencial que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f8006813765c6e13f4272c95f0b332b7d00ad10bb859c0c6e0cb93bf68f2e4d1",
+      "semantic_key": "openehr-semantic-key:sha256:11771b36ab204c187b928dd69ac9268407a4bf539a518d2031d791f5875ea3a8",
+      "label": "Unitat Proveïdora que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:13178c201eca228639c5d05fc97e1ccba667831285bb879a0d7e85141fb48f23",
+      "semantic_key": "openehr-semantic-key:sha256:7ed0b7bf967f3fe879cdaf6a3375673cd01e1f4f89fdac935f78640a6b43681e",
+      "label": "Entitat Proveïdora que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8c07fc18d8f56dbac63d2507889b4f3a5dba25f7ca5ee1f3259f4733c48ca395",
+      "semantic_key": "openehr-semantic-key:sha256:03dc3767c17b7070515fc4faf4018417e16559ce279c9a9959bc2d7132c71b40",
+      "label": "Centre sanitari publicador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:106a78463f47409cc4d7b2d55a92ea3db18452b16764c60420a99ddfb57a9b5f",
+      "semantic_key": "openehr-semantic-key:sha256:162314427f6073fad3482b3bf12298f7d51e5f3d7529911f2c19dc268bf1d8cd",
+      "label": "Servei Assistencial publicador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3d68d10c88635caef6fa1159fdd7d0ef951f135fd0fc4b2f4418b426697a2402",
+      "semantic_key": "openehr-semantic-key:sha256:da27f2fcf0c383c0fcc87c8b25fd85b5fcb5f4841954c4ff42a3f6e46d7aa0cb",
+      "label": "Unitat Proveïdora publicadora",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:dccef3cfb96da620a0317a48380b832c5207d071ce75e4359fc1d70ba14bf092",
+      "semantic_key": "openehr-semantic-key:sha256:e159e5c73eef72c8a234165dbc628c267675441a33468a22bb07e45ec1976c66",
+      "label": "Entitat Proveïdora publicadora",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:022926b0fb867748c6e54794f07728e34c3480711ebb5868913a343803c3c552",
+      "semantic_key": "openehr-semantic-key:sha256:5d705b5b375a28700e8851205d97f71fad5fb3c497a73a963abac56a0be22871",
+      "label": "Centre sanitari sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6ecf8fea02deaac9ac5bf70ea9f1f6544a251701dbe8589826a5233261b74b3f",
+      "semantic_key": "openehr-semantic-key:sha256:ec1536d34886f2308bd29c5e312db487a02ce02593ca440c7d00379a1de41c89",
+      "label": "Servei Assistencial sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fd8c7ed88b3d9038fc4e56f9e3617bea63d7304319b8e42132c6748069b1829a",
+      "semantic_key": "openehr-semantic-key:sha256:783dbfb4fb1de226dc847674f986c05e3e6be7762202cd3ad9300efc51ad7bfa",
+      "label": "Unitat Proveïdora sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1694e9c79b2f0072f9df9e0cf50dc76cbee8689e4392ca7bb148a585ba7c3d64",
+      "semantic_key": "openehr-semantic-key:sha256:bb85a479edef848c1b67b2772631dd5ef5c6b0224972af0f8b9b7343653329f5",
+      "label": "Entitat Proveïdora sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0029]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7924e040043c4c6c2eb42332de425a5cea23f41f721a46c0f9a7fff7e3460fe3",
+      "semantic_key": "openehr-semantic-key:sha256:11c6c0a0d2cb3f153e733ecab2f392dee7ef8d4dddb08d9f4fcfff3e5644086e",
+      "label": "Centre sanitari custodi",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a2fb3e165f5aa3ed049947bdf065cbcf06b2c3db468394c928bf843659da1302",
+      "semantic_key": "openehr-semantic-key:sha256:43ce12e5a8772eeb9d69585abe97becfbe46bfd348563582aa45190d9e51f312",
+      "label": "Servei Assistencial custodi",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e5c8a5026b2a6bf3a19bf8e4cdc28e84c07e7b048a3d8f7f9a431704ea655c44",
+      "semantic_key": "openehr-semantic-key:sha256:bcfb6c3e61353a5a7537f226a10b0e74e9325adc2087779103ca6121dffb8aee",
+      "label": "Unitat Proveïdora custòdia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ff7d692e6287cecbe529627cd5fe6e86b18017e7edd7d8c17f3e187b230147ae",
+      "semantic_key": "openehr-semantic-key:sha256:fe3cf8421c9b5e6ae0c866b2c1ff4c4f2f9066c3b2748937fd795be49bf107a3",
+      "label": "Entitat Proveïdora custòdia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:646ff2c328a132e860e55d3a9590a368804e5b5cc98814612905fd1bf29c6d0f",
+      "semantic_key": "openehr-semantic-key:sha256:650488d3a3ddb0a0c17716875b460c6c56e0d37859380fac64ad82a9719f0dcc",
+      "label": "Data publicació document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f4505a09e8a719c1e1860c48d6e4a0bc1533f1cd4785d4d15f6b752e6166d3c2",
+      "semantic_key": "openehr-semantic-key:sha256:0dd408d48186ea36d6f4eb890382e17928cd74b6ae8568777bea07c986906463",
+      "label": "ID procés",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0003]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4cd932ade4ee2015b2e50d1cea64f06af149f99f2bdc3ffa5d6b69eb835f7b4e",
+      "semantic_key": "openehr-semantic-key:sha256:754802a3c7d43d0cb29a45ac489984aa4b2ae0a1291fd7b056468fe464435e32",
+      "label": "Especialitat autor",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1f3c9133f5c6cd58544f0475b4b5db57e7e38e82e9139de0e554784a3c910efb",
+      "semantic_key": "openehr-semantic-key:sha256:994e65bfa35bd0c344dbe3f39bc9b2e2154f4de6e9ddb83b6f2b4a0285c25720",
+      "label": "Tipus document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:073e0c744f90d1bfdfe3e9d1f72ab1a57dba99c53a29f4b59445b962e29a44d4",
+      "semantic_key": "openehr-semantic-key:sha256:44a656560c602ff8aad14ed3a1e3d5ce520dfab3fefe0ecc6ab807f0c175c811",
+      "label": "*Document type (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d96dc61fb078d6632471610bb0b6e043474fbbf6a859d14589fdff9e3bf85cf9",
+      "semantic_key": "openehr-semantic-key:sha256:7c6fa6ab50f9686932a6b51f9b59f36a23dff965004070cb8f4a7f13ff2ea98f",
+      "label": "Codi de condifencialitat",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c592e6b4e9923e421c09707c0351bdc3c45ae394094045614825953e6b99ca0c",
+      "semantic_key": "openehr-semantic-key:sha256:9b498e2c9af071c4cc7b060d38b6512d8a099f3fc1fb8264d4e59ecb8f033456",
+      "label": "Codi especialitat clínica",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:231e3253adf8a7ddfdcb1a54ee0189d04c5b8cfbf08e350492624e5ec8887cc3",
+      "semantic_key": "openehr-semantic-key:sha256:b466844820c0dbab87ff4922a1ce9968a4ddd6f362f2daa7a553676be810d2c0",
+      "label": "Document multimedia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:eded2c65ae500d6554348cf500447004807eebd153f990c7f1f224de7d2092c3",
+      "semantic_key": "openehr-semantic-key:sha256:3b6b0794e6c4edfd7dc31b4fb1d84adf18daa85a31b69ab691ff1be659009657",
+      "label": "Codi de l'event",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2b547920b2cbfb2e85d7ed8f007660024f35bac22195e8def1d4bd25bce8e0bc",
+      "semantic_key": "openehr-semantic-key:sha256:18a256228d2f2781c8a071f73d509aa3d2123301d77e4a6e3737574e97e8b574",
+      "label": "*Health care facility type (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "bc04b873ca09f174279669dad350f3dd2cbeacb6763b8021f5de7e40d5804fd6",
+    "revision": "bc04b873ca09f174279669dad350f3dd2cbeacb6763b8021f5de7e40d5804fd6",
+    "catalog": {
+      "variables": [
+        {
+          "key": "comment.observacions__5849242e",
+          "label": "Observacions",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5849242edf6c20b4542153e630856b4a0ca2b121e9eab48fb0487ddc469cb6ee",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.alletament_alimentacio__4107be15",
+          "label": "Alletament / alimentació",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4107be15f0d0971ae0c7a81048fdc25d9d070aaa76c7df05388d2aa4c92aabc7",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.carnet_de_salut__3d3122de",
+          "label": "Carnet de salut",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3d3122de02992efcd6ea50890810b62ee19f3c14c27e09b435c05c690b9f6045",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.conducta_nado__e8d785ea",
+          "label": "Conducta nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e8d785eab4432d1157bdeb08f93cfd91c3bb4d72494d88c3ba51ac805ae98dea",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.control_pes__2c656052",
+          "label": "Control pes",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2c656052ffaac3304e2b93482620d96dde510af920468577c501952c8b990989",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.cures_llombrigol__4ae34268",
+          "label": "Cures llombrígol",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4ae34268638f874fc02eac289961774b0e4dae98c185f770d2ab2619a0348bd8",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.higiene__3ffedf12",
+          "label": "Higiene",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3ffedf126d757fd8225a2898c4db1f4ef8f8a756d88a612e8c0f4562ce8d9b92",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.informacio_riscos_de_consum_toxics_en_la_criatura__9d3e9c91",
+          "label": "Informació riscos de consum toxics en la criatura",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9d3e9c91e11ea0e4ba1f4240c3eb98ec6f1ea61f571401a7bd9eadb0217aa77f",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.signes_d_alarma__e9556542",
+          "label": "Signes d'alarma",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e95565425c685c8f0e32304f40c11754819136efffd91671f5469bc171afafd6",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "educational_activities_newborn_puerperium.vacunes__06d57b44",
+          "label": "Vacunes",
+          "type": "raw",
+          "rm_types": [
+            "DV_BOOLEAN"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:06d57b44affd701e13db3d794f744e52b7a35d5881fd193b7935b638296d8ad5",
+          "query_facets": {
+            "DV_BOOLEAN": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.aspecte_del_cordo_umbilical__231acade",
+          "label": "Aspecte del cordó umbilical",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:231acade4a0bd7bd0e25b23fc7d20ad7ccd99dabb9391e2312dc02e60e3d62cf",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.bilirrubina_transcutania__4540533e",
+          "label": "Bilirrubina transcutània",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4540533e0dedb8f6700f87de0a53fadd364ff3bd4f967e8f57fdcc158501c17b",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.coloracio_de_la_pell__979bd8d6",
+          "label": "Coloració de la pell",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:979bd8d68885b3e61b57c25457be4cc63ac0666485316f645388fe54a4074d06",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.crani__c125904d",
+          "label": "Crani",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c125904df6bfd691928f4e4116c0bb825f328616eee1b1cf3b290a3c4717fbfd",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.cribratge_auditiu_d__19d07675",
+          "label": "Cribratge auditiu D",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:19d076757fcc64e4bcf4c301b47e692798a3c412689f7c4f1fdf68c546bdc555",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.cribratge_auditiu_e__cc0610b5",
+          "label": "Cribratge auditiu E",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cc0610b5253145af08d824d6949ee7b2a023dbaf658b6d6c2804c22cffcf39b0",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.cribratge_de_cardiopaties_congenites__26de5b44",
+          "label": "Cribratge de cardiopaties congènites",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:26de5b44d02c83453eb7ef407592d489583b169b44c6c1633a8e7648c569e6e8",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.cribratge_hiperbilirrubinemia__89205f7e",
+          "label": "Cribratge hiperbilirrubinèmia",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:89205f7eb300bda45fb14660fba3af4d252474c57cf0dc14bdeaf40d20b4ce19",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.cribratge_metabolopaties__9df23276",
+          "label": "Cribratge metabolopaties",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9df23276e95b6611bfc010f61b8be41c42b150c6cc8346d4e0762fcb41e329ab",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.desti_nado__8926e0df",
+          "label": "Destí nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8926e0df72acbded3e180c4ac7e7e75609a6a205da63ce0a819fdaae5fbeb8ef",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.escala_kramer__c49a6e6f",
+          "label": "Escala Kramer",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c49a6e6f73a9242bdfdee9c823919b971aecfe45dcd54b0d1729b2509868c09e",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.escala_latch_interpretacio__56be11be",
+          "label": "Escala Latch interpretació",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:56be11beba141e915cff7712ce017aab477ed2431da8b86b167e65fd7ec33ec0",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.escala_latch_puntuacio__a0e73e0f",
+          "label": "Escala Latch puntuació",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a0e73e0fe1c78144745be6253c53e0f110bd34013ae1a29aed4183b16e898b2d",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.escala_martinelli__68efbfc2",
+          "label": "Escala Martinelli",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:68efbfc208f5553c8cf92c59f3b6b103797d9d97f2d39200108a12082c4d8572",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.escala_tabby__c3f7ef5c",
+          "label": "Escala Tabby",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c3f7ef5cebcb00734db36f84f1514acd8607f30945cf6f6e6685a9b9ad3487c5",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.estat_del_fetus_nado__a555429a",
+          "label": "Estat del fetus/nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a555429a854ac0ee332ba2497cf5ffd58f22cb40c7504c02b79a38a1c175981d",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.grup_sanguini__ff60d589",
+          "label": "Grup sanguini",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ff60d589dc780c75ed67991e9d76765c734b09de57b5a324023d430f1da55746",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.hores_d_alta_hospitalaria__cb5ecd5d",
+          "label": "Hores d'alta hospitalària",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:cb5ecd5d5c9c79272d5a5f1bae7f3ecf425049c7152f8a00662273d222b9e3fb",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.id_fetus_nado__4ce8d511",
+          "label": "ID fetus/nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4ce8d511541d19799f201f080e7efa760e9cacc8fc97f33f4a7a32cf66ac1e52",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.motiu_d_eliminacio__d38fef44",
+          "label": "Motiu d'eliminació",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d38fef4468aaa174e93dcb98a4e3a4f56e4f17eff4ab0067dbe6dd67bc3c73b2",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.motiu_d_inactivacio__12e82064",
+          "label": "Motiu d'inactivació",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:12e82064b5db53ee8a18e1528507b50b5cfe15eadb2b323c70740c1dde045880",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.nom_i_cognoms_del_nado__35d8726f",
+          "label": "Nom i cognoms del nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:35d8726f26aae890d57c964b6acd74a87524ec45aab36443306ede0ac13bc436",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.patro_deposicional__1c94dfb3",
+          "label": "Patró deposicional",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1c94dfb3bdd2d07a78f910c0c0996b7a49755317b4761161ed0137a3c69fdd02",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.patro_miccional__e5db520d",
+          "label": "Patró miccional",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e5db520df107bb2676257f3468b9043e4e925612ea398f1eecc98d0e15f18fda",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.perimetre_cranial__1990164d",
+          "label": "Perímetre cranial",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1990164d0a0a7f101a359da895df330f49bb2cb75970dabe7cd8aff7131a0c29",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.pes__295ff0bd",
+          "label": "Pes",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:295ff0bd460c2901f0887b66d844c2b6120392d5303fdf9489716574c909ebbe",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.pes_a_l_alta__c39232aa",
+          "label": "Pes a l'alta",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c39232aa9a05c042ea0adb9d7b427a36d0ed9eca6a2491e0abf7efa9cfc39de3",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.profilaxi_ocular__11c1ed38",
+          "label": "Profilaxi ocular",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:11c1ed380c3c172fbc75177c6e8582888d5244de9573512a046ea7f1f4cada38",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.rh__239f5dbc",
+          "label": "Rh",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:239f5dbc23b7762d10064f8b7bc206567f535c693d8b10a9f0f7877b1736ea61",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.suplements_lactancia__1658b10b",
+          "label": "Suplements lactància",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:1658b10b17fce50b501a717ae8d5e64e2f343c6bd638bc6fd1b8a25d80842777",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.talla__2de38c04",
+          "label": "Talla",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2de38c04701abc44ead77e6497bc59f6881aed35ef0666b6662976b3cba1f383",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.tipus_d_alimentacio__b621bc30",
+          "label": "Tipus d'alimentació",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b621bc302bd0b06a902e23296d38a9c5381fd2a5fed59eac7e6b971d8e16d44a",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.tipus_de_visita_de_puerperi__ed9d49b1",
+          "label": "Tipus de visita de puerperi",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ed9d49b1fd07dfe5b0397bf5b08c4f942d6c7876ac6c9b2c419a948de0356735",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.vincle_mare_nado__f5d27039",
+          "label": "Vincle mare-nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f5d27039972d963b58f5e3a12abe6f53541f5730a75fbe251f71dddec50c29f1",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "newborn_puerperium.vitamina_k__d6215374",
+          "label": "Vitamina K",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d62153742f2ce012a8a1777dcdcc190e4b3710433e849bd0c446ea007d510a65",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "PO_Newborn_Puerperium_v0.15_FORMULARIS",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]",
+              "kind": "probs_base_observation_en_observacions_1c7d36bc",
+              "label": "*PROBS_base_observation (en) · Observacions",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "comment.observacions__5849242e",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:025389fc23949bb23279d7e16fd14ad38789cef4b49a14f48a4e8853e876a36a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]",
+              "kind": "probs_base_observation_en_activitats_educatives_puerper_8fe17f89",
+              "label": "*PROBS_base_observation (en) · Activitats educatives puerperi nadó",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "educational_activities_newborn_puerperium.alletament_alimentacio__4107be15",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:5edf7a291d4601d6ea26865dab824e686ed49ab4eba12a2e672e644cc39688ac",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.control_pes__2c656052",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:e63e4d2872c152ffd78d665400140e3e90af38fcd40c23bca17cb13eb526cf90",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.cures_llombrigol__4ae34268",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:28ef93a29d261cea69ea3a04c00f70e739db5d8401ee3fd7dea61876efcf3ad3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.higiene__3ffedf12",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0004]",
+                  "field_id": "openehr-field:sha256:10f4730988ada7ab0bd1a04abd8ec1f1093b5c649622e2b163828a4e9cb9bed8",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.conducta_nado__e8d785ea",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0005]",
+                  "field_id": "openehr-field:sha256:5bf72956cfa020b71e8a3b73fc8228534eeb631058921fb82163a36f99512ae6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.signes_d_alarma__e9556542",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0006]",
+                  "field_id": "openehr-field:sha256:62ab77b3f56fe77f88427b9ea2e9be1e024db15843e5f462905e74c8440ea8a0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.carnet_de_salut__3d3122de",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0007]",
+                  "field_id": "openehr-field:sha256:961f4967bca2189f829d88211213419462c3d2f1dfa2634729837b4d1ce38c94",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.vacunes__06d57b44",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0008]",
+                  "field_id": "openehr-field:sha256:9cfcb001b1536e9b15270593303cee9dcd1f88884980dd943a504a2a502c5d49",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "educational_activities_newborn_puerperium.informacio_riscos_de_consum_toxics_en_la_criatura__9d3e9c91",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.educational_activities_newborn_puerperium.v0]/items[at0009]",
+                  "field_id": "openehr-field:sha256:99afb38e26ae45a98db158ddf9b7ac2ddd9bcfc9d6a9742994660ace05464ba9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]",
+              "kind": "probs_base_observation_en_puerperi_del_nado_e1d18b08",
+              "label": "*PROBS_base_observation (en) · Puerperi del nadó",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "newborn_puerperium.pes_a_l_alta__c39232aa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:1ae131bed9743cab2ae4bdcca8cc5e6a1e01927dca97b13fe348576157133577",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.pes__295ff0bd",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:1737c8cf31e17fe4c899d2b770cee6344a925314c1cdf3bb8deeb890b36cbcc3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.talla__2de38c04",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:d4842f3ef2848f0291bfc09a90150b24f1458ee009c4808a67dd3a3b7b46d7c1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.perimetre_cranial__1990164d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0004]",
+                  "field_id": "openehr-field:sha256:9e70562e2ee18fe73e62389fbb3840230c3cff310b0a660057f81fef35e24511",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.crani__c125904d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0005]",
+                  "field_id": "openehr-field:sha256:11e4cedac901d6d467f2e5527a712e3530da8c16f75c37e118247f3e28920cff",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.profilaxi_ocular__11c1ed38",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0011]",
+                  "field_id": "openehr-field:sha256:63ea251e85c9f1a066894a3c5611ceab5e5b956d6a6778fb09bcc90c7bf78bf7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.vitamina_k__d6215374",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0012]",
+                  "field_id": "openehr-field:sha256:b8766da28db1ef167b7ad3682c5e3bd7b638f0c8f70153c26f3ec4ea91615322",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.cribratge_auditiu_d__19d07675",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0016]",
+                  "field_id": "openehr-field:sha256:95c915303b375576713da61d5b7660b5162ef9315711b7d773fcf997d952d98b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.cribratge_auditiu_e__cc0610b5",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0020]",
+                  "field_id": "openehr-field:sha256:bb64c20b4ed1b6d86f6603d35d36eb2762d5d9d29cc437c32812cb6dc82a28df",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.cribratge_metabolopaties__9df23276",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0024]",
+                  "field_id": "openehr-field:sha256:e2c3554810f0f1ae43d4dc033caf317d3f2a8f26fd746547317b296ac66565c6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.cribratge_hiperbilirrubinemia__89205f7e",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0025]",
+                  "field_id": "openehr-field:sha256:85f69c566cdf59557f1c5bb78a0b9b20eb28914d4b25ced14b2c9a3f3ec5328f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.bilirrubina_transcutania__4540533e",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0029]",
+                  "field_id": "openehr-field:sha256:00ec6c389511db235edc097ccc4d8b7cfafe8cdc6b2dfb64f26d8b8dd92b2feb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.cribratge_de_cardiopaties_congenites__26de5b44",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0030]",
+                  "field_id": "openehr-field:sha256:5a4876dc29058b4ab43b1ac1db304281b2021c8af9f2fee6df1fd343c6821015",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.coloracio_de_la_pell__979bd8d6",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0034]",
+                  "field_id": "openehr-field:sha256:144a17bcc76ae87a43397b3bad640efae6137a561f059888f230d2c57d2ba7ad",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.tipus_d_alimentacio__b621bc30",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0041]",
+                  "field_id": "openehr-field:sha256:6009bd33ebc85b8ab21ff21af714a1e35164a45d0b0f8704062f84ad1bd61bab",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.suplements_lactancia__1658b10b",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0045]",
+                  "field_id": "openehr-field:sha256:a890c0bade300b5138fb936be6e6b32a6753100053f5fb2486323938abae5559",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.aspecte_del_cordo_umbilical__231acade",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0051]",
+                  "field_id": "openehr-field:sha256:e04d7872812d277e658cb1d8f36029a0f0c87bee67a704c043def8d95eb3b086",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.patro_miccional__e5db520d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0055]",
+                  "field_id": "openehr-field:sha256:9a1726489e6fa5880cf53eeea45f3279d37222179068df00385c1add1d3c014e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.patro_deposicional__1c94dfb3",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0058]",
+                  "field_id": "openehr-field:sha256:377586bfcc74128f18f5bf48779867c8fc621c91e119b0442fd4213930ec3bf7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.vincle_mare_nado__f5d27039",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0062]",
+                  "field_id": "openehr-field:sha256:61f500bc5066551b3cff422c2c1be338c8f51f445c3303a1c8ef215ee79b4ba5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.rh__239f5dbc",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0066]",
+                  "field_id": "openehr-field:sha256:700e2c014ff6a1d54b3f1a2410774e30d66cb566711e2fd27a02b64519398881",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.grup_sanguini__ff60d589",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0069]",
+                  "field_id": "openehr-field:sha256:118cec1efde4fee446ae62387b1a423116bccdc794ecfc54c4873a2bf5bc819d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.desti_nado__8926e0df",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0074]",
+                  "field_id": "openehr-field:sha256:88d3ee816b2fe89cdb24d1e8f67da7e738e981dc0c305d0a2106ddb41dbf93d7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.hores_d_alta_hospitalaria__cb5ecd5d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0083]",
+                  "field_id": "openehr-field:sha256:f9cb0c4dd218d27d0bca62e6d843265e3ba67c80313f29f2a99cc9d59e0f39ac",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.tipus_de_visita_de_puerperi__ed9d49b1",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0088]",
+                  "field_id": "openehr-field:sha256:b8b90f30ba06e094fc6854fd2aab51811cef6b68a38ce9848a4c7cb1cad3bddd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.escala_kramer__c49a6e6f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0093]",
+                  "field_id": "openehr-field:sha256:fd6fe823366eee46a0905ba2e14c29756470da4d2dcc356fc415240c3bb0fc69",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.escala_martinelli__68efbfc2",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0095]",
+                  "field_id": "openehr-field:sha256:58c7508a93a0a30a74b4e5e8b38eea422237601f5481206a042d48c20fc63959",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.escala_tabby__c3f7ef5c",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0096]",
+                  "field_id": "openehr-field:sha256:727d484c292e3a3fbf39f73b02efc9977fd93c4a6c4e9040c4dc00e8ff7beaa0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.id_fetus_nado__4ce8d511",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0099]",
+                  "field_id": "openehr-field:sha256:df2b908391abed9c29ba86f1c63294f403b2b0bfa72da340d10fd22b345e0d51",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.estat_del_fetus_nado__a555429a",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0100]",
+                  "field_id": "openehr-field:sha256:1a4e50b8ee9ac066520de334befc33fefa93257e1a0ee6e70424727d8bb19eb6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.motiu_d_eliminacio__d38fef44",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0101]",
+                  "field_id": "openehr-field:sha256:b0f862d6a7097819788158920bd0c5ceae2473821a6cdc6ef47301d583416c04",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.motiu_d_inactivacio__12e82064",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0102]",
+                  "field_id": "openehr-field:sha256:4628c3f1b8bbd79670c192a05f02f73f5fdb8e995d3e97fe37a332aede4b8a9b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.nom_i_cognoms_del_nado__35d8726f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0103]",
+                  "field_id": "openehr-field:sha256:31b62d90da6a93911282ca421348c97f01446bceff95546f1b6431734a24b18d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0126]",
+              "kind": "probs_base_observation_en_escala_latch_34640308",
+              "label": "*PROBS_base_observation (en) · Escala Latch",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "newborn_puerperium.escala_latch_puntuacio__a0e73e0f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0126]/items[at0094]",
+                  "field_id": "openehr-field:sha256:52a3a73c1b929b1845837fbdd576fe0fe16d964970466031a91381aa755cba20",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "newborn_puerperium.escala_latch_interpretacio__56be11be",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.newborn_puerperium.v0]/items[at0126]/items[at0121]",
+                  "field_id": "openehr-field:sha256:51532b84f2757298924a18510399969cb99ec5465c567e9f184d236ce9b0fbc6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "905fc261c18340fa8649b4347e42e0e18d6dd6e9e1f1a0874a214160caf0feee"
+}

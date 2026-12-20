@@ -72,3 +72,15 @@ def strat_manifest_loader(strategy_id: str):
     if strategy_id not in by_id:
         raise AssertionError(f"strategy manifest not found: {strategy_id}")
     return by_id[strategy_id]
+
+
+@pytest.mark.asyncio
+async def test_explain_keys_dicom_tiered_store():
+    from kehrnel.engine.strategies.dicom.tiered_store.strategy import DICOMTieredStoreStrategy
+    manifest = strat_manifest_loader("dicom.tiered_store")
+    strategy = DICOMTieredStoreStrategy(manifest)
+    ctx = StrategyContext(environment_id="imaging", config={}, manifest=manifest, meta={"activation_id": "act-dicom"})
+    plan = await strategy.compile_query(ctx, "dicom", {
+        "version": "dicom-query/v1", "resource": "instances", "filter": {"seriesUid": "2.25.2001"}})
+    _assert_keys(plan.explain)
+    assert plan.explain["activation_id"] == "act-dicom"

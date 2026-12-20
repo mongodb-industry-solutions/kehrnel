@@ -1,0 +1,1029 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "PO_Foetus_pregnancy_follow_up_v0.8_FORMULARIS",
+    "uid": "591334a4-0db3-41b8-9044-25e7fc0f1d30",
+    "concept": "PO_Foetus_pregnancy_follow_up_v0.8_FORMULARIS",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "10.0.3",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.probs_base_composition.v0",
+    "source_digest": "sha256:92be12e09d84db79d4d0484bd84d1ea236a1508c39762b02a58f3dd772c96695"
+  },
+  "catalog_digest": "sha256:62b281fd24ba08fda1db782a28252d392c0a2f2109e921d771d3d163a068fdc8",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:ca80e63f37b95958f7dd6fdce847762ef7ad2312a631a132ddbdbbeedb4ca438",
+      "semantic_key": "openehr-semantic-key:sha256:47c940038699004ac04f68cfab2c63ace2be30dd259e8cb284fbd1a7dfca1128",
+      "label": "Observacions",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]"
+      ],
+      "business_key": "comment.observacions__47c94003"
+    },
+    {
+      "field_id": "openehr-field:sha256:1e4c94c132de0bad9cb1f0845bf57b2db74cf751831a68ce283b72d5b6517f28",
+      "semantic_key": "openehr-semantic-key:sha256:74840d40d4b8d4b49c4a1a6c54498405242eec60cc36eb3bed564519c018240c",
+      "label": "ID procés",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread_care_of_newborn.v0]/items[at0003]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread_care_of_newborn.v0]"
+      ],
+      "business_key": "health_thread_care_of_newborn.id_proces__74840d40"
+    },
+    {
+      "field_id": "openehr-field:sha256:077249f00ad2f7a2bb135aeaaf805cea16957d8130e92a7983b307a5645dc49a",
+      "semantic_key": "openehr-semantic-key:sha256:6f1b3873c396fde247f9ba82f94981df0fe760c31d780f4b675bbcd4811029fa",
+      "label": "ID Fetus/nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0001]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.id_fetus_nado__6f1b3873"
+    },
+    {
+      "field_id": "openehr-field:sha256:0cc3e98e530bfb0c3d796ce522ccc3b15fe7f46c8687b6dc994d41b6d94c387b",
+      "semantic_key": "openehr-semantic-key:sha256:b64cb29db233e8b5a046f350080cb258daf5faacb1a3e2367ca6f9a560615f71",
+      "label": "Batec fetal",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.batec_fetal__b64cb29d"
+    },
+    {
+      "field_id": "openehr-field:sha256:5dc13c6b249dbb1b2975af02f1cf2aeaf825bf0c36094c1926c7add290c6f6fb",
+      "semantic_key": "openehr-semantic-key:sha256:fa62bc202d5554912a0686e0ed9a5bbf1c359fb478e7e2e55121caf0870661ec",
+      "label": "Moviments fetals",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.moviments_fetals__fa62bc20"
+    },
+    {
+      "field_id": "openehr-field:sha256:10fd0957effae9fb8e3863847321effe92d337157eec6a7b240b800755dcb596",
+      "semantic_key": "openehr-semantic-key:sha256:405fc4f3e07a4da94ba66e6676534be4441396bcdfdc0e640375c38eccb84652",
+      "label": "Presentació fetal",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.presentacio_fetal__405fc4f3"
+    },
+    {
+      "field_id": "openehr-field:sha256:1d80b128fe916d35e31e6c3a2781275446f2065a3388d66e3875aa618ae83c97",
+      "semantic_key": "openehr-semantic-key:sha256:0532882f4ff227f8ad102852b4cb927c47e716a609f898c98405dbadc1e6b086",
+      "label": "Situació fetal",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0005]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.situacio_fetal__0532882f"
+    },
+    {
+      "field_id": "openehr-field:sha256:192eb77540c993d17425490ac71ea88233322afa4f69610821be320391bb2db9",
+      "semantic_key": "openehr-semantic-key:sha256:c3104e0b31da54dd04f1bd162eb771697e2629db54b20f170281859c70402f97",
+      "label": "Dors fetal",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0006]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.dors_fetal__c3104e0b"
+    },
+    {
+      "field_id": "openehr-field:sha256:9cfd0fe6a1bbe7880ce38b54e6b10c329e25abc7fe0f05e435ca00d1a071c0b7",
+      "semantic_key": "openehr-semantic-key:sha256:aed44e93f082ff6e5103f46a01cca7f6fd5a723ecceb24f92997d1b0962361d1",
+      "label": "Estat del fetus/nadó",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0024]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.estat_del_fetus_nado__aed44e93"
+    },
+    {
+      "field_id": "openehr-field:sha256:8009c05fd0fe8b52ee889083a0c89c29f0055c0600f1ca1ada77bdd60b7be6b0",
+      "semantic_key": "openehr-semantic-key:sha256:3483cabb33fad3de88bedc16e0057c786a802b115bef780b791531e2bf63f99f",
+      "label": "Motiu d’eliminació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.motiu_deliminacio"
+    },
+    {
+      "field_id": "openehr-field:sha256:ac9da119316668a14bb49e0bad6de62cf06f942e3114d894d58fa37c3e60d31a",
+      "semantic_key": "openehr-semantic-key:sha256:650126c3ef9a30a0ff43313ae6bb3afcd285093dea41dd828b79362b6e57c078",
+      "label": "Motiu d’inactivació",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0031]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]"
+      ],
+      "business_key": "seguiment_nado.motiu_dinactivacio__650126c3"
+    },
+    {
+      "field_id": "openehr-field:sha256:f655c28e71f82feb2f19ff3796f4fa16030874583eb074d5d54408fd2eaa6d77",
+      "semantic_key": "openehr-semantic-key:sha256:dda85af90df858ffd1a94f8890cea17fc40213fd0064a816292d0ec7ada34551",
+      "label": "Categoria professional",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:222c4e9424a742ba27cc877aa753cb56602d2418a0aafed12dee51d7857e43dd",
+      "semantic_key": "openehr-semantic-key:sha256:2573ec20ac5598ce6ebf29bc02f790b32bc4a62121d5491476f11077d5f80727",
+      "label": "Nom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b23230ba560badeb13eb4e623f977e65654ee55e3967439288017b44985ec4bc",
+      "semantic_key": "openehr-semantic-key:sha256:760f90422de542a4e55a263a49b3dde8d1bdb67155ff88cea48f5fdb92af0678",
+      "label": "Primer cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:faf5df8d428b2f2046ec8cc519fc3b3d6e949473d95c3a376306277bd4137fe1",
+      "semantic_key": "openehr-semantic-key:sha256:881466f0f4b815b4a3958371749ef287e5469122857d998a8afa6c8fb27e531a",
+      "label": "Segon cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0010]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9d023413dc59f260419ae07502ad7df8880093fca6f8c1a13f1fc56300a6b8bc",
+      "semantic_key": "openehr-semantic-key:sha256:e07f6caf2641313456d5e4123817f8af74fb10161a580b7504a5c39fc826056a",
+      "label": "Tipus d'identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8b1acf6c191b91bc837e8adce4c58494d3f4d0c040e5d6866cfb364511b4a54e",
+      "semantic_key": "openehr-semantic-key:sha256:6a171450fb57bc9057e0875d8affa9d5a62ed7b63c6402aa4c2ca816c96c2f8b",
+      "label": "Codi identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:61e8dea4fb56d1c7e48cde8d7344638942b239b3cdf57705d5ac0c3b1f658f8c",
+      "semantic_key": "openehr-semantic-key:sha256:6ce65817315689a1375f255d357bc9e9fc654a374daf2d7713fd057cf1d5663f",
+      "label": "*Document authorisation date (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:862d866409bd9b98ae33826289f31a5c281deaae39ae0de0f0a2a412271360ed",
+      "semantic_key": "openehr-semantic-key:sha256:a733a79e4350a3f7e2dbc97739276f61660cd9a1de6ce461066e916a2f92461e",
+      "label": "*Document creation date (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5ca84448047a2ca08cd865701abedd4839a187b68e5e3397d374ad3771b4a7b9",
+      "semantic_key": "openehr-semantic-key:sha256:3693ba738a503ee2aaee5bbe42cddaa2a40067c0c8a5876cccc41a04059b705d",
+      "label": "*Economic code (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7dfb3ea8a7117ed2e02c94a77186e033fecde5bf6132b86b1213871a19f1dde5",
+      "semantic_key": "openehr-semantic-key:sha256:4df2ecbb95cc11ddd8e4c191d7a1cc561acb8d8daa84d1d058d9e8abd4444b28",
+      "label": "*Responsible region (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:dbbfaeab9156f1f5560743c972896dc104cf33b3f8148d8a5c988a91e8e6c1df",
+      "semantic_key": "openehr-semantic-key:sha256:9544e97bdb59d013221ef1da981d860a6bde619218ac474baa30261b2defa2c8",
+      "label": "*Performing centre (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5d0e19b18fc2856f6df7c0d52a624fcb259119379dad7bd5c4f98ac97349ba7d",
+      "semantic_key": "openehr-semantic-key:sha256:fa41a3f476c3454046d6885b91c80a28bf2dea1925936ef3a5bb1d9445a61457",
+      "label": "*Performing SA (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fe56b53fc60d0f125bde69557f1f854fb21b28b64f055e66e939b362f62d65c4",
+      "semantic_key": "openehr-semantic-key:sha256:785bef4e630b0ed64e0cb695204a1460cf4d63819db9fb0ba5dcd292e9fea18b",
+      "label": "*Performing UP (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d924e7c17c98ab2e46589246d4a7cb23bf71b3ce3a5e1cbb12ca2e026d96768e",
+      "semantic_key": "openehr-semantic-key:sha256:1dda1c7f635623f81ca6ea858a5b7414779f1710a68b5701c17d4421ab169dac",
+      "label": "*Publishing centre (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ff09d7abe768c0d82488bb637a262fd0b36bd27b1ee58ea4ad99822a6445d2dc",
+      "semantic_key": "openehr-semantic-key:sha256:11471ac082ce30ae3ce4177a4b4460080f4ae836c04349ad4018e9dbcf2ad584",
+      "label": "*Publishing SA (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1b17290fb35fddad974a15655585784c0a8f96c982499e386af84eefcb406726",
+      "semantic_key": "openehr-semantic-key:sha256:4b7c0787a818a095975ba4b2b8b856b8dcda9e2352e38d3d2606b58f6bcfea0a",
+      "label": "*Publishing UP (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bc87eeb51137ef53d49396b3a7324e72103262d549b640aad5099b7ee35d9e18",
+      "semantic_key": "openehr-semantic-key:sha256:531398c437faa4a82867ca1b745d1b7425bcd04f224bf36044c4addca0eb2eee",
+      "label": "*Requesting centre (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0f1c8f0e7ba590553efbcf4f78baef9ee2a52f81804783be90a3c9029d1852c3",
+      "semantic_key": "openehr-semantic-key:sha256:4e7020cb29836c986f9090f7c58577b27a453df8cba484fa572da08604f09511",
+      "label": "*Requesting SA (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:053dec47099bb937c947996f5e68542db9ed275e9905e1b3f16ac45f153beed9",
+      "semantic_key": "openehr-semantic-key:sha256:75fc0caef599a651256bf06e9d15b04b872f39b48eb9ace731e0521a5c2bc1fd",
+      "label": "*Requesting UP (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ee41e77acff86f8dd27a5eae93763c2a209d9e901491ea4caf951ca23e1d9db0",
+      "semantic_key": "openehr-semantic-key:sha256:f501960ec13e5eea60b2cb01efeff2cdc6789a067f99d5badb584bfdf441e7f5",
+      "label": "*Custodial centre (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0ded54d2d1356cf9bf7f7ea48e1aa1ee827c200456bdaa8072abf772f321f62f",
+      "semantic_key": "openehr-semantic-key:sha256:4130bd2554195f60ad47b5a5e1888d506852fd7ac9b708e6ea53c348adc817ee",
+      "label": "*Custodial SA (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:21a84ab866dbf6fbef524a45528697881bb51480199707d097a359712f0cad90",
+      "semantic_key": "openehr-semantic-key:sha256:2046a9ae691e34c65e3f493ae4b4893544fa450feb45983f79e60a93f92a32ff",
+      "label": "*Custodial UP (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:cdead133d0fb33f6b30c22ac9799ed74d2bcd9de35798fd381580917955b7427",
+      "semantic_key": "openehr-semantic-key:sha256:2686f4e7c6d1499fdb817d7b8d39c6d448f2516f1020293d226d3e37335bc4ce",
+      "label": "*Document publication date (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:98c9f9254f6796abb007360785cdcd2d98b9d2d5a5cec193d66e08fb64842614",
+      "semantic_key": "openehr-semantic-key:sha256:bea614893c8d4c6b9959cc254e72b7c1d24dab884adf18bf314e8d7aa74c95d0",
+      "label": "Especialitat autor",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c1119effd7a55cd337794b8e186be5b21d6be8ab914ad86fcab1c4ef4db7b0d5",
+      "semantic_key": "openehr-semantic-key:sha256:7f72c05364d20f04b3a8da265008ff8ae6f9fa4153c27df734c1a9c95873741c",
+      "label": "Tipus document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e178f79ee958a30506af624b6abd82a130e51f5be878e0406772dfabbac19dd5",
+      "semantic_key": "openehr-semantic-key:sha256:45832a641af64a3ed9d5f730dc98faa2ebb205abef5a682d10fc2aa8a937c2d9",
+      "label": "*Document type (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a6c0fb67f26fcc79bfd82a8dd517061dfddb36853cfa35cd55f7235dcd7b3e12",
+      "semantic_key": "openehr-semantic-key:sha256:b032a3ba2173ad5aea034bf27237d16f013e938fd3f8810c73e8724845e8139f",
+      "label": "Codi de condifencialitat",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5f7fc7b60b708eba58d94d5afce8d0d927a17a1dcbea28929ecfb3666007a174",
+      "semantic_key": "openehr-semantic-key:sha256:710092ef2a8d4e6c631aca29658c27d02f1af74b519ecefadfb9c797d7169527",
+      "label": "Codi especialitat clínica",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6aa842675574f93b8f9450943c570af7545fcfc50ee9927c99712f33d1030e11",
+      "semantic_key": "openehr-semantic-key:sha256:63fa695fcbdba2d73d31ddcf9389d490d014437aa8b7acf0b3a18af8396f4e40",
+      "label": "Document multimedia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d967962d3494f947a1b656218201b870343ff51fb07e65b0690a57bbe82367e2",
+      "semantic_key": "openehr-semantic-key:sha256:629046fe9437a1759f32445b9ef276402d6b5310d8ed8dbb6df646f54e64e7d9",
+      "label": "Codi de l'event",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1292d1988ff0635bd830a3c5fe772c0145f1f42e85cb7f0f9fce7bad645630c3",
+      "semantic_key": "openehr-semantic-key:sha256:a37ec994320924854f62eedefcd44f5a3683a0306dbd20ccb83317dba37baa14",
+      "label": "*Health care facility type (en)",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "2e0abeb723dca3ee9113b8e67dfa441907dc40c14e94ef86dc187c790a9072a4",
+    "revision": "2e0abeb723dca3ee9113b8e67dfa441907dc40c14e94ef86dc187c790a9072a4",
+    "catalog": {
+      "variables": [
+        {
+          "key": "comment.observacions__47c94003",
+          "label": "Observacions",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:47c940038699004ac04f68cfab2c63ace2be30dd259e8cb284fbd1a7dfca1128",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "health_thread_care_of_newborn.id_proces__74840d40",
+          "label": "ID procés",
+          "type": "raw",
+          "rm_types": [
+            "DV_IDENTIFIER",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:74840d40d4b8d4b49c4a1a6c54498405242eec60cc36eb3bed564519c018240c",
+          "query_facets": {
+            "DV_IDENTIFIER": [
+              {
+                "facet": "id",
+                "aql_path_suffix": "/value/id"
+              },
+              {
+                "facet": "issuer",
+                "aql_path_suffix": "/value/issuer"
+              },
+              {
+                "facet": "assigner",
+                "aql_path_suffix": "/value/assigner"
+              },
+              {
+                "facet": "type",
+                "aql_path_suffix": "/value/type"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.batec_fetal__b64cb29d",
+          "label": "Batec fetal",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b64cb29db233e8b5a046f350080cb258daf5faacb1a3e2367ca6f9a560615f71",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.dors_fetal__c3104e0b",
+          "label": "Dors fetal",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c3104e0b31da54dd04f1bd162eb771697e2629db54b20f170281859c70402f97",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.estat_del_fetus_nado__aed44e93",
+          "label": "Estat del fetus/nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:aed44e93f082ff6e5103f46a01cca7f6fd5a723ecceb24f92997d1b0962361d1",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.id_fetus_nado__6f1b3873",
+          "label": "ID Fetus/nadó",
+          "type": "raw",
+          "rm_types": [
+            "DV_IDENTIFIER",
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6f1b3873c396fde247f9ba82f94981df0fe760c31d780f4b675bbcd4811029fa",
+          "query_facets": {
+            "DV_IDENTIFIER": [
+              {
+                "facet": "id",
+                "aql_path_suffix": "/value/id"
+              },
+              {
+                "facet": "issuer",
+                "aql_path_suffix": "/value/issuer"
+              },
+              {
+                "facet": "assigner",
+                "aql_path_suffix": "/value/assigner"
+              },
+              {
+                "facet": "type",
+                "aql_path_suffix": "/value/type"
+              }
+            ],
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.motiu_deliminacio",
+          "label": "Motiu d’eliminació",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3483cabb33fad3de88bedc16e0057c786a802b115bef780b791531e2bf63f99f",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.motiu_dinactivacio__650126c3",
+          "label": "Motiu d’inactivació",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:650126c3ef9a30a0ff43313ae6bb3afcd285093dea41dd828b79362b6e57c078",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.moviments_fetals__fa62bc20",
+          "label": "Moviments fetals",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fa62bc202d5554912a0686e0ed9a5bbf1c359fb478e7e2e55121caf0870661ec",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.presentacio_fetal__405fc4f3",
+          "label": "Presentació fetal",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:405fc4f3e07a4da94ba66e6676534be4441396bcdfdc0e640375c38eccb84652",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "seguiment_nado.situacio_fetal__0532882f",
+          "label": "Situació fetal",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0532882f4ff227f8ad102852b4cb927c47e716a609f898c98405dbadc1e6b086",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "PO_Foetus_pregnancy_follow_up_v0.8_FORMULARIS",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]",
+              "kind": "probs_base_observation_en_observacions_1c7d36bc",
+              "label": "*PROBS_base_observation (en) · Observacions",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "comment.observacions__47c94003",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:ca80e63f37b95958f7dd6fdce847762ef7ad2312a631a132ddbdbbeedb4ca438",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread_care_of_newborn.v0]",
+              "kind": "probs_base_observation_en_proces_clinic_2a402dff",
+              "label": "*PROBS_base_observation (en) · Procés clínic",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "health_thread_care_of_newborn.id_proces__74840d40",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.health_thread_care_of_newborn.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:1e4c94c132de0bad9cb1f0845bf57b2db74cf751831a68ce283b72d5b6517f28",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]",
+              "kind": "probs_base_observation_en_seguiment_nado_e518cc13",
+              "label": "*PROBS_base_observation (en) · Seguiment nadò",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "seguiment_nado.id_fetus_nado__6f1b3873",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:077249f00ad2f7a2bb135aeaaf805cea16957d8130e92a7983b307a5645dc49a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.batec_fetal__b64cb29d",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:0cc3e98e530bfb0c3d796ce522ccc3b15fe7f46c8687b6dc994d41b6d94c387b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.moviments_fetals__fa62bc20",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:5dc13c6b249dbb1b2975af02f1cf2aeaf825bf0c36094c1926c7add290c6f6fb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.presentacio_fetal__405fc4f3",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0004]",
+                  "field_id": "openehr-field:sha256:10fd0957effae9fb8e3863847321effe92d337157eec6a7b240b800755dcb596",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.situacio_fetal__0532882f",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0005]",
+                  "field_id": "openehr-field:sha256:1d80b128fe916d35e31e6c3a2781275446f2065a3388d66e3875aa618ae83c97",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.dors_fetal__c3104e0b",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0006]",
+                  "field_id": "openehr-field:sha256:192eb77540c993d17425490ac71ea88233322afa4f69610821be320391bb2db9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.estat_del_fetus_nado__aed44e93",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0024]",
+                  "field_id": "openehr-field:sha256:9cfd0fe6a1bbe7880ce38b54e6b10c329e25abc7fe0f05e435ca00d1a071c0b7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.motiu_deliminacio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0028]",
+                  "field_id": "openehr-field:sha256:8009c05fd0fe8b52ee889083a0c89c29f0055c0600f1ca1ada77bdd60b7be6b0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "seguiment_nado.motiu_dinactivacio__650126c3",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.seguiment_nado.v0]/items[at0031]",
+                  "field_id": "openehr-field:sha256:ac9da119316668a14bb49e0bad6de62cf06f942e3114d894d58fa37c3e60d31a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "774f5d042764e763e3ecd47fe2dbaeccbb4601e8abd0a28a4909a17d486b0078"
+}

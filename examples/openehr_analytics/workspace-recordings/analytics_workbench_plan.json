@@ -1,0 +1,59 @@
+{
+  "recording": true,
+  "source": "Kehrnel operation using synthetic/reference inputs; no database execution",
+  "operation": "analytics_workbench_plan",
+  "payload": {
+    "dataset": "facts",
+    "scope": {
+      "kind": "report_comment_1e23e15e"
+    },
+    "start": "2026-01-01",
+    "end": "2026-11-18T00:00:00Z",
+    "limit": 25
+  },
+  "response": {
+    "ok": true,
+    "contract": "openehr-workbench-rows/v1",
+    "dataset": "facts",
+    "filter": {
+      "context.kind": "report_comment_1e23e15e",
+      "context.event_at": {
+        "$gte": {
+          "$date": "2026-01-01T00:00:00Z"
+        },
+        "$lt": {
+          "$date": "2026-11-18T00:00:00Z"
+        }
+      }
+    },
+    "projection": null,
+    "sort": [
+      [
+        "context.event_at",
+        1
+      ]
+    ],
+    "required_index_prefix": [
+      [
+        "context.kind",
+        1
+      ],
+      [
+        "context.event_at",
+        1
+      ]
+    ],
+    "limit": 25,
+    "max_time_ms": 3000,
+    "max_response_bytes": 8388608,
+    "rules_revision": "a34e536ef42ab6d45f4cd59011415829bc6092791d5ddb91b9af4d36f0da696d",
+    "executed": false,
+    "read_only": true,
+    "notes": [
+      "Row and time limits bound the response and execution time, not a proven number of examined documents.",
+      "has_more means more matching rows exist; this response is not the complete population.",
+      "For broad composition counts use activity rollups at their declared dimensions.",
+      "An index hint is not executionStats or evidence of Atlas Search use."
+    ]
+  }
+}

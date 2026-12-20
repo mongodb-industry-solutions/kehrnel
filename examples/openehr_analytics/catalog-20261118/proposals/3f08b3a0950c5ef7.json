@@ -1,0 +1,695 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "PO_Pregnancy_End_v0.8_FORMULARIS",
+    "uid": "d793e8f8-11e5-4cf2-a767-a7b456dcde80",
+    "concept": "PO_Pregnancy_End_v0.8_FORMULARIS",
+    "language": "ca",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "24.0.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.probs_base_composition.v0",
+    "source_digest": "sha256:3f08b3a0950c5ef784388ca4b84ec74045db58d4acceb8e5b65a7978251b9f8a"
+  },
+  "catalog_digest": "sha256:219a521ec5341b5835dc7ad1088cbd3f59b32cc6ae4131b0a4b8857e5e70f8b4",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:a06ee5ce1f042e3c17ad4e384a8207274bb4f7272ea5392756d2a9bd56bea4dd",
+      "semantic_key": "openehr-semantic-key:sha256:07cc3404baf369ee6349d9b4774e9ad0770f9185adcef4d5845fb28f0610f8c5",
+      "label": "Observacions",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]"
+      ],
+      "business_key": "comment.observacions__07cc3404"
+    },
+    {
+      "field_id": "openehr-field:sha256:a5b5ac918cb19ff42bc2cfc1e156d26d2c6b51b9e540e1b6230fd023a1ce6936",
+      "semantic_key": "openehr-semantic-key:sha256:4736695026a99d1e91dfd53316b4d8f0a4700128a0d00d7937e02a85030aa4ae",
+      "label": "Causa de tancament de l'embaràs",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0001]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]"
+      ],
+      "business_key": "resum_de_l_embaras.causa_de_tancament_de_l_embaras__47366950"
+    },
+    {
+      "field_id": "openehr-field:sha256:8331f41b24fa655e09d79f1dda7ad49100b7647867a020c6828ea2b14aeb748f",
+      "semantic_key": "openehr-semantic-key:sha256:80dd22f2a489bd841cbaf4af584a1d0011f9d3ec613ef73434a2acf10dca965d",
+      "label": "Qualificador de l'embaràs segons durada",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]"
+      ],
+      "business_key": "resum_de_l_embaras.qualificador_de_l_embaras_segons_durada__80dd22f2"
+    },
+    {
+      "field_id": "openehr-field:sha256:c5751f695e2729daf23e32472dd6cc6ddc6386f68eca1634d5dfb48fb19ff04d",
+      "semantic_key": "openehr-semantic-key:sha256:f4514b532286674a16c97f91221525c5dab3882f7e29b764875eba14beb7c678",
+      "label": "Durada de l'embaràs en setmanes",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0003]",
+      "value_types": [
+        "DV_QUANTITY"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]"
+      ],
+      "business_key": "resum_de_l_embaras.durada_de_l_embaras_en_setmanes__f4514b53"
+    },
+    {
+      "field_id": "openehr-field:sha256:90beb48ae50cc5733275a8408fec6aa4639d7eb34f08980c0d4483afe687e445",
+      "semantic_key": "openehr-semantic-key:sha256:2904617e1b6b463cf17a837ab9ff79e1742e71131933a1cba41d5717ce260f58",
+      "label": "Data de fi de l'embaràs",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0004]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]"
+      ],
+      "business_key": "resum_de_l_embaras.data_de_fi_de_l_embaras__2904617e"
+    },
+    {
+      "field_id": "openehr-field:sha256:d4024ae6d3ea22144dee713d28c9b2d2f42e73659b111a8db8bb09ae78b0eb62",
+      "semantic_key": "openehr-semantic-key:sha256:f7179730633a6d3b972d08ad19adfe0070b7e10c1362f472c00045d3cad7c953",
+      "label": "Data de tancament de l'embaràs",
+      "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0019]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]"
+      ],
+      "business_key": "resum_de_l_embaras.data_de_tancament_de_l_embaras__f7179730"
+    },
+    {
+      "field_id": "openehr-field:sha256:6a415750a70ddd2e8c89c74126a1c809294daccfffcc74e107f1cafbd8d61388",
+      "semantic_key": "openehr-semantic-key:sha256:58c6d881f2b3f298d92ebf265f1a6edccd1dcc108f404ba2f1ec65e0357c2118",
+      "label": "Nom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:71fcd34e0e34205ddc440c400a29d75672aa5754621830c0931d26cbdccf1672",
+      "semantic_key": "openehr-semantic-key:sha256:c7b7b59ddbb3eaf68ccc579a0f87375d86e4527b0b3bad692d89d052442c256c",
+      "label": "Primer cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0009]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9a2f7a027ac2068375efd120bf3b23bc34c55de4f5f6804e7e48943382156c6f",
+      "semantic_key": "openehr-semantic-key:sha256:e935bcfa35e8a677da2d5e208ac829963963951722bb32de8f92dfe80cc07bf3",
+      "label": "Segon cognom",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0010]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a13de25344ec31429e648e058352924d7bd87e38d691e85d8a4838ce2c61a0f5",
+      "semantic_key": "openehr-semantic-key:sha256:45584df1baabd47020151815fb09c2bce23e71093b9b2fd6560f266a5c80b363",
+      "label": "Tipus d'identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7ff59dca05e82002cb84f17306c9deb6a0c02c8d15423d2b36088313fc64f165",
+      "semantic_key": "openehr-semantic-key:sha256:85748025a452d62204c2dc461f144f823db1186ada1b84b4cccdfa9a8b7c007c",
+      "label": "Codi identificador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b9018b7d7c58fbee4b093d229abca4e6d70ab0a5fd2f70ea91e7f2ec91ab233a",
+      "semantic_key": "openehr-semantic-key:sha256:8aba6cef5f14ba61db70420935468093d62db8be0adacab53d44ba8cf71503cb",
+      "label": "Categoria professional",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_professional.v0]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c38eff4fc5b0090cbc5b846ded9b199b5780c5cec2939300ac0c45115d9cd49a",
+      "semantic_key": "openehr-semantic-key:sha256:3d6dc8af14ddc34ac4c47e81d4209052e46498d883690879963da0e0ac609b77",
+      "label": "Data autorització document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1c6f4987ca6c511318ac908da11c08a8ada43ea8b71f222d268d5ce132d14caf",
+      "semantic_key": "openehr-semantic-key:sha256:fd431c2cc3c8c9fd11bf7ef1e293211d7e71e50156a0022d08bdda547f28ad52",
+      "label": "Data creació document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:70f81d0dccc80d39b624056b52d51bf057a726b5785ed7303d085dad2b296744",
+      "semantic_key": "openehr-semantic-key:sha256:6d2f005037853ab6ba536db44abbbe1bfad4b9aef194dbde4c5decd714ead2e4",
+      "label": "Règim econòmic",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:440935d36f10c3272a3edf8ede07f21d9e7b75a8462994f06e9e1d1141ae5301",
+      "semantic_key": "openehr-semantic-key:sha256:b1af63233f6db3c730be04d942f18c954d3150b24cfdb9cc1ab913f870080ad2",
+      "label": "Regió sanitària",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:617b544f3606d888261d84a55f3644360a9b275ea3d31548d3fe24b914810332",
+      "semantic_key": "openehr-semantic-key:sha256:17aedd4337c65f46d4702232ee39ec14fe20f81136d4fb5e4d8878b721c40560",
+      "label": "Centre sanitari que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:724fbdd037b827e7048d74ae9e92571eab8e47a847d45078a5f0893db84134ee",
+      "semantic_key": "openehr-semantic-key:sha256:dbeaa6b61509bde05bef6f69b418d274670b853b41cc191fa059ec519f2faae3",
+      "label": "Servei Assistencial que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7c3110b1bc7f3c10d1b19ad9025e7e55d7b75c1b3a37176ab8f1709806898897",
+      "semantic_key": "openehr-semantic-key:sha256:0c52a15228c393e5b2fa5ccb9704a26bd0ddb98133d19d97085457f15bb1b380",
+      "label": "Unitat Proveïdora que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1ce620d6cedd66c1b6935b0001a29015802410bc01f8af09d515a4d41198232b",
+      "semantic_key": "openehr-semantic-key:sha256:8ff8fcce22600a81f79bc46ebb837915c98d68c573a7e9d6ee01aebaf779c446",
+      "label": "Entitat Proveïdora que realitza",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0026]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a36513056d7d401f5ba8fc2a8e7942fc572c756240375fdadcebb00097172e35",
+      "semantic_key": "openehr-semantic-key:sha256:b551bd65b0f497259594c5da09f9b118f176875d57ad7fc5b98d747a012de83e",
+      "label": "Centre sanitari publicador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d0e12e323e66c8767ee265ed2ff9704e3b46dd37b7339eb9335386f7e2c3ea18",
+      "semantic_key": "openehr-semantic-key:sha256:22858a1c134f84f5d83b0be1809efcc8adc6ace0498cdf889dfa6586485e0d8c",
+      "label": "Servei Assistencial publicador",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d7ff6f096be4009f6b6ae8487da66155037c38f59ec14f3b68fe67a6d3b4e913",
+      "semantic_key": "openehr-semantic-key:sha256:c52fb6881dc640b6dfb5e5dc6ff4dfe57923161f63f8cf9242a202f39c02d36e",
+      "label": "Unitat Proveïdora publicadora",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:26b99cd84925662cbbd0cb932632b51bb8dd93e140defbdd0a962862bb674e11",
+      "semantic_key": "openehr-semantic-key:sha256:5430dc93200b58952c25c7b8e4e5594120a30a3c480620f883c37374fab65bca",
+      "label": "Entitat Proveïdora publicadora",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0027]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:be90dee96924d72a9bb91c5c0894aed2057b88f1f8e7da977b76fbcf3ce7676e",
+      "semantic_key": "openehr-semantic-key:sha256:a02fd054fa3a596569ca7e6c67ebffafe23ee44cb1c02349ea402eb1b4d43365",
+      "label": "Centre sanitari sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:81b9ed8babce267b6f954b856f26be24d952bbeb7836e10b2ba2f33e2ffbaa16",
+      "semantic_key": "openehr-semantic-key:sha256:21e88760498a3e704542c7e64185c935fb61ea040f320a352dd352a3dd6460e2",
+      "label": "Servei Assistencial sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0bfe89e4640b87f3ec0bed135115fa2879633d419b4853bbf135de04c8e83d7c",
+      "semantic_key": "openehr-semantic-key:sha256:3cd745b5a7f68ec07e2da35da22691d7b1c5fabcb6142c661a631a6bbd01636b",
+      "label": "Unitat Proveïdora sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:09df0a9ae7b41dfe096a9ee7de0c6b2cd4ab19b8c37178b091495d4537a1f505",
+      "semantic_key": "openehr-semantic-key:sha256:1fd3cc59aafd0a488a8d7c9c49b064c24e287fc0f35b8afa30ab58c553183731",
+      "label": "Entitat Proveïdora sol·licitant",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0029]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:531dc4d1f37137772f881672e83b5704ac6862b8933e38d4e0b2e449b62013bf",
+      "semantic_key": "openehr-semantic-key:sha256:242c8c181e41984a96c1edf44fa23ace2b04ff58a62db452900b8e4a634aacd8",
+      "label": "Centre sanitari custodi",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fa9847ab51ed9ad66cc5e39ca16ee47768fccb41425b6f71998599dbfee84208",
+      "semantic_key": "openehr-semantic-key:sha256:bab46af92be30032f68a02e20d3fc336fc10b2215b14fc9cfd3a2abb328cea80",
+      "label": "Servei Assistencial custodi",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2d67baee4ba120f60f92116928a817cbf7daff9ec6fd4bfca70c4828e117c0b7",
+      "semantic_key": "openehr-semantic-key:sha256:4a1bc8de5df4c721b9d7286e0ae2edd0216b98c569440f96006e471612c24d8d",
+      "label": "Unitat Proveïdora custòdia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fcaab63996e7031bb7cc9446233590dc1511c5b742e9745d2b851575d9ca857e",
+      "semantic_key": "openehr-semantic-key:sha256:743e7893176f91e006637587c9807536458611ae8da671c82b5ffa10d8ef7619",
+      "label": "Entitat Proveïdora custòdia",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0028]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ca9f232a1c089eb03e7ee7766c3eb976a052eb32ac7e84aaa22470719f94295a",
+      "semantic_key": "openehr-semantic-key:sha256:046f11c413c0cced5170b31f90de4d9f278a0cbb147c7b6ee50468bc7cdcac1b",
+      "label": "Data publicació document",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b67a81eb50e4c240614701fed4eb298ac88a6cf7e35ddf242212f7a84271fa65",
+      "semantic_key": "openehr-semantic-key:sha256:28e23194cf2d9b1f81233c394246b3ac4306af0873f24f7a8edd512e49d607a1",
+      "label": "ID procés",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0003]",
+      "value_types": [
+        "DV_IDENTIFIER",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "1d764500752403e0cf008f09037625622040bca3710255fc0cf5e1b7f7479573",
+    "revision": "1d764500752403e0cf008f09037625622040bca3710255fc0cf5e1b7f7479573",
+    "catalog": {
+      "variables": [
+        {
+          "key": "comment.observacions__07cc3404",
+          "label": "Observacions",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:07cc3404baf369ee6349d9b4774e9ad0770f9185adcef4d5845fb28f0610f8c5",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_de_l_embaras.causa_de_tancament_de_l_embaras__47366950",
+          "label": "Causa de tancament de l'embaràs",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4736695026a99d1e91dfd53316b4d8f0a4700128a0d00d7937e02a85030aa4ae",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_de_l_embaras.data_de_fi_de_l_embaras__2904617e",
+          "label": "Data de fi de l'embaràs",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2904617e1b6b463cf17a837ab9ff79e1742e71131933a1cba41d5717ce260f58",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_de_l_embaras.data_de_tancament_de_l_embaras__f7179730",
+          "label": "Data de tancament de l'embaràs",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f7179730633a6d3b972d08ad19adfe0070b7e10c1362f472c00045d3cad7c953",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_de_l_embaras.durada_de_l_embaras_en_setmanes__f4514b53",
+          "label": "Durada de l'embaràs en setmanes",
+          "type": "raw",
+          "rm_types": [
+            "DV_QUANTITY"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f4514b532286674a16c97f91221525c5dab3882f7e29b764875eba14beb7c678",
+          "query_facets": {
+            "DV_QUANTITY": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              },
+              {
+                "facet": "units",
+                "aql_path_suffix": "/value/units"
+              }
+            ]
+          }
+        },
+        {
+          "key": "resum_de_l_embaras.qualificador_de_l_embaras_segons_durada__80dd22f2",
+          "label": "Qualificador de l'embaràs segons durada",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:80dd22f2a489bd841cbaf4af584a1d0011f9d3ec613ef73434a2acf10dca965d",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "PO_Pregnancy_End_v0.8_FORMULARIS",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]",
+              "kind": "probs_base_observation_en_observacions_1c7d36bc",
+              "label": "*PROBS_base_observation (en) · Observacions",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "comment.observacions__07cc3404",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.comment.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:a06ee5ce1f042e3c17ad4e384a8207274bb4f7272ea5392756d2a9bd56bea4dd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]",
+              "kind": "probs_base_observation_en_resum_de_l_embaras_54be1fb6",
+              "label": "*PROBS_base_observation (en) · Resum de l'embaràs",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "resum_de_l_embaras.causa_de_tancament_de_l_embaras__47366950",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0001]",
+                  "field_id": "openehr-field:sha256:a5b5ac918cb19ff42bc2cfc1e156d26d2c6b51b9e540e1b6230fd023a1ce6936",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_de_l_embaras.qualificador_de_l_embaras_segons_durada__80dd22f2",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0002]",
+                  "field_id": "openehr-field:sha256:8331f41b24fa655e09d79f1dda7ad49100b7647867a020c6828ea2b14aeb748f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_de_l_embaras.durada_de_l_embaras_en_setmanes__f4514b53",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0003]",
+                  "field_id": "openehr-field:sha256:c5751f695e2729daf23e32472dd6cc6ddc6386f68eca1634d5dfb48fb19ff04d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_de_l_embaras.data_de_fi_de_l_embaras__2904617e",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0004]",
+                  "field_id": "openehr-field:sha256:90beb48ae50cc5733275a8408fec6aa4639d7eb34f08980c0d4483afe687e445",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "resum_de_l_embaras.data_de_tancament_de_l_embaras__f7179730",
+                  "path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.resum_de_l_embaras.v0]/items[at0019]",
+                  "field_id": "openehr-field:sha256:d4024ae6d3ea22144dee713d28c9b2d2f42e73659b111a8db8bb09ae78b0eb62",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.probs_base_observation.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "a2702fe49f4f6371dabad7e8d04a7c6662af9fdf76c671a2e4f56ad6c6de4e2d"
+}

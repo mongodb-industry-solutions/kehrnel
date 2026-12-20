@@ -234,10 +234,11 @@ def test_resolution_inputs_publish_reusable_reviewed_native_evidence(tmp_path):
         binding.strategy_ref.id: binding
         for binding in inputs.semantic_execution_bindings
     }
-    assert set(bindings) == {"openehr.rps_dual", "fhir.resource_store"}
+    assert set(bindings) == {"openehr.rps_dual", "fhir.resource_store", "dicom.tiered_store"}
     assert bindings["openehr.rps_dual"].writer_interaction_ids == []
     assert bindings["openehr.rps_dual"].query_interaction_ids == []
-    fhir = bindings["fhir.resource_store"]
+    fhir = next(item for item in inputs.semantic_execution_bindings
+                if item.semantic_authority_ref.id == "fhir-r4-observation")
     assert fhir.semantic_authority_ref.kind == "fhir-structure-definition"
     assert fhir.semantic_authority_ref.id == "fhir-r4-observation"
     assert fhir.path_bindings[0].semantic_path == "Observation"

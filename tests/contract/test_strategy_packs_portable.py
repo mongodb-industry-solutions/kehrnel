@@ -17,7 +17,8 @@ def test_strategy_packs_are_portable_and_self_contained(tmp_path):
     invalid_diags = [item for item in builtin_diags if not item.get("is_valid")]
     assert invalid_diags == []
     valid_diags = [item for item in builtin_diags if item.get("is_valid")]
-    assert len(valid_diags) == 8
+    assert len(valid_diags) == 10
+    assert "dicom.tiered_store" in {item["id"] for item in valid_diags}
     for diag in valid_diags:
         manifest_path = Path(diag["paths"]["manifest_path"])
         base_dir = manifest_path.parent

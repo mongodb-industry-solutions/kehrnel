@@ -6,54 +6,108 @@
   "properties": {
     "database": {
       "type": "string",
-      "description": "Logical MongoDB database name. The actual database is supplied by activation bindings."
+      "description": "A separate MongoDB database for this SNOMED strategy. The environment supplies the connection; this is not its core clinical database.",
+      "title": "Strategy database",
+      "default": "snomed-ct-mongodb",
+      "x-ui": {
+        "useAsActivationDefault": true
+      }
     },
     "release": {
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "label": { "type": "string" }
+        "id": {
+          "type": "string",
+          "title": "Release ID",
+          "description": "Identifier of the terminology dataset. The bundled sample uses 20260601 (1 June 2026); a different identifier requires importing that release."
+        },
+        "label": {
+          "type": "string",
+          "title": "Release label",
+          "description": "A readable dataset name, not a code or a database name. It must describe the loaded release."
+        }
       },
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "additionalProperties": false
     },
     "source": {
       "type": "object",
       "description": "Local location where the customer places the licensed official SNOMED CT JSON release.",
       "properties": {
-        "local_dir": { "type": "string" },
-        "file_name": { "type": "string" },
-        "file_pattern": { "type": "string" }
+        "local_dir": {
+          "type": "string"
+        },
+        "file_name": {
+          "type": "string"
+        },
+        "file_pattern": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
     "collections": {
       "type": "object",
       "properties": {
-        "concepts": { "type": "string" },
-        "terms": { "type": "string" },
-        "value_sets": { "type": "string" },
-        "grounding_reviews": { "type": "string" },
-        "gold_notes": { "type": "string" },
-        "usage_events": { "type": "string" },
-        "sidecar_enabled": { "type": "boolean" }
+        "concepts": {
+          "type": "string"
+        },
+        "terms": {
+          "type": "string"
+        },
+        "value_sets": {
+          "type": "string"
+        },
+        "grounding_reviews": {
+          "type": "string"
+        },
+        "gold_notes": {
+          "type": "string"
+        },
+        "usage_events": {
+          "type": "string"
+        },
+        "sidecar_enabled": {
+          "type": "boolean"
+        }
       },
-      "required": ["concepts", "terms", "value_sets", "grounding_reviews", "sidecar_enabled"],
+      "required": [
+        "concepts",
+        "terms",
+        "value_sets",
+        "grounding_reviews",
+        "sidecar_enabled"
+      ],
       "additionalProperties": false
     },
     "languages": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "minItems": 1
     },
     "ingest": {
       "type": "object",
       "properties": {
-        "batch_size": { "type": "integer", "minimum": 1 },
-        "include_descendants": { "type": "boolean" },
-        "drop_before_ingest": { "type": "boolean" },
-        "rebuild_sidecar": { "type": "boolean" },
-        "create_indexes_before_ingest": { "type": "boolean" }
+        "batch_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "include_descendants": {
+          "type": "boolean"
+        },
+        "drop_before_ingest": {
+          "type": "boolean"
+        },
+        "rebuild_sidecar": {
+          "type": "boolean"
+        },
+        "create_indexes_before_ingest": {
+          "type": "boolean"
+        }
       },
       "additionalProperties": false
     },
@@ -61,24 +115,57 @@
       "type": "object",
       "description": "Index families managed by snomed_ensure_indexes.",
       "properties": {
-        "canonical": { "type": "boolean" },
-        "sidecar": { "type": "boolean" },
-        "text": { "type": "boolean" },
-        "atlas_search": { "type": "boolean" }
+        "canonical": {
+          "type": "boolean"
+        },
+        "sidecar": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "boolean"
+        },
+        "atlas_search": {
+          "type": "boolean"
+        }
       },
       "additionalProperties": false
     },
     "search": {
       "type": "object",
       "properties": {
-        "default_limit": { "type": "integer", "minimum": 1 },
-        "max_limit": { "type": "integer", "minimum": 1 },
-        "default_language": { "type": "string" },
-        "use_sidecar": { "type": "boolean" },
-        "lexical_strategy": { "type": "string", "enum": ["normalized_regex"] },
-        "scope_max_ids": { "type": "integer", "minimum": 100, "maximum": 250000 },
-        "scope_cache_ttl_seconds": { "type": "integer", "minimum": 10 },
-        "scope_cache_max_entries": { "type": "integer", "minimum": 100 }
+        "default_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "default_language": {
+          "type": "string"
+        },
+        "use_sidecar": {
+          "type": "boolean"
+        },
+        "lexical_strategy": {
+          "type": "string",
+          "enum": [
+            "normalized_regex"
+          ]
+        },
+        "scope_max_ids": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 250000
+        },
+        "scope_cache_ttl_seconds": {
+          "type": "integer",
+          "minimum": 10
+        },
+        "scope_cache_max_entries": {
+          "type": "integer",
+          "minimum": 100
+        }
       },
       "additionalProperties": false
     },
@@ -86,11 +173,27 @@
       "type": "object",
       "description": "Optional vector branch and rank-fusion tuning. Lexical retrieval never depends on these.",
       "properties": {
-        "vector_index": { "type": "string" },
-        "vector_path": { "type": "string" },
-        "candidate_pool": { "type": "integer", "minimum": 5, "maximum": 200 },
-        "rrf_k": { "type": "integer", "minimum": 1, "maximum": 1000 },
-        "rerank_pool": { "type": "integer", "minimum": 5, "maximum": 200 }
+        "vector_index": {
+          "type": "string"
+        },
+        "vector_path": {
+          "type": "string"
+        },
+        "candidate_pool": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 200
+        },
+        "rrf_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rerank_pool": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 200
+        }
       },
       "additionalProperties": false
     },
@@ -98,10 +201,24 @@
       "type": "object",
       "description": "Bounds for clinical note mapping.",
       "properties": {
-        "max_phrases": { "type": "integer", "minimum": 1, "maximum": 40 },
-        "per_phrase_limit": { "type": "integer", "minimum": 1, "maximum": 25 },
-        "llm_extraction": { "type": "boolean" },
-        "accept_confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        "max_phrases": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "per_phrase_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
+        },
+        "llm_extraction": {
+          "type": "boolean"
+        },
+        "accept_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
       },
       "additionalProperties": false
     },
@@ -109,12 +226,49 @@
       "type": "object",
       "description": "Governance controls for reviewer-confirmed clinical grounding artifacts.",
       "properties": {
-        "store_source_text": { "type": "boolean", "default": false },
-        "max_codings_per_review": { "type": "integer", "minimum": 1, "maximum": 250 }
+        "store_source_text": {
+          "type": "boolean",
+          "default": false
+        },
+        "max_codings_per_review": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 250
+        }
       },
       "additionalProperties": false
     }
   },
-  "required": ["database", "release", "collections", "languages"],
-  "additionalProperties": false
+  "required": [
+    "database",
+    "release",
+    "collections",
+    "languages"
+  ],
+  "additionalProperties": false,
+  "x-ui": {
+    "activationFields": [
+      "database"
+    ],
+    "activeFields": [],
+    "activationMessage": "Choose the strategy database and confirm the license conditions. Sample activation uses the release and defaults below; no additional tuning is required.",
+    "activeMessage": "These are the settings of the activated strategy. Import and switch licensed datasets in Release operations; tune queries in the terminology workbench. This form does not offer unqualified structural changes.",
+    "readOnlyFields": [
+      {
+        "path": "release.id",
+        "title": "Release ID",
+        "description": "20260601 means 1 June 2026 and identifies the bundled sample. Importing a different release changes this identifier; it is not today’s date."
+      },
+      {
+        "path": "release.label",
+        "title": "Release label",
+        "description": "Human-readable name of the loaded terminology dataset. Activation provides a sample subset, not the full distribution."
+      },
+      {
+        "path": "languages",
+        "title": "Dataset languages",
+        "description": "Languages supplied by the release and its term projections. Query language can be selected in the workbench."
+      }
+    ]
+  }
 }

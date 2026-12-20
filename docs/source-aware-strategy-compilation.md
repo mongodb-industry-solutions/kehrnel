@@ -256,3 +256,9 @@ complete route: OpenMRS or Bahmni events → governed mapping →
 `openehr.rps_dual` → AQL and a read-only agent tool. It must add connector
 replay, join/reconciliation state, delete handling, drift detection and target
 validation before the route can become available.
+
+## DICOM metadata preview extension
+
+`exchange.dicom-metadata-json` describes the customer-compatible study/instance metadata wrappers, with a direct route to `dicom.tiered_store`. It does not imply raw DICOM binary ingestion or a SQL Server connector. The source-aware compiler recognizes `dicom` as a target/consumption and requires an explicit `preferredStrategyIds` preview selection. The candidate retains a review issue; compilation never activates it or promotes production support.
+
+The metadata starter template and reference architecture leave provider/region choices open and advertise direct document access plus regular targeted indexes. Atlas Search execution and complete cohort publication remain unavailable. See [DICOM builder handoff](./dicom-builder-handoff.md) for the catalog bridge and the remaining canonical Builder integration.

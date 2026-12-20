@@ -160,7 +160,7 @@
         "kind": "solution-blueprint-template",
         "id": "template.healthcare.fhir-repository-starter",
         "version": "1.0.0",
-        "digest": "sha256:ec1088f39bfd6320f3800c058772c2875aaa2bc177db0b84659d5c897d7690fd"
+        "digest": "sha256:1659fd70c4f7d578aa99e53e19ea81c98b48ab656e7f6b3c62bd417b59319a3c"
       },
       "catalog": {
         "role": "solution_blueprint_template",
@@ -263,7 +263,7 @@
               "kind": "strategy",
               "id": "fhir.resource_store",
               "version": "0.13.1",
-              "digest": "sha256:f5310c3bd7583876bef57436a2b83cdb2735128bb4a75120bee33dc43b9cb69a"
+              "digest": "sha256:f093a38b053b9197e598631b1113a8747171ad0a48a69bf5ef3922f9ef0981b9"
             }
           ]
         },
@@ -289,7 +289,7 @@
               "kind": "strategy",
               "id": "fhir.resource_store",
               "version": "0.13.1",
-              "digest": "sha256:f5310c3bd7583876bef57436a2b83cdb2735128bb4a75120bee33dc43b9cb69a"
+              "digest": "sha256:f093a38b053b9197e598631b1113a8747171ad0a48a69bf5ef3922f9ef0981b9"
             }
           ]
         },
@@ -306,7 +306,7 @@
               "kind": "strategy",
               "id": "fhir.resource_store",
               "version": "0.13.1",
-              "digest": "sha256:f5310c3bd7583876bef57436a2b83cdb2735128bb4a75120bee33dc43b9cb69a"
+              "digest": "sha256:f093a38b053b9197e598631b1113a8747171ad0a48a69bf5ef3922f9ef0981b9"
             }
           ]
         }
@@ -465,6 +465,157 @@
               "digest": "sha256:ec01dae95779457532f030fc189ad44a021c8ca3d9272f193436734ed9a001c3"
             }
           ]
+        }
+      ]
+    },
+    {
+      "contract": "solution-blueprint-template/v1",
+      "artifactRef": {
+        "kind": "solution-blueprint-template",
+        "id": "template.healthcare.dicom-metadata-starter",
+        "version": "0.1.0",
+        "digest": "sha256:ab4a590e61109739ce2b7a4e66941777a8b5f22f17a077f12bdd36e24935e2d0"
+      },
+      "catalog": {
+        "role": "solution_blueprint_template",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "blueprint-templates",
+              "medical-imaging",
+              "dicom-metadata"
+            ]
+          }
+        ],
+        "tags": [
+          "dicom",
+          "metadata",
+          "provider-neutral",
+          "preview"
+        ]
+      },
+      "industry": "healthcare",
+      "sources": [
+        {
+          "instanceId": "imaging-metadata",
+          "profileRef": {
+            "kind": "source-profile",
+            "id": "exchange.dicom-metadata-json",
+            "version": "0.1.0",
+            "digest": "sha256:5352c75dc6e9b7e32a973afdd530f03b867f31acc0077687f9f517d28f5f01c7"
+          },
+          "ingestionMode": "api",
+          "integrationPosture": "selective_materialization",
+          "interactionIds": [
+            "catalog-batch",
+            "instance-batch"
+          ]
+        }
+      ],
+      "context": [],
+      "consumptions": [
+        {
+          "consumptionId": "viewer-metadata",
+          "kind": "dicom",
+          "protocol": "Kehrnel HTTP dicom-query/v1",
+          "operations": [
+            "dicom_query_catalog",
+            "dicom_query",
+            "dicom_get_headers"
+          ],
+          "workload": {
+            "scope": "subject",
+            "queryFeatures": [
+              "point_lookup",
+              "filter"
+            ],
+            "consistency": "eventual",
+            "expectedResultDocuments": 500
+          }
+        },
+        {
+          "consumptionId": "imaging-agent-tools",
+          "kind": "agent_tools",
+          "protocol": "Kehrnel shared operation dispatcher",
+          "operations": [
+            "dicom_query_catalog",
+            "dicom_query",
+            "dicom_get_headers"
+          ],
+          "workload": {
+            "scope": "subject",
+            "queryFeatures": [
+              "filter"
+            ],
+            "consistency": "eventual",
+            "expectedResultDocuments": 500
+          }
+        }
+      ],
+      "constraints": {
+        "tenancyMode": "single_tenant",
+        "regions": []
+      },
+      "preferredStrategyIds": [
+        "dicom.tiered_store"
+      ],
+      "assumptions": [
+        {
+          "assumptionId": "source.metadata-wrapper",
+          "statement": "The intake contains customer-compatible study wrappers with embedded series summaries and instance wrappers with DICOM JSON headers. Raw DICOM binaries, DICOMweb and an SQL Server connector are separate integrations.",
+          "appliesToPaths": [
+            "/sources/0/profileRef",
+            "/sources/0/interactionIds"
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "source-profile",
+              "id": "exchange.dicom-metadata-json",
+              "version": "0.1.0",
+              "digest": "sha256:5352c75dc6e9b7e32a973afdd530f03b867f31acc0077687f9f517d28f5f01c7"
+            }
+          ]
+        },
+        {
+          "assumptionId": "identity.center-scope",
+          "statement": "Patient identifiers are local to their authorized center; study/series UID and authoritative series-center routing are preserved. Patient identity across sources requires an explicit later linking contract.",
+          "appliesToPaths": [
+            "/sources/0"
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "source-profile",
+              "id": "exchange.dicom-metadata-json",
+              "version": "0.1.0",
+              "digest": "sha256:5352c75dc6e9b7e32a973afdd530f03b867f31acc0077687f9f517d28f5f01c7"
+            }
+          ]
+        },
+        {
+          "assumptionId": "workload.preview",
+          "statement": "Catalog filtering and bounded retained-header hydration are evaluation preview operations. Progressive imports and research projections have partial coverage. No latency target, 15-billion-instance qualification, clinical cohort publication or pixel rendering is asserted.",
+          "appliesToPaths": [
+            "/consumptions",
+            "/preferredStrategyIds"
+          ],
+          "evidenceRefs": [
+            {
+              "kind": "strategy",
+              "id": "dicom.tiered_store",
+              "version": "0.5.0",
+              "digest": "sha256:865f20bed177e3d3085bd6ce0115e60b5789dfe826c59f817d0cf2b6844f489b"
+            }
+          ]
+        },
+        {
+          "assumptionId": "deployment.provider-neutral",
+          "statement": "The starter selects no cloud provider or region. Configure database and metadata object-store adapters separately; validate retention, reads, costs and residency for the chosen deployment.",
+          "appliesToPaths": [
+            "/constraints"
+          ],
+          "evidenceRefs": []
         }
       ]
     }

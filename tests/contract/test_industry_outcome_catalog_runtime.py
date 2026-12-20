@@ -280,6 +280,10 @@ def test_strategy_resolution_ignores_an_unrelated_broken_pack(monkeypatch):
         for architecture in catalog.reference_architectures
         for reference in architecture.strategy_refs
     }
+    strategy_refs.update({
+        reference.id: reference for outcome in catalog.outcomes
+        for reference in outcome.evidence_refs if reference.kind == "strategy"
+    })
     paths = ["broken", *sorted(strategy_refs)]
 
     monkeypatch.setattr(
@@ -332,8 +336,8 @@ def test_dependency_failures_are_normalized_as_catalog_errors(tmp_path, monkeypa
 def test_bundled_catalog_preserves_breadth_without_overstating_delivery():
     catalog = load_industry_outcome_catalog()
 
-    assert len(catalog.outcomes) == 121
-    assert len(catalog.reference_architectures) == 9
+    assert len(catalog.outcomes) == 122
+    assert len(catalog.reference_architectures) == 10
     assert len(catalog.demo_experiences) == 9
     assert all(
         outcome.capability_maturity is CapabilityMaturity.NOT_ASSESSED
@@ -341,7 +345,11 @@ def test_bundled_catalog_preserves_breadth_without_overstating_delivery():
         and outcome.publication_status is PublicationStatus.DRAFT
         and not outcome.evidence_refs
         for outcome in catalog.outcomes
+        if outcome.artifact_ref.id != "outcome.dicom-metadata-exploration"
     )
+    imaging = next(x for x in catalog.outcomes if x.artifact_ref.id == "outcome.dicom-metadata-exploration")
+    assert imaging.publication_status is PublicationStatus.DRAFT
+    assert [ref.id for ref in imaging.evidence_refs] == ["dicom.tiered_store"]
 
     architectures = {
         item.artifact_ref.id: item for item in catalog.reference_architectures
@@ -374,8 +382,8 @@ def test_bundled_catalog_is_exposed_through_versioned_api(tmp_path):
     assert response.headers["cache-control"] == "private, max-age=60"
     payload = response.json()
     assert payload["contract"] == "industry-outcome-catalog/v1"
-    assert len(payload["outcomes"]) == 121
-    assert len(payload["referenceArchitectures"]) == 9
+    assert len(payload["outcomes"]) == 122
+    assert len(payload["referenceArchitectures"]) == 10
     assert len(payload["demoExperiences"]) == 9
 
     unchanged = client.get(

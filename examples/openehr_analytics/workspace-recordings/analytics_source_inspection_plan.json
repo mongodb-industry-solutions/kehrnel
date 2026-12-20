@@ -1,0 +1,46 @@
+{
+  "recording": true,
+  "source": "Kehrnel operation using synthetic/reference inputs; no database execution",
+  "operation": "analytics_source_inspection_plan",
+  "payload": {
+    "template": "sample_laboratory_v0.4",
+    "limit": 100
+  },
+  "response": {
+    "ok": true,
+    "contract": "openehr-source-inspection/v1",
+    "filter": {
+      "template_name": "sample_laboratory_v0.4"
+    },
+    "projection": {
+      "_id": 1,
+      "template_name": 1,
+      "template_id": 1,
+      "composition_version": 1,
+      "composition_date": 1
+    },
+    "sort": [
+      [
+        "_id",
+        1
+      ]
+    ],
+    "required_index_prefix": [
+      [
+        "template_name",
+        1
+      ],
+      [
+        "_id",
+        1
+      ]
+    ],
+    "limit": 100,
+    "max_time_ms": 3000,
+    "max_response_bytes": 8388608,
+    "source_writes": false,
+    "coverage_scope": "inspected_sample_only",
+    "representative_sample": false,
+    "executed": false
+  }
+}

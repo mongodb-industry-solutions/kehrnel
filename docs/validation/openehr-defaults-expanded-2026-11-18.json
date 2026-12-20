@@ -1,0 +1,231 @@
+{
+  "started_at": "2026-11-18T17:46:53.997273+00:00",
+  "complete": true,
+  "read_only_source": true,
+  "source_database": "PRE",
+  "source_collection": "Compositions",
+  "per_template_limit": 1000,
+  "source_index": "template_1_creation_date_-1",
+  "method": "Up to 1,000 per template by default, across ten recorded-date positions; indexed fill for sparse windows. Not a random or production-representative sample.",
+  "rule_revisions": [
+    "13da1f542534efb5702733304bae98938dda415b381f9c49607eca3d4d00706d",
+    "a9e6bf63f0f5c8a1dcd190b214e9667513fdf6ab721c9cd58006bd5bc7824f1c",
+    "aa928886d44a089699e5e7885917a859096006dce2d62bb3b7a66efaefcb0ffd",
+    "a71514b58110dbcd9a2ad4f72429e2db2b76a24042e61efea2ccc4b6758729ba",
+    "56caf3e26a5da1adfaf9eb033c075f0e0208ff3d409ff67ec9b7bd6990c8a8c2",
+    "c31c2cc4226e89a17c0e89903b548c7d1724e7edcbcce3570cf4a296c16c8706",
+    "53a08640afa838893fc7f89bd507139f6b15496bca3c9461cd765deaa104a530",
+    "bcd29ed11094e5f5a6a2a19f1c29ca6389eae6a3da3331752f46ef87e2fc2e40",
+    "e4adf9c2c3574edd4110faffdba693250a33594e5ce952ba5e7633810a516c47",
+    "b0cbd4475afc42606c9d686678730856ca4b63ce1d31fc7a20917c6b15adb2f1"
+  ],
+  "scope": "All selected clinical ELEMENTs from ten exact OPT proposals by default; complete recorded DV values. Not all source templates or every RM attribute.",
+  "query_errors": [],
+  "decoder_revision": "66a26aec45d0e9e459a494654f87d6a858ed5f14fb5d3dbad3c8f33c27c5b2e0",
+  "finished_at": "2026-11-18T17:47:45.206075+00:00",
+  "templates": [
+    {
+      "template": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+      "sampled": 576,
+      "converted": 335,
+      "rejected": 241,
+      "needs_rules": 0,
+      "facts": 868,
+      "zero_facts": 47,
+      "clinical_elements": 6500,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+      "sampled": 666,
+      "converted": 388,
+      "rejected": 278,
+      "needs_rules": 0,
+      "facts": 3649,
+      "zero_facts": 15,
+      "clinical_elements": 22387,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+      "sampled": 1000,
+      "converted": 975,
+      "rejected": 25,
+      "needs_rules": 0,
+      "facts": 2487,
+      "zero_facts": 16,
+      "clinical_elements": 8257,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+      "sampled": 942,
+      "converted": 737,
+      "rejected": 205,
+      "needs_rules": 0,
+      "facts": 5497,
+      "zero_facts": 104,
+      "clinical_elements": 21317,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+      "sampled": 428,
+      "converted": 290,
+      "rejected": 138,
+      "needs_rules": 0,
+      "facts": 1116,
+      "zero_facts": 18,
+      "clinical_elements": 13848,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "PO_Obstetric_process_v0.8_FORMULARIS",
+      "sampled": 1000,
+      "converted": 861,
+      "rejected": 139,
+      "needs_rules": 0,
+      "facts": 1403,
+      "zero_facts": 1,
+      "clinical_elements": 4857,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "PO_Pregnancy_End_v0.10_FORMULARIS",
+      "sampled": 564,
+      "converted": 312,
+      "rejected": 252,
+      "needs_rules": 0,
+      "facts": 284,
+      "zero_facts": 94,
+      "clinical_elements": 1135,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+      "sampled": 1000,
+      "converted": 997,
+      "rejected": 3,
+      "needs_rules": 0,
+      "facts": 4366,
+      "zero_facts": 26,
+      "clinical_elements": 34361,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "air_adverse_reaction_record_v1",
+      "sampled": 1000,
+      "converted": 997,
+      "rejected": 3,
+      "needs_rules": 0,
+      "facts": 5552,
+      "zero_facts": 0,
+      "clinical_elements": 13348,
+      "unmapped_elements": 0
+    },
+    {
+      "template": "air_known_allergies_v1",
+      "sampled": 1000,
+      "converted": 1000,
+      "rejected": 0,
+      "needs_rules": 0,
+      "facts": 1852,
+      "zero_facts": 1,
+      "clinical_elements": 1852,
+      "unmapped_elements": 0
+    }
+  ],
+  "totals": {
+    "sampled": 8176,
+    "converted": 6892,
+    "rejected": 1284,
+    "needs_rules": 0,
+    "facts": 27074,
+    "zero_facts": 322,
+    "clinical_elements": 127862,
+    "unmapped_elements": 0
+  },
+  "errors": [
+    {
+      "template": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 228
+    },
+    {
+      "template": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+      "error_category": "related_subject_requires_mapping",
+      "count": 13
+    },
+    {
+      "template": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 263
+    },
+    {
+      "template": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+      "error_category": "related_subject_requires_mapping",
+      "count": 15
+    },
+    {
+      "template": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 25
+    },
+    {
+      "template": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 183
+    },
+    {
+      "template": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+      "error_category": "related_subject_requires_mapping",
+      "count": 22
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 124
+    },
+    {
+      "template": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+      "error_category": "related_subject_requires_mapping",
+      "count": 14
+    },
+    {
+      "template": "PO_Obstetric_process_v0.8_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 95
+    },
+    {
+      "template": "PO_Obstetric_process_v0.8_FORMULARIS",
+      "error_category": "related_subject_requires_mapping",
+      "count": 44
+    },
+    {
+      "template": "PO_Pregnancy_End_v0.10_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 220
+    },
+    {
+      "template": "PO_Pregnancy_End_v0.10_FORMULARIS",
+      "error_category": "related_subject_requires_mapping",
+      "count": 32
+    },
+    {
+      "template": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+      "error_category": "conflicting_source_metadata",
+      "count": 3
+    },
+    {
+      "template": "air_adverse_reaction_record_v1",
+      "error_category": "conflicting_source_metadata",
+      "count": 3
+    }
+  ],
+  "review_checks": {
+    "fact_documents": 27074,
+    "duplicate_fact_ids": 0,
+    "zero_fact_compositions_with_populated_elements": 0,
+    "converted_populated_clinical_elements": 104202
+  }
+}

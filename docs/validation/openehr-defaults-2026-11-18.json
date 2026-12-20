@@ -1,0 +1,132 @@
+[
+  {
+    "template": "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 169,
+      "elements_outside_opt": 0,
+      "projected": 17,
+      "facts": 35,
+      "repeated_value_arrays": 20
+    },
+    "errors": {
+      "A related clinical subject requires an explicit identity binding": 6,
+      "Conflicting source archetype identities; review archetype_node_id and archetype_details before projection": 1
+    }
+  },
+  {
+    "template": "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 280,
+      "elements_outside_opt": 0,
+      "projected": 16,
+      "facts": 79,
+      "repeated_value_arrays": 2
+    },
+    "errors": {
+      "A related clinical subject requires an explicit identity binding": 8
+    }
+  },
+  {
+    "template": "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 191,
+      "elements_outside_opt": 0,
+      "projected": 24,
+      "facts": 57
+    },
+    "errors": {}
+  },
+  {
+    "template": "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 64,
+      "elements_outside_opt": 0,
+      "projected": 20,
+      "facts": 25,
+      "repeated_value_arrays": 3
+    },
+    "errors": {
+      "A related clinical subject requires an explicit identity binding": 4
+    }
+  },
+  {
+    "template": "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 76,
+      "elements_outside_opt": 0,
+      "projected": 9,
+      "facts": 0
+    },
+    "errors": {
+      "A related clinical subject requires an explicit identity binding": 6,
+      "Conflicting source archetype identities; review archetype_node_id and archetype_details before projection": 9
+    }
+  },
+  {
+    "template": "PO_Obstetric_process_v0.8_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 69,
+      "elements_outside_opt": 0,
+      "projected": 20,
+      "facts": 25
+    },
+    "errors": {
+      "A related clinical subject requires an explicit identity binding": 4
+    }
+  },
+  {
+    "template": "PO_Pregnancy_End_v0.10_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 60,
+      "elements_outside_opt": 0,
+      "projected": 14,
+      "facts": 12
+    },
+    "errors": {
+      "A related clinical subject requires an explicit identity binding": 9,
+      "Conflicting source archetype identities; review archetype_node_id and archetype_details before projection": 1
+    }
+  },
+  {
+    "template": "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+    "counts": {
+      "read": 24,
+      "populated_elements": 368,
+      "elements_outside_opt": 0,
+      "projected": 24,
+      "facts": 68,
+      "repeated_value_arrays": 33
+    },
+    "errors": {}
+  },
+  {
+    "template": "air_adverse_reaction_record_v1",
+    "counts": {
+      "read": 24,
+      "populated_elements": 253,
+      "elements_outside_opt": 0,
+      "projected": 24,
+      "facts": 88,
+      "repeated_value_arrays": 10
+    },
+    "errors": {}
+  },
+  {
+    "template": "air_known_allergies_v1",
+    "counts": {
+      "read": 24,
+      "populated_elements": 35,
+      "elements_outside_opt": 0,
+      "projected": 24,
+      "facts": 35
+    },
+    "errors": {}
+  }
+]

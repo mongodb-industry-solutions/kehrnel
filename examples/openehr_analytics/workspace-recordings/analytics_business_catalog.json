@@ -1,0 +1,195 @@
+{
+  "recording": true,
+  "source": "Kehrnel operation using synthetic/reference inputs; no database execution",
+  "operation": "analytics_business_catalog",
+  "payload": {
+    "as_of": "2026-11-18T00:00:00Z",
+    "limit": 5
+  },
+  "response": {
+    "ok": true,
+    "contract": "openehr-business-catalog-page/v1",
+    "rules_revision": "a34e536ef42ab6d45f4cd59011415829bc6092791d5ddb91b9af4d36f0da696d",
+    "as_of": {
+      "$date": "2026-11-18T00:00:00Z"
+    },
+    "mode": "variables",
+    "key": null,
+    "items": [
+      {
+        "key": "clinical_synopsis.comment",
+        "label": "Comment",
+        "type": "raw",
+        "rm_types": [
+          "DV_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:ecb7f50c56d24a786b7452055e734b5e25eaeaced95be6e3e8fdbdfc4f948da3",
+        "query_facets": {
+          "DV_TEXT": [
+            {
+              "facet": "value",
+              "aql_path_suffix": "/value/value"
+            }
+          ]
+        },
+        "labels": [
+          "Comment"
+        ],
+        "display_type": "Typed JSON value",
+        "template_count": 1,
+        "binding_count": 1,
+        "collections": [
+          "facts"
+        ],
+        "fact_count": null,
+        "data_presence": "not_measured"
+      },
+      {
+        "key": "document_entry_metadata.report_comment_date",
+        "label": "Report comment date",
+        "type": "raw",
+        "rm_types": [
+          "DV_DATE_TIME"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:ee5dc0f95c644dbd0e893dfa45de2b78aba80148f20a05f1626b95a4425356a4",
+        "query_facets": {
+          "DV_DATE_TIME": [
+            {
+              "facet": "value",
+              "aql_path_suffix": "/value/value"
+            }
+          ]
+        },
+        "labels": [
+          "Report comment date"
+        ],
+        "display_type": "Typed JSON value",
+        "template_count": 1,
+        "binding_count": 1,
+        "collections": [
+          "facts"
+        ],
+        "fact_count": null,
+        "data_presence": "not_measured"
+      },
+      {
+        "key": "laboratory_test_analyte.analyte_name",
+        "label": "Analyte name",
+        "type": "raw",
+        "rm_types": [
+          "DV_CODED_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:3e31262d82079c44cbf880015e186feeecba38088b42e87996981de002036df5",
+        "query_facets": {
+          "DV_CODED_TEXT": [
+            {
+              "facet": "display",
+              "aql_path_suffix": "/value/value"
+            },
+            {
+              "facet": "terminology",
+              "aql_path_suffix": "/value/defining_code/terminology_id/value"
+            },
+            {
+              "facet": "code",
+              "aql_path_suffix": "/value/defining_code/code_string"
+            }
+          ]
+        },
+        "labels": [
+          "Analyte name"
+        ],
+        "display_type": "Typed JSON value",
+        "template_count": 1,
+        "binding_count": 1,
+        "collections": [
+          "facts"
+        ],
+        "fact_count": null,
+        "data_presence": "not_measured"
+      },
+      {
+        "key": "laboratory_test_analyte.test_result",
+        "label": "Test result",
+        "type": "raw",
+        "rm_types": [
+          "DV_INTERVAL<DV_QUANTITY>",
+          "DV_QUANTITY",
+          "DV_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:7fb4fe43b38732e3ca2f4f837ed803917b00e2b3a04ef813c466346de3e994a0",
+        "query_facets": {
+          "DV_INTERVAL<DV_QUANTITY>": [
+            {
+              "facet": "lower",
+              "aql_path_suffix": "/value/lower"
+            },
+            {
+              "facet": "upper",
+              "aql_path_suffix": "/value/upper"
+            }
+          ],
+          "DV_QUANTITY": [
+            {
+              "facet": "magnitude",
+              "aql_path_suffix": "/value/magnitude"
+            },
+            {
+              "facet": "units",
+              "aql_path_suffix": "/value/units"
+            }
+          ],
+          "DV_TEXT": [
+            {
+              "facet": "value",
+              "aql_path_suffix": "/value/value"
+            }
+          ]
+        },
+        "labels": [
+          "Test result"
+        ],
+        "display_type": "Typed JSON value",
+        "template_count": 1,
+        "binding_count": 1,
+        "collections": [
+          "facts"
+        ],
+        "fact_count": null,
+        "data_presence": "not_measured"
+      },
+      {
+        "key": "laboratory_test_result.specific_test_comment",
+        "label": "Specific test comment",
+        "type": "raw",
+        "rm_types": [
+          "DV_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:9a928dc726c45aacff5e0595c256fe41c5befc192f2aa0086c9a60f53bfe1078",
+        "query_facets": {
+          "DV_TEXT": [
+            {
+              "facet": "value",
+              "aql_path_suffix": "/value/value"
+            }
+          ]
+        },
+        "labels": [
+          "Specific test comment"
+        ],
+        "display_type": "Typed JSON value",
+        "template_count": 1,
+        "binding_count": 1,
+        "collections": [
+          "facts"
+        ],
+        "fact_count": null,
+        "data_presence": "not_measured"
+      }
+    ],
+    "total": 9,
+    "next_offset": 5,
+    "clinical_reads": false,
+    "equivalence_policy": "Reuse exact semantic identity; never merge by label."
+  }
+}

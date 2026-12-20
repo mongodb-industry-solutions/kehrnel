@@ -1,0 +1,1537 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "Tinetti_v1",
+    "uid": "505c822e-a1d1-41aa-9a39-9be29b4b85b2",
+    "concept": "Tinetti_v1",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "0.1.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:fd5cf06aecb1b70915f896492d831dfc55d5edabf76dc774f9d15e40f054046a"
+  },
+  "catalog_digest": "sha256:d3309587bd9e08592e15bad5b2de45d888adb168548b3f6d8c67321f197fc513",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:e04f7aff07bb729136cb8278a7c7d596bc34271160943a7e0d12d447e1bd27dd",
+      "semantic_key": "openehr-semantic-key:sha256:9379d45c1b9d661e6b04b418aa9c9f7851ee1d00614fc35ad457f97f090ec6e9",
+      "label": "Equilibrio sentado",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.equilibrio_sentado"
+    },
+    {
+      "field_id": "openehr-field:sha256:96287f79209c315bdf00ce4be6933d31afe660303a80e54c6dd3f64c284a3580",
+      "semantic_key": "openehr-semantic-key:sha256:4efdb57f38a00ab10c53c5fab1c685f8485a8e4c8ae1c3c8c2542c971a202df0",
+      "label": "Se levanta",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.se_levanta"
+    },
+    {
+      "field_id": "openehr-field:sha256:a61d1364b7bc098f4f9678523b7f4158f93d43e3235ec900e8b77a1fdceeb9df",
+      "semantic_key": "openehr-semantic-key:sha256:3ddc8f6c86829a8526e14c9be1b53ffa3041c237409518b04afe623ff68eb346",
+      "label": "Intenta levantarse",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.intenta_levantarse"
+    },
+    {
+      "field_id": "openehr-field:sha256:9dc134a9ad865e856ab4a41a9a6c267b89af532e5de8bbf59054390bdbbf7eb2",
+      "semantic_key": "openehr-semantic-key:sha256:67a21c7f895f303116bc7c34248c709e744725763fd23cb486bce0c6f4559d85",
+      "label": "Equilibrio",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.equilibrio"
+    },
+    {
+      "field_id": "openehr-field:sha256:66588baaf8cc0f1233a1fe5ff1c58352b27352ef2087e2119c61dc8e3bdf8155",
+      "semantic_key": "openehr-semantic-key:sha256:59b38c9f1f3f2296da20720f115a434a7c2140382672a271424d5cac9cf23dbf",
+      "label": "Equilibrio de pie",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.equilibrio_de_pie"
+    },
+    {
+      "field_id": "openehr-field:sha256:0b7c2a207e7cd98a8781940d3286ac48cfff1721b1a54a0e5857400dd8b63b9f",
+      "semantic_key": "openehr-semantic-key:sha256:70bdf5917e3dd415b66b20c090148ab2e2c0822004fa606f3e244c832b5683d3",
+      "label": "Tocado",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.tocado"
+    },
+    {
+      "field_id": "openehr-field:sha256:c95c344918be6b2aa46d8493c3102099052e27ebcd347eb17b5f2202177d175c",
+      "semantic_key": "openehr-semantic-key:sha256:6ebbf39f56d6870674c8171f608521ead9d5fad22aa09ee1cc95b6c46657f036",
+      "label": "Ojos cerrados",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.ojos_cerrados"
+    },
+    {
+      "field_id": "openehr-field:sha256:04a1aa96e33193b9b84e5b2a87273a140d0f8823682ada60288e286f175d396d",
+      "semantic_key": "openehr-semantic-key:sha256:80a62436c4715d70e5a586efd19b143ffe938adc60b0f42e309ec60dc181efc3",
+      "label": "Giro de 360° (a)",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0030]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.giro_de_360_a"
+    },
+    {
+      "field_id": "openehr-field:sha256:2a76bbbb17eacd1d82b2c7ee7654386cbd3af584d2db1f09403d69425a249391",
+      "semantic_key": "openehr-semantic-key:sha256:41648d17152cd51c855ba9fdfbda27936bf029176e60fb5850b0d52db7b751ea",
+      "label": "Sentándose",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.sentandose"
+    },
+    {
+      "field_id": "openehr-field:sha256:14ee1c7f11d10c259791a1f13f9bac372866f685e91cff51697f531ccb97308f",
+      "semantic_key": "openehr-semantic-key:sha256:5524a670749fb4a444f35804aa592de1eeaf523dc2d62f6990d8f495f80d9111",
+      "label": "Puntuación equilibrio",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0039]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.puntuacion_equilibrio"
+    },
+    {
+      "field_id": "openehr-field:sha256:bf88f52c2eba17f986f453322ed49c4a42f3889ea56db22c5d52ac732468072d",
+      "semantic_key": "openehr-semantic-key:sha256:655bb5d9d0e055f77a441ef97b18258346f83ad1a3dc5938370998400f37a7e3",
+      "label": "Inicio marcha",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.inicio_marcha"
+    },
+    {
+      "field_id": "openehr-field:sha256:aa590102480e52e29a0605693ded3d92d252008a128c89efe9df096b98c5ce36",
+      "semantic_key": "openehr-semantic-key:sha256:6f1b5bd1ab07b5697910c6609f20e96619e59345f9c9e7fd5f68267014358470",
+      "label": "Longitud y altura paso pie derecho (aa)",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0043]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.longitud_y_altura_paso_pie_derecho_aa"
+    },
+    {
+      "field_id": "openehr-field:sha256:490ead1a0fb92b5567e103b6a08cb80b54dc198fdc0e7ac10cc6e4bf6fe69675",
+      "semantic_key": "openehr-semantic-key:sha256:76514565af623449f1cddb05d762dc26d3d4b17e7e036ef4f82ba5cb903ca296",
+      "label": "Longitud y altura paso pie izquierdo (ba)",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0048]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.longitud_y_altura_paso_pie_izquierdo_ba"
+    },
+    {
+      "field_id": "openehr-field:sha256:db7ed270b2702717b16d4e14e2d69aa57a63eae21240f33fc7460c11456aa733",
+      "semantic_key": "openehr-semantic-key:sha256:fa732a22b7dc83e47f921e7f8e66d2a7465b2903659f6dc8b3ef1f9d6fe3452c",
+      "label": "Simetría paso",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0053]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.simetria_paso"
+    },
+    {
+      "field_id": "openehr-field:sha256:5b1c394d4c3dbe32067f6c23392e8c600bd64eeb0e3123d0bf242bff7d10ef81",
+      "semantic_key": "openehr-semantic-key:sha256:ecc721c9864f28297ddb1b73eee649476380c5676f026e2d017b7173367d3fc3",
+      "label": "Continuidad",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0056]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.continuidad"
+    },
+    {
+      "field_id": "openehr-field:sha256:e70a084a22ea05be2d976378c3300394730fd0181538f246cbcc46d33f09eabc",
+      "semantic_key": "openehr-semantic-key:sha256:2ee507c47b63b772d3cd028dd15c5d5e5fbd705b56d6e4b85deec680ea523e80",
+      "label": "Pasos",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.pasos"
+    },
+    {
+      "field_id": "openehr-field:sha256:6bf6ba42447889e283863e8367d7510383e3df1d43d4d4f58c96978beda653a3",
+      "semantic_key": "openehr-semantic-key:sha256:345243295481adb7e3388b1b3aae104933f8e71d52792cf63fe313cfaef71912",
+      "label": "Tronco",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.tronco"
+    },
+    {
+      "field_id": "openehr-field:sha256:b8c3687c80dc992603c18a4c7023856889d46562af43e5b5e52679e308ec8d00",
+      "semantic_key": "openehr-semantic-key:sha256:c83195e4da3404c9ae21e0609d31abd28d031632cc90a192e159331e3adff959",
+      "label": "Posición al caminar",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0068]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.posicion_al_caminar"
+    },
+    {
+      "field_id": "openehr-field:sha256:ac1b4ba9e8220c5eeb9a91d020bd7c6db4fd494b7bd9042be70c32e38c3c1586",
+      "semantic_key": "openehr-semantic-key:sha256:4fa53f4ecb7853ecbf259bbe6e3a779b33e4e7752ad3f9cab68d218ca2b66eee",
+      "label": "Puntuación marcha",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0071]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.puntuacion_marcha"
+    },
+    {
+      "field_id": "openehr-field:sha256:1163c43ee5e4418bea62ad9c7efdcaa5f9b78a06dd06b6594a42ac0454a2671f",
+      "semantic_key": "openehr-semantic-key:sha256:a102ec99b0c68916ca7b0b190b901bed1fdc5bf76c5458d8bedae5edd4fe7593",
+      "label": "Puntuación general total",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0072]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.puntuacion_general_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:22ea5696f8a4149de40d75e9895a972ec2534aaa2fbd74565634580a97b79a51",
+      "semantic_key": "openehr-semantic-key:sha256:c531abfa27e6aad64dbd5345c4745d747ae5adee7ff7f976c81df5739296f161",
+      "label": "Giro de 360° (b)",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0075]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.giro_de_360_b"
+    },
+    {
+      "field_id": "openehr-field:sha256:29950d3f4206ceadb76cc0beeb60c2ff9a5920d2adcef74d9ad995c9837ea448",
+      "semantic_key": "openehr-semantic-key:sha256:afd39ce50e39cf4ec2f9a38ac209a9d0bb5c67b2e7a50fd8b3dc9635973f9693",
+      "label": "Longitud y altura paso pie derecho (ab)",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0078]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.longitud_y_altura_paso_pie_derecho_ab"
+    },
+    {
+      "field_id": "openehr-field:sha256:9174de072f3f85142134af4f159a698b5db8af602fa242a0559a37ba20961767",
+      "semantic_key": "openehr-semantic-key:sha256:6aaab37bcbc337f43b63006cb8fcf18a83326e65965130bab75ccf9811187983",
+      "label": "Longitud y altura paso pie izquierdo (bb)",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0079]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tinetti.longitud_y_altura_paso_pie_izquierdo_bb"
+    },
+    {
+      "field_id": "openehr-field:sha256:7daf131dce769c55887e29e34f998eb02d8e21c080b91ad58b61a4684efc9083",
+      "semantic_key": "openehr-semantic-key:sha256:44eccbd78316b288a6961efb83a4140f8ed184cee1e42761c37ae880a75185cf",
+      "label": "Interpretación de la puntuación",
+      "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/protocol[at0073]/items[openEHR-EHR-CLUSTER.tinetti_interpre.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "tinetti_interpre.interpretacion_de_la_puntuacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:c07aba7238e8787d10d50dac5e79cc4a300cb3600ce920c5a75f5ef4fd35ca9c",
+      "semantic_key": "openehr-semantic-key:sha256:9486fbb58dfd3a27495d9123d2d2c594136264f6cce1b5fbb16925c5b01f0b3a",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:38075d64eb9c42b04c252e2c5e53db4d18e5e1245d1894cb7b2e04b2c6aab9c2",
+      "semantic_key": "openehr-semantic-key:sha256:cf4fa95af4c457ed7a079db11eb1004256eb4293c20b98819ae43a66774f2771",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2398e5696b1457eb469306f9ed33c58bd33cc0d3a2467ecd615e6b486ccf0e06",
+      "semantic_key": "openehr-semantic-key:sha256:a2d7274e5122edc112237557c4499da3116cd5fcd5f0f1894ea5b069e259b7f7",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8166e9b159755b4ff40555b7ae9d0a6ebae033d0cca7d81d3ec3aed41478494c",
+      "semantic_key": "openehr-semantic-key:sha256:9d1221028fc0b425dbd08d747227406e035ccf2f77db64d374d15728e6f606a5",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e78ab2e712bd37004d2c371535237410b393089d9874c8c192ffb2314218e5f0",
+      "semantic_key": "openehr-semantic-key:sha256:964627a96d39b4095e5ba8ef15149d1eba7cbb0cbc0fe23d82030e446895d0fe",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:852499d6fcef38ee7e86565d96c703bbf21632f0887e6db6d014af707ca1a734",
+      "semantic_key": "openehr-semantic-key:sha256:08fd02da0bb22cc763d20246fcbc9d6b6112fb9873324f72d2039cac8c7aed2c",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c83bd3ebf5254f3928244b7309ff31df844bdb691d9389805547af1cf0a92420",
+      "semantic_key": "openehr-semantic-key:sha256:f199e8474272c5c418fe505a24020d1de3a2087eafedf08d8b1f0e54be7f043c",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:24cb9a1ff77c7f198182b1fdbfe2291b33b323bb2c34a9cd0b23914edf8e83e4",
+      "semantic_key": "openehr-semantic-key:sha256:8dd2bfb16db4df5fd4b1dece6cc218a6228d1c7d6797efa9d90ea1f3b98c67d3",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bbb9bca1034ddafd351d90b774b5be7981b92cf90cbacca3f953eb5329a47bab",
+      "semantic_key": "openehr-semantic-key:sha256:c6754324775daee467360751ad76df66434ce04af488797003f54beab390d737",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:02736046aff9da756eb05e6a8f455f0ee5c86743123161439b757ac904d0eb94",
+      "semantic_key": "openehr-semantic-key:sha256:bc4a7ab0688090bef5ff87ff29930805c6fff016b4666fd1d46257db9114d96f",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:56e782e5ecb7322f0792bdb190f9c0e6d14a018444a1adc7d3507a4f2a0247c8",
+      "semantic_key": "openehr-semantic-key:sha256:1190d27f5b553aefaaeace89d27f2a51014dc27a17d57e2a06880aa3f1b5b40b",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fc0b7809c5c463426ecfa8362628d27efe086b58c27dd336c9edca1bcb506987",
+      "semantic_key": "openehr-semantic-key:sha256:0884dea7b7d896686b37d93dfdc7326d76c0b8f13a5ee9cc58d62b63819074b6",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c623c8c2e43036f2fc6022c5750648e149f1696de040d53a37b413c65f381c2a",
+      "semantic_key": "openehr-semantic-key:sha256:3ea5a3d235a21c7ba8a491de0d7c6ac6e79251c954ed23c7abedb5770faf6420",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:2f155b12b82582da767543d5c1e0ecc166db64092dc4c69efe34ae1992a0ebb4",
+      "semantic_key": "openehr-semantic-key:sha256:a15c2a2aa94a56ecbff82f81012c9af94c9a1e065b286e8dcff316879938385a",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:a681691bd4c79d5f216a7abb3bb2555bee98823f50019776e802f81134559608",
+      "semantic_key": "openehr-semantic-key:sha256:fa6a7394b4b97e6ae7eabfbf822d4f1a52afe8138f38700c0e601be5d5b417bf",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0776228249347f580616df628497a1de3c9748c8ac3463374c94d9800ab31920",
+      "semantic_key": "openehr-semantic-key:sha256:f16039e9f33e1ca022c0710593b06e94291cc000418a2c70d2db054d626d1519",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c7ea598e840cef114d5e3d77c3f9733bb905893563d0e67956c77d1ff8cb9d4d",
+      "semantic_key": "openehr-semantic-key:sha256:6057eacae646861af9190ae240f1995e85a5c053804aee0149a2c192e65dd15b",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:70eb8e88d5f9b74e0c99be75de63a21fa5b6645321b2430794cf9b0ec9323aad",
+      "semantic_key": "openehr-semantic-key:sha256:377d3f79a77e5b0e2fcb32a791e18e40c3f9bb9c1dac11bf6313f171509dfbd4",
+      "label": "Especialidad del autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:dd94c448f6070330dda0f4f6ce145dfb46c3f3abd1e3319b51338753cfbeead0",
+      "semantic_key": "openehr-semantic-key:sha256:d6a599a2c3a7864a6e2cfdfa00623faaf8f8a738250406ecf70847223064f884",
+      "label": "Código de clasificación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6bb012276975d56135fd6e34b06b2258821ff3798637bf4bccd61f006d8d548b",
+      "semantic_key": "openehr-semantic-key:sha256:e5312e1c220f85094c4c4dfd0ebec66d25fd978d6032a8112d5a2d7319e34b72",
+      "label": "Tipo de documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:e4816e23a9e2eb9d4484a4366820254e31a032fa5be65d782ee26e2039dae984",
+      "semantic_key": "openehr-semantic-key:sha256:01402b0689655aaa04e53dd17acad9642ff7c8a4dfa73b3aad83153fcc7652eb",
+      "label": "Código de confidencialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5245f210b0d38a6ad9e782e1f0c4aeb803e126bc2e1f2ae9e8a39435a0580e1b",
+      "semantic_key": "openehr-semantic-key:sha256:a333e5d2692043680ec69206128eea3d32edf814d0e6363f4bef737b781607c9",
+      "label": "Código de especialidad clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:22ad789f978566397211f969cc20ecb7dbcbb1ec858ee52765d2e2936a570cfd",
+      "semantic_key": "openehr-semantic-key:sha256:ff38d16718c1ea986884c1aee51caea43551cd01e3ca91f5abebdcc482a03b48",
+      "label": "Documento multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1c488d19d4bc4cedf67b4ea02abcc564d0b39f900d3bbf07be096637ad8a3cf6",
+      "semantic_key": "openehr-semantic-key:sha256:f02af31cd2e76fd4f54be9547ed20597910a4325fc61d3221cab3e12cab5d8c3",
+      "label": "Código de evento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3e735a1b6161712692cf858de819a332f96958e68630d24103e7a1d521d41c1e",
+      "semantic_key": "openehr-semantic-key:sha256:a630319e1924ed8acf0a28ebd54465644a78c73029ea14d757bb4ec163fdb2d8",
+      "label": "Tipo de centro sanitario",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:7daf131dce769c55887e29e34f998eb02d8e21c080b91ad58b61a4684efc9083"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "5a357fd31c2c75584a41a52dfab8cf809f896aa4fa271944a346a30751a5897c",
+    "revision": "5a357fd31c2c75584a41a52dfab8cf809f896aa4fa271944a346a30751a5897c",
+    "catalog": {
+      "variables": [
+        {
+          "key": "tinetti.continuidad",
+          "label": "Continuidad",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ecc721c9864f28297ddb1b73eee649476380c5676f026e2d017b7173367d3fc3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.equilibrio",
+          "label": "Equilibrio",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:67a21c7f895f303116bc7c34248c709e744725763fd23cb486bce0c6f4559d85",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.equilibrio_de_pie",
+          "label": "Equilibrio de pie",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:59b38c9f1f3f2296da20720f115a434a7c2140382672a271424d5cac9cf23dbf",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.equilibrio_sentado",
+          "label": "Equilibrio sentado",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9379d45c1b9d661e6b04b418aa9c9f7851ee1d00614fc35ad457f97f090ec6e9",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.giro_de_360_a",
+          "label": "Giro de 360° (a)",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:80a62436c4715d70e5a586efd19b143ffe938adc60b0f42e309ec60dc181efc3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.giro_de_360_b",
+          "label": "Giro de 360° (b)",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c531abfa27e6aad64dbd5345c4745d747ae5adee7ff7f976c81df5739296f161",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.inicio_marcha",
+          "label": "Inicio marcha",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:655bb5d9d0e055f77a441ef97b18258346f83ad1a3dc5938370998400f37a7e3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.intenta_levantarse",
+          "label": "Intenta levantarse",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3ddc8f6c86829a8526e14c9be1b53ffa3041c237409518b04afe623ff68eb346",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.longitud_y_altura_paso_pie_derecho_aa",
+          "label": "Longitud y altura paso pie derecho (aa)",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6f1b5bd1ab07b5697910c6609f20e96619e59345f9c9e7fd5f68267014358470",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.longitud_y_altura_paso_pie_derecho_ab",
+          "label": "Longitud y altura paso pie derecho (ab)",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:afd39ce50e39cf4ec2f9a38ac209a9d0bb5c67b2e7a50fd8b3dc9635973f9693",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.longitud_y_altura_paso_pie_izquierdo_ba",
+          "label": "Longitud y altura paso pie izquierdo (ba)",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:76514565af623449f1cddb05d762dc26d3d4b17e7e036ef4f82ba5cb903ca296",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.longitud_y_altura_paso_pie_izquierdo_bb",
+          "label": "Longitud y altura paso pie izquierdo (bb)",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6aaab37bcbc337f43b63006cb8fcf18a83326e65965130bab75ccf9811187983",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.ojos_cerrados",
+          "label": "Ojos cerrados",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6ebbf39f56d6870674c8171f608521ead9d5fad22aa09ee1cc95b6c46657f036",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.pasos",
+          "label": "Pasos",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2ee507c47b63b772d3cd028dd15c5d5e5fbd705b56d6e4b85deec680ea523e80",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.posicion_al_caminar",
+          "label": "Posición al caminar",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c83195e4da3404c9ae21e0609d31abd28d031632cc90a192e159331e3adff959",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.puntuacion_equilibrio",
+          "label": "Puntuación equilibrio",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5524a670749fb4a444f35804aa592de1eeaf523dc2d62f6990d8f495f80d9111",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.puntuacion_general_total",
+          "label": "Puntuación general total",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a102ec99b0c68916ca7b0b190b901bed1fdc5bf76c5458d8bedae5edd4fe7593",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.puntuacion_marcha",
+          "label": "Puntuación marcha",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4fa53f4ecb7853ecbf259bbe6e3a779b33e4e7752ad3f9cab68d218ca2b66eee",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.se_levanta",
+          "label": "Se levanta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:4efdb57f38a00ab10c53c5fab1c685f8485a8e4c8ae1c3c8c2542c971a202df0",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.sentandose",
+          "label": "Sentándose",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:41648d17152cd51c855ba9fdfbda27936bf029176e60fb5850b0d52db7b751ea",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.simetria_paso",
+          "label": "Simetría paso",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fa732a22b7dc83e47f921e7f8e66d2a7465b2903659f6dc8b3ef1f9d6fe3452c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.tocado",
+          "label": "Tocado",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:70bdf5917e3dd415b66b20c090148ab2e2c0822004fa606f3e244c832b5683d3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tinetti.tronco",
+          "label": "Tronco",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:345243295481adb7e3388b1b3aae104933f8e71d52792cf63fe313cfaef71912",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "Tinetti_v1",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]",
+              "kind": "tinetti_4c3053a7",
+              "label": "Tinetti",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "tinetti.equilibrio_sentado",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:e04f7aff07bb729136cb8278a7c7d596bc34271160943a7e0d12d447e1bd27dd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.se_levanta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+                  "field_id": "openehr-field:sha256:96287f79209c315bdf00ce4be6933d31afe660303a80e54c6dd3f64c284a3580",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.intenta_levantarse",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0011]",
+                  "field_id": "openehr-field:sha256:a61d1364b7bc098f4f9678523b7f4158f93d43e3235ec900e8b77a1fdceeb9df",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.equilibrio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0015]",
+                  "field_id": "openehr-field:sha256:9dc134a9ad865e856ab4a41a9a6c267b89af532e5de8bbf59054390bdbbf7eb2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.equilibrio_de_pie",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+                  "field_id": "openehr-field:sha256:66588baaf8cc0f1233a1fe5ff1c58352b27352ef2087e2119c61dc8e3bdf8155",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.tocado",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0023]",
+                  "field_id": "openehr-field:sha256:0b7c2a207e7cd98a8781940d3286ac48cfff1721b1a54a0e5857400dd8b63b9f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.ojos_cerrados",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0027]",
+                  "field_id": "openehr-field:sha256:c95c344918be6b2aa46d8493c3102099052e27ebcd347eb17b5f2202177d175c",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.giro_de_360_a",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0030]",
+                  "field_id": "openehr-field:sha256:04a1aa96e33193b9b84e5b2a87273a140d0f8823682ada60288e286f175d396d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.sentandose",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+                  "field_id": "openehr-field:sha256:2a76bbbb17eacd1d82b2c7ee7654386cbd3af584d2db1f09403d69425a249391",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.puntuacion_equilibrio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0039]",
+                  "field_id": "openehr-field:sha256:14ee1c7f11d10c259791a1f13f9bac372866f685e91cff51697f531ccb97308f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.inicio_marcha",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0040]",
+                  "field_id": "openehr-field:sha256:bf88f52c2eba17f986f453322ed49c4a42f3889ea56db22c5d52ac732468072d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.longitud_y_altura_paso_pie_derecho_aa",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0043]",
+                  "field_id": "openehr-field:sha256:aa590102480e52e29a0605693ded3d92d252008a128c89efe9df096b98c5ce36",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.longitud_y_altura_paso_pie_izquierdo_ba",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0048]",
+                  "field_id": "openehr-field:sha256:490ead1a0fb92b5567e103b6a08cb80b54dc198fdc0e7ac10cc6e4bf6fe69675",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.simetria_paso",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0053]",
+                  "field_id": "openehr-field:sha256:db7ed270b2702717b16d4e14e2d69aa57a63eae21240f33fc7460c11456aa733",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.continuidad",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0056]",
+                  "field_id": "openehr-field:sha256:5b1c394d4c3dbe32067f6c23392e8c600bd64eeb0e3123d0bf242bff7d10ef81",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.pasos",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0059]",
+                  "field_id": "openehr-field:sha256:e70a084a22ea05be2d976378c3300394730fd0181538f246cbcc46d33f09eabc",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.tronco",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+                  "field_id": "openehr-field:sha256:6bf6ba42447889e283863e8367d7510383e3df1d43d4d4f58c96978beda653a3",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.posicion_al_caminar",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0068]",
+                  "field_id": "openehr-field:sha256:b8c3687c80dc992603c18a4c7023856889d46562af43e5b5e52679e308ec8d00",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.puntuacion_marcha",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0071]",
+                  "field_id": "openehr-field:sha256:ac1b4ba9e8220c5eeb9a91d020bd7c6db4fd494b7bd9042be70c32e38c3c1586",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.puntuacion_general_total",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0072]",
+                  "field_id": "openehr-field:sha256:1163c43ee5e4418bea62ad9c7efdcaa5f9b78a06dd06b6594a42ac0454a2671f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.giro_de_360_b",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0075]",
+                  "field_id": "openehr-field:sha256:22ea5696f8a4149de40d75e9895a972ec2534aaa2fbd74565634580a97b79a51",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.longitud_y_altura_paso_pie_derecho_ab",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0078]",
+                  "field_id": "openehr-field:sha256:29950d3f4206ceadb76cc0beeb60c2ff9a5920d2adcef74d9ad995c9837ea448",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tinetti.longitud_y_altura_paso_pie_izquierdo_bb",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0079]",
+                  "field_id": "openehr-field:sha256:9174de072f3f85142134af4f159a698b5db8af602fa242a0559a37ba20961767",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.tinetti.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "682dc8a32276721cb4e8acba0be825d9f65eb8257bada3814fa72598fe441f73"
+}

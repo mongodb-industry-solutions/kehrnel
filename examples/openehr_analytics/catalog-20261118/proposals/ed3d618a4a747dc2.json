@@ -1,0 +1,928 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "hc3_clinical_course_v0.3",
+    "uid": "e0cc9981-4175-4ef1-ad64-abe05bc14883",
+    "concept": "hc3_clinical_course_v0.3",
+    "language": "en",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "12.3.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.encounter.v1",
+    "source_digest": "sha256:ed3d618a4a747dc2cbb276c5ea625ffe5340a0c670c9e61a45153a181d01fc6e"
+  },
+  "catalog_digest": "sha256:430ad893472b6f1329246c1495cda9f5cbe867de0b17e95c609f612c1d86b7e2",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:a6dde14cf49370e19b9ac105545028011ea4afc39e4fb9d12f7c19fc94e38ae7",
+      "semantic_key": "openehr-semantic-key:sha256:ba8d4c255f46cb4685086b614627faf75dfa68ff6739fb01af0af555fb90533a",
+      "label": "Other",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]"
+      ],
+      "business_key": "clinical_synopsis.other"
+    },
+    {
+      "field_id": "openehr-field:sha256:e992dbd9c2416a2a11644cf525d6889539a6318cd529216868212283849557fa",
+      "semantic_key": "openehr-semantic-key:sha256:ee2d7f985a5af94945a0c6abeee7ea9497e9ba2f60a4884faa7394947dbb30af",
+      "label": "Diagnosis",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]"
+      ],
+      "business_key": "problem_diagnosis.diagnosis__ee2d7f98"
+    },
+    {
+      "field_id": "openehr-field:sha256:b513cc6bc163004832a51d69bceac6a61945363f1d2738900dea6dd2c3ac22b9",
+      "semantic_key": "openehr-semantic-key:sha256:9af6b97379ef85743d9372450653ee7e473612037d0d560e7d47d8b75fc5cafc",
+      "label": "Date and time of diagnosis",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0003]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]"
+      ],
+      "business_key": "problem_diagnosis.date_and_time_of_diagnosis"
+    },
+    {
+      "field_id": "openehr-field:sha256:4f0cda9ac7252362d0ae73ba900d6f269da30b8fbe244f6a519a3eb1b3b19ee1",
+      "semantic_key": "openehr-semantic-key:sha256:499805fee92bca77ab8df6a9239b501fd381417101cfd14449ad459eb6925bd0",
+      "label": "Reason for consultation",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0001]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]/data[at0001]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0001]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]"
+      ],
+      "business_key": "reason_for_encounter.reason_for_consultation"
+    },
+    {
+      "field_id": "openehr-field:sha256:b9281b098d186edb378cc1225d262a28174621afef24cae97a31f3e6afdedf26",
+      "semantic_key": "openehr-semantic-key:sha256:8558eb29f2b207394a39806a3a5f38a26212305879a93a57609a9ec29f4820ad",
+      "label": "Description",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0002]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0002]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "exam.description__8558eb29"
+    },
+    {
+      "field_id": "openehr-field:sha256:d38a2a87a2396b3cf165e999d9838f7dc5fd81850350743fdb305cb2f1b7de2f",
+      "semantic_key": "openehr-semantic-key:sha256:7a52e5efa880ceacc4f7fa1df5db14eca7115a1678b252062b58a4f3bea03cd5",
+      "label": "Synopsis",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0003]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0003]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]"
+      ],
+      "business_key": "clinical_synopsis.synopsis__7a52e5ef"
+    },
+    {
+      "field_id": "openehr-field:sha256:2d521ba4690f363e596722bca99c84c2efb3c8853c08eef0f9f32c6900c32c3a",
+      "semantic_key": "openehr-semantic-key:sha256:a376a00f6c04f909a28d81ed23ec1b96c12d8f36a7a06a68e1325c93aeb0a1f1",
+      "label": "Procedure name",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]/description[at0001]/items[at0002]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]"
+      ],
+      "business_key": "procedure.procedure_name__a376a00f"
+    },
+    {
+      "field_id": "openehr-field:sha256:5aa2424ca216f2bd75b5a71ca7708ac839c1e8fc556c62d899f3131daa23b61a",
+      "semantic_key": "openehr-semantic-key:sha256:c71454925e1157276b82a88999b2cb51e683497fb3dfefe5d4fec78f75df65c1",
+      "label": "Scheduled date/time",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]/description[at0001]/items[at0066]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]"
+      ],
+      "business_key": "procedure.scheduled_date_time"
+    },
+    {
+      "field_id": "openehr-field:sha256:293f32fdd3ef2b1d8f572b5cbfe4e4a8d70e1b5051ae053084b24b2fd5df24bc",
+      "semantic_key": "openehr-semantic-key:sha256:e76cbdf5ba18c86399f5660c9d0e13fed991ef1d48efa0efca0d6ea5fe37fae4",
+      "label": "Treatment",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.care_plan_request.v0]/activities[at0001]/description[at0004]/items[at0017]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.care_plan_request.v0]/activities[at0001]"
+      ],
+      "business_key": "care_plan_request.treatment"
+    },
+    {
+      "field_id": "openehr-field:sha256:3f8f6be2dff0ebeb5e43db2478fdf28ff79f4f25af294b6e633daeab536e9226",
+      "semantic_key": "openehr-semantic-key:sha256:48dc47b3bff8ec884edf0aae88b904d6ebd4fe14f9847b72659f456f2eb80881",
+      "label": "Service referred",
+      "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.service_request.v1]/activities[at0001]/description[at0009]/items[at0121]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.service_request.v1]/activities[at0001]"
+      ],
+      "business_key": "service_request.service_referred"
+    },
+    {
+      "field_id": "openehr-field:sha256:05c3b46eb5bed528d250c24b392a857a830315687e7bb8bd516223c2ff599ffa",
+      "semantic_key": "openehr-semantic-key:sha256:2149c40d0dc557e6541938c3730c8816bc76b5a6850af7432e9b564f4799d006",
+      "label": "Document authorisation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:07ae5c0e70de75d586520e1b9c361a00b440573ba1ad4ec4e8067ca3eac4cacb",
+      "semantic_key": "openehr-semantic-key:sha256:3d6ae6e6e17013797a19c5094a68c27aa1a1fed1042f54b671da70f23f307f9d",
+      "label": "Document creation date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6d5e8669cdf81b79dc666ed2b9170847d259a505455f45c218253f03b5f1c238",
+      "semantic_key": "openehr-semantic-key:sha256:e8046997e587f0b0d2da0bbcdbf60a7168ae0647f930bc026e375cb81ffe67aa",
+      "label": "Economic code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:116a8dbc559db51c97e98465128c6f2a62ef682374a0deac250fdb8d1457f040",
+      "semantic_key": "openehr-semantic-key:sha256:c8d32f9329b62e28151ace3d6bd10b1d18016c388e27e6e9eebb2f76f7bcdcdd",
+      "label": "Responsible region",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:83a6df28de465ebbb0f773785c6ba73e66b991b50fce6b16752c645cd0d12e9e",
+      "semantic_key": "openehr-semantic-key:sha256:88c38c3191e3c4b09cc61e619d15fec8f29be2ec87729f8db35a568aaebcf03a",
+      "label": "Performing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d7d2af83828143b61c3a88ad797643e7760ae85d8c5bf2f9e0d5e7b11f76ffb4",
+      "semantic_key": "openehr-semantic-key:sha256:60423b855c29fa47a89d999c0814f408db09657db6dab6eb2bf0c0e24c3146ba",
+      "label": "Performing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:8ee13e0f1a5df424e96fe1ea06fdfd2cfbf0062fa957317d308e313d53a98ad3",
+      "semantic_key": "openehr-semantic-key:sha256:dc0ec7fb1d11359dac44c5128b34b908e941a957fcaf86c2fa8952c943729a0b",
+      "label": "Performing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:21c5e1c3184d9e348f5d99df7c02f3db351a9d6025e8c251464e38d518d0db77",
+      "semantic_key": "openehr-semantic-key:sha256:40445c765d4a7a6a313baf13cd9d6d83a2b329b3844b2f345648cc3e1e23b82b",
+      "label": "Publishing centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:14eb13840720b59dd1f1025a837a3d5302ec93a07a3e5330e5afd2aea5703b6a",
+      "semantic_key": "openehr-semantic-key:sha256:d339c7144dc155c5a33f7ba7320475515ffae0907c1692089dde9386f5acaec4",
+      "label": "Publishing SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:3478de30952def15739aa467f1cce42bd80466635917d45dbd5c75a35de087a3",
+      "semantic_key": "openehr-semantic-key:sha256:4759f9c2d7d76bb346039cdb4e7de34e8ae69c9e4e594216654f402d36dac55f",
+      "label": "Publishing UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:59a070efa5895a8e013fed390961eec1b249f7dbb4aad52fea493e7dd2746b2d",
+      "semantic_key": "openehr-semantic-key:sha256:db2432659345f057cbb03024ddf066e7f80a664d2773d713b734c24b16e42531",
+      "label": "Requesting centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:7b9064abede2f7997f389c3b7db0bf23b46da654445d0e04aa6c1c6d3dbb9ad7",
+      "semantic_key": "openehr-semantic-key:sha256:37dbff6de3923e59ea975c2c2f6af6841f0b2cb64e15e7a7e37889a0a98559a6",
+      "label": "Requesting SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:63ba10a54331fdc128edc7b43e3b7e0fa79e38950edb22f5f69669eb4fd95adf",
+      "semantic_key": "openehr-semantic-key:sha256:a87480811f46eeda083ac9bed87dfccce99df00dc36e67f7e0701d67c28f13ce",
+      "label": "Requesting UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fd137a3e9ac8ef5115d8f66dafa0274c0390ac571801e513d3d2a2357f6bf890",
+      "semantic_key": "openehr-semantic-key:sha256:bfb973df98f97627206b1ec5c7299cc25c5e3f22fe57307d767eb97992a69373",
+      "label": "Custodial centre",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0ba57a980ac49204bda849e08dc2d83284b4203f0f2d50d4d18245890c3cfa76",
+      "semantic_key": "openehr-semantic-key:sha256:690d4517c0615eeccd5b7f5c9f6ecace147c3323a1da581042542f6864cd2460",
+      "label": "Custodial SA",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:1815af1745c188e830afd0c4bb9396a917ac3787766b1c0491a649be8f15359e",
+      "semantic_key": "openehr-semantic-key:sha256:f582700a17398b0b6af9000735e7a5505faaed44b363592c6646d90c0a6c9fca",
+      "label": "Custodial UP",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:113339cc679642e70bb89a9dc3e7bf35d999046c99d15a644f67230ea0e08fa3",
+      "semantic_key": "openehr-semantic-key:sha256:2ff4758fedad5b0d907e616e92e5d7a2cded985c411337a7bc43f53bb454a7f7",
+      "label": "Document publication date",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d7d5cf04e2c3c1e5ce312a56f65e671b3133fe2939b62301196eb6ad765d8311",
+      "semantic_key": "openehr-semantic-key:sha256:4d43d861ad4fa875432e7434888ff7b510e8400f44d247fed7ffd711a9b27b21",
+      "label": "Author specialty",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4982f9ffbd9fc61e8da22a500a071a85913ea8aba5c18d9a058e4a4c3b46127b",
+      "semantic_key": "openehr-semantic-key:sha256:c7ecb08c2136cb8093e2673a274b744101715c1d608489ebc0053b18aecb30fd",
+      "label": "Class code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:22555799983cd88a25288130d80f895b247018082eddb8714f45d7dc60efbec6",
+      "semantic_key": "openehr-semantic-key:sha256:267fc90c899327579df81644cfb09c3ab21748ab7cdb03af89d807aacacc16dc",
+      "label": "Document type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:be03f422d7f13cc137958d4890045fc1443cc236a95bc6ed19246123c7ec8c0c",
+      "semantic_key": "openehr-semantic-key:sha256:cdc09478a50c046a0924cb5408c9c80fe16c6a764ec9155036d7cae4777c2e6e",
+      "label": "Confidentiality code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:437b5af478158ef1dc75854f19c3819ce52cd8720eaadb4f2b6c13caf670b69c",
+      "semantic_key": "openehr-semantic-key:sha256:602d3a083d4c2b2c90d763ae6da8575f9d635afc1b065894b3f7db8b39074cf6",
+      "label": "Practice setting code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0a769a42df0f47ab1ce7d724be47dcca9b8076dc5f9799aee533a8904779f37a",
+      "semantic_key": "openehr-semantic-key:sha256:2f88c01cc324206310495ffa293f268746f8635ab83c122163c01bc4f76aac31",
+      "label": "Document_media",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f286612b332083f3438d0df44ed64c7eb092b290d68706cf6164a1be6b4e635c",
+      "semantic_key": "openehr-semantic-key:sha256:3df43bba3f6b32080c691e19878b11fc880dc403f8daaa6a7b0679de21d7b6c1",
+      "label": "Event code",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:312f507ae06e54e3e056f652076e401a12fef3719ce97ee68bed9ef964176fea",
+      "semantic_key": "openehr-semantic-key:sha256:380a9164cc1bdedff7581d3094ee92d796dd69a5a771d8835af24ab8c0bb626d",
+      "label": "Health care facility type",
+      "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [],
+  "candidate_rule": {
+    "_id": "cf17d603125a2bbc93335dd7a1fc50bcf3df393f48955a352ffbd36b8ce7ec15",
+    "revision": "cf17d603125a2bbc93335dd7a1fc50bcf3df393f48955a352ffbd36b8ce7ec15",
+    "catalog": {
+      "variables": [
+        {
+          "key": "care_plan_request.treatment",
+          "label": "Treatment",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e76cbdf5ba18c86399f5660c9d0e13fed991ef1d48efa0efca0d6ea5fe37fae4",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_synopsis.other",
+          "label": "Other",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ba8d4c255f46cb4685086b614627faf75dfa68ff6739fb01af0af555fb90533a",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "clinical_synopsis.synopsis__7a52e5ef",
+          "label": "Synopsis",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7a52e5efa880ceacc4f7fa1df5db14eca7115a1678b252062b58a4f3bea03cd5",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "exam.description__8558eb29",
+          "label": "Description",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8558eb29f2b207394a39806a3a5f38a26212305879a93a57609a9ec29f4820ad",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.date_and_time_of_diagnosis",
+          "label": "Date and time of diagnosis",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9af6b97379ef85743d9372450653ee7e473612037d0d560e7d47d8b75fc5cafc",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "problem_diagnosis.diagnosis__ee2d7f98",
+          "label": "Diagnosis",
+          "type": "raw",
+          "rm_types": [
+            "DV_CODED_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ee2d7f985a5af94945a0c6abeee7ea9497e9ba2f60a4884faa7394947dbb30af",
+          "query_facets": {
+            "DV_CODED_TEXT": [
+              {
+                "facet": "display",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "procedure.procedure_name__a376a00f",
+          "label": "Procedure name",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a376a00f6c04f909a28d81ed23ec1b96c12d8f36a7a06a68e1325c93aeb0a1f1",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "procedure.scheduled_date_time",
+          "label": "Scheduled date/time",
+          "type": "raw",
+          "rm_types": [
+            "DV_DATE_TIME"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c71454925e1157276b82a88999b2cb51e683497fb3dfefe5d4fec78f75df65c1",
+          "query_facets": {
+            "DV_DATE_TIME": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "reason_for_encounter.reason_for_consultation",
+          "label": "Reason for consultation",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:499805fee92bca77ab8df6a9239b501fd381417101cfd14449ad459eb6925bd0",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        },
+        {
+          "key": "service_request.service_referred",
+          "label": "Service referred",
+          "type": "raw",
+          "rm_types": [
+            "DV_TEXT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:48dc47b3bff8ec884edf0aae88b904d6ebd4fe14f9847b72659f456f2eb80881",
+          "query_facets": {
+            "DV_TEXT": [
+              {
+                "facet": "value",
+                "aql_path_suffix": "/value/value"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "hc3_clinical_course_v0.3",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+              "kind": "other_1e23e15e",
+              "label": "Other",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_synopsis.other",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:a6dde14cf49370e19b9ac105545028011ea4afc39e4fb9d12f7c19fc94e38ae7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]",
+              "kind": "diagnosis_bf3dfe50",
+              "label": "Diagnosis",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "problem_diagnosis.diagnosis__ee2d7f98",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:e992dbd9c2416a2a11644cf525d6889539a6318cd529216868212283849557fa",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "problem_diagnosis.date_and_time_of_diagnosis",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0003]",
+                  "field_id": "openehr-field:sha256:b513cc6bc163004832a51d69bceac6a61945363f1d2738900dea6dd2c3ac22b9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0001]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]",
+              "kind": "reason_for_encounter_3ef21766",
+              "label": "Reason for encounter",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "reason_for_encounter.reason_for_consultation",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0001]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]/data[at0001]/items[at0004]",
+                  "field_id": "openehr-field:sha256:4f0cda9ac7252362d0ae73ba900d6f269da30b8fbe244f6a519a3eb1b3b19ee1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional",
+                  "multiple": true
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0001]/items[openEHR-EHR-EVALUATION.reason_for_encounter.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0002]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]",
+              "kind": "physical_examination_findings_b3a10e04",
+              "label": "Physical examination findings",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "exam.description__8558eb29",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0002]/items[openEHR-EHR-OBSERVATION.exam.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:b9281b098d186edb378cc1225d262a28174621afef24cae97a31f3e6afdedf26",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0002]/items[openEHR-EHR-OBSERVATION.exam.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0003]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+              "kind": "assessment_1e23e15e",
+              "label": "Assessment",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "clinical_synopsis.synopsis__7a52e5ef",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0003]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:d38a2a87a2396b3cf165e999d9838f7dc5fd81850350743fdb305cb2f1b7de2f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "EVALUATION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0003]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]",
+              "kind": "complementary_tests_3ff418cf",
+              "label": "Complementary tests",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "procedure.procedure_name__a376a00f",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]/description[at0001]/items[at0002]",
+                  "field_id": "openehr-field:sha256:2d521ba4690f363e596722bca99c84c2efb3c8853c08eef0f9f32c6900c32c3a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "procedure.scheduled_date_time",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]/description[at0001]/items[at0066]",
+                  "field_id": "openehr-field:sha256:5aa2424ca216f2bd75b5a71ca7708ac839c1e8fc556c62d899f3131daa23b61a",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "ACTION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-ACTION.procedure.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.care_plan_request.v0]/activities[at0001]",
+              "kind": "treatment_3dcdde49",
+              "label": "Treatment",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "care_plan_request.treatment",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.care_plan_request.v0]/activities[at0001]/description[at0004]/items[at0017]",
+                  "field_id": "openehr-field:sha256:293f32fdd3ef2b1d8f572b5cbfe4e4a8d70e1b5051ae053084b24b2fd5df24bc",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "INSTRUCTION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.care_plan_request.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            },
+            {
+              "anchor": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.service_request.v1]/activities[at0001]",
+              "kind": "referrals_ec2faafb",
+              "label": "Referrals",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "service_request.service_referred",
+                  "path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.service_request.v1]/activities[at0001]/description[at0009]/items[at0121]",
+                  "field_id": "openehr-field:sha256:3f8f6be2dff0ebeb5e43db2478fdf28ff79f4f25af294b6e633daeab536e9226",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "INSTRUCTION",
+                "entry_path": "/content[openEHR-EHR-SECTION.adhoc.v1]/items[openEHR-EHR-SECTION.soap.v0]/items[at0004]/items[openEHR-EHR-INSTRUCTION.service_request.v1]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "01338efeeaf8765d1bd81e6cc5ab85af3973533fb75d72efc7fbd7185a309c54"
+}

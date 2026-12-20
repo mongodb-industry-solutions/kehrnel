@@ -1,0 +1,2827 @@
+{
+  "contract": "openehr-default-proposal/v1",
+  "status": "draft",
+  "default": "all_present_clinical_values",
+  "template": {
+    "template_id": "TAM_v1",
+    "uid": "824d2a0e-b451-4881-872d-fe65df05d0e9",
+    "concept": "TAM_v1",
+    "language": "es",
+    "lifecycle_state": "unmanaged",
+    "semantic_version": "1.0.0",
+    "root_archetype_id": "openEHR-EHR-COMPOSITION.self_reported_data.v1",
+    "source_digest": "sha256:25089f67c42ce8e4ce6cb61da53c8208673c28c8027c2ce5c1582d44574596c8"
+  },
+  "catalog_digest": "sha256:98ae20bb4d0643aa263c3d8e1976d3e8593493287dca4c29c57289a6d816efb4",
+  "fields": [
+    {
+      "field_id": "openehr-field:sha256:ae1f8ec4e451e87bdb5408a06daf235aba6fab7906a12532b523e04cd0f92f8b",
+      "semantic_key": "openehr-semantic-key:sha256:2f746b5a55f023f859481756b261964777f759c210ea2184da5781c8c4744999",
+      "label": "Memoria inmediata-Fruta",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_fruta"
+    },
+    {
+      "field_id": "openehr-field:sha256:d33a094b6704e79fd923c410ec896df02b7fec760825ff88e1b6a086fdda0230",
+      "semantic_key": "openehr-semantic-key:sha256:0b23bb75b0c7f7e8d9737be1bc3adfe1e8f8cf6f8c727562acee2588e77e9c26",
+      "label": "Memoria inmediata-Herramienta",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_herramienta"
+    },
+    {
+      "field_id": "openehr-field:sha256:a8641034fbd94439cd323bf61e561418d4ce70e9fb13b36ed67c26ccd77b6b64",
+      "semantic_key": "openehr-semantic-key:sha256:6f1403c5e41695587be7ea78ac3e84762758b86c15c1390fad6934af0b6bc14f",
+      "label": "Memoria inmediata-Animal",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_animal"
+    },
+    {
+      "field_id": "openehr-field:sha256:f822ee28ef8ac36fa46226951afe57ef50c7deac5fb03fbe4812e1f9bdc75f7b",
+      "semantic_key": "openehr-semantic-key:sha256:5a7f75ef5719d46727b9a2895bdf13a5fb457ca25a984ca1322b6c64bda8ee37",
+      "label": "Memoria inmediata-Instrumento musical",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_instrumento_musical"
+    },
+    {
+      "field_id": "openehr-field:sha256:f39b10df80d01ed24a821e9c2ba9a74faddd4b0cc0fac86383838519a0863d78",
+      "semantic_key": "openehr-semantic-key:sha256:c411fc687bd497b6151cca010a705ecd05dae1a9f91b46ac12031be2c614ed98",
+      "label": "Memoria inmediata-Color",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_color"
+    },
+    {
+      "field_id": "openehr-field:sha256:79a28eb7a4de317ee4de04a449aed3dd6b18343fbed7578a784324d81099c4f9",
+      "semantic_key": "openehr-semantic-key:sha256:5bbc8654ebe8829bf89ed145f3b1e9d22bba0fa5ce3a7ba6519d212e9a02138c",
+      "label": "Memoria inmediata-Frase - Cantidad",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_frase_cantidad"
+    },
+    {
+      "field_id": "openehr-field:sha256:39a519cf9a5a0161466f6258a92842217b9c09cc8528a8c67277c679ceaa4b49",
+      "semantic_key": "openehr-semantic-key:sha256:0901e9fbe44e6ed75aa1d63959d102941aceb8f17da1e3391e2e811ef56b0628",
+      "label": "Memoria inmediata-Frase Color",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_frase_color"
+    },
+    {
+      "field_id": "openehr-field:sha256:60f4785d2fd10216f3786f92b7bbd4658e4392b8e9e8a487c5203417671b82b1",
+      "semantic_key": "openehr-semantic-key:sha256:3e2af98d264124b30ae51905935dff3d336145b66fd5810d50e001060e375f9f",
+      "label": "Memoria inmediata-Frase Comer",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0025]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_frase_comer"
+    },
+    {
+      "field_id": "openehr-field:sha256:60e8bda40e5fec615ce90f3819def0747f9d2f1ac4db9f14bd4fb10d3e2a3b4b",
+      "semantic_key": "openehr-semantic-key:sha256:a7beb426a6ed54b373fcd53e0261c472aad509cca9c0b7187011fec5bf7b71c7",
+      "label": "Memoria inmediata-Frase Nombre",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_frase_nombre"
+    },
+    {
+      "field_id": "openehr-field:sha256:ba7a50304ab68ba6d71da9d9e35449831ead21f24c0c2f86d53d3b38b27d3e81",
+      "semantic_key": "openehr-semantic-key:sha256:b2e509b75f35dd4aa9b8d372594345017bff392430df62a88d4a21e20bcb0693",
+      "label": "Memoria inmediata-Frase objeto juego",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0031]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_inmediata_frase_objeto_juego"
+    },
+    {
+      "field_id": "openehr-field:sha256:3496783b86188f3134ad12687e55c485ae3ed9a7ba739eeccd8f11c8626052a0",
+      "semantic_key": "openehr-semantic-key:sha256:e2fe7b908f66b8ce43d699c630cd6bd77265b4b61254c8a1d7678dd651536076",
+      "label": "Puntuación Memoria inmediata",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.puntuacion_memoria_inmediata"
+    },
+    {
+      "field_id": "openehr-field:sha256:e2372a11b999f8b67ce1d75880627859276e3baa478b69a49d870a1fbfb0edab",
+      "semantic_key": "openehr-semantic-key:sha256:22bb151dd1823433221a305a42568f246ca8411755aa712dd110c836cd93c092",
+      "label": "Memoria orientación temporal -Dia",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_orientacion_temporal_dia"
+    },
+    {
+      "field_id": "openehr-field:sha256:62892efcc0c662f19f037213be1061748b7b9df77111b36834f762a34164bc94",
+      "semantic_key": "openehr-semantic-key:sha256:0e12487021d7a118765a34a978d72e66af397720e0b916a44c2335fbc0ee6a14",
+      "label": "Memoria orientación temporal -Mes",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0038]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_orientacion_temporal_mes"
+    },
+    {
+      "field_id": "openehr-field:sha256:0eb90a869f90bdbdd07ae4dde6cd95803788b0e31d55170af49b0a8199523806",
+      "semantic_key": "openehr-semantic-key:sha256:226e89f0e0052e4fc2f8e3fdb2940600d45b296354428c8e91e227e2f740c46a",
+      "label": "Memoria orientación temporal - Dia del mes",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0041]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_orientacion_temporal_dia_del_mes"
+    },
+    {
+      "field_id": "openehr-field:sha256:3c3f8df48e8d245f6982614916166ba32d9f4974bd0885674ea8aab8482b4311",
+      "semantic_key": "openehr-semantic-key:sha256:d2c1fb4b1118bb42349b2cc9aaf6c4df3add675279ccf812f89d6c523b589f10",
+      "label": "Memoria orientación temporal - Año",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0044]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_orientacion_temporal_ano"
+    },
+    {
+      "field_id": "openehr-field:sha256:8af31ee6bc26bacf786c8def634e0b2b1f662419549dcf73c3b5a5a8735e0ccf",
+      "semantic_key": "openehr-semantic-key:sha256:9b87b8123a9d0909fd194481da35f0d07eaa44a691d3498b1234e565f5f13a57",
+      "label": "Puntuación Memoria orientacion temporal",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0048]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.puntuacion_memoria_orientacion_temporal"
+    },
+    {
+      "field_id": "openehr-field:sha256:66d07a5155493966672b497f4d86a99d956dc1a7834855c379ceea1840784e59",
+      "semantic_key": "openehr-semantic-key:sha256:b3f6d814d827c9b8104f25094e418fa8f179d5194eb8c5307515c419ebf8d1e2",
+      "label": "Memoria remota semántica- fecha nacimiento",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0049]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_fecha_nacimiento"
+    },
+    {
+      "field_id": "openehr-field:sha256:981c1273c745482de747a02a1f1c954ac0994a8cac9532b46444b40f6e8609df",
+      "semantic_key": "openehr-semantic-key:sha256:7ec11c45b634728034f823f9a9b0116ff15aa2439a5151098bb018ef4101da4b",
+      "label": "Memoria remota semántica-Oficio",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_oficio"
+    },
+    {
+      "field_id": "openehr-field:sha256:2c04f689a5889560d04510dc9b1339f56cf4bc7558c17343599e46ca3d62142e",
+      "semantic_key": "openehr-semantic-key:sha256:7b170f5363b256971786bba0dcd020fc2dbbdfc4c21c7fd991f438a8ea9283bd",
+      "label": "Memoria remota semántica-historia",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0055]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_historia"
+    },
+    {
+      "field_id": "openehr-field:sha256:2cea545882324cbc1e6407fc044de40f58c5aa16550b4872e06c26b107bd1332",
+      "semantic_key": "openehr-semantic-key:sha256:295ec4d5f4b7ee047bc7f0b449280fb0ee8fdf4575e917722832365c2db022f3",
+      "label": "Memoria remota semántica-último dia del año",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0058]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_ultimo_dia_del_ano"
+    },
+    {
+      "field_id": "openehr-field:sha256:e3f73e7e1ec6454bd6639d7e78c82deb1954a8e4197cc8ce2a64e584e80a5d7d",
+      "semantic_key": "openehr-semantic-key:sha256:ff9376dc016d44d8ef0da2a6a81da3c1c67ec64df9a629b6c4be134193a860a5",
+      "label": "Memoria remota semántica-dias año no bisiesto",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0061]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_dias_ano_no_bisiesto"
+    },
+    {
+      "field_id": "openehr-field:sha256:71325164a6e1ebb3fdf1667c9315dcc266a0c862d60c5471a1a32f0875c75066",
+      "semantic_key": "openehr-semantic-key:sha256:2714771e4a222a066f9e0edff5d8b9cbcd46acbafb21020ff7ebd4de8685779f",
+      "label": "Memoria remota semántica- gramos en quarto de kilo",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_gramos_en_quarto_de_kilo"
+    },
+    {
+      "field_id": "openehr-field:sha256:53f19113f2bcfb96b3f9ab12e8f7ab9d77a3075fb10a0f72944f7e9a2df43ca7",
+      "semantic_key": "openehr-semantic-key:sha256:88534429e838c441589ed47fe4e87648e56969f278142bf446de721260d1382c",
+      "label": "Memoria remota semántica- octavo mes del año",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0067]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_octavo_mes_del_ano"
+    },
+    {
+      "field_id": "openehr-field:sha256:ae8f1195e75351d8dfba95c477536e6a56067f57368000f146249363ffb3d1f0",
+      "semantic_key": "openehr-semantic-key:sha256:b3ce410e670fa57e3d4217e90a1335621a719203937638b8b99f023141b5d03e",
+      "label": "Memoria remota semántica- dia Navidad",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0070]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_dia_navidad"
+    },
+    {
+      "field_id": "openehr-field:sha256:995cc38b86a13e6482d0e231cd9788e65594d36c7b8f7eda54e915e7ed481bac",
+      "semantic_key": "openehr-semantic-key:sha256:149bf6fd7c86e41c3a7ae9b2962c76ffd3eee3261c4306f8946231a79d69e67a",
+      "label": "Memoria remota semántica- número de hora",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0073]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_numero_de_hora"
+    },
+    {
+      "field_id": "openehr-field:sha256:dedb72c0645f8b7da1ca8d1b9c517b02b214830afe3d5c4aebd0d21b323694db",
+      "semantic_key": "openehr-semantic-key:sha256:9645db64bb98a5f75e8c57f928799257e64935adaafa8406a2bec861e69fb6ef",
+      "label": "Memoria remota semántica- estación del año",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0076]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_estacion_del_ano"
+    },
+    {
+      "field_id": "openehr-field:sha256:d051ce8546833adebacf20f1fe670f6f23f6d3ff5c112693a467346f7af6c5a2",
+      "semantic_key": "openehr-semantic-key:sha256:32d40ccf928398f397eaefd2e652e318590f16ef474ed83d6a993a3cdf881bc4",
+      "label": "Memoria remota semántica- Animal bíblico",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0079]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_animal_biblico"
+    },
+    {
+      "field_id": "openehr-field:sha256:29fb4b95ef1de8cdbd4a4780b2b468c881a96930dfd6424174567c8594d3fbfd",
+      "semantic_key": "openehr-semantic-key:sha256:b85cfa32f034913359d8fe1960ae1da1ea75ea871846b73ee59594af4bcf67c4",
+      "label": "Memoria remota semántica- Fruta del mosto",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0082]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_fruta_del_mosto"
+    },
+    {
+      "field_id": "openehr-field:sha256:bda7d569ccdb16b00e27ad38949ce589c3ac9eab182958529e0f95e358f0da67",
+      "semantic_key": "openehr-semantic-key:sha256:f2641e03e64cd5cfc8895db5dd130a78bca633a7a5b1dcdde9926ae9260f9f8a",
+      "label": "Memoria remota semántica- Fruto del chocolate",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0085]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_fruto_del_chocolate"
+    },
+    {
+      "field_id": "openehr-field:sha256:8b50387f9f5d574a74a259cc5be40c7a11b3fee38cbb0fb2f8e024fec7b431bd",
+      "semantic_key": "openehr-semantic-key:sha256:57691bc5feed8c264d14241a202e581c2d190730bdbf3b046cb0afbb21fe380b",
+      "label": "Memoria remota semántica- triple de 1",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0088]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_triple_de_1"
+    },
+    {
+      "field_id": "openehr-field:sha256:1f2787bbd6ca46218f1b79e1b010a2bf5c4dd5bdefd8850418fb6c493b535fea",
+      "semantic_key": "openehr-semantic-key:sha256:8d088c2bc052d06b7fa5e54f9f15ade3bffe6bf2d3606ac58507fb7611f391c8",
+      "label": "Memoria remota semántica- horas en dos dias",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0091]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_remota_semantica_horas_en_dos_dias"
+    },
+    {
+      "field_id": "openehr-field:sha256:ce07f677f4eaec98848c87b8fc1e1eda8d00e1a8cdcdd23e3444e6f917a30738",
+      "semantic_key": "openehr-semantic-key:sha256:fa01963f6c28417a4ed243b3be422c14e7cd49edff1d79eb187d9ff01d4d2cad",
+      "label": "Puntuación memoria remota semántica",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0094]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.puntuacion_memoria_remota_semantica"
+    },
+    {
+      "field_id": "openehr-field:sha256:0981fd6af968210bbf3fe215214fd4969dd3e95fd98d240510bfb9159c24a57f",
+      "semantic_key": "openehr-semantic-key:sha256:aec68cd5d94d42e5b77be85348419221056ed0c3e722daf796ffb942b3407b99",
+      "label": "Memoria evocación libre - Palabras que recuerda",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0095]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_libre_palabras_que_recuerda"
+    },
+    {
+      "field_id": "openehr-field:sha256:dd97cc7b9dc07bbc437eaac13add43da8eea2f13c75ce0bd3d902fe6ee914507",
+      "semantic_key": "openehr-semantic-key:sha256:97c48043eea0e899d4323bc4b62ba808c843d2a76bc433b6def89f594d4c377b",
+      "label": "Memoria evocación libre - Recuerdo frase gatos",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0102]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_libre_recuerdo_frase_gatos"
+    },
+    {
+      "field_id": "openehr-field:sha256:f7532f44b60e773dd4ae51105642e64cd3773fb05419ca63a34de2d133e30bbb",
+      "semantic_key": "openehr-semantic-key:sha256:9b95fb0e3d2e644964a57b9452c880210acf1069447f33121b1fe7a2c0dd4a0a",
+      "label": "Memoria evocación libre - Recuerdo frase niño",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0107]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_libre_recuerdo_frase_nino"
+    },
+    {
+      "field_id": "openehr-field:sha256:442de5979f9c55d45cb0a91a515e1982269a41604778420c78e5eb9ccfd16f61",
+      "semantic_key": "openehr-semantic-key:sha256:7a2e1f56526b0183c12d4c23f6093446ea95e11185b6c33ddb9a84f4e53d6931",
+      "label": "Puntuación memoria de evocación libre",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0111]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.puntuacion_memoria_de_evocacion_libre"
+    },
+    {
+      "field_id": "openehr-field:sha256:10075650a26edac4609ca8cedabf10e5bf4d2aa2e6b358cb2372fa7b19b64634",
+      "semantic_key": "openehr-semantic-key:sha256:30b649d566d263b0925f2c0726ea4daa1c39fca65b8d314d80873840c050d5a4",
+      "label": "Memoria evocación con pistas -Fruta",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0112]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_fruta"
+    },
+    {
+      "field_id": "openehr-field:sha256:4f359ee7d677aa94668769f75093d9834d016f88e069e032038fa5183bd7046b",
+      "semantic_key": "openehr-semantic-key:sha256:d73626222431b3044d7524702b1682820e3b32e50b2cee491af6f564fe913698",
+      "label": "Memoria evocación con pistas - Herramienta",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0115]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_herramienta"
+    },
+    {
+      "field_id": "openehr-field:sha256:71e8aee70667a20338ba37dd425c1fae05cb18da1e7db2e8a3b9a8bf86741e9b",
+      "semantic_key": "openehr-semantic-key:sha256:eb89760aedd6c6f93da444fc97e8449238c86da1d7ccf745b74057eea1b4bfc1",
+      "label": "Memoria evocación con pistas - Animal",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0118]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_animal"
+    },
+    {
+      "field_id": "openehr-field:sha256:9b68b159e2d36f5eb09eff9535ff4c845cbc5eb82db32f384afb66755da2244e",
+      "semantic_key": "openehr-semantic-key:sha256:a11e16496e2efebf59fe6ebdd36bc9f9fbb0d4f92aadac3edd4c47fcf657d330",
+      "label": "Memoria evocación con pistas - Instrumento musical",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0121]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_instrumento_musical"
+    },
+    {
+      "field_id": "openehr-field:sha256:72857e3e09842f08626e354906915790b80767704fe1cafe7d26dc47e5693faa",
+      "semantic_key": "openehr-semantic-key:sha256:0409bf12c39cb40e63b0fb8cc14f508fcf7725612d1195a325da18ca2153c086",
+      "label": "Memoria evocación con pistas - Color",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0124]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_color"
+    },
+    {
+      "field_id": "openehr-field:sha256:1ef294b58211958dc8d17695ceccd007704509b163049e77e7b8f0119c6ab512",
+      "semantic_key": "openehr-semantic-key:sha256:22a8af863fb97c187df05ba29006058d2d02c5e1bafd8b50e72019e612fcc694",
+      "label": "Memoria evocación con pistas -Gatos cantidad",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0127]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_cantidad"
+    },
+    {
+      "field_id": "openehr-field:sha256:d5606661cd5d0f1dbaf638fd7d587a84a0851bfbd4def0fda06aa626b74bf07f",
+      "semantic_key": "openehr-semantic-key:sha256:0fc1b4dd5f9c20f90476814476a7b292dd25db6ce30e0a7852ece0261e29d319",
+      "label": "Memoria evocación con pistas -Gatos color",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0130]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_color"
+    },
+    {
+      "field_id": "openehr-field:sha256:1423e3f2823fee7757e419837cceb92d772dc112d7da907321429d3c9d5b7dbf",
+      "semantic_key": "openehr-semantic-key:sha256:0b2cad57e2e94500926981436561e2d230297385751729505a27dd264a445a12",
+      "label": "Memoria evocación con pistas -Gatos comida",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0133]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_comida"
+    },
+    {
+      "field_id": "openehr-field:sha256:e3756a18d1d51f821ac5d1aa15507e4ea6910553b947433623be51866a392ce2",
+      "semantic_key": "openehr-semantic-key:sha256:ec97581023103df64ab78358d89afb719467cec3a59fcd8b7e147c988d29864b",
+      "label": "Memoria evocación con pistas -Frase niño nombre",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0136]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_frase_nino_nombre"
+    },
+    {
+      "field_id": "openehr-field:sha256:5f16d57351829c84996f426aae38ea32babafc8abbb65f285c677ace242f92f5",
+      "semantic_key": "openehr-semantic-key:sha256:942db16f60408e909d02bd2bb34a79c916050b6f164f6e6093c414bb0f2a7368",
+      "label": "Memoria evocación con pistas -Frase niño juguete",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0139]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_frase_nino_juguete"
+    },
+    {
+      "field_id": "openehr-field:sha256:e1e20f4c90b1034a66160393da7fd683aad5cd500dae8bb69d7eeae3031ea6a6",
+      "semantic_key": "openehr-semantic-key:sha256:fb770e08271589c74007b88c3ce12d6f30a12406a8290c89fc420ebdbdcfc05e",
+      "label": "Puntuación de  memoria de evocación con pistas",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0142]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.puntuacion_de_memoria_de_evocacion_con_pistas"
+    },
+    {
+      "field_id": "openehr-field:sha256:71b8473d10be2ec957d61b79b94405fefe096397162e45c6a4e4875bc15f53ed",
+      "semantic_key": "openehr-semantic-key:sha256:883a9adb6ca185a34d9aaf4403c325f0bfe3fca0e5990b3b33e4f2efacd468e8",
+      "label": "Puntuación total",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0143]",
+      "value_types": [
+        "DV_COUNT"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.puntuacion_total"
+    },
+    {
+      "field_id": "openehr-field:sha256:2013e6b38e95925a7b9f17d810551e9e41238aa96c098b213dfe2e44065573bc",
+      "semantic_key": "openehr-semantic-key:sha256:7d583ce4daf34548642e8983d87b5a4366c5f81ba6db10946e9b739cb7d4554c",
+      "label": "Memoria orientación temporal - estación",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0145]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "projected",
+      "group_anchors": [
+        "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]"
+      ],
+      "business_key": "tam_alteracion_memoria.memoria_orientacion_temporal_estacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:bb6c6eff140bcc9715a1e6d0d7cfd95efdf12245e3efa66d02f20f6e8d3e702c",
+      "semantic_key": "openehr-semantic-key:sha256:5685b0dd5e2b6b2dc39df331ceaaee786afc51f7f825cabf0b5e27b2454b1a50",
+      "label": "Interpretación de la puntuación",
+      "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/protocol[at0144]/items[openEHR-EHR-CLUSTER.interpretacion_resultado.v0]/items[at0001]",
+      "value_types": [
+        "DV_ORDINAL"
+      ],
+      "selected": true,
+      "disposition": "requires_review",
+      "group_anchors": [],
+      "business_key": "interpretacion_resultado.interpretacion_de_la_puntuacion"
+    },
+    {
+      "field_id": "openehr-field:sha256:0b9b6d619cd4dc8567a3e689283d3241a56b620bc4322f9aed800eb3ab9505a9",
+      "semantic_key": "openehr-semantic-key:sha256:b08ecc60093fb4f886e3172991c48974d22a77d91367c83ae138c1d1348fc42c",
+      "label": "Fecha de autorización del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5f7c8f9a5a1a6432fd5b813cd4f6f7dfa100b941de85612de7b1bc5684d7f471",
+      "semantic_key": "openehr-semantic-key:sha256:54ad37babef8ab8182f2042be3e494ae329f1ff10b8474a3617864f0c8ef81a3",
+      "label": "Fecha de creación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:10f4f690ff46a80f31d5937abf162ce33288ec1db82f93a4eae1972342ba513d",
+      "semantic_key": "openehr-semantic-key:sha256:7a3001b20b878e48fe612631cba254382b50add8cbe117ff498433c0fba47eb8",
+      "label": "Codificación económica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:08f2044f04cedb476dc4034b07a85473bf1f51022e1318cccc59ee514643104c",
+      "semantic_key": "openehr-semantic-key:sha256:d4fe5ae7eb8a80bbc46f26bfb911f9af0d4f0cbde21fbd717864d9a75850615b",
+      "label": "Región competente",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:cb99f1798151acbd1f5738810100699aa9fb43a4c8f458c6a45103be43095dfb",
+      "semantic_key": "openehr-semantic-key:sha256:824117c8fa47b138021a7c54fcd58e614f392ec1ad83aed719809cc5153266f5",
+      "label": "Centro de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f735924dcb45b057e74a0f707102b88898d6b6551c2dcdf2afb729b47236c83f",
+      "semantic_key": "openehr-semantic-key:sha256:74fd332990201834cdce8ac3e7c08905db9fe4ccf916d637b65883f7c70649e8",
+      "label": "Servicio Asistencial (SA) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ec483e6a7c97691282880c968b1b4a1c4337f8ae4f66a2e31022dbf2e034fb7b",
+      "semantic_key": "openehr-semantic-key:sha256:60ce84e257a8225342d9e919982b5e70ab712c7ba178d7f441eacd9d7efa09cc",
+      "label": "Unidad Productiva (UP) de actuación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:0fd6a8061151652c578bd4e7a2176be6d3789c5c76e039cb27620defb9d0bbf3",
+      "semantic_key": "openehr-semantic-key:sha256:79cc172a113302365028f471cdb02dfbad416958b4b5292b3b2118ac0c7957fc",
+      "label": "Centro publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5137388fc4bd9e84f270b471e14c332d752ed87293a6ef55f30929bc534ba59e",
+      "semantic_key": "openehr-semantic-key:sha256:1a2c15b5b47eb1cf6330d08b2207666587452533e86194299778c3b1d13b2e2f",
+      "label": "SA publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:fc292a6c7df787cfb22534b13476298c4ce997df14a11246f800524d0727d76b",
+      "semantic_key": "openehr-semantic-key:sha256:379655d7b582f07761e6bf716f80e4711630f9f1d09082f9df9a07cd18e45895",
+      "label": "UP publicador",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:dbc9b3ad83c478d017eb3a6cde5848033bffff0751df656661551c94aa65b6ff",
+      "semantic_key": "openehr-semantic-key:sha256:4ebb3b47785a07dd91d24a64e5357ce1beeabfc67b73853b2d2fa8c1043068b7",
+      "label": "Centro solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:f2edbc01ae79411b3d84224f42ec47d436655451b67d65a2c7b8b3bc87bd9707",
+      "semantic_key": "openehr-semantic-key:sha256:5da3169b34572e643d625c80d5bf7db876760c6feaca35d548ba29add1a52d82",
+      "label": "SA solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ef55df286dcc015b81cd31a3e2d8c287e98bec910d6ede5a9eff09aa3bf12816",
+      "semantic_key": "openehr-semantic-key:sha256:9fa8d5d38a5b09a22a80e041c85cb94ed62d8e6a81099e057d23fecfd0cc789c",
+      "label": "UP solicitante",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:61ef78be7844765f33a050d2afb283ee98c2fed2ee412b65294341c530d3b950",
+      "semantic_key": "openehr-semantic-key:sha256:a6eb3fd4704a7e163823c0b1c32e0b5849b76d9c3fe09de6f09c515a2dd5cbcf",
+      "label": "Centro custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:31fcbdf8223e804b5bbc5022c27395090aa0f46ad9e1c4f0d5dbbeeb2aa2ad71",
+      "semantic_key": "openehr-semantic-key:sha256:81a429cff6098ab3dde293c77688274585ff0f841f025faa9c7c5c785f08156e",
+      "label": "SA custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:bb505763ec9935e0b99c426084e86df1e3a0148065939181c614fd322cacd7aa",
+      "semantic_key": "openehr-semantic-key:sha256:93b8f14309761bfd59a9a454b1e879b6fc267cde04b9ddbd52a97beb0a7efab9",
+      "label": "UP custodia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:6307d2dce1298093f78912d8efdfac84a5c2261097ba340b58892f5856b9ebb2",
+      "semantic_key": "openehr-semantic-key:sha256:a7b4c847561ebc3a947a75bbe8765c6d50470303115ec80b1557b80410d0d9bb",
+      "label": "Fecha de publicación del documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+      "value_types": [
+        "DV_DATE_TIME"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:c8b05e5bac521c79c5db773a46458ef44d9b87433d5e65edc341891a633b92c4",
+      "semantic_key": "openehr-semantic-key:sha256:2d6655d0ea6f5d5929fb81dec51d0ac0c21362dee9e6ab9c2ab2e70320d77f99",
+      "label": "Especialidad del autor",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:4932d12612ce727ffc02eee24aff8651f6213313f757af0f03d1ec33f53425ff",
+      "semantic_key": "openehr-semantic-key:sha256:a19783496d30eb6b285238a2c207ed2596e4c2fa50e61fe4ac1d53abbf5b59fe",
+      "label": "Código de clasificación",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:9293a68d3347bc5a40a028e798015ae960b17a96215a4ab6a13e8e2aa3e3ec5e",
+      "semantic_key": "openehr-semantic-key:sha256:2be58df424fdde7f35ac9b7d22faf3c1e2b4c3af4f8ce62e7c2a541aaebe1987",
+      "label": "Tipo de documento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:b867c21c42da5c04230621499aecf44bc9b343547d9c1b29492b49cb33d1fe9c",
+      "semantic_key": "openehr-semantic-key:sha256:81edca7aeecf4f9a1520e65c802a83271026b3aaa9a1564f4132415c26ed4483",
+      "label": "Código de confidencialidad",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+      "value_types": [
+        "DV_CODED_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:5f41b5ddca019ef640c167175fccd705ce987f2a6110abf02c6d3a492e2025f5",
+      "semantic_key": "openehr-semantic-key:sha256:dbee6fbc8a7ab3a2c71554040dccb9c63bf6ce43cb22bd5b0cf1c1eead65a11f",
+      "label": "Código de especialidad clínica",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+      "value_types": [
+        "DV_CODED_TEXT",
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:ecf8b8553bb5754c9ccc65d91d1ed0f3c0f19ee87d11b752aaec3236c529a53e",
+      "semantic_key": "openehr-semantic-key:sha256:b53611f9ee983dd96ab1c7ced4b9b24165666f10fe13ea926adb057146cd944f",
+      "label": "Documento multimedia",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+      "value_types": [
+        "DV_URI"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:94219b0bd1acee9a16bdd96468dc95079c68c07c22dd6288f6edb347de6c6805",
+      "semantic_key": "openehr-semantic-key:sha256:8d7507c6e08d518f04840b30483f2c3800359e0ef46b1baf0bd4bc79ff1d40d2",
+      "label": "Código de evento",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    },
+    {
+      "field_id": "openehr-field:sha256:d5f067aab05e9bb09caed7c195e60b97b64bd70b92019679077ba700dda5e06d",
+      "semantic_key": "openehr-semantic-key:sha256:b235522b19a509334232e4aecc6416dfc4321afa72ed111d5119aeda99c91897",
+      "label": "Tipo de centro sanitario",
+      "path": "/context[at0002]/other_context[at0003]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+      "value_types": [
+        "DV_TEXT"
+      ],
+      "selected": false,
+      "disposition": "composition_context",
+      "group_anchors": []
+    }
+  ],
+  "issues": [
+    {
+      "code": "PROTOCOL_CORRELATION_REVIEW",
+      "field_id": "openehr-field:sha256:bb6c6eff140bcc9715a1e6d0d7cfd95efdf12245e3efa66d02f20f6e8d3e702c"
+    }
+  ],
+  "candidate_rule": {
+    "_id": "477d922e5528bf0b16c2c85877c07b86e12870e509b54bb981d5e6aa6c9e9d56",
+    "revision": "477d922e5528bf0b16c2c85877c07b86e12870e509b54bb981d5e6aa6c9e9d56",
+    "catalog": {
+      "variables": [
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_animal",
+          "label": "Memoria evocación con pistas - Animal",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:eb89760aedd6c6f93da444fc97e8449238c86da1d7ccf745b74057eea1b4bfc1",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_color",
+          "label": "Memoria evocación con pistas - Color",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0409bf12c39cb40e63b0fb8cc14f508fcf7725612d1195a325da18ca2153c086",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_frase_nino_juguete",
+          "label": "Memoria evocación con pistas -Frase niño juguete",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:942db16f60408e909d02bd2bb34a79c916050b6f164f6e6093c414bb0f2a7368",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_frase_nino_nombre",
+          "label": "Memoria evocación con pistas -Frase niño nombre",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ec97581023103df64ab78358d89afb719467cec3a59fcd8b7e147c988d29864b",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_fruta",
+          "label": "Memoria evocación con pistas -Fruta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:30b649d566d263b0925f2c0726ea4daa1c39fca65b8d314d80873840c050d5a4",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_cantidad",
+          "label": "Memoria evocación con pistas -Gatos cantidad",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:22a8af863fb97c187df05ba29006058d2d02c5e1bafd8b50e72019e612fcc694",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_color",
+          "label": "Memoria evocación con pistas -Gatos color",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0fc1b4dd5f9c20f90476814476a7b292dd25db6ce30e0a7852ece0261e29d319",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_comida",
+          "label": "Memoria evocación con pistas -Gatos comida",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0b2cad57e2e94500926981436561e2d230297385751729505a27dd264a445a12",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_herramienta",
+          "label": "Memoria evocación con pistas - Herramienta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d73626222431b3044d7524702b1682820e3b32e50b2cee491af6f564fe913698",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_instrumento_musical",
+          "label": "Memoria evocación con pistas - Instrumento musical",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a11e16496e2efebf59fe6ebdd36bc9f9fbb0d4f92aadac3edd4c47fcf657d330",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_libre_palabras_que_recuerda",
+          "label": "Memoria evocación libre - Palabras que recuerda",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:aec68cd5d94d42e5b77be85348419221056ed0c3e722daf796ffb942b3407b99",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_libre_recuerdo_frase_gatos",
+          "label": "Memoria evocación libre - Recuerdo frase gatos",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:97c48043eea0e899d4323bc4b62ba808c843d2a76bc433b6def89f594d4c377b",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_evocacion_libre_recuerdo_frase_nino",
+          "label": "Memoria evocación libre - Recuerdo frase niño",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9b95fb0e3d2e644964a57b9452c880210acf1069447f33121b1fe7a2c0dd4a0a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_animal",
+          "label": "Memoria inmediata-Animal",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:6f1403c5e41695587be7ea78ac3e84762758b86c15c1390fad6934af0b6bc14f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_color",
+          "label": "Memoria inmediata-Color",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:c411fc687bd497b6151cca010a705ecd05dae1a9f91b46ac12031be2c614ed98",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_frase_cantidad",
+          "label": "Memoria inmediata-Frase - Cantidad",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5bbc8654ebe8829bf89ed145f3b1e9d22bba0fa5ce3a7ba6519d212e9a02138c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_frase_color",
+          "label": "Memoria inmediata-Frase Color",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0901e9fbe44e6ed75aa1d63959d102941aceb8f17da1e3391e2e811ef56b0628",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_frase_comer",
+          "label": "Memoria inmediata-Frase Comer",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:3e2af98d264124b30ae51905935dff3d336145b66fd5810d50e001060e375f9f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_frase_nombre",
+          "label": "Memoria inmediata-Frase Nombre",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:a7beb426a6ed54b373fcd53e0261c472aad509cca9c0b7187011fec5bf7b71c7",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_frase_objeto_juego",
+          "label": "Memoria inmediata-Frase objeto juego",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b2e509b75f35dd4aa9b8d372594345017bff392430df62a88d4a21e20bcb0693",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_fruta",
+          "label": "Memoria inmediata-Fruta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2f746b5a55f023f859481756b261964777f759c210ea2184da5781c8c4744999",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_herramienta",
+          "label": "Memoria inmediata-Herramienta",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0b23bb75b0c7f7e8d9737be1bc3adfe1e8f8cf6f8c727562acee2588e77e9c26",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_inmediata_instrumento_musical",
+          "label": "Memoria inmediata-Instrumento musical",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:5a7f75ef5719d46727b9a2895bdf13a5fb457ca25a984ca1322b6c64bda8ee37",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_orientacion_temporal_ano",
+          "label": "Memoria orientación temporal - Año",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:d2c1fb4b1118bb42349b2cc9aaf6c4df3add675279ccf812f89d6c523b589f10",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_orientacion_temporal_dia",
+          "label": "Memoria orientación temporal -Dia",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:22bb151dd1823433221a305a42568f246ca8411755aa712dd110c836cd93c092",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_orientacion_temporal_dia_del_mes",
+          "label": "Memoria orientación temporal - Dia del mes",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:226e89f0e0052e4fc2f8e3fdb2940600d45b296354428c8e91e227e2f740c46a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_orientacion_temporal_estacion",
+          "label": "Memoria orientación temporal - estación",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7d583ce4daf34548642e8983d87b5a4366c5f81ba6db10946e9b739cb7d4554c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_orientacion_temporal_mes",
+          "label": "Memoria orientación temporal -Mes",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:0e12487021d7a118765a34a978d72e66af397720e0b916a44c2335fbc0ee6a14",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_animal_biblico",
+          "label": "Memoria remota semántica- Animal bíblico",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:32d40ccf928398f397eaefd2e652e318590f16ef474ed83d6a993a3cdf881bc4",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_dia_navidad",
+          "label": "Memoria remota semántica- dia Navidad",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b3ce410e670fa57e3d4217e90a1335621a719203937638b8b99f023141b5d03e",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_dias_ano_no_bisiesto",
+          "label": "Memoria remota semántica-dias año no bisiesto",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:ff9376dc016d44d8ef0da2a6a81da3c1c67ec64df9a629b6c4be134193a860a5",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_estacion_del_ano",
+          "label": "Memoria remota semántica- estación del año",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9645db64bb98a5f75e8c57f928799257e64935adaafa8406a2bec861e69fb6ef",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_fecha_nacimiento",
+          "label": "Memoria remota semántica- fecha nacimiento",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b3f6d814d827c9b8104f25094e418fa8f179d5194eb8c5307515c419ebf8d1e2",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_fruta_del_mosto",
+          "label": "Memoria remota semántica- Fruta del mosto",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:b85cfa32f034913359d8fe1960ae1da1ea75ea871846b73ee59594af4bcf67c4",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_fruto_del_chocolate",
+          "label": "Memoria remota semántica- Fruto del chocolate",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:f2641e03e64cd5cfc8895db5dd130a78bca633a7a5b1dcdde9926ae9260f9f8a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_gramos_en_quarto_de_kilo",
+          "label": "Memoria remota semántica- gramos en quarto de kilo",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:2714771e4a222a066f9e0edff5d8b9cbcd46acbafb21020ff7ebd4de8685779f",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_historia",
+          "label": "Memoria remota semántica-historia",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7b170f5363b256971786bba0dcd020fc2dbbdfc4c21c7fd991f438a8ea9283bd",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_horas_en_dos_dias",
+          "label": "Memoria remota semántica- horas en dos dias",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:8d088c2bc052d06b7fa5e54f9f15ade3bffe6bf2d3606ac58507fb7611f391c8",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_numero_de_hora",
+          "label": "Memoria remota semántica- número de hora",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:149bf6fd7c86e41c3a7ae9b2962c76ffd3eee3261c4306f8946231a79d69e67a",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_octavo_mes_del_ano",
+          "label": "Memoria remota semántica- octavo mes del año",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:88534429e838c441589ed47fe4e87648e56969f278142bf446de721260d1382c",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_oficio",
+          "label": "Memoria remota semántica-Oficio",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7ec11c45b634728034f823f9a9b0116ff15aa2439a5151098bb018ef4101da4b",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_triple_de_1",
+          "label": "Memoria remota semántica- triple de 1",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:57691bc5feed8c264d14241a202e581c2d190730bdbf3b046cb0afbb21fe380b",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.memoria_remota_semantica_ultimo_dia_del_ano",
+          "label": "Memoria remota semántica-último dia del año",
+          "type": "raw",
+          "rm_types": [
+            "DV_ORDINAL"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:295ec4d5f4b7ee047bc7f0b449280fb0ee8fdf4575e917722832365c2db022f3",
+          "query_facets": {
+            "DV_ORDINAL": [
+              {
+                "facet": "ordinal",
+                "aql_path_suffix": "/value/value"
+              },
+              {
+                "facet": "symbol",
+                "aql_path_suffix": "/value/symbol/value"
+              },
+              {
+                "facet": "terminology",
+                "aql_path_suffix": "/value/symbol/defining_code/terminology_id/value"
+              },
+              {
+                "facet": "code",
+                "aql_path_suffix": "/value/symbol/defining_code/code_string"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.puntuacion_de_memoria_de_evocacion_con_pistas",
+          "label": "Puntuación de  memoria de evocación con pistas",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fb770e08271589c74007b88c3ce12d6f30a12406a8290c89fc420ebdbdcfc05e",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.puntuacion_memoria_de_evocacion_libre",
+          "label": "Puntuación memoria de evocación libre",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:7a2e1f56526b0183c12d4c23f6093446ea95e11185b6c33ddb9a84f4e53d6931",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.puntuacion_memoria_inmediata",
+          "label": "Puntuación Memoria inmediata",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:e2fe7b908f66b8ce43d699c630cd6bd77265b4b61254c8a1d7678dd651536076",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.puntuacion_memoria_orientacion_temporal",
+          "label": "Puntuación Memoria orientacion temporal",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:9b87b8123a9d0909fd194481da35f0d07eaa44a691d3498b1234e565f5f13a57",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.puntuacion_memoria_remota_semantica",
+          "label": "Puntuación memoria remota semántica",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:fa01963f6c28417a4ed243b3be422c14e7cd49edff1d79eb187d9ff01d4d2cad",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        },
+        {
+          "key": "tam_alteracion_memoria.puntuacion_total",
+          "label": "Puntuación total",
+          "type": "raw",
+          "rm_types": [
+            "DV_COUNT"
+          ],
+          "semantic_key": "openehr-semantic-key:sha256:883a9adb6ca185a34d9aaf4403c325f0bfe3fca0e5990b3b33e4f2efacd468e8",
+          "query_facets": {
+            "DV_COUNT": [
+              {
+                "facet": "magnitude",
+                "aql_path_suffix": "/value/magnitude"
+              }
+            ]
+          }
+        }
+      ],
+      "templates": [
+        {
+          "template_name": "TAM_v1",
+          "family": "clinical",
+          "phase": "recorded",
+          "model_contract": "openehr-fact-model/v1",
+          "groups": [
+            {
+              "anchor": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]",
+              "kind": "tam_alteracion_memoria_769c4d51",
+              "label": "TAM_Alteracion_memoria",
+              "subject": "patient",
+              "role": "clinical",
+              "retain_null_facts": true,
+              "fields": [
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_fruta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0004]",
+                  "field_id": "openehr-field:sha256:ae1f8ec4e451e87bdb5408a06daf235aba6fab7906a12532b523e04cd0f92f8b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_herramienta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0007]",
+                  "field_id": "openehr-field:sha256:d33a094b6704e79fd923c410ec896df02b7fec760825ff88e1b6a086fdda0230",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_animal",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0010]",
+                  "field_id": "openehr-field:sha256:a8641034fbd94439cd323bf61e561418d4ce70e9fb13b36ed67c26ccd77b6b64",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_instrumento_musical",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0013]",
+                  "field_id": "openehr-field:sha256:f822ee28ef8ac36fa46226951afe57ef50c7deac5fb03fbe4812e1f9bdc75f7b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_color",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0016]",
+                  "field_id": "openehr-field:sha256:f39b10df80d01ed24a821e9c2ba9a74faddd4b0cc0fac86383838519a0863d78",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_frase_cantidad",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0019]",
+                  "field_id": "openehr-field:sha256:79a28eb7a4de317ee4de04a449aed3dd6b18343fbed7578a784324d81099c4f9",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_frase_color",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0022]",
+                  "field_id": "openehr-field:sha256:39a519cf9a5a0161466f6258a92842217b9c09cc8528a8c67277c679ceaa4b49",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_frase_comer",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0025]",
+                  "field_id": "openehr-field:sha256:60f4785d2fd10216f3786f92b7bbd4658e4392b8e9e8a487c5203417671b82b1",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_frase_nombre",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0028]",
+                  "field_id": "openehr-field:sha256:60e8bda40e5fec615ce90f3819def0747f9d2f1ac4db9f14bd4fb10d3e2a3b4b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_inmediata_frase_objeto_juego",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0031]",
+                  "field_id": "openehr-field:sha256:ba7a50304ab68ba6d71da9d9e35449831ead21f24c0c2f86d53d3b38b27d3e81",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.puntuacion_memoria_inmediata",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0034]",
+                  "field_id": "openehr-field:sha256:3496783b86188f3134ad12687e55c485ae3ed9a7ba739eeccd8f11c8626052a0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_orientacion_temporal_dia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0035]",
+                  "field_id": "openehr-field:sha256:e2372a11b999f8b67ce1d75880627859276e3baa478b69a49d870a1fbfb0edab",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_orientacion_temporal_mes",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0038]",
+                  "field_id": "openehr-field:sha256:62892efcc0c662f19f037213be1061748b7b9df77111b36834f762a34164bc94",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_orientacion_temporal_dia_del_mes",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0041]",
+                  "field_id": "openehr-field:sha256:0eb90a869f90bdbdd07ae4dde6cd95803788b0e31d55170af49b0a8199523806",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_orientacion_temporal_ano",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0044]",
+                  "field_id": "openehr-field:sha256:3c3f8df48e8d245f6982614916166ba32d9f4974bd0885674ea8aab8482b4311",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.puntuacion_memoria_orientacion_temporal",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0048]",
+                  "field_id": "openehr-field:sha256:8af31ee6bc26bacf786c8def634e0b2b1f662419549dcf73c3b5a5a8735e0ccf",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_fecha_nacimiento",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0049]",
+                  "field_id": "openehr-field:sha256:66d07a5155493966672b497f4d86a99d956dc1a7834855c379ceea1840784e59",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_oficio",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0052]",
+                  "field_id": "openehr-field:sha256:981c1273c745482de747a02a1f1c954ac0994a8cac9532b46444b40f6e8609df",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_historia",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0055]",
+                  "field_id": "openehr-field:sha256:2c04f689a5889560d04510dc9b1339f56cf4bc7558c17343599e46ca3d62142e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_ultimo_dia_del_ano",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0058]",
+                  "field_id": "openehr-field:sha256:2cea545882324cbc1e6407fc044de40f58c5aa16550b4872e06c26b107bd1332",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_dias_ano_no_bisiesto",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0061]",
+                  "field_id": "openehr-field:sha256:e3f73e7e1ec6454bd6639d7e78c82deb1954a8e4197cc8ce2a64e584e80a5d7d",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_gramos_en_quarto_de_kilo",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0064]",
+                  "field_id": "openehr-field:sha256:71325164a6e1ebb3fdf1667c9315dcc266a0c862d60c5471a1a32f0875c75066",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_octavo_mes_del_ano",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0067]",
+                  "field_id": "openehr-field:sha256:53f19113f2bcfb96b3f9ab12e8f7ab9d77a3075fb10a0f72944f7e9a2df43ca7",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_dia_navidad",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0070]",
+                  "field_id": "openehr-field:sha256:ae8f1195e75351d8dfba95c477536e6a56067f57368000f146249363ffb3d1f0",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_numero_de_hora",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0073]",
+                  "field_id": "openehr-field:sha256:995cc38b86a13e6482d0e231cd9788e65594d36c7b8f7eda54e915e7ed481bac",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_estacion_del_ano",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0076]",
+                  "field_id": "openehr-field:sha256:dedb72c0645f8b7da1ca8d1b9c517b02b214830afe3d5c4aebd0d21b323694db",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_animal_biblico",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0079]",
+                  "field_id": "openehr-field:sha256:d051ce8546833adebacf20f1fe670f6f23f6d3ff5c112693a467346f7af6c5a2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_fruta_del_mosto",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0082]",
+                  "field_id": "openehr-field:sha256:29fb4b95ef1de8cdbd4a4780b2b468c881a96930dfd6424174567c8594d3fbfd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_fruto_del_chocolate",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0085]",
+                  "field_id": "openehr-field:sha256:bda7d569ccdb16b00e27ad38949ce589c3ac9eab182958529e0f95e358f0da67",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_triple_de_1",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0088]",
+                  "field_id": "openehr-field:sha256:8b50387f9f5d574a74a259cc5be40c7a11b3fee38cbb0fb2f8e024fec7b431bd",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_remota_semantica_horas_en_dos_dias",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0091]",
+                  "field_id": "openehr-field:sha256:1f2787bbd6ca46218f1b79e1b010a2bf5c4dd5bdefd8850418fb6c493b535fea",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.puntuacion_memoria_remota_semantica",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0094]",
+                  "field_id": "openehr-field:sha256:ce07f677f4eaec98848c87b8fc1e1eda8d00e1a8cdcdd23e3444e6f917a30738",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_libre_palabras_que_recuerda",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0095]",
+                  "field_id": "openehr-field:sha256:0981fd6af968210bbf3fe215214fd4969dd3e95fd98d240510bfb9159c24a57f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_libre_recuerdo_frase_gatos",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0102]",
+                  "field_id": "openehr-field:sha256:dd97cc7b9dc07bbc437eaac13add43da8eea2f13c75ce0bd3d902fe6ee914507",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_libre_recuerdo_frase_nino",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0107]",
+                  "field_id": "openehr-field:sha256:f7532f44b60e773dd4ae51105642e64cd3773fb05419ca63a34de2d133e30bbb",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.puntuacion_memoria_de_evocacion_libre",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0111]",
+                  "field_id": "openehr-field:sha256:442de5979f9c55d45cb0a91a515e1982269a41604778420c78e5eb9ccfd16f61",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_fruta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0112]",
+                  "field_id": "openehr-field:sha256:10075650a26edac4609ca8cedabf10e5bf4d2aa2e6b358cb2372fa7b19b64634",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_herramienta",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0115]",
+                  "field_id": "openehr-field:sha256:4f359ee7d677aa94668769f75093d9834d016f88e069e032038fa5183bd7046b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_animal",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0118]",
+                  "field_id": "openehr-field:sha256:71e8aee70667a20338ba37dd425c1fae05cb18da1e7db2e8a3b9a8bf86741e9b",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_instrumento_musical",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0121]",
+                  "field_id": "openehr-field:sha256:9b68b159e2d36f5eb09eff9535ff4c845cbc5eb82db32f384afb66755da2244e",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_color",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0124]",
+                  "field_id": "openehr-field:sha256:72857e3e09842f08626e354906915790b80767704fe1cafe7d26dc47e5693faa",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_cantidad",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0127]",
+                  "field_id": "openehr-field:sha256:1ef294b58211958dc8d17695ceccd007704509b163049e77e7b8f0119c6ab512",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_color",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0130]",
+                  "field_id": "openehr-field:sha256:d5606661cd5d0f1dbaf638fd7d587a84a0851bfbd4def0fda06aa626b74bf07f",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_gatos_comida",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0133]",
+                  "field_id": "openehr-field:sha256:1423e3f2823fee7757e419837cceb92d772dc112d7da907321429d3c9d5b7dbf",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_frase_nino_nombre",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0136]",
+                  "field_id": "openehr-field:sha256:e3756a18d1d51f821ac5d1aa15507e4ea6910553b947433623be51866a392ce2",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_evocacion_con_pistas_frase_nino_juguete",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0139]",
+                  "field_id": "openehr-field:sha256:5f16d57351829c84996f426aae38ea32babafc8abbb65f285c677ace242f92f5",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.puntuacion_de_memoria_de_evocacion_con_pistas",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0142]",
+                  "field_id": "openehr-field:sha256:e1e20f4c90b1034a66160393da7fd683aad5cd500dae8bb69d7eeae3031ea6a6",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.puntuacion_total",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0143]",
+                  "field_id": "openehr-field:sha256:71b8473d10be2ec957d61b79b94405fefe096397162e45c6a4e4875bc15f53ed",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                },
+                {
+                  "key": "tam_alteracion_memoria.memoria_orientacion_temporal_estacion",
+                  "path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]/data[at0001]/events[at0002]/data[at0003]/items[at0145]",
+                  "field_id": "openehr-field:sha256:2013e6b38e95925a7b9f17d810551e9e41238aa96c098b213dfe2e44065573bc",
+                  "scope": "block",
+                  "missing_policy": "omit_optional"
+                }
+              ],
+              "definition": {
+                "entry_type": "OBSERVATION",
+                "entry_path": "/content[openEHR-EHR-OBSERVATION.tam_alteracion_memoria_.v0]",
+                "subject": "patient",
+                "subject_mode": "ehr_owner",
+                "time": "nearest_recorded_time",
+                "time_key": null,
+                "allow_composition_time": true,
+                "required_fields": [],
+                "missing_required": "reject_composition"
+              }
+            }
+          ],
+          "activity_fields": []
+        }
+      ]
+    },
+    "epoch": 1,
+    "effective_at": "2026-11-18T00:00:00+00:00",
+    "retention": {
+      "mode": "retain"
+    },
+    "schema_version": 1
+  },
+  "review_required": [
+    "business_aliases_and_cross_template_equivalence",
+    "subject_identity",
+    "clinical_time_and_qualifiers",
+    "source_sample_coverage"
+  ],
+  "notes": [
+    "Every clinical ELEMENT is selected in the proposal; unresolved selected fields block finalization.",
+    "Candidate rule is a review artifact, not an approved activation.",
+    "Original typed values are preserved. No guessed units, terminology mappings, or clinical calculations.",
+    "OPTIONAL absent fields produce no placeholder or missing-quality document.",
+    "ENTRY protocol fields are inherited only from the same instance and only where correlation is unambiguous.",
+    "The EHR owner is accepted only when the runtime subject guard permits it; related subjects need an identity binding.",
+    "RM interpretation metadata is preserved by the projector; this ELEMENT inventory is not every RM attribute."
+  ],
+  "revision": "b4aa49fb916eed0677a15dc75b4d10610b2fcfa00fa4dd91211a2d3bc9370f29"
+}

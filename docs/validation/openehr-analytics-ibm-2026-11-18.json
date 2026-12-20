@@ -1,0 +1,2304 @@
+{
+  "counts": {
+    "canonical_projection_parity": 400,
+    "compositions": 4131,
+    "compositions_with_repeated_paths": 1107,
+    "decoded": 4131,
+    "facts": 1148,
+    "max_nodes": 643,
+    "needs_rules": 2460,
+    "nodes": 179498,
+    "path_payload_id_disagreements": 1049,
+    "payloads_preserved": 179498,
+    "projected": 606,
+    "rps_roundtrip_attempts": 603,
+    "rps_roundtrip_differences": 221,
+    "rps_roundtrips": 382,
+    "template_names_discovered": 213
+  },
+  "decoder_revision": "66a26aec45d0e9e459a494654f87d6a858ed5f14fb5d3dbad3c8f33c27c5b2e0",
+  "entry_types": {
+    "ACTION": 647,
+    "ADMIN_ENTRY": 331,
+    "EVALUATION": 1726,
+    "INSTRUCTION": 569,
+    "OBSERVATION": 6184
+  },
+  "error_templates": {
+    "ACT_v1": {
+      "SourceError:Conflicting source archetype identities": 6
+    },
+    "ARMS": {
+      "SourceError:Conflicting source archetype identities": 12
+    },
+    "ASSIST_V1": {
+      "SourceError:Conflicting source archetype identities": 24
+    },
+    "AUDIT": {
+      "SourceError:Conflicting source archetype identities": 7
+    },
+    "AUDIT_embar\u00e0s": {
+      "SourceError:Conflicting source archetype identities": 22
+    },
+    "BASDAI_v1": {
+      "SourceError:Conflicting source archetype identities": 8
+    },
+    "BASFI_v1": {
+      "SourceError:Conflicting source archetype identities": 23
+    },
+    "BITE_v1": {
+      "SourceError:Conflicting source archetype identities": 11
+    },
+    "Bristol_v1": {
+      "SourceError:Conflicting source archetype identities": 4
+    },
+    "CAM": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "CAMBRA05": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "CAMBRA_6_v2": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "COPD_v1": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "CalidadDieta_v1": {
+      "SourceError:Conflicting source archetype identities": 4
+    },
+    "Colposcopy_FORMULARIS_v0.1": {
+      "SourceError:Conflicting source archetype identities": 8
+    },
+    "Colposcopy_FORMULARIS_v0.4": {
+      "SourceError:Conflicting source archetype identities": 15
+    },
+    "Colposcopy_FORMULARIS_v0.6": {
+      "SourceError:Conflicting source archetype identities": 13
+    },
+    "ConstantMurley_v1": {
+      "SourceError:Conflicting source archetype identities": 11
+    },
+    "DDS17_v3": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "DHI": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "DHI_v2": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "DME-C_v3": {
+      "SourceError:Conflicting source archetype identities": 15
+    },
+    "DME-E_v3": {
+      "SourceError:Conflicting source archetype identities": 19
+    },
+    "DSMQ_v2": {
+      "SourceError:Conflicting source archetype identities": 16
+    },
+    "Downton": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "EAT10_v1": {
+      "SourceError:Conflicting source archetype identities": 23
+    },
+    "EDACS_v1": {
+      "SourceError:Conflicting source archetype identities": 18
+    },
+    "EEAG_v1": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "EEAG_v2": {
+      "SourceError:Conflicting source archetype identities": 6
+    },
+    "EII-Control_v2": {
+      "SourceError:Conflicting source archetype identities": 12
+    },
+    "EPIC-26": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "EQ-5D-5L.v2": {
+      "SourceError:Conflicting source archetype identities": 15
+    },
+    "ESAS-r_v2": {
+      "SourceError:Conflicting source archetype identities": 7
+    },
+    "ESE_v1": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "Edimburgo postparto": {
+      "SourceError:Conflicting source archetype identities": 24
+    },
+    "Escala Berg_2": {
+      "SourceError:Conflicting source archetype identities": 8
+    },
+    "Escala Edimburg Embar\u00e0s": {
+      "SourceError:Conflicting source archetype identities": 22
+    },
+    "Escala Lawton-Brody": {
+      "SourceError:Conflicting source archetype identities": 4
+    },
+    "Escala WARWICK-EDIMBURG sobre benestar mental (WEMWBS)": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "EscalaCervantes_v1": {
+      "SourceError:Conflicting source archetype identities": 4
+    },
+    "Escala_WARWICK-EDIMBURG_v2": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "FISI_v1": {
+      "SourceError:Conflicting source archetype identities": 7
+    },
+    "Fagerstrom_curt_v2": {
+      "SourceError:Conflicting source archetype identities": 8
+    },
+    "Fagerstrom_curt_v3": {
+      "SourceError:Conflicting source archetype identities": 21
+    },
+    "Fagerstrom_llarg_v2": {
+      "SourceError:Conflicting source archetype identities": 14
+    },
+    "Fagerstrom_llarg_v3": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "GAD-7_v2": {
+      "SourceError:Conflicting source archetype identities": 21
+    },
+    "GAQ-P_v1": {
+      "SourceError:Conflicting source archetype identities": 11
+    },
+    "G\u00e9rontop\u00f4le": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "ICIQ_v3": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "ICIQ_v4": {
+      "SourceError:Conflicting source archetype identities": 4
+    },
+    "IIEF-5.v1": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "IIEF-5_v3": {
+      "SourceError:Conflicting source archetype identities": 16
+    },
+    "IKDC_v1": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "IKDC_v2": {
+      "SourceError:Conflicting source archetype identities": 6
+    },
+    "IPAQ_V3": {
+      "SourceError:Conflicting source archetype identities": 15
+    },
+    "IPAQ_majors_65a_v1": {
+      "SourceError:Conflicting source archetype identities": 18
+    },
+    "IPSS_v2": {
+      "SourceError:Conflicting source archetype identities": 12
+    },
+    "ISI_v1": {
+      "SourceError:Conflicting source archetype identities": 20
+    },
+    "KIDSCREEN_10_nens_v1": {
+      "SourceError:Conflicting source archetype identities": 7
+    },
+    "KIDSCREEN_10_pares_v1": {
+      "SourceError:Conflicting source archetype identities": 8
+    },
+    "KOOS_PS_v1": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "LATCH_v1": {
+      "SourceError:Conflicting source archetype identities": 22
+    },
+    "MGg_v1": {
+      "SourceError:Conflicting source archetype identities": 4
+    },
+    "MNA curt": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "MSQOL_v1": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "MSQOL_v2": {
+      "SourceError:Conflicting source archetype identities": 15
+    },
+    "Martinelli_V1": {
+      "SourceError:Conflicting source archetype identities": 14
+    },
+    "McGill_v2": {
+      "SourceError:Conflicting source archetype identities": 8
+    },
+    "MiniSleep_v1": {
+      "SourceError:Conflicting source archetype identities": 10
+    },
+    "NDS_v2": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "NECPAL_V2": {
+      "SourceError:Conflicting source archetype identities": 10
+    },
+    "NPQ_v2": {
+      "SourceError:Conflicting source archetype identities": 12
+    },
+    "NSS_v2": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "Nu_DESC_v1": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "OSA-18_v1": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "OSLO_3_v2": {
+      "SourceError:Conflicting source archetype identities": 12
+    },
+    "OSLO_3_v3": {
+      "SourceError:Conflicting source archetype identities": 21
+    },
+    "PAINAD_v1": {
+      "SourceError:Conflicting source archetype identities": 14
+    },
+    "PALCOM_v1": {
+      "SourceError:Conflicting source archetype identities": 24
+    },
+    "PHQ-9_v2": {
+      "SourceError:Conflicting source archetype identities": 19
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.11_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.16_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 6
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.17_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.18_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS": {
+      "SourceError:Binding crosses": 6,
+      "SourceError:Conflicting source archetype identities": 1,
+      "SourceError:related clinical subject": 5
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.12_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Foetus_pregnancy_follow_up_v0.14_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "PO_Mothers_Puerperium_v0.17_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Mothers_Puerperium_v0.18_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Mothers_Puerperium_v0.20_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Mothers_Puerperium_v0.21_FORMULARIS": {
+      "SourceError:related clinical subject": 4
+    },
+    "PO_Newborn_Puerperium_v0.11_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "PO_Newborn_Puerperium_v0.13_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "PO_Newborn_Puerperium_v0.15_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Newborn_Puerperium_v0.16_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 9
+    },
+    "PO_Newborn_Puerperium_v0.20_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Newborn_Puerperium_v0.21_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Newborn_Puerperium_v0.23_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 9
+    },
+    "PO_Obstetric_process_v0.6_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "PO_Obstetric_process_v0.8_FORMULARIS": {
+      "SourceError:related clinical subject": 4
+    },
+    "PO_Pregnancy_End_v0.10_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1,
+      "SourceError:related clinical subject": 9
+    },
+    "PO_Pregnancy_End_v0.8_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "PO_Pregnancy_End_v0.9_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.11_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 9
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.15_FORMULARIS": {
+      "SourceError:Conflicting source archetype identities": 1
+    },
+    "PREDIMED_V2": {
+      "SourceError:Conflicting source archetype identities": 10
+    },
+    "PURE-4_v2": {
+      "SourceError:Conflicting source archetype identities": 20
+    },
+    "PVS_1": {
+      "SourceError:Conflicting source archetype identities": 12
+    },
+    "Pfeiffer": {
+      "SourceError:Conflicting source archetype identities": 11
+    },
+    "Protocol_rvd_bcn_v2": {
+      "SourceError:Conflicting source archetype identities": 5
+    },
+    "Protocol_rvd_bcn_v4": {
+      "SourceError:Conflicting source archetype identities": 19
+    },
+    "Rankin_v1": {
+      "SourceError:Conflicting source archetype identities": 12
+    },
+    "Risc_suicidi": {
+      "SourceError:Conflicting source archetype identities": 21
+    },
+    "Roland-Morris": {
+      "SourceError:Conflicting source archetype identities": 2
+    },
+    "Roland-Morris_v2": {
+      "SourceError:Conflicting source archetype identities": 7
+    },
+    "SANDVIK_v1": {
+      "SourceError:Conflicting source archetype identities": 13
+    },
+    "SMAQ_v1": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "SPADI_v2": {
+      "SourceError:Conflicting source archetype identities": 6
+    },
+    "SRS_22_v1": {
+      "SourceError:Conflicting source archetype identities": 3
+    },
+    "SUMD_v1": {
+      "SourceError:Conflicting source archetype identities": 4
+    },
+    "air_adverse_reaction_record_v0.0.99": {
+      "SourceError:Conflicting source archetype identities": 18
+    },
+    "air_adverse_reaction_record_v1": {
+      "SourceError:Binding crosses": 5
+    }
+  },
+  "errors": {
+    "SourceError:Binding crosses": 11,
+    "SourceError:Conflicting source archetype identities": 1032,
+    "SourceError:related clinical subject": 22
+  },
+  "matching_OPT_templates": [
+    "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS",
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS",
+    "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS",
+    "PO_Mothers_Puerperium_v0.21_FORMULARIS",
+    "PO_Newborn_Puerperium_v0.23_FORMULARIS",
+    "PO_Obstetric_process_v0.8_FORMULARIS",
+    "PO_Pregnancy_End_v0.10_FORMULARIS",
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS",
+    "air_adverse_reaction_record_v1"
+  ],
+  "missing_rule_templates": {
+    "ACT_v1": 1,
+    "AUDIT": 1,
+    "AUDIT_embar\u00e0s": 2,
+    "AiR_Adverse_Reaction_Record_v0.7.3": 1,
+    "BASFI_v1": 1,
+    "BST Donation_v0.2": 1,
+    "BST_Transfusion_v0.10": 1,
+    "BST_Transfusion_v0.5": 8,
+    "CMDIC_ICAP_v1": 24,
+    "CMDIC_ICA_v1": 26,
+    "CMDIC_ICCE_alta_v1": 25,
+    "CMDIC_ICCE_primera_v1": 9,
+    "CMDIC_ICCE_seguiment_v1": 3,
+    "CMDIC_ICE_v1": 25,
+    "CMDIC_ICU_v1": 25,
+    "CMDIC_IRPD_v1": 24,
+    "CMDIC_IRPL_v0.15": 24,
+    "CMDIC_IRPL_v1": 37,
+    "CalidadDieta_v1": 1,
+    "Colposcopy_FORMULARIS_v0.1": 1,
+    "Colposcopy_FORMULARIS_v0.6": 11,
+    "DDS17_v3": 2,
+    "DME-E_v3": 5,
+    "EQ-5D-5L.v2": 9,
+    "EQ-5D-5L.v3": 11,
+    "EQ-5D-5L_v2": 24,
+    "ESAS-r_v2": 1,
+    "Escala Edimburg Embar\u00e0s": 2,
+    "Escala Lawton-Brody": 20,
+    "Escala_WARWICK-EDIMBURG_v2": 8,
+    "FORMS Test template": 24,
+    "Fagerstrom_curt_v2": 1,
+    "Fagerstrom_curt_v3": 3,
+    "GAD-7_v2": 3,
+    "HC3 Immunization List v0.4": 32,
+    "HES_Connecta_Hemodialysis_v0": 3,
+    "HES_Connecta_Home_Care_v0": 8,
+    "HES_Connecta_Service_Request_v0": 24,
+    "HES_Connecta_ambulance_monitoring_v0": 2,
+    "HES_Connecta_glucose_monitoring_v0": 24,
+    "HES_Connecta_spirometry_results_v0": 7,
+    "HES_informes_v1": 24,
+    "IPAQ_V3": 3,
+    "IPAQ_majors_65a_v1": 4,
+    "IPSS_v2": 12,
+    "ISI_v1": 1,
+    "LATCH_v1": 2,
+    "Lumbalgia_Checklist_CD_v0.3": 8,
+    "Lumbalgia_Checklist_CD_v0.4": 24,
+    "NECPAL_V2": 2,
+    "OSLO_3_v2": 1,
+    "OSLO_3_v3": 3,
+    "PHQ-9_v2": 5,
+    "PO Attention to the fetus during the labour v0.1": 9,
+    "POC_Care_Process_Orchestration_Record_v0.10": 176,
+    "POS_Service_Request_v0": 24,
+    "PO_Attention_to_the_mother_during_labour_v0.10_FORMULARIS": 24,
+    "PO_Attention_to_the_mother_during_labour_v0.11_FORMULARIS": 9,
+    "PO_Attention_to_the_mother_during_labour_v0.13_FORMULARIS": 5,
+    "PO_Attention_to_the_mother_during_labour_v0.14_FORMULARIS": 4,
+    "PO_Attention_to_the_mother_during_labour_v0.16_FORMULARIS": 15,
+    "PO_Attention_to_the_mother_during_labour_v0.17_FORMULARIS": 22,
+    "PO_Attention_to_the_mother_during_labour_v0.18_FORMULARIS": 6,
+    "PO_Attention_to_the_mother_during_the_labour_v0.3": 7,
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.10_FORMULARIS": 1,
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.11_FORMULARIS": 24,
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.12_FORMULARIS": 14,
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.5_FORMULARIS": 17,
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.7_FORMULARIS": 18,
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.8_FORMULARIS": 7,
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.9_FORMULARIS": 24,
+    "PO_Foetus_pregnancy_follow_up_v0.12_FORMULARIS": 9,
+    "PO_Foetus_pregnancy_follow_up_v0.13_FORMULARIS": 15,
+    "PO_Foetus_pregnancy_follow_up_v0.14_FORMULARIS": 22,
+    "PO_Foetus_pregnancy_follow_up_v0.8_FORMULARIS": 24,
+    "PO_Mothers_Puerperium_v0.12_FORMULARIS": 6,
+    "PO_Mothers_Puerperium_v0.15_FORMULARIS": 24,
+    "PO_Mothers_Puerperium_v0.16_FORMULARIS": 24,
+    "PO_Mothers_Puerperium_v0.17_FORMULARIS": 23,
+    "PO_Mothers_Puerperium_v0.18_FORMULARIS": 23,
+    "PO_Mothers_Puerperium_v0.19_FORMULARIS": 24,
+    "PO_Mothers_Puerperium_v0.4": 20,
+    "PO_Mothers_Puerperium_v0.9_FORMULARIS": 4,
+    "PO_Newborn_Puerperium_v0.15_FORMULARIS": 1,
+    "PO_Newborn_Puerperium_v0.16_FORMULARIS": 1,
+    "PO_Newborn_Puerperium_v0.18_FORMULARIS": 3,
+    "PO_Newborn_Puerperium_v0.19_FORMULARIS": 4,
+    "PO_Newborn_Puerperium_v0.20_FORMULARIS": 23,
+    "PO_Newborn_Puerperium_v0.21_FORMULARIS": 18,
+    "PO_Newborn_Puerperium_v0.22_FORMULARIS": 24,
+    "PO_Obstetric_process_v0.4_FORMULARIS": 24,
+    "PO_Obstetric_process_v0.6_FORMULARIS": 22,
+    "PO_Obstetric_process_v0.7_FORMULARIS": 28,
+    "PO_Pregnancy_End_v0.5_FORMULARIS": 24,
+    "PO_Pregnancy_End_v0.6_FORMULARIS": 4,
+    "PO_Pregnancy_End_v0.7_FORMULARIS": 3,
+    "PO_Pregnancy_End_v0.8_FORMULARIS": 8,
+    "PO_Pregnancy_End_v0.9_FORMULARIS": 13,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.10_FORMULARIS": 3,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.11_FORMULARIS": 15,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.12_FORMULARIS": 24,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.13_FORMULARIS": 43,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.15_FORMULARIS": 23,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.1_FORMULARIS": 24,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.2_FORMULARIS": 5,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.3_FORMULARIS": 7,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.4_FORMULARIS": 24,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.5_FORMULARIS": 8,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.6_FORMULARIS": 24,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.8_FORMULARIS": 14,
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.9_FORMULARIS": 24,
+    "PREDIMED_V2": 2,
+    "PROBS_SalutMental.v0": 24,
+    "PROM DTSQc": 9,
+    "PURE-4_v2": 4,
+    "PVS_1": 12,
+    "Pfeiffer": 13,
+    "Processes_v0.1": 24,
+    "Protocol_rvd_bcn_v4": 5,
+    "Pruebas Herramienta Formularios": 2,
+    "Radiotherapy_Varian_v0.1": 24,
+    "Radiotherapy_Varian_v0.4": 24,
+    "Risc_suicidi": 3,
+    "SOD_EO_v1": 16,
+    "Visita_Ambulatoria_v0.3": 28,
+    "air_adverse_reaction_record_v0.0.99": 10,
+    "air_adverse_reaction_record_v0.7.5": 30,
+    "hc3_anatomical_pathology_test_result_v0.2": 25,
+    "hc3_clinical_course_v0.3": 115,
+    "hc3_diagnosis_list_v0.3": 134,
+    "hc3_imaging_test_result_v0.4": 29,
+    "hc3_reports_v0.2": 39,
+    "inmunization_e2e_v1": 123,
+    "rcd_testing_basic": 150
+  },
+  "observed_at": "2026-11-18T16:54:36.722245+00:00",
+  "opt": {
+    "matches": 4690
+  },
+  "rules_revision": "644267f7c2aa76055e45a84a62b294e0bacd906b7d45a7d3c895041cfd39aee6",
+  "sampling": "32 UUID index windows of 32 records, then oldest/newest 12 per template (bounded template index seeks, maximum 200 template names)",
+  "source_writes": 0,
+  "target_writes": 0,
+  "template_enumeration_complete": false,
+  "template_enumeration_limit": 200,
+  "templates": {
+    "ACT_v1": {
+      "canonical_parity": 1,
+      "compositions": 7,
+      "nodes": 116,
+      "passed": 1,
+      "path_payload_id_disagreements": 6,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "ARMS": {
+      "compositions": 12,
+      "nodes": 292,
+      "path_payload_id_disagreements": 12,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "ASSIST_V1": {
+      "compositions": 24,
+      "nodes": 1632,
+      "path_payload_id_disagreements": 24,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "AUDIT": {
+      "canonical_parity": 1,
+      "compositions": 8,
+      "nodes": 190,
+      "passed": 1,
+      "path_payload_id_disagreements": 7,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "AUDIT_embar\u00e0s": {
+      "canonical_parity": 2,
+      "compositions": 24,
+      "nodes": 534,
+      "passed": 2,
+      "path_payload_id_disagreements": 22,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "AiR_Adverse_Reaction_Record_v0.7.3": {
+      "canonical_parity": 1,
+      "compositions": 1,
+      "nodes": 118,
+      "passed": 1,
+      "roundtrip_attempts": 1,
+      "roundtrips": 1
+    },
+    "BASDAI_v1": {
+      "compositions": 8,
+      "nodes": 142,
+      "path_payload_id_disagreements": 8,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "BASFI_v1": {
+      "canonical_parity": 1,
+      "compositions": 24,
+      "nodes": 531,
+      "passed": 1,
+      "path_payload_id_disagreements": 23,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "BITE_v1": {
+      "compositions": 11,
+      "nodes": 562,
+      "path_payload_id_disagreements": 11,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "BST Donation_v0.2": {
+      "canonical_parity": 1,
+      "compositions": 1,
+      "nodes": 26,
+      "passed": 1,
+      "roundtrip_attempts": 1,
+      "roundtrips": 1
+    },
+    "BST_Transfusion_v0.10": {
+      "canonical_parity": 1,
+      "compositions": 1,
+      "nodes": 106,
+      "passed": 1,
+      "roundtrip_attempts": 1,
+      "roundtrips": 1
+    },
+    "BST_Transfusion_v0.5": {
+      "canonical_parity": 3,
+      "compositions": 8,
+      "nodes": 664,
+      "passed": 8,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Bristol_v1": {
+      "compositions": 4,
+      "nodes": 53,
+      "path_payload_id_disagreements": 4,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "CAM": {
+      "compositions": 3,
+      "nodes": 48,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "CAMBRA05": {
+      "compositions": 2,
+      "nodes": 60,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 2,
+      "rps_roundtrip_differences": 2
+    },
+    "CAMBRA_6_v2": {
+      "compositions": 5,
+      "nodes": 175,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "CMDIC_ICAP_v1": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 6840,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_ICA_v1": {
+      "canonical_parity": 3,
+      "compositions": 26,
+      "nodes": 3274,
+      "passed": 26,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_ICCE_alta_v1": {
+      "canonical_parity": 3,
+      "compositions": 25,
+      "nodes": 8108,
+      "passed": 25,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_ICCE_primera_v1": {
+      "canonical_parity": 3,
+      "compositions": 9,
+      "nodes": 2542,
+      "passed": 9,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_ICCE_seguiment_v1": {
+      "canonical_parity": 3,
+      "compositions": 3,
+      "nodes": 353,
+      "passed": 3,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_ICE_v1": {
+      "canonical_parity": 3,
+      "compositions": 25,
+      "nodes": 5151,
+      "passed": 25,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_ICU_v1": {
+      "canonical_parity": 3,
+      "compositions": 25,
+      "nodes": 7658,
+      "passed": 25,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_IRPD_v1": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 2112,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_IRPL_v0.15": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 3000,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "CMDIC_IRPL_v1": {
+      "canonical_parity": 3,
+      "compositions": 37,
+      "nodes": 5418,
+      "passed": 37,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "COPD_v1": {
+      "compositions": 5,
+      "nodes": 97,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "CalidadDieta_v1": {
+      "canonical_parity": 1,
+      "compositions": 5,
+      "nodes": 134,
+      "passed": 1,
+      "path_payload_id_disagreements": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "Colposcopy_FORMULARIS_v0.1": {
+      "canonical_parity": 1,
+      "compositions": 9,
+      "nodes": 170,
+      "passed": 1,
+      "path_payload_id_disagreements": 8,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "Colposcopy_FORMULARIS_v0.4": {
+      "compositions": 15,
+      "nodes": 375,
+      "path_payload_id_disagreements": 15,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Colposcopy_FORMULARIS_v0.6": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 535,
+      "passed": 11,
+      "path_payload_id_disagreements": 13,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "ConstantMurley_v1": {
+      "compositions": 11,
+      "nodes": 281,
+      "path_payload_id_disagreements": 11,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "DDS17_v3": {
+      "canonical_parity": 2,
+      "compositions": 7,
+      "nodes": 291,
+      "passed": 2,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "DHI": {
+      "compositions": 1,
+      "nodes": 31,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "DHI_v2": {
+      "compositions": 5,
+      "nodes": 189,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "DME-C_v3": {
+      "compositions": 15,
+      "nodes": 313,
+      "path_payload_id_disagreements": 15,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "DME-E_v3": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 521,
+      "passed": 5,
+      "path_payload_id_disagreements": 19,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "DSMQ_v2": {
+      "compositions": 16,
+      "nodes": 578,
+      "path_payload_id_disagreements": 16,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Downton": {
+      "compositions": 5,
+      "nodes": 60,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "EAT10_v1": {
+      "compositions": 23,
+      "nodes": 516,
+      "path_payload_id_disagreements": 23,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "EDACS_v1": {
+      "compositions": 18,
+      "nodes": 126,
+      "path_payload_id_disagreements": 18,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "EEAG_v1": {
+      "compositions": 1,
+      "nodes": 10,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "EEAG_v2": {
+      "compositions": 6,
+      "nodes": 70,
+      "path_payload_id_disagreements": 6,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "EII-Control_v2": {
+      "compositions": 12,
+      "nodes": 267,
+      "path_payload_id_disagreements": 12,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "EPIC-26": {
+      "compositions": 3,
+      "nodes": 125,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "EQ-5D-5L.v2": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 681,
+      "passed": 9,
+      "path_payload_id_disagreements": 15,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "EQ-5D-5L.v3": {
+      "canonical_parity": 3,
+      "compositions": 11,
+      "nodes": 349,
+      "passed": 11,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "EQ-5D-5L_v2": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 373,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "ESAS-r_v2": {
+      "canonical_parity": 1,
+      "compositions": 8,
+      "nodes": 447,
+      "passed": 1,
+      "path_payload_id_disagreements": 7,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "ESE_v1": {
+      "compositions": 5,
+      "nodes": 102,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Edimburgo postparto": {
+      "compositions": 24,
+      "nodes": 543,
+      "path_payload_id_disagreements": 24,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Escala Berg_2": {
+      "compositions": 8,
+      "nodes": 184,
+      "path_payload_id_disagreements": 8,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Escala Edimburg Embar\u00e0s": {
+      "canonical_parity": 2,
+      "compositions": 24,
+      "nodes": 541,
+      "passed": 2,
+      "path_payload_id_disagreements": 22,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "Escala Lawton-Brody": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 336,
+      "passed": 20,
+      "path_payload_id_disagreements": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Escala WARWICK-EDIMBURG sobre benestar mental (WEMWBS)": {
+      "compositions": 1,
+      "nodes": 20,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "EscalaCervantes_v1": {
+      "compositions": 4,
+      "nodes": 160,
+      "path_payload_id_disagreements": 4,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Escala_WARWICK-EDIMBURG_v2": {
+      "canonical_parity": 3,
+      "compositions": 13,
+      "nodes": 341,
+      "passed": 8,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "FISI_v1": {
+      "compositions": 7,
+      "nodes": 116,
+      "path_payload_id_disagreements": 7,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "FORMS Test template": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 250,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Fagerstrom_curt_v2": {
+      "canonical_parity": 1,
+      "compositions": 9,
+      "nodes": 191,
+      "passed": 1,
+      "path_payload_id_disagreements": 8,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Fagerstrom_curt_v3": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 355,
+      "passed": 3,
+      "path_payload_id_disagreements": 21,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Fagerstrom_llarg_v2": {
+      "compositions": 14,
+      "nodes": 252,
+      "path_payload_id_disagreements": 14,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Fagerstrom_llarg_v3": {
+      "compositions": 3,
+      "nodes": 55,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "GAD-7_v2": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 473,
+      "passed": 3,
+      "path_payload_id_disagreements": 21,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "GAQ-P_v1": {
+      "compositions": 11,
+      "nodes": 419,
+      "path_payload_id_disagreements": 11,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "G\u00e9rontop\u00f4le": {
+      "compositions": 2,
+      "nodes": 31,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 2,
+      "rps_roundtrip_differences": 2
+    },
+    "HC3 Immunization List v0.4": {
+      "canonical_parity": 3,
+      "compositions": 32,
+      "nodes": 1112,
+      "passed": 32,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "HC3 Immunization List v0.5": {
+      "canonical_parity": 3,
+      "compositions": 140,
+      "nodes": 4082,
+      "passed": 140,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "HES_Connecta_Hemodialysis_v0": {
+      "canonical_parity": 3,
+      "compositions": 3,
+      "nodes": 241,
+      "passed": 3,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "HES_Connecta_Home_Care_v0": {
+      "canonical_parity": 3,
+      "compositions": 8,
+      "nodes": 101,
+      "passed": 8,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "HES_Connecta_Service_Request_v0": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 516,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "HES_Connecta_ambulance_monitoring_v0": {
+      "canonical_parity": 2,
+      "compositions": 2,
+      "nodes": 108,
+      "passed": 2,
+      "roundtrip_attempts": 2,
+      "roundtrips": 2
+    },
+    "HES_Connecta_glucose_monitoring_v0": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1603,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "HES_Connecta_spirometry_results_v0": {
+      "canonical_parity": 3,
+      "compositions": 7,
+      "nodes": 235,
+      "passed": 7,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "HES_informes_v1": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1111,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "ICIQ_v3": {
+      "compositions": 1,
+      "nodes": 16,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "ICIQ_v4": {
+      "compositions": 4,
+      "nodes": 71,
+      "path_payload_id_disagreements": 4,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "IIEF-5.v1": {
+      "compositions": 1,
+      "nodes": 15,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "IIEF-5_v3": {
+      "compositions": 16,
+      "nodes": 273,
+      "path_payload_id_disagreements": 16,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "IKDC_v1": {
+      "compositions": 1,
+      "nodes": 30,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "IKDC_v2": {
+      "compositions": 6,
+      "nodes": 182,
+      "path_payload_id_disagreements": 6,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "IPAQ_V3": {
+      "canonical_parity": 3,
+      "compositions": 18,
+      "nodes": 341,
+      "passed": 3,
+      "path_payload_id_disagreements": 15,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "IPAQ_majors_65a_v1": {
+      "canonical_parity": 3,
+      "compositions": 22,
+      "nodes": 414,
+      "passed": 4,
+      "path_payload_id_disagreements": 18,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "IPSS_v2": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 631,
+      "passed": 12,
+      "path_payload_id_disagreements": 12,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "ISI_v1": {
+      "canonical_parity": 1,
+      "compositions": 21,
+      "nodes": 479,
+      "passed": 1,
+      "path_payload_id_disagreements": 20,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "KIDSCREEN_10_nens_v1": {
+      "compositions": 7,
+      "nodes": 163,
+      "path_payload_id_disagreements": 7,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "KIDSCREEN_10_pares_v1": {
+      "compositions": 8,
+      "nodes": 185,
+      "path_payload_id_disagreements": 8,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "KOOS_PS_v1": {
+      "compositions": 3,
+      "nodes": 57,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "LATCH_v1": {
+      "canonical_parity": 2,
+      "compositions": 24,
+      "nodes": 288,
+      "passed": 2,
+      "path_payload_id_disagreements": 22,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "Lumbalgia_Checklist_CD_v0.3": {
+      "canonical_parity": 3,
+      "compositions": 8,
+      "nodes": 1714,
+      "passed": 8,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Lumbalgia_Checklist_CD_v0.4": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 2238,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "MGg_v1": {
+      "compositions": 4,
+      "nodes": 80,
+      "path_payload_id_disagreements": 4,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "MNA curt": {
+      "compositions": 1,
+      "nodes": 15,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "MSQOL_v1": {
+      "compositions": 2,
+      "nodes": 124,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 2,
+      "rps_roundtrip_differences": 2
+    },
+    "MSQOL_v2": {
+      "compositions": 15,
+      "nodes": 957,
+      "path_payload_id_disagreements": 15,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Martinelli_V1": {
+      "compositions": 14,
+      "nodes": 447,
+      "path_payload_id_disagreements": 14,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "McGill_v2": {
+      "compositions": 8,
+      "nodes": 278,
+      "path_payload_id_disagreements": 8,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "MiniSleep_v1": {
+      "compositions": 10,
+      "nodes": 242,
+      "path_payload_id_disagreements": 10,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "NDS_v2": {
+      "compositions": 1,
+      "nodes": 19,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "NECPAL_V2": {
+      "canonical_parity": 2,
+      "compositions": 12,
+      "nodes": 138,
+      "passed": 2,
+      "path_payload_id_disagreements": 10,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "NPQ_v2": {
+      "compositions": 12,
+      "nodes": 265,
+      "path_payload_id_disagreements": 12,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "NSS_v2": {
+      "compositions": 3,
+      "nodes": 52,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Nu_DESC_v1": {
+      "compositions": 2,
+      "nodes": 28,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 2,
+      "rps_roundtrip_differences": 2
+    },
+    "OSA-18_v1": {
+      "compositions": 3,
+      "nodes": 88,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "OSLO_3_v2": {
+      "canonical_parity": 1,
+      "compositions": 13,
+      "nodes": 265,
+      "passed": 1,
+      "path_payload_id_disagreements": 12,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "OSLO_3_v3": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 374,
+      "passed": 3,
+      "path_payload_id_disagreements": 21,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PAINAD_v1": {
+      "compositions": 14,
+      "nodes": 196,
+      "path_payload_id_disagreements": 14,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "PALCOM_v1": {
+      "compositions": 24,
+      "nodes": 336,
+      "path_payload_id_disagreements": 24,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "PHQ-9_v2": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 575,
+      "passed": 5,
+      "path_payload_id_disagreements": 19,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO Attention to the fetus during the labour v0.1": {
+      "canonical_parity": 3,
+      "compositions": 9,
+      "nodes": 359,
+      "passed": 9,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "POC_Care_Process_Orchestration_Record_v0.10": {
+      "canonical_parity": 3,
+      "compositions": 176,
+      "nodes": 4704,
+      "passed": 176,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "POS_Service_Request_v0": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 565,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.10_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 2057,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.11_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 14,
+      "nodes": 1023,
+      "passed": 9,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.13_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 5,
+      "nodes": 224,
+      "passed": 5,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.14_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 4,
+      "nodes": 132,
+      "passed": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.16_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 21,
+      "nodes": 824,
+      "passed": 15,
+      "path_payload_id_disagreements": 9,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.17_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 724,
+      "passed": 22,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.18_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 7,
+      "nodes": 304,
+      "passed": 6,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Attention_to_the_mother_during_labour_v0.19_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 643,
+      "passed": 12,
+      "path_payload_id_disagreements": 1,
+      "projected_without_facts": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Attention_to_the_mother_during_the_labour_v0.3": {
+      "canonical_parity": 3,
+      "compositions": 7,
+      "nodes": 285,
+      "passed": 7,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.10_FORMULARIS": {
+      "canonical_parity": 1,
+      "compositions": 1,
+      "nodes": 59,
+      "passed": 1,
+      "roundtrip_attempts": 1,
+      "roundtrips": 1
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.11_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 769,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.12_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 15,
+      "nodes": 565,
+      "passed": 14,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.13_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 884,
+      "passed": 24,
+      "projected_without_facts": 3,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.5_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 17,
+      "nodes": 719,
+      "passed": 17,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.7_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 18,
+      "nodes": 651,
+      "passed": 18,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.8_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 7,
+      "nodes": 260,
+      "passed": 7,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Care_of_newborn_and_fetus_1-n_during_childbirth_v0.9_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 841,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Foetus_pregnancy_follow_up_v0.12_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 9,
+      "nodes": 308,
+      "passed": 9,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Foetus_pregnancy_follow_up_v0.13_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 15,
+      "nodes": 589,
+      "passed": 15,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Foetus_pregnancy_follow_up_v0.14_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 760,
+      "passed": 22,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "PO_Foetus_pregnancy_follow_up_v0.15_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 743,
+      "passed": 24,
+      "projected_without_facts": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Foetus_pregnancy_follow_up_v0.8_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 871,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.12_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 6,
+      "nodes": 218,
+      "passed": 6,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.15_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 898,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.16_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1135,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.17_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1248,
+      "passed": 23,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.18_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 795,
+      "passed": 23,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.19_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 624,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.20_FORMULARIS": {
+      "compositions": 1,
+      "nodes": 94,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "PO_Mothers_Puerperium_v0.21_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 572,
+      "passed": 20,
+      "projected_without_facts": 20,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.4": {
+      "canonical_parity": 3,
+      "compositions": 20,
+      "nodes": 4277,
+      "passed": 20,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Mothers_Puerperium_v0.9_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 4,
+      "nodes": 785,
+      "passed": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Newborn_Puerperium_v0.11_FORMULARIS": {
+      "compositions": 2,
+      "nodes": 95,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 2,
+      "rps_roundtrip_differences": 2
+    },
+    "PO_Newborn_Puerperium_v0.13_FORMULARIS": {
+      "compositions": 2,
+      "nodes": 75,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 2,
+      "rps_roundtrip_differences": 2
+    },
+    "PO_Newborn_Puerperium_v0.15_FORMULARIS": {
+      "canonical_parity": 1,
+      "compositions": 2,
+      "nodes": 255,
+      "passed": 1,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 2,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 1
+    },
+    "PO_Newborn_Puerperium_v0.16_FORMULARIS": {
+      "canonical_parity": 1,
+      "compositions": 10,
+      "nodes": 265,
+      "passed": 1,
+      "path_payload_id_disagreements": 9,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "PO_Newborn_Puerperium_v0.18_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 3,
+      "nodes": 105,
+      "passed": 3,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Newborn_Puerperium_v0.19_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 4,
+      "nodes": 158,
+      "passed": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Newborn_Puerperium_v0.20_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 788,
+      "passed": 23,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "PO_Newborn_Puerperium_v0.21_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 19,
+      "nodes": 566,
+      "passed": 18,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Newborn_Puerperium_v0.22_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 823,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Newborn_Puerperium_v0.23_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 481,
+      "passed": 15,
+      "path_payload_id_disagreements": 9,
+      "projected_without_facts": 9,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Obstetric_process_v0.4_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 558,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Obstetric_process_v0.6_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 548,
+      "passed": 22,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "PO_Obstetric_process_v0.7_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 28,
+      "nodes": 570,
+      "passed": 28,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Obstetric_process_v0.8_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 35,
+      "nodes": 664,
+      "passed": 31,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_End_v0.10_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 534,
+      "passed": 14,
+      "path_payload_id_disagreements": 1,
+      "projected_without_facts": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_End_v0.5_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 879,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_End_v0.6_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 4,
+      "nodes": 119,
+      "passed": 4,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_End_v0.7_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 3,
+      "nodes": 78,
+      "passed": 3,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_End_v0.8_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 11,
+      "nodes": 325,
+      "passed": 8,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "PO_Pregnancy_End_v0.9_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 14,
+      "nodes": 247,
+      "passed": 13,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.10_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 3,
+      "nodes": 1887,
+      "passed": 3,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.11_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1140,
+      "passed": 15,
+      "path_payload_id_disagreements": 9,
+      "roundtrip_attempts": 3,
+      "roundtrips": 1,
+      "rps_roundtrip_differences": 2
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.12_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 718,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.13_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 43,
+      "nodes": 1105,
+      "passed": 43,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.15_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 858,
+      "passed": 23,
+      "path_payload_id_disagreements": 1,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.16_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 937,
+      "passed": 24,
+      "projected_without_facts": 21,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.1_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 981,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.2_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 5,
+      "nodes": 128,
+      "passed": 5,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.3_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 7,
+      "nodes": 941,
+      "passed": 7,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.4_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 3664,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.5_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 8,
+      "nodes": 2980,
+      "passed": 8,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.6_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1236,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.8_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 14,
+      "nodes": 622,
+      "passed": 14,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PO_Pregnancy_onset_and mother_follow_up_v.0.9_FORMULARIS": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1247,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PREDIMED_V2": {
+      "canonical_parity": 2,
+      "compositions": 12,
+      "nodes": 319,
+      "passed": 2,
+      "path_payload_id_disagreements": 10,
+      "roundtrip_attempts": 3,
+      "roundtrips": 2,
+      "rps_roundtrip_differences": 1
+    },
+    "PROBS_SalutMental.v0": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 824,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PROM DTSQc": {
+      "canonical_parity": 3,
+      "compositions": 9,
+      "nodes": 61,
+      "passed": 9,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PURE-4_v2": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 398,
+      "passed": 4,
+      "path_payload_id_disagreements": 20,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "PVS_1": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 369,
+      "passed": 12,
+      "path_payload_id_disagreements": 12,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Pfeiffer": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 405,
+      "passed": 13,
+      "path_payload_id_disagreements": 11,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Processes_v0.1": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 984,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Protocol_rvd_bcn_v2": {
+      "compositions": 5,
+      "nodes": 123,
+      "path_payload_id_disagreements": 5,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Protocol_rvd_bcn_v4": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 647,
+      "passed": 5,
+      "path_payload_id_disagreements": 19,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Pruebas Herramienta Formularios": {
+      "canonical_parity": 2,
+      "compositions": 2,
+      "nodes": 55,
+      "passed": 2,
+      "roundtrip_attempts": 2,
+      "roundtrips": 2
+    },
+    "Radiotherapy_Varian_v0.1": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 356,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Radiotherapy_Varian_v0.4": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 1675,
+      "passed": 24,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Rankin_v1": {
+      "compositions": 12,
+      "nodes": 182,
+      "path_payload_id_disagreements": 12,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Risc_suicidi": {
+      "canonical_parity": 3,
+      "compositions": 24,
+      "nodes": 302,
+      "passed": 3,
+      "path_payload_id_disagreements": 21,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "Roland-Morris": {
+      "compositions": 2,
+      "nodes": 60,
+      "path_payload_id_disagreements": 2,
+      "roundtrip_attempts": 2,
+      "rps_roundtrip_differences": 2
+    },
+    "Roland-Morris_v2": {
+      "compositions": 7,
+      "nodes": 257,
+      "path_payload_id_disagreements": 7,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "SANDVIK_v1": {
+      "compositions": 13,
+      "nodes": 180,
+      "path_payload_id_disagreements": 13,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "SMAQ_v1": {
+      "compositions": 3,
+      "nodes": 57,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "SOD_EO_v1": {
+      "canonical_parity": 3,
+      "compositions": 16,
+      "nodes": 670,
+      "passed": 16,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "SPADI_v2": {
+      "compositions": 6,
+      "nodes": 189,
+      "path_payload_id_disagreements": 6,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "SRS_22_v1": {
+      "compositions": 3,
+      "nodes": 118,
+      "path_payload_id_disagreements": 3,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "SUMD_v1": {
+      "compositions": 4,
+      "nodes": 104,
+      "path_payload_id_disagreements": 4,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "Visita_Ambulatoria_v0.3": {
+      "canonical_parity": 3,
+      "compositions": 28,
+      "nodes": 465,
+      "passed": 28,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "air_adverse_reaction_record_v0.0.99": {
+      "canonical_parity": 3,
+      "compositions": 28,
+      "nodes": 1620,
+      "passed": 10,
+      "path_payload_id_disagreements": 32,
+      "roundtrip_attempts": 3,
+      "rps_roundtrip_differences": 3
+    },
+    "air_adverse_reaction_record_v0.7.5": {
+      "canonical_parity": 3,
+      "compositions": 30,
+      "nodes": 990,
+      "passed": 30,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "air_adverse_reaction_record_v1": {
+      "canonical_parity": 3,
+      "compositions": 25,
+      "nodes": 779,
+      "passed": 20,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "hc3_anatomical_pathology_test_result_v0.2": {
+      "canonical_parity": 3,
+      "compositions": 25,
+      "nodes": 640,
+      "passed": 25,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "hc3_clinical_course_v0.3": {
+      "canonical_parity": 3,
+      "compositions": 115,
+      "nodes": 4383,
+      "passed": 115,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "hc3_clinical_variables_and_scales_v0.4": {
+      "canonical_parity": 3,
+      "compositions": 155,
+      "nodes": 3014,
+      "passed": 155,
+      "projected_without_facts": 33,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "hc3_diagnosis_list_v0.3": {
+      "canonical_parity": 3,
+      "compositions": 134,
+      "nodes": 3552,
+      "passed": 134,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "hc3_imaging_test_result_v0.4": {
+      "canonical_parity": 3,
+      "compositions": 29,
+      "nodes": 883,
+      "passed": 29,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "hc3_laboratory_v0.4": {
+      "canonical_parity": 3,
+      "compositions": 127,
+      "nodes": 10571,
+      "passed": 127,
+      "projected_without_facts": 11,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "hc3_reports_v0.2": {
+      "canonical_parity": 3,
+      "compositions": 39,
+      "nodes": 993,
+      "passed": 39,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "inmunization_e2e_v1": {
+      "canonical_parity": 3,
+      "compositions": 123,
+      "nodes": 3539,
+      "passed": 123,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    },
+    "rcd_testing_basic": {
+      "canonical_parity": 3,
+      "compositions": 150,
+      "nodes": 1350,
+      "passed": 150,
+      "roundtrip_attempts": 3,
+      "roundtrips": 3
+    }
+  },
+  "value_types": {
+    "DV_BOOLEAN": 2946,
+    "DV_CODED_TEXT": 75027,
+    "DV_COUNT": 4021,
+    "DV_DATE": 753,
+    "DV_DATE_TIME": 28943,
+    "DV_DURATION": 3779,
+    "DV_IDENTIFIER": 15172,
+    "DV_INTERVAL": 1252,
+    "DV_MULTIMEDIA": 25,
+    "DV_ORDINAL": 14219,
+    "DV_PARSABLE": 231,
+    "DV_PROPORTION": 63,
+    "DV_QUANTITY": 5327,
+    "DV_TEXT": 197654,
+    "DV_TIME": 54,
+    "DV_URI": 877
+  }
+}

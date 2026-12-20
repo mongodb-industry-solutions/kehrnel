@@ -43,7 +43,8 @@ def test_every_bundled_strategy_conforms_to_the_public_sdk():
         if not report.is_conformant
     }
     assert failures == {}
-    assert len(reports) == 8
+    assert len(reports) == 10
+    assert "dicom.tiered_store" in {report.strategy_id for report in reports}
 
 
 def test_declared_capability_requires_its_runtime_hook():
