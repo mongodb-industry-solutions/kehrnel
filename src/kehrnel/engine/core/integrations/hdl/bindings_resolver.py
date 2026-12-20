@@ -13,7 +13,9 @@ from __future__ import annotations
 import base64
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from threading import Lock
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import unquote, urlsplit
@@ -36,6 +38,9 @@ class _CoreStore:
 
 
 _STORE: Optional[_CoreStore] = None
+_STORE_LOCK = Lock()
+# Bound concurrent owner lookups; never cache tenant isolation decisions.
+_OWNER_LOOKUPS = ThreadPoolExecutor(max_workers=8, thread_name_prefix="hdl-owners")
 
 
 def _artifact_binding(env_id: str) -> Optional[dict[str, Any]]:
@@ -108,6 +113,11 @@ def _load_env_secrets_key() -> bytes:
 
 
 def _core_store() -> _CoreStore:
+    with _STORE_LOCK:
+        return _create_core_store()
+
+
+def _create_core_store() -> _CoreStore:
     global _STORE
     if _STORE is not None:
         return _STORE
@@ -219,10 +229,16 @@ def _resolve_database_name(
 def _package_only_operation(context: dict[str, Any] | None) -> bool:
     dispatch_payload = ((context or {}).get("payload") or {})
     requested_operation = dispatch_payload.get("op") if isinstance(dispatch_payload, dict) else None
+    if requested_operation == "fhir_search":
+        inner = dispatch_payload.get("payload") or {}
+        # Only compile-only requests may avoid data-store isolation enumeration.
+        # False, absent and non-boolean flags keep the ordinary execution checks.
+        return isinstance(inner, dict) and inner.get("explain_only") is True
     return requested_operation in {
         "fhir_resource_catalog",
         "fhir_capabilities",
         "fhir_list_search_params",
+        "fhir_index_manifest",
     }
 
 
@@ -232,8 +248,8 @@ def _environment_database_names(store: _CoreStore, env_id: str) -> set[str]:
     Older HDL data can contain the same environment id under a user and a team.
     Rejecting every matching database is safer than guessing the active owner.
     """
-    names: set[str] = set()
-    for collection_name in ("teams", "users"):
+    def owner_names(collection_name: str) -> set[str]:
+        names: set[str] = set()
         pipeline = [
             {
                 "$match": {
@@ -260,12 +276,24 @@ def _environment_database_names(store: _CoreStore, env_id: str) -> set[str]:
             value = row.get("database")
             if isinstance(value, str) and value.strip():
                 names.add(value.strip())
-    for row in store.db["managed_environment_snapshots"].find(
-        {"envId": env_id}, {"_id": 0, "dbName": 1}
-    ):
-        value = row.get("dbName")
-        if isinstance(value, str) and value.strip():
-            names.add(value.strip())
+        return names
+
+    def snapshot_names() -> set[str]:
+        names: set[str] = set()
+        for row in store.db["managed_environment_snapshots"].find(
+            {"envId": env_id}, {"_id": 0, "dbName": 1}
+        ):
+            value = row.get("dbName")
+            if isinstance(value, str) and value.strip():
+                names.add(value.strip())
+        return names
+
+    futures = [
+        _OWNER_LOOKUPS.submit(owner_names, name) for name in ("teams", "users")
+    ] + [_OWNER_LOOKUPS.submit(snapshot_names)]
+    names: set[str] = set()
+    for future in futures:
+        names.update(future.result())
     return names
 
 

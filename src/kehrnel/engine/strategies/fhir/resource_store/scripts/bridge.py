@@ -6,6 +6,7 @@ import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from threading import RLock
 from typing import Any
 
 from kehrnel.engine.core.errors import KehrnelError
@@ -174,6 +175,7 @@ def build_fhir_gen_store(uri: str, database: str, prefix: str = ""):
     return FHIRMongoStore(uri=uri, db_name=database, collection_prefix=prefix or None)
 
 
+_POOL_LOCK = RLock()
 _mongo_client_cache: dict[str, Any] = {}
 _config_loader_cache: dict[tuple[str, ...], Any] = {}
 
@@ -187,11 +189,13 @@ def _config_loader_cache_key(loader_dirs: list[str] | None) -> tuple[str, ...]:
 def get_mongo_client(uri: str):
     """Return a pooled MongoClient for ``uri`` (reused across search/execute)."""
     _, _, MongoClient = _require_fhir_mql()
-    client = _mongo_client_cache.get(uri)
-    if client is None:
-        client = MongoClient(uri)
-        _mongo_client_cache[uri] = client
-    return client
+    with _POOL_LOCK:
+        client = _mongo_client_cache.get(uri)
+        if client is None:
+            client = MongoClient(uri)
+            _mongo_client_cache[uri] = client
+        return client
+
 
 
 @dataclass
@@ -215,6 +219,26 @@ class MqlContext:
         return self.db[collection_name(self.collection_prefix, resource_type)]
 
 
+def get_config_loader(config_dir: str | list[str] | None = None):
+    """Load bundled package metadata without constructing a MongoDB client."""
+    ConfigLoader, _, _ = _require_fhir_mql()
+    loader_dirs: list[str] | None = None
+    if config_dir is None:
+        loader_dirs = None
+    elif isinstance(config_dir, str):
+        loader_dirs = [config_dir]
+    else:
+        loader_dirs = list(config_dir)
+
+    with _POOL_LOCK:
+        loader_key = _config_loader_cache_key(loader_dirs)
+        config_loader = _config_loader_cache.get(loader_key)
+        if config_loader is None:
+            config_loader = ConfigLoader(config_dir=loader_dirs)
+            _config_loader_cache[loader_key] = config_loader
+        return config_loader
+
+
 def build_mql_context(
     uri: str,
     database: str,
@@ -227,19 +251,7 @@ def build_mql_context(
     """Build fhir-mql ConfigLoader + Mongo client (bundled YAML paths when dirs are null)."""
     ConfigLoader, MongoDBHandler, MongoClient = _require_fhir_mql()
 
-    loader_dirs: list[str] | None = None
-    if config_dir is None:
-        loader_dirs = None
-    elif isinstance(config_dir, str):
-        loader_dirs = [config_dir]
-    else:
-        loader_dirs = list(config_dir)
-
-    loader_key = _config_loader_cache_key(loader_dirs)
-    config_loader = _config_loader_cache.get(loader_key)
-    if config_loader is None:
-        config_loader = ConfigLoader(config_dir=loader_dirs)
-        _config_loader_cache[loader_key] = config_loader
+    config_loader = get_config_loader(config_dir)
 
     owns_client = False
     if client is not None:
