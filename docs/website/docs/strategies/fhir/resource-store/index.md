@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # FHIR Resource Store Strategy
 
-The **FHIR Resource Store** strategy (`fhir.resource_store`) is \{kehrnel\}'s reference persistence and search strategy for native **FHIR R4, R5, and R6** resources in MongoDB. R4 is currently an explicitly minimal Patient/Observation tier; R5 and R6 use the bundled release schemas.
+The **FHIR Resource Store** strategy (`fhir.resource_store`) is \{kehrnel\}'s reference persistence and search strategy for native **FHIR R4, R5, and R6** resources in MongoDB. All three releases use bundled schemas and release-specific search configuration; capabilities distinguish schema-supported, searchable, storable and synthetically writable resources.
 
 It composes two vendored libraries under `src/kehrnel/engine/domains/fhir/libs/` (installed via the kehrnel `[fhir]` extra):
 
@@ -14,6 +14,12 @@ It composes two vendored libraries under `src/kehrnel/engine/domains/fhir/libs/`
 | **fhir-mql** | `fhir_search_to_mql` | Denormalized `_search` fields, indexes, FHIR search → MQL |
 
 This page is strategy-specific. It describes behavior for `fhir.resource_store`, not cross-strategy platform guarantees.
+
+## Current runtime interfaces
+
+Use [environment, slot and store scope](/docs/runtime/context-and-stores) for every request. Activation must complete collection/index/bootstrap verification before data operations. [API, CLI and MCP](/docs/runtime/interfaces) share the same runtime; agent reads use a reviewed allowlist and native writes require explicit authorization.
+
+The [generated pack contract](./reference.md) lists every operation and current configuration field.
 
 ## Overview
 
@@ -80,11 +86,13 @@ responses distinguish selected profiles, adapter availability, and enforcement.
 
 The manifest advertises only implemented resource-store operations. The active CapabilityStatement is authoritative for supported FHIR interactions and resource types.
 
-The provisional R4 tier supports structural validation, canonical storage and a
-reviewed search subset for Patient and Observation. It does not claim bundled
-R4 base-schema validation or synthetic generation. This boundary lets clients
-use the same activation and capability contracts while generated R4 assets are
-completed independently.
+R4 now uses the full bundled R4 base schema and R4/US Core search configuration.
+Generation uses release validation; `Evidence` and `TestReport` are excluded from
+R4 generation because their generated documents do not satisfy the base schema.
+The active capability response is authoritative for the intersection that can be
+projected, indexed and persisted. Use `profile_pack: "us_core"` for the reviewed
+US Core generation overlay. A stamped profile or configured IG is not a claim of
+certified full-profile conformance; external validation/enforcement remains explicit.
 
 ## Next steps
 

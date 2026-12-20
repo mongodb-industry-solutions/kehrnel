@@ -89,10 +89,13 @@ const config = {
             label: 'Documentation',
           },
           {
-            to: '/demo',
-            label: 'Demo',
+            to: '/docs/strategies/overview',
+            label: 'Strategies',
             position: 'left',
           },
+          {to: '/docs/api/overview', label: 'API', position: 'left'},
+          {to: '/docs/cli/overview', label: 'CLI', position: 'left'},
+          {to: '/docs/mcp/overview', label: 'MCP', position: 'left'},
           {
             href: 'https://github.com/mongodb-industry-solutions/kehrnel',
             label: 'GitHub',

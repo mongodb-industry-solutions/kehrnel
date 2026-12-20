@@ -1,21 +1,19 @@
-# Kehrnel ContextObjects docs
+# Kehrnel documentation
 
-This folder contains the execution-kernel documentation that HDL links to when it explains the ContextObjects, Con2L, and Context Maps.
+The published guide covers **openEHR RPS Dual, openEHR Analytics, SNOMED CT and
+FHIR Resource Store**. Start at [the guide introduction](website/docs/intro.md).
 
-Recommended order:
+- [Runtime context, data stores and releases](website/docs/runtime/context-and-stores.md)
+- [API, CLI and MCP coverage](website/docs/runtime/interfaces.md)
+- [MCP tools and permissions](website/docs/mcp/overview.md)
+- [Strategy catalog](website/docs/strategies/overview.md)
+- [Analytics integration](openehr-analytics-integration.md)
+- [Analytics serving](openehr-analytics-serving.md)
+- [Analytics rules](openehr-analytics-rule-reference.md)
 
-1. [HDL contract](./hdl-contract.md)
-2. [ContextObjects runtime overview](./contextobjects-runtime-overview.md)
-3. [HDL ↔ kehrnel ContextObjects contract](./hdl-kehrnel-contextobjects-contract.md)
-4. [Con2L negotiation and runtime](./con2l-negotiation-and-runtime.md)
-5. [Context Maps runtime](./objectmaps-runtime.md)
-6. [ContextObject strategy ops](./contextobjects-strategy-ops.md)
-7. [Tenant context catalog publication](./tenant-context-catalog-publication.md)
-8. [Synthetic contract](./hdl-kehrnel-synthetic-contract-v2.md)
-9. [CDISC Study Data Repository strategy](./cdisc-sdr-strategy.md)
+Run `python scripts/generate_strategy_reference.py --check` to detect drift from
+the four pack manifests, schemas and defaults. Build the guide with
+`npm run build` in `docs/website`; the API serves that build at `/guide/`.
 
-The current kernel implementation lives in:
-
-- [contextobjects package](../src/kehrnel/engine/domains/contextobjects)
-- [FHIR Resource Store strategy](../src/kehrnel/engine/strategies/fhir/resource_store/)
-- [CDISC Study Data Repository strategy](../src/kehrnel/engine/strategies/cdisc/sdr)
+Other historical source documents remain in this folder but are outside the
+current published strategy documentation scope.

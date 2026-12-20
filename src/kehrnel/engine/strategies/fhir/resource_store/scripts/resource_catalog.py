@@ -40,73 +40,6 @@ from kehrnel.engine.strategies.fhir.resource_store.scripts.release_support impor
 CATALOG_CONTRACT_VERSION = "fhir-resource-catalog.v1"
 _SUPPORTED_RELEASES = SUPPORTED_RELEASES
 
-_R4_MINIMAL_DEFINITIONS: dict[str, Any] = {
-    "Patient": {
-        "required": ["resourceType"],
-        "properties": {
-            "resourceType": {"const": "Patient"},
-            "id": {"type": "string"},
-            "meta": {"type": "object"},
-            "identifier": {"type": "array", "items": {"type": "object"}},
-            "active": {"type": "boolean"},
-            "name": {"type": "array", "items": {"type": "object"}},
-            "telecom": {"type": "array", "items": {"type": "object"}},
-            "gender": {"type": "string"},
-            "birthDate": {"type": "string"},
-            "deceasedBoolean": {"type": "boolean"},
-            "deceasedDateTime": {"type": "string"},
-            "address": {"type": "array", "items": {"type": "object"}},
-            "generalPractitioner": {"type": "array", "items": {"type": "object"}},
-            "managingOrganization": {"type": "object"},
-        },
-    },
-    "Observation": {
-        "required": ["resourceType", "status", "code"],
-        "properties": {
-            "resourceType": {"const": "Observation"},
-            "id": {"type": "string"},
-            "meta": {"type": "object"},
-            "identifier": {"type": "array", "items": {"type": "object"}},
-            "status": {"type": "string"},
-            "category": {"type": "array", "items": {"type": "object"}},
-            "code": {"type": "object"},
-            "subject": {"type": "object"},
-            "encounter": {"type": "object"},
-            "effectiveDateTime": {"type": "string"},
-            "effectivePeriod": {"type": "object"},
-            "issued": {"type": "string"},
-            "performer": {"type": "array", "items": {"type": "object"}},
-            "valueQuantity": {"type": "object"},
-            "valueCodeableConcept": {"type": "object"},
-            "valueString": {"type": "string"},
-            "note": {"type": "array", "items": {"type": "object"}},
-        },
-    },
-}
-
-_R4_MINIMAL_INDEX = {
-    "resources": {
-        "Patient": {
-            "description": "FHIR R4 Patient in the provisional interoperability baseline.",
-            "fields": sorted(_R4_MINIMAL_DEFINITIONS["Patient"]["properties"]),
-            "required": ["resourceType"],
-            "polymorphic": {"deceased": ["deceasedBoolean", "deceasedDateTime"]},
-            "backbone_elements": [],
-        },
-        "Observation": {
-            "description": "FHIR R4 Observation in the provisional interoperability baseline.",
-            "fields": sorted(_R4_MINIMAL_DEFINITIONS["Observation"]["properties"]),
-            "required": ["resourceType", "status", "code"],
-            "polymorphic": {
-                "effective": ["effectiveDateTime", "effectivePeriod"],
-                "value": ["valueQuantity", "valueCodeableConcept", "valueString"],
-            },
-            "backbone_elements": [],
-        },
-    }
-}
-
-
 def _release(value: Any) -> str:
     normalized = str(value or "R5").strip().upper()
     if normalized not in _SUPPORTED_RELEASES:
@@ -121,9 +54,7 @@ def _release(value: Any) -> str:
 
 @lru_cache(maxsize=3)
 def _schema(release: str) -> dict[str, Any]:
-    if release == "R4":
-        return {"definitions": _R4_MINIMAL_DEFINITIONS}
-    suffix = "v5" if release == "R5" else "v6"
+    suffix = {"R4": "v4", "R5": "v5", "R6": "v6"}[release]
     path = Path(FHIR_GEN_ROOT) / "fhir_gen" / "schema" / f"fhir.schema.{suffix}.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -132,7 +63,16 @@ def _schema(release: str) -> dict[str, Any]:
 def _resource_index(release: str) -> dict[str, Any]:
     """Load the precomputed schema index shipped with the fhir-mql library."""
     if release == "R4":
-        return _R4_MINIMAL_INDEX
+        # The current fhir-mql bundle has no resources.r4.json. Derive its
+        # summaries from the shipped R4 schema, keeping the complete model
+        # instead of the obsolete Patient/Observation fallback.
+        resources = {}
+        for name, definition in _schema(release).get("definitions", {}).items():
+            properties = definition.get("properties", {})
+            if properties.get("resourceType", {}).get("const") != name:
+                continue
+            resources[name] = {"description": definition.get("description", ""), "fields": sorted(properties)}
+        return {"fhir_version": "R4", "resource_count": len(resources), "resources": resources, "source": "fhir.schema.v4.json"}
     suffix = "r5" if release == "R5" else "r6"
     path = Path(FHIR_MQL_ROOT) / "schema" / "indexes" / f"resources.{suffix}.json"
     if not path.is_file():
@@ -389,11 +329,7 @@ def fhir_resource_catalog(
         return {
             "ok": True,
             "contract_version": CATALOG_CONTRACT_VERSION,
-            "source": (
-                "kehrnel.fhir_r4_minimal_contract"
-                if release == "R4"
-                else "kehrnel.fhir_packages"
-            ),
+            "source": "kehrnel.fhir_packages",
             "database_backed": False,
             "fhir_version": release,
             "release_support": release_evidence(release),
@@ -466,11 +402,7 @@ def fhir_resource_catalog(
     return {
         "ok": True,
         "contract_version": CATALOG_CONTRACT_VERSION,
-        "source": (
-            "kehrnel.fhir_r4_minimal_contract"
-            if release == "R4"
-            else "kehrnel.fhir_packages"
-        ),
+        "source": "kehrnel.fhir_packages",
         "database_backed": False,
         "fhir_version": release,
         "release_support": release_evidence(release),

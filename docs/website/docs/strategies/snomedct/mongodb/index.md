@@ -8,6 +8,12 @@ The **SNOMED CT on MongoDB** strategy (`snomedct.mongodb`) is \{kehrnel\}'s term
 
 It stores the official release as canonical MongoDB documents and derives a term sidecar for search, clinical mention grounding, and benchmark retrieval.
 
+## Current runtime interfaces
+
+Use [environment, slot and store scope](/docs/runtime/context-and-stores) for every request. Activation must complete collection/index/bootstrap verification before data operations. [API, CLI and MCP](/docs/runtime/interfaces) share the same runtime; agent reads use a reviewed allowlist and native writes require explicit authorization.
+
+The [generated pack contract](./reference.md) lists every operation and current configuration field.
+
 ## Overview
 
 The strategy has four tenant-scoped stores:

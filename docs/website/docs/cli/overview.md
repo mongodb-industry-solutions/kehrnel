@@ -98,3 +98,18 @@ See [Configuration](/docs/getting-started/configuration) for the complete list.
 For exhaustive command and endpoint inventory generated from `pyproject.toml` and OpenAPI, see:
 
 - [Canonical CLI + API Inventory (generated)](https://github.com/mongodb-industry-solutions/kehrnel/blob/main/docs/cli-api-reference.md)
+
+## Exact request scope and generic API access
+
+`kehrnel run OP --env ENV --slot DOMAIN:VARIANT --data-store STORE --payload request.json`
+names a concrete activation and database. `core env activate --variant NAME`
+creates a named slot; it does not replace the other slots in that domain.
+
+`kehrnel api request METHOD /path --env ENV --slot SLOT --data-store STORE` covers
+registered HTTP endpoints without a dedicated convenience command. Use
+`--payload` for JSON, `--body`/`--content-type` for raw uploads, `--query KEY=VALUE`
+and `--header if-match=VERSION` for conditional requests.
+
+`kehrnel mcp serve --env ENV --read-only` bridges local stdio clients to the same
+HTTP MCP endpoint. See [interface coverage](/docs/runtime/interfaces) and
+[MCP permissions](/docs/mcp/overview).

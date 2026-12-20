@@ -159,6 +159,8 @@ domain_app = typer.Typer(help="Domain-scoped operations", rich_markup_mode="rich
 strategy_app = typer.Typer(help="Strategy-scoped operations", rich_markup_mode="rich")
 resource_app = typer.Typer(help=RESOURCE_HELP, rich_markup_mode="rich")
 ops_app = typer.Typer(help=OPS_HELP, rich_markup_mode="rich")
+api_app = typer.Typer(help="Call the scoped HTTP API without a separate command per endpoint")
+mcp_app = typer.Typer(help="Connect local MCP clients to the same runtime tools")
 terminology_app = typer.Typer(
     help="Configure and call the tenant-scoped terminology gateway",
     rich_markup_mode="rich",
@@ -180,6 +182,8 @@ app.add_typer(domain_app, name="domain")
 app.add_typer(strategy_app, name="strategy")
 app.add_typer(resource_app, name="resource")
 app.add_typer(ops_app, name="op")
+app.add_typer(api_app, name="api")
+app.add_typer(mcp_app, name="mcp")
 app.add_typer(terminology_app, name="terminology")
 app.add_typer(fhir_app, name="fhir")
 app.add_typer(dicom_app, name="dicom")
@@ -1035,6 +1039,7 @@ def _http_raw(
     content_type: Optional[str] = None,
     accept: str = "application/json",
     headers: Optional[Dict[str, str]] = None,
+    timeout: float = 60,
 ) -> tuple[int, bytes, str]:
     """Call a runtime endpoint whose request or response is not JSON.
 
@@ -1053,7 +1058,7 @@ def _http_raw(
         req.add_header(name, value)
 
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             return (
                 resp.status,
                 resp.read(),
@@ -1643,6 +1648,7 @@ def env_activate(
     bindings_ref: Optional[str] = typer.Option(None, "--bindings-ref", help="Bindings reference (recommended/required when auth enabled)"),
     allow_plaintext_bindings: bool = typer.Option(False, "--allow-plaintext-bindings", help="Dev/test only: allow plaintext bindings payload"),
     bindings_file: Optional[Path] = typer.Option(None, "--bindings", help="Bindings JSON/YAML file (dev/test only)"),
+    variant: Optional[str] = typer.Option(None, "--variant", help="Named activation slot within the domain"),
     force: bool = typer.Option(False, "--force", help="Force activation even if already active"),
     runtime_url: Optional[str] = typer.Option(None),
     api_key: Optional[str] = typer.Option(None),
@@ -1664,6 +1670,7 @@ def env_activate(
 
     payload = {
         "domain": chosen_domain,
+        "variant": variant,
         "strategy_id": chosen_strategy,
         "version": version,
         "config": config,
@@ -2388,6 +2395,8 @@ def run_operation(
     operation: str = typer.Argument(..., help="Operation id (query, transform, ingest, plan, apply, or strategy op)"),
     env: Optional[str] = typer.Option(None, "--env", help="Environment key/id"),
     domain: Optional[str] = typer.Option(None, "--domain", help="Domain id (openehr, fhir, ...)"),
+    slot: Optional[str] = typer.Option(None, "--slot", help="Exact activation slot, e.g. openehr:analytics"),
+    data_store: Optional[str] = typer.Option(None, "--data-store", help="Exact data-store id"),
     strategy: Optional[str] = typer.Option(None, "--strategy", help="Strategy id (optional metadata for payload)"),
     data_mode: Optional[str] = typer.Option(None, "--data-mode", help="Data mode/profile"),
     source_ref: Optional[str] = typer.Option(None, "--from", help="Source reference (file://, mongo://, resource://name, path)"),
@@ -2413,7 +2422,8 @@ def run_operation(
 
     state = _state()
     selected_domain = (
-        domain
+        slot
+        or domain
         or (payload.get("domain") if isinstance(payload, dict) else None)
         or state["context"].get("domain")
     )
@@ -2455,7 +2465,17 @@ def run_operation(
         run_body["debug"] = True
 
     auth = _resolve_api_key(api_key)
-    status, data = _http_json("POST", f"{base.rstrip('/')}/environments/{env_id}/run", auth, run_body)
+    if slot and domain and domain not in {slot, slot.split(":")[0]}:
+        raise typer.BadParameter("--domain conflicts with --slot")
+    def call(method, url, key, body):
+        if slot or data_store:
+            headers = {"x-kehrnel-env": env_id}
+            if selected_domain: headers["x-kehrnel-strategy"] = selected_domain
+            if data_store: headers["x-kehrnel-data-store"] = data_store
+            status, raw, content_type = _http_raw(method, url, key, body=json.dumps(body).encode(), content_type="application/json", headers=headers)
+            return status, _decode_response_body(raw, content_type)
+        return _http_json(method, url, key, body)
+    status, data = call("POST", f"{base.rstrip('/')}/environments/{env_id}/run", auth, run_body)
     if status < 400:
         _emit_api_response(
             title="Operation Result",
@@ -2500,13 +2520,13 @@ def run_operation(
         url = f"{base.rstrip('/')}/environments/{env_id}/{op_key}"
         if op_key == "compile_query" and debug:
             url += "?debug=true"
-        status, data = _http_json("POST", url, auth, payload)
+        status, data = call("POST", url, auth, payload)
     else:
         chosen_domain = str(payload.get("domain") or "").strip().lower()
         if not chosen_domain:
             raise typer.BadParameter("domain is required for strategy operations. Use --domain or context.")
         url = f"{base.rstrip('/')}/environments/{env_id}/activations/{chosen_domain}/ops/{operation}"
-        status, data = _http_json("POST", url, auth, payload)
+        status, data = call("POST", url, auth, payload)
 
     _emit_api_response(
         title="Operation Result",
@@ -2527,6 +2547,86 @@ def run_operation(
         },
     )
     raise typer.Exit(0 if status < 400 else 1)
+
+
+@api_app.command("request")
+def api_request(
+    method: str = typer.Argument(...),
+    path: str = typer.Argument(..., help="API path beginning with /; no external URLs"),
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    data_store: Optional[str] = typer.Option(None, "--data-store"),
+    payload_file: Optional[Path] = typer.Option(None, "--payload"),
+    body_file: Optional[Path] = typer.Option(None, "--body", help="Raw upload body, including a prebuilt multipart body"),
+    content_type: str = typer.Option("application/json", "--content-type"),
+    query: list[str] = typer.Option([], "--query", help="Query KEY=VALUE, repeatable"),
+    request_headers: list[str] = typer.Option([], "--header", help="Conditional request headers, e.g. if-match=version"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    base = _resolve_runtime_url(runtime_url)
+    env_id = _require_env(env)
+    if not base: raise typer.BadParameter("No runtime URL configured")
+    if not path.startswith("/") or path.startswith("//") or "?" in path or "#" in path or ".." in path or "%" in path:
+        raise typer.BadParameter("Use one local API path; pass query parameters with --query")
+    if path.startswith("/environments/") and path.split("/")[2] != env_id:
+        raise typer.BadParameter("The path environment must match --env")
+    if method.upper() not in {"GET", "POST", "PUT", "PATCH", "DELETE"}: raise typer.BadParameter("Unsupported HTTP method")
+    if payload_file and body_file: raise typer.BadParameter("Choose --payload or --body")
+    headers = {"x-kehrnel-env": env_id}
+    if slot: headers["x-kehrnel-strategy"] = slot
+    if data_store: headers["x-kehrnel-data-store"] = data_store
+    for entry in request_headers:
+        key, sep, value = entry.partition("=")
+        if not sep or key.lower() not in {"if-match", "if-none-match", "prefer", "accept"}:
+            raise typer.BadParameter("Only if-match, if-none-match, prefer and accept headers are accepted")
+        headers[key.lower()] = value
+    pairs = []
+    for entry in query:
+        key, sep, value = entry.partition("=")
+        if not sep: raise typer.BadParameter("Query must be KEY=VALUE")
+        if key in {"env", "env_id", "environment"} and value != env_id: raise typer.BadParameter("Query environment conflicts with --env")
+        pairs.append((key, value))
+    url = base.rstrip("/") + path + ("?" + urllib.parse.urlencode(pairs) if pairs else "")
+    body = body_file.read_bytes() if body_file else json.dumps(_load_json_or_yaml(payload_file)).encode() if payload_file else None
+    status, raw, response_type = _http_raw(method, url, _resolve_api_key(api_key), body=body, content_type=content_type, headers=headers)
+    _emit_json({"status": status, "response": _decode_response_body(raw, response_type)})
+    raise typer.Exit(0 if status < 400 else 1)
+
+
+@mcp_app.command("serve")
+def mcp_serve(
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    data_store: Optional[str] = typer.Option(None, "--data-store"),
+    read_only: bool = typer.Option(True, "--read-only/--allow-writes"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """Newline-delimited stdio bridge; stdout contains protocol messages only."""
+    import sys
+    base = _resolve_runtime_url(runtime_url)
+    if not base: raise typer.BadParameter("No runtime URL configured")
+    headers = {"x-kehrnel-env": _require_env(env), "mcp-protocol-version": "2025-06-18"}
+    if slot: headers["x-kehrnel-strategy"] = slot
+    if data_store: headers["x-kehrnel-data-store"] = data_store
+    if read_only: headers["x-hdl-access"] = "read-only"
+    key = _resolve_api_key(api_key)
+    while True:
+        line = sys.stdin.buffer.readline(1024 * 1024 + 2)
+        if not line: break
+        if len(line) > 1024 * 1024: raise typer.BadParameter("MCP request exceeds 1 MiB")
+        try: message = json.loads(line)
+        except ValueError:
+            sys.stdout.write(json.dumps({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Invalid JSON"}}, separators=(",", ":")) + "\n")
+            sys.stdout.flush()
+            continue
+        status, raw, _ = _http_raw("POST", base.rstrip("/") + "/mcp", key, body=line, content_type="application/json", headers=headers, timeout=125)
+        if isinstance(message, dict) and "id" not in message: continue
+        try: reply = json.loads(raw)
+        except ValueError: reply = {"jsonrpc": "2.0", "id": message.get("id") if isinstance(message, dict) else None, "error": {"code": -32000, "message": f"MCP HTTP request failed ({status})"}}
+        sys.stdout.write(json.dumps(reply, separators=(",", ":")) + "\n")
+        sys.stdout.flush()
 
 
 @domain_app.command("list")

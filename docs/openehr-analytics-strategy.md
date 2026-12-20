@@ -1,7 +1,7 @@
 # openEHR analytical strategy — ingestion and lifecycle v1
 
 The `openehr.analytics` strategy produces the agreed document model independently
-of the operational CDR. Activate it in a **separate Kehrnel environment and database**.
+of the operational CDR. Activate it with a **separate data-store database**. It can share the operational environment using a distinct slot such as `openehr:analytics`; separate environments are also supported.
 Keep `openehr.rps_dual_ibm` active for operational/AQL queries. This pack supplies
 conversion, publication, rule inspection and mapping-coverage operations; it does
 not replace the AQL compiler or implement a new analytics dashboard.

@@ -16,7 +16,7 @@ sidebar_position: 1
 ## High-Level Architecture
 
 ```text
-Clients (HDL UI, API consumers, automation)
+Clients (HDL UI, HTTP API, CLI, MCP agents)
         |
         v
 FastAPI Runtime (domain APIs + admin APIs + strategy APIs)
@@ -32,9 +32,11 @@ Persistence Backends (MongoDB today, extensible model)
 
 \{kehrnel\} supports:
 
-- multiple domain APIs (current: openEHR, extensible)
+- openEHR, FHIR and SNOMED CT domain APIs
 - multiple strategy packs per domain
-- independent activation per environment
+- multiple named activation slots within one environment/domain
+- per-request data-store selection, configuration-release pins and verified setup
+- API-key environment scopes for multi-tenant deployments
 - operational probes and lifecycle controls per activation
 
 ## Data Workloads Covered

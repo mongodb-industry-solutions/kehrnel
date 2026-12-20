@@ -51,3 +51,14 @@ Primary core/admin endpoints:
 - [Common Layer API](/docs/api/common/mappings)
 - [Admin & Environment API (Detailed)](/docs/api/admin-environments)
 - [Strategy Registry Endpoints (Detailed)](/docs/api/endpoints/strategy-registry)
+
+## Data stores, releases and MCP
+
+Use `x-kehrnel-env`, `x-kehrnel-strategy` and `x-kehrnel-data-store` on data requests.
+`POST /environments/{env}/activations/{slot}/data-stores` registers a store;
+`POST .../data-stores/{store}/setup` runs storage, dictionaries and verification.
+`GET .../data-stores` reports actual readiness. Configuration releases are compiled
+at `POST .../activations/{slot}/releases` and selected by `POST .../data-stores/{store}/pin`.
+
+See [the complete lifecycle](/docs/runtime/context-and-stores),
+[API/CLI/MCP coverage](/docs/runtime/interfaces) and [MCP tools](/docs/mcp/overview).

@@ -8,6 +8,12 @@ The **RPS Dual** (Reversed-Path Storage, Dual Collection) strategy is \{kehrnel\
 
 This page is strategy-specific. It describes behavior for `openehr.rps_dual`, not cross-strategy platform guarantees.
 
+## Current runtime interfaces
+
+Use [environment, slot and store scope](/docs/runtime/context-and-stores) for every request. Activation must complete collection/index/bootstrap verification before data operations. [API, CLI and MCP](/docs/runtime/interfaces) share the same runtime; agent reads use a reviewed allowlist and native writes require explicit authorization.
+
+The [generated pack contract](./reference.md) lists every operation and current configuration field.
+
 ## Overview
 
 RPS Dual solves a fundamental challenge in openEHR storage: efficiently serving both **patient-centric** and **population-wide** queries from a single system.

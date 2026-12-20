@@ -300,3 +300,14 @@ Notes:
 Code is Apache 2.0 (`LICENSE`).
 
 Strategy data assets under `src/kehrnel/engine/strategies/` are CC BY 4.0 (see `src/kehrnel/engine/strategies/LICENSE`).
+
+## Current documentation and MCP
+
+The guide documents openEHR RPS Dual, openEHR Analytics, SNOMED CT and FHIR
+Resource Store. Its [interface coverage](docs/website/docs/runtime/interfaces.md)
+and [MCP reference](docs/website/docs/mcp/overview.md) describe environment/slot/store
+scope, verified setup, reviewed agent reads and opt-in native writes.
+
+Generate/check pack references with `python scripts/generate_strategy_reference.py
+--check`. The old RPS demo remains a strategy-specific example, not the platform
+entry point.

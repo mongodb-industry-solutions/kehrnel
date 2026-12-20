@@ -33,7 +33,7 @@ def test_initialize_and_read_only_metadata(client):
     notification = client.post('/mcp', json={'jsonrpc': '2.0', 'method': 'notifications/initialized'})
     assert notification.status_code == 202
     tools = rpc(client, 'tools/list').json()['result']['tools']
-    assert len(tools) == 2 and all(tool['annotations']['readOnlyHint'] is True for tool in tools)
+    assert len(tools) == 4 and all(tool['annotations']['readOnlyHint'] is True for tool in tools)
     result = rpc(client, 'tools/call', {'name': 'kehrnel_list_activations'}).json()['result']
     assert not result['isError']
     assert result['structuredContent']['activations'][0]['citation']['strategyId'] == 'fhir.resource_store'
@@ -70,7 +70,7 @@ def test_inactive_or_different_selected_strategy_cannot_be_described(client):
 def test_malformed_batch_version_size_and_session(client):
     assert client.post('/mcp', content='{').status_code == 400
     assert client.post('/mcp', json=[]).status_code == 400
-    assert client.post('/mcp', content='x'*17000).status_code == 413
+    assert client.post('/mcp', content='x'*(1024*1024+1)).status_code == 413
     assert rpc(client, 'tools/list', headers={'mcp-protocol-version': 'invalid'}).status_code == 400
     assert rpc(client, 'tools/list', headers={'mcp-session-id': 'unknown'}).status_code == 404
     assert rpc(client, 'resources/list').json()['error']['code'] == -32601

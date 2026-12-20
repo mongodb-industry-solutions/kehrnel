@@ -1,11 +1,8 @@
-"""Stateless, environment-scoped MCP metadata tools. No execution dispatcher.
-
-The allowlist is intentional: manifest operations are never promoted to agent
-permissions. Patient data, bindings and configuration values are not returned.
-"""
+"""Stateless MCP discovery and scoped execution through the existing HTTP API."""
 from __future__ import annotations
 
 import json
+import asyncio
 import os
 from urllib.parse import urlsplit
 
@@ -14,10 +11,11 @@ from fastapi.responses import JSONResponse, Response
 from jsonschema import Draft202012Validator
 
 from kehrnel.api.core.request_context import resolve_env_id, parse_scope
+from .execution import execution_tools, execute, READ_OPS, CORE_READ
 
 router = APIRouter()
 PROTOCOL = "2025-06-18"
-MAX_INPUT = 16 * 1024
+MAX_INPUT = 1024 * 1024
 MAX_OUTPUT = 64 * 1024
 SLOT = {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}(:[a-z0-9_-]{1,40})?$", "maxLength": 81}
 
@@ -33,7 +31,7 @@ def _tool(name, description, properties, required=()):
 
 TOOLS = [
     _tool("kehrnel_list_activations", "List up to 20 activated strategy slots and their data-store identifiers in this environment. Does not read records or connection settings.", {"limit": {"type": "integer", "minimum": 1, "maximum": 20}}),
-    _tool("kehrnel_describe_strategy", "Describe an activated strategy and up to 100 declared operation names. The listed operations are documentation, not callable MCP tools.", {"slot": SLOT}, ("slot",)),
+    _tool("kehrnel_describe_strategy", "Describe an activated strategy and up to 100 declared operation names. Includes the reviewed read-only operation names; native write tools require explicit enablement.", {"slot": SLOT}, ("slot",)),
 ]
 
 
@@ -76,7 +74,8 @@ def _call(runtime, env_id, name, arguments, scope):
     result = _summary(slot, activation)
     if manifest and manifest.version == activation.version:
         result["name"] = manifest.name
-        result["operations"] = [{"name": op.name, "summary": op.summary} for op in (manifest.ops or [])[:100]]
+        result["operations"] = [{"name": op.name, "summary": op.summary, "readOnly": op.name in READ_OPS.get(activation.strategy_id, set())} for op in (manifest.ops or [])[:100]]
+        result["readOperations"] = sorted((CORE_READ if "query" in getattr(manifest, "capabilities", []) else set()) | (READ_OPS.get(activation.strategy_id, set()) & {op.name for op in manifest.ops}))
     else:
         result["manifestAvailable"] = False
     return result
@@ -114,7 +113,7 @@ async def mcp(request: Request):
             return Response(status_code=202)
         return _error(None, -32600, "This method requires a request id", 400)
     if method == "initialize":
-        result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {"listChanged": False}}, "serverInfo": {"name": "kehrnel", "version": "0.1.0"}, "instructions": "Tools expose runtime metadata only. Strategy operation names are documentation, not permissions."}
+        result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {"listChanged": False}}, "serverInfo": {"name": "kehrnel", "version": "0.1.0"}, "instructions": "Select one environment, activation slot and data store. Discover operations before calling them. Read-only tools use a reviewed allowlist. Native write tools require KEHRNEL_MCP_ALLOW_WRITES and are unavailable through HDL read-only connections."}
     elif method == "ping":
         result = {}
     elif method in {"tools/list", "tools/call"}:
@@ -124,23 +123,28 @@ async def mcp(request: Request):
         if method == "tools/list":
             if params:
                 return _error(identifier, -32602, "Tool listing does not accept parameters")
-            result = {"tools": TOOLS}
+            result = {"tools": TOOLS + execution_tools(request)}
         else:
             if set(params) - {"name", "arguments"}:
                 return _error(identifier, -32602, "Unknown tool parameters")
-            tool = next((item for item in TOOLS if item["name"] == params.get("name")), None)
+            tool = next((item for item in TOOLS + execution_tools(request) if item["name"] == params.get("name")), None)
             if tool is None:
-                return _error(identifier, -32602, "Unknown read-only tool")
+                return _error(identifier, -32602, "Unknown or unavailable tool")
             arguments = params.get("arguments", {})
             if not Draft202012Validator(tool["inputSchema"]).is_valid(arguments):
                 return _error(identifier, -32602, "Arguments do not match the tool schema")
             try:
-                output = _call(runtime, env_id, tool["name"], arguments, scope)
+                output = (_call(runtime, env_id, tool["name"], arguments, scope) if tool["name"] in {item["name"] for item in TOOLS}
+                          else await execute(request, env_id, tool["name"], arguments, scope))
                 content = json.dumps(output, ensure_ascii=False, allow_nan=False)
                 if len(content.encode()) > MAX_OUTPUT:
                     output = {"error": "RESULT_TOO_LARGE", "message": "Metadata exceeds the response budget."}
+            except ValueError as exc:
+                output = {"error": "INVALID_TOOL_ARGUMENTS", "message": str(exc)}
+            except asyncio.TimeoutError:
+                output = {"error": "OPERATION_TIMEOUT", "message": "The API operation exceeded its MCP time budget."}
             except Exception:
-                output = {"error": "METADATA_UNAVAILABLE", "message": "Runtime metadata could not be read."}
+                output = {"error": "OPERATION_UNAVAILABLE", "message": "The selected runtime operation could not be completed."}
             result = {"content": [{"type": "text", "text": json.dumps(output, ensure_ascii=False)}], "structuredContent": output, "isError": "error" in output}
     else:
         return _error(identifier, -32601, "Method is not supported")

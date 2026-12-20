@@ -5,19 +5,19 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 
 export default function Home() {
   return (
-    <Layout title="{kehrnel}" description="Multi-strategy healthcare data runtime">
+    <Layout title="{kehrnel}" description="Multi-tenant healthcare runtime: API, CLI and MCP">
       <main className="kehrnel-home">
         <section className="kehrnel-hero">
           <img src={useBaseUrl('/img/logo.svg')} alt="{kehrnel} Logo" className="kehrnel-hero-logo" />
           <p className="kehrnel-hero-claim">
-            Multi-strategy, multi-domain healthcare data runtime.
+            Multi-tenant, multi-strategy healthcare data runtime.
           </p>
           <p className="kehrnel-hero-subtitle">
-            Build, activate, and operate persistence strategies for structured and unstructured healthcare data workflows.
+            Run openEHR RPS Dual, openEHR Analytics, SNOMED CT and FHIR Resource Store through one API, CLI and MCP server. Select an environment, activation slot and verified data store for every operation.
           </p>
           <div className="kehrnel-hero-actions">
-            <Link className="button button--primary button--lg" to={useBaseUrl('/demo')}>
-              CLI Demo
+            <Link className="button button--primary button--lg" to={useBaseUrl('/docs/getting-started/quickstart')}>
+              Get started
             </Link>
             <Link className="button button--primary button--lg" to={useBaseUrl('/docs')}>
               Documentation
@@ -28,9 +28,7 @@ export default function Home() {
             <a className="button button--secondary button--lg" href="/docs" target="_blank" rel="noopener noreferrer">
               Swagger UI
             </a>
-            <a className="button button--secondary button--lg" href="/redoc" target="_blank" rel="noopener noreferrer">
-              ReDoc
-            </a>
+            <Link className="button button--secondary button--lg" to={useBaseUrl('/docs/mcp/overview')}>MCP tools</Link>
           </div>
         </section>
 
@@ -41,14 +39,14 @@ export default function Home() {
             <Link to={useBaseUrl('/docs/strategies/overview')}>Explore strategies</Link>
           </article>
           <article className="kehrnel-card">
-            <h2>Data Sampling</h2>
-            <p>Sampling and synthetic job APIs support fast validation, dry runs, and quality checks.</p>
-            <Link to={useBaseUrl('/docs/concepts/data-sampling')}>Sampling model</Link>
+            <h2>Independent request context</h2>
+            <p>Concurrent users select their own environment, strategy slot and data store without changing shared configuration.</p>
+            <Link to={useBaseUrl('/docs/runtime/context-and-stores')}>Slots and stores</Link>
           </article>
           <article className="kehrnel-card">
-            <h2>Platform Vision</h2>
-            <p>From standards-based CDRs to hybrid rules + LLM extraction and AI-ready operations.</p>
-            <Link to={useBaseUrl('/docs/vision/roadmap')}>Read roadmap</Link>
+            <h2>One execution contract</h2>
+            <p>API, CLI and MCP share authorization, strategy schemas, store setup checks and runtime dispatch.</p>
+            <Link to={useBaseUrl('/docs/runtime/interfaces')}>Interface coverage</Link>
           </article>
           <article className="kehrnel-card">
             <h2>Licensing</h2>

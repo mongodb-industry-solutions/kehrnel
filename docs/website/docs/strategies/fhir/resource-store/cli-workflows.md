@@ -521,9 +521,10 @@ curl -sS -H "x-active-env: dev" \
   -o fhir-support-matrix.md
 ```
 
-For an R4 activation these commands explicitly report the provisional minimal
-tier. Patient and Observation are available with structural validation and a
-reviewed search subset; synthetic generation remains unavailable.
+For an R4 activation these commands report the package-backed release and actual
+resource/search/generation capability sets. R4 base-schema validation, generation
+and the US Core overlay are available; generation exclusions and storable versus
+generation-only resource types remain explicit.
 
 ## 11. Preview a semantic projection
 

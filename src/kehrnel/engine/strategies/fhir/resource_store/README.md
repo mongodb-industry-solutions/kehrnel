@@ -28,7 +28,7 @@ response also reports their difference as `generation_only_resource_types`.
 
 | State | Ops |
 |-------|-----|
-| **Implemented** | `synthetic_generate_batch` (R5/R6 flat recipes and patient-centred cohorts), `fhir_cohort_catalog`, `fhir_cohort_plan`, `fhir_denormalize`, `fhir_ensure_indexes`, `fhir_index_manifest`, `fhir_search`, `fhir_native_query`, `fhir_list_search_params`, `fhir_resource_catalog`, `fhir_capabilities`, `fhir_support_matrix`, `fhir_stats`, `fhir_import_resources`, checkpointed `fhir_migration_*` operations, `fhir_reference_integrity`, `fhir_compile_implementation_guides`, `fhir_semantic_preview`, `fhir_semantic_materialize`, `fhir_semantic_search` |
+| **Implemented** | `synthetic_generate_batch` (R4/R5/R6 flat recipes and patient-centred cohorts, within the active capability sets), `fhir_cohort_catalog`, `fhir_cohort_plan`, `fhir_denormalize`, `fhir_ensure_indexes`, `fhir_index_manifest`, `fhir_search`, `fhir_native_query`, `fhir_list_search_params`, `fhir_resource_catalog`, `fhir_capabilities`, `fhir_support_matrix`, `fhir_stats`, `fhir_import_resources`, checkpointed `fhir_migration_*` operations, `fhir_reference_integrity`, `fhir_compile_implementation_guides`, `fhir_semantic_preview`, `fhir_semantic_materialize`, `fhir_semantic_search` |
 
 ---
 

@@ -45,8 +45,10 @@ same intended tenant strategy store.
 5. Run a dry-run migration with representative de-identified records.
 6. Verify the database name and collection prefix in the returned report.
 
-For R4, the current evidence must say **minimal** and list only Patient and
-Observation. Do not reinterpret that as general R4 conformance.
+For R4, evidence must identify the package-backed schema and R4/US Core search
+configuration. Record the actual searchable/storable/synthetically writable sets,
+generation exclusions and selected IG/profile enforcement. Package support does
+not imply certification of all FHIR or US Core interactions.
 
 ## Import procedure
 

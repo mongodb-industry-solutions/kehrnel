@@ -70,7 +70,7 @@ in Data Factory rather than strategy activation.
 | Field | Description |
 |-------|-------------|
 | `database` | Required strategy-owned MongoDB database, distinct from the environment/core database |
-| `schema_version` | FHIR release (`R4`, `R5`, or `R6`); R4 is currently a minimal Patient/Observation tier |
+| `schema_version` | FHIR release (`R4`, `R5`, or `R6`); all use bundled release schemas and active search capabilities |
 | `implementation_guides.packages` | Optional local FHIR NPM packages; an empty list is normal FHIR Core mode |
 | `implementation_guides.active_profiles` | Optional canonical profile URLs selected from enabled packages; empty means no profile constraint |
 | `implementation_guides.profile_validation` | Optional `disabled` or fail-closed `required` enforcement through a validation adapter |
@@ -158,9 +158,9 @@ rebuilds projections, stamps new versions, and ensures indexes automatically.
 ## Optional implementation-guide overlays
 
 Customers do not need an IG to start. The selected Core tier and the implemented
-Kehrnel capability matrix form the default. R4 is currently minimal; R5 and R6
-are package-backed. To inspect customer
-constraints, configure one or more checksum-pinned package directories or
+Kehrnel capability matrix form the default. R4, R5 and R6 are package-backed; R4
+automatically layers its US Core search configuration when no custom config directory
+is specified. To inspect customer constraints, configure one or more checksum-pinned package directories or
 archives:
 
 ```json

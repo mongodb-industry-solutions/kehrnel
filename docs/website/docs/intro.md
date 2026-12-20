@@ -4,67 +4,44 @@ sidebar_label: Introduction
 slug: /
 ---
 
-# Introduction to kehrnel
+# Kehrnel: one runtime, multiple strategies
 
-**\{kehrnel\}** is a multi-strategy, multi-domain runtime for healthcare data engineering.
+Kehrnel executes versioned healthcare data strategies on MongoDB through the
+**HTTP API, CLI and MCP**. Healthcare Data Lab provides the workspace UI; all
+three interfaces ultimately use the same runtime and database bindings.
 
-It starts with strong support for openEHR and MongoDB, but the platform direction is broader: interoperable standards, document-first workloads, hybrid extraction pipelines, and pluggable persistence targets.
+This guide documents four maintained strategy families:
 
-## What \{kehrnel\} Is
+- [openEHR RPS Dual](/docs/strategies/openehr/rps-dual/introduction): canonical compositions, search projections and AQL.
+- [openEHR Analytics](/docs/strategies/openehr/analytics): versioned clinical facts, activity, lineage and analytical serving.
+- [SNOMED CT](/docs/strategies/snomedct/mongodb): licensed terminology releases, lookup, ECL, search and grounding.
+- [FHIR Resource Store](/docs/strategies/fhir/resource-store): native resources, FHIR search, implementation guides, migration and synthetic cohorts.
 
-\{kehrnel\} provides a runtime layer to:
+## Workspace and execution context
 
-- Activate and version strategy packs per environment
-- Ingest and transform healthcare data with explicit contracts
-- Compile domain query languages into storage-native execution plans
-- Operate data pipelines with auditable APIs and operational controls
+A deployment can serve multiple tenants. API keys are restricted to environment
+IDs by `KEHRNEL_API_KEY_ENV_SCOPES`; a workspace environment can contain several
+active slots in the same domain, such as `openehr:clinical` and `openehr:analytics`.
+Each slot owns a strategy configuration and one or more **data stores**, each
+with its own database, purpose and optional configuration-release pin.
 
-Healthcare Data Lab is the control plane/UI. \{kehrnel\} is the execution plane.
+Every data request selects an environment, slot and store. The headers are
+`x-kehrnel-env`, `x-kehrnel-strategy` and `x-kehrnel-data-store`. This request context
+is private to the caller; it does not change another user's selection. Activation
+changes and configuration-release management are shared administrative actions.
 
-## Platform Direction
+## Activation is more than a registration
 
-\{kehrnel\} is intentionally not limited to one strategy or one standard.
+Activating a MongoDB-backed strategy creates its initial store and runs storage,
+dictionary/bootstrap and verification stages. Additional stores use the same
+setup workflow. A store is usable only after required collections and indexes
+are verified. Search indexes may build asynchronously: retry verification after
+they become queryable. Pending, failed or stale setup blocks data operations.
 
-### Multi-Strategy
+- [Start here](/docs/getting-started/quickstart)
+- [Environment, slots, stores and releases](/docs/runtime/context-and-stores)
+- [API, CLI and MCP coverage](/docs/runtime/interfaces)
+- [MCP tools and permissions](/docs/mcp/overview)
 
-Different strategy packs can coexist for different data problems:
-
-- Canonical CDR persistence
-- Search-optimized projections
-- Data quality/validation pipelines
-- Extraction pipelines for unstructured clinical reports
-
-### Multi-Domain
-
-Current focus includes openEHR, with roadmap expansion to additional healthcare standards and document-centric workflows.
-
-### Hybrid Extraction (Rules + LLM)
-
-A key roadmap direction is unstructured clinical report processing using hybrid mapping techniques:
-
-- deterministic rules for compliance-critical mapping
-- LLM-assisted extraction where heuristics alone are insufficient
-- validation/normalization to produce trustworthy golden records
-
-### Open Ecosystem
-
-\{kehrnel\} is designed as an open data ecosystem runtime:
-
-- open APIs and explicit strategy contracts
-- domain-agnostic architecture
-- pluggable persistence backends (MongoDB today; extensible model)
-- portability across deployment topologies
-
-## Current Reference Implementation
-
-The current production-grade reference strategy is **openEHR RPS Dual** on MongoDB. It demonstrates how \{kehrnel\} handles patient-centric and population-wide access patterns at scale.
-
-This is a reference strategy, not the boundary of the platform.
-
-## Next Steps
-
-- [Vision & Roadmap](/docs/vision/roadmap)
-- [Installation Guide](/docs/getting-started/installation)
-- [Quick Start](/docs/getting-started/quickstart)
-- [Strategy Overview](/docs/strategies/overview)
-- [Architecture Overview](/docs/architecture/overview)
+The RPS Dual demo remains a strategy-specific walkthrough. It is not the entry
+point or a claim that Kehrnel supports only one strategy.
