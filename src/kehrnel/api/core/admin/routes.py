@@ -428,69 +428,24 @@ def _sync_bridge_openehr_settings_from_activation(rt, activation) -> None:
 
 
 async def _initialize_activation_artifacts(rt, env_id: str, activation) -> Dict[str, Any]:
-    """
-    Materialize storage/search artifacts and bootstrap dictionaries after an
-    activation lifecycle change so activate/upgrade/rollback behave the same.
-    """
-    domain = (getattr(activation, "domain", None) or "").lower()
-    artifact_result = None
-    try:
-        plan_result = await rt.dispatch(
-            env_id,
-            "plan",
-            {"domain": domain},
-        )
-        artifact_result = await rt.dispatch(
-            env_id,
-            "apply",
-            {"domain": domain, "plan": plan_result},
-        )
-    except Exception as exc:
-        artifact_result = {
-            "ok": False,
-            "warning": f"storage artifact initialization failed: {redact_sensitive(str(exc))}",
-        }
-
-    dict_result = None
-    try:
-        apply_shortcuts = bool(
-            ((activation.config or {}).get("transform") or {}).get("apply_shortcuts", True)
-        )
-        bootstrap_cfg = (((activation.config or {}).get("bootstrap") or {}).get("dictionariesOnActivate") or {})
-        is_rps_dual = _is_rps_dual_strategy_id(getattr(activation, "strategy_id", ""))
-        bootstrap_payload = {}
-        if is_rps_dual:
-            bootstrap_payload = {
-                "codes": bootstrap_cfg.get("codes") or "ensure",
-                "shortcuts": bootstrap_cfg.get("shortcuts") or ("seed" if apply_shortcuts else "none"),
-            }
-        # For non-rps-dual strategies, only bootstrap if the strategy manifest declares
-        # an ensure_dictionaries op — avoids spurious failures on FHIR and other domains.
-        has_ensure_dicts = False
-        if not is_rps_dual:
-            try:
-                _manifest = rt.registry.get_manifest(getattr(activation, "strategy_id", ""))
-                has_ensure_dicts = any(
-                    op.name == "ensure_dictionaries" for op in (_manifest.ops if _manifest else [])
-                )
-            except Exception:
-                pass
-        should_bootstrap = (
-            is_rps_dual and any(bootstrap_payload.get(key) != "none" for key in ("codes", "shortcuts"))
-        ) or (not is_rps_dual and apply_shortcuts and has_ensure_dicts)
-        if should_bootstrap and activation.strategy_id != "openehr.analytics":
-            dict_result = await rt.dispatch(
-                env_id,
-                "op",
-                {"domain": domain, "op": "ensure_dictionaries", "payload": bootstrap_payload},
-            )
-    except Exception:
-        dict_result = {"ok": False, "warning": "dictionary bootstrap failed"}
-
-    return {
-        "artifacts": artifact_result,
-        "dictionaries": dict_result,
-    }
+    """Activation and additional stores use the same verified setup workflow."""
+    from kehrnel.engine.core import store_setup
+    manifest = rt.registry.get_manifest(activation.strategy_id)
+    if not rt._uses_mongodb(manifest):
+        return {"artifacts": None, "dictionaries": None}
+    stores = rt._activation_data_stores(env_id, activation, manifest)
+    results = []
+    for store in stores:
+        if store_setup.is_ready(store, activation, manifest):
+            continue
+        try:
+            for step in store_setup.STEPS:
+                result = await store_setup.setup_step(rt, env_id, activation.domain, store['id'], step)
+            results.append(result)
+        except Exception as exc:
+            message = str(exc) if isinstance(exc, KehrnelError) and exc.code.startswith('DATA_STORE_') else 'Data store initialization failed. Review setup in Strategy Studio.'
+            return {"artifacts": {"ok": False, "warning": message}, "dictionaries": {"ok": False, "warning": message}, "data_stores": results}
+    return {"artifacts": {"ok": True}, "dictionaries": {"ok": True}, "data_stores": results}
 
 
 def _load_mapping_payload(mapping_raw: str) -> Dict[str, Any]:
@@ -711,6 +666,8 @@ async def health():
     build_sha = os.getenv("KEHRNEL_BUILD_SHA", "").strip()
     return {
         "ok": True,
+        "service": "kehrnel",
+        "capabilities": ["activation-reconciliation", "data-stores", "configuration-releases"],
         "version": runtime_version,
         "build_sha": build_sha if len(build_sha) == 40 and all(c in "0123456789abcdefABCDEF" for c in build_sha) else None,
     }
@@ -1563,6 +1520,13 @@ async def delete_environment(env_id: str, request: Request):
         return _error_response(exc)
 
 
+@router.post("/environments/{env_id}/reconcile-activation", include_in_schema=False)
+async def reconcile_activation(env_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    # A dedicated endpoint prevents older runtimes from silently treating a
+    # missing-only restoration as an ordinary configuration replacement.
+    return await activate_env(env_id, request, {**body, "if_missing": True, "force": False})
+
+
 @router.post("/environments/{env_id}/activate", include_in_schema=False)
 async def activate_env(env_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
     try:
@@ -1625,9 +1589,11 @@ async def activate_env(env_id: str, request: Request, body: Dict[str, Any] = Bod
             bindings_ref=bindings_ref,
             data_stores=body.get("data_stores") or body.get("dataStores"),
             factory_database=body.get("factory_database") or body.get("factoryDatabase"),
+            if_missing=body.get("if_missing") is True,
         )
-        _sync_bridge_openehr_settings_from_activation(rt, activation)
-        initialization = await _initialize_activation_artifacts(rt, env_id, activation)
+        if not (body.get("if_missing") is True and activation.already_active):
+            _sync_bridge_openehr_settings_from_activation(rt, activation)
+        initialization = None if body.get("if_missing") is True and activation.already_active else await _initialize_activation_artifacts(rt, env_id, activation)
         return {
             "ok": True,
             "activation": {
@@ -1828,6 +1794,17 @@ async def create_data_store(env_id: str, slot: str, request: Request, body: Dict
             copy_release_from=body.get("copy_release_from") or body.get("copyReleaseFrom"),
         )
         return {"ok": True, "data_store": store}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/setup", tags=["Data stores"])
+async def setup_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        from kehrnel.engine.core.store_setup import setup_step
+        return await setup_step(_runtime(request), env_id, slot, store_id, body.get("step"))
     except Exception as exc:
         return _error_response(exc)
 
