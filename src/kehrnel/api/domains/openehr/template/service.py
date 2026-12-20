@@ -12,11 +12,11 @@ from kehrnel.api.domains.openehr.template.models import Template, TemplateFormat
 # Define the namespace map
 NAMESPACES = {'openEHR': 'http://schemas.openehr.org/v1'}
 
-async def list_templates_by_format(db: AsyncIOMotorDatabase, template_format: TemplateFormat) -> List[TemplateSummary]:
+async def list_templates_by_format(db: AsyncIOMotorDatabase, template_format: TemplateFormat, *, offset: int = 0, limit: int | None = None) -> List[TemplateSummary]:
     """
     Handle the business logic of listing all clinical templates of a specific format
     """
-    template_docs = await find_templates_by_format(template_format.value, db)
+    template_docs = await find_templates_by_format(template_format.value, db, offset=offset, limit=limit)
 
     # Convert the list of database documents into a list of TemplateSummary models
     # An empty list is a valid response if no templates for that format exist

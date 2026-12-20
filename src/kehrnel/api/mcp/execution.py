@@ -101,7 +101,7 @@ def _scope_check(values, env, slot=None, store=None):
         raise ValueError("The variant must match the selected MCP slot")
 
 
-async def _http(request, env, method, path, *, slot=None, store=None, query=None, body=None, raw=None, content_type=None, extra_headers=None):
+async def _http(request, env, method, path, *, slot=None, store=None, query=None, body=None, raw=None, content_type=None, extra_headers=None, text_page=None):
     headers = {name: request.headers[name] for name in ("x-api-key", "x-hdl-access", "x-hdl-principal", "x-hdl-agent-connection", "x-request-id") if name in request.headers}
     headers.update(extra_headers or {})
     headers["x-kehrnel-env"] = env
@@ -112,6 +112,14 @@ async def _http(request, env, method, path, *, slot=None, store=None, query=None
     async with httpx.AsyncClient(transport=transport, base_url="http://kehrnel.internal", follow_redirects=False) as client:
         kwargs = {"content": raw} if raw is not None else {"json": body} if body is not None else {}
         response = await asyncio.wait_for(client.request(method, path, params=query, headers=headers, **kwargs), timeout=120)
+    if text_page is not None and response.is_success:
+        if len(response.content) > 1024 * 1024:
+            return {"error": "RESULT_TOO_LARGE", "message": "Template exceeds 1 MiB; retrieve it using the direct API."}
+        start, limit = text_page
+        text = response.text
+        return {"status": response.status_code, "result": {"text": text[start:start+limit], "offset": start,
+                "nextOffset": start+limit if start+limit < len(text) else None,
+                "etag": response.headers.get("etag"), "contentType": response.headers.get("content-type")}}
     if len(response.content) > MAX_RESULT:
         return {"error": "RESULT_TOO_LARGE", "message": "Use a smaller limit or paginated API request; the result exceeds 64 KiB."}
     try: result = response.json()
@@ -154,7 +162,7 @@ async def execute(request, env, name, args, scope):
         if name == "kehrnel_read_operation" and operation not in CORE_READ | READ_OPS.get(activation.strategy_id, set()):
             raise ValueError("This operation is not on the reviewed read-only allowlist")
         manifest = runtime.registry.get_manifest(activation.strategy_id)
-        if manifest is None or manifest.version != activation.version: raise ValueError("The active manifest version is unavailable")
+        if manifest is None or (manifest.version != activation.version and str(activation.version).lower() not in {"latest", "current"}): raise ValueError("The active manifest version is unavailable")
         definition = next((op for op in manifest.ops if op.name == operation), None)
         if definition and not Draft202012Validator(definition.input_schema).is_valid(payload):
             raise ValueError("The payload does not match the strategy operation schema")

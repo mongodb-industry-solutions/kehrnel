@@ -30,13 +30,17 @@ async def find_template_by_id_and_format(template_id: str, template_format: str,
         raise e
     
 
-async def find_templates_by_format(template_format: str, db:AsyncIOMotorDatabase) -> List[Dict[str, Any]]:
+async def find_templates_by_format(template_format: str, db:AsyncIOMotorDatabase, *, offset: int = 0, limit: int | None = None) -> List[Dict[str, Any]]:
     """
     Retrieves a list of all the template documents matching a specific format.
     """
     try:
-        cursor = db[TEMPLATE_COLL_NAME].find({"template_format": template_format})
-        return await cursor.to_list(length = None)
+        cursor = db[TEMPLATE_COLL_NAME].find({"template_format": template_format}, {"content": 0})
+        if limit is not None or offset:
+            cursor = cursor.sort("_id", 1).skip(offset)
+        if limit is not None:
+            cursor = cursor.limit(limit)
+        return await cursor.to_list(length=limit)
     except PyMongoError as e:
         logger.error(f"Error retrieving templates with format {template_format}: {e}")
         raise e

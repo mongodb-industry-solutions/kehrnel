@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status, Body, Response
+from fastapi import APIRouter, Depends, status, Body, Response, Query
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from email.utils import formatdate
 from typing import List
@@ -25,12 +25,14 @@ router = APIRouter(
 )
 async def list_all_templates_by_format(
     template_format: TemplateFormat,
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
+    offset: int = Query(0, ge=0, le=1000000),
+    limit: int | None = Query(None, ge=1, le=100),
 ):
     """
     Retrieves a list of summaries for all templates of a specific format.
     """
-    return await list_templates_by_format(db=db, template_format = template_format)
+    return await list_templates_by_format(db=db, template_format=template_format, offset=offset, limit=limit)
 
     
 
