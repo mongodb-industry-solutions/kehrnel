@@ -33,15 +33,12 @@ Detailed endpoint groups:
 - [openEHR Query](/docs/api/endpoints/openehr-query)
 - [AQL 1.1.0 Support Matrix](/docs/strategies/openehr/rps-dual/aql-support)
 
-## FHIR Domain (Preview)
+## Related domains and strategy scope
 
-Known preview route example:
+FHIR uses [FHIR Resource Store](/docs/api/domains/fhir). SNOMED CT endpoints live
+under `/api/domains/snomedct`; see [SNOMED workflows](/docs/strategies/snomedct/mongodb/workflows).
+Analytics uses its own named openEHR slot and declared operations; see
+[Analytics](/docs/strategies/openehr/analytics).
 
-- `POST /api/domains/fhir/search`
-
-See: [FHIR Preview Endpoints](/docs/api/endpoints/fhir-preview)
-
-## Related
-
-- [API Layers](/docs/api/layers)
-- [Strategy Layer API](/docs/api/strategies/openehr/rps-dual)
+Send all three scope headers on data requests. See
+[request context](/docs/runtime/context-and-stores) and [API layers](/docs/api/layers).

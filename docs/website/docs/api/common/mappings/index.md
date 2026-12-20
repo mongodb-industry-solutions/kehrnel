@@ -4,46 +4,36 @@ sidebar_position: 4
 
 # Common Layer API
 
-The common layer defines conventions shared across core, domain, and strategy endpoints.
+Authenticated requests send `X-API-Key`. Administrator actions additionally require
+an administrator key. API-key validation and environment authorization are separate:
+a valid key still needs access to the selected environment.
 
-## Authentication
+| Header | Meaning |
+| --- | --- |
+| `x-kehrnel-env` | Authorized environment ID |
+| `x-kehrnel-strategy` | Exact active slot, e.g. `openehr:clinical` |
+| `x-kehrnel-data-store` | Store belonging to that slot |
 
-When `KEHRNEL_AUTH_ENABLED=true`, pass an API key:
+Legacy environment aliases such as `x-active-env` remain accepted. Never select the
+first store when several exist. Shared activation/configuration changes are explicit
+administrative requests; choosing scope does not mutate those settings.
 
-```http
-X-API-Key: <your-key>
-```
+JSON is the default body. Domain routes can require XML, NDJSON or a specific
+FHIR content type; preserve raw bodies and conditional headers such as `If-Match`
+where their contract requires them. Poll asynchronous job status rather than treating
+HTTP acceptance as job completion.
 
-Public routes typically include:
+| Status | Typical meaning |
+| --- | --- |
+| 400 / 422 | Invalid scope, request or schema |
+| 401 / 403 | Missing credentials or insufficient permission |
+| 404 | Missing route, slot, store or resource |
+| 409 | Conflict or operation blocked by runtime state |
+| 413 | Input exceeds the endpoint budget |
+| 429 | Rate limit |
+| 503 | Runtime unavailable |
 
-- `/health`
-- `/docs`, `/redoc`
-
-## Request/Response Conventions
-
-- JSON is the default payload format (`application/json`)
-- Some domain endpoints accept specialized formats (for example AQL text)
-- Standard HTTP semantics are used for create/read/update/delete and async operations
-
-## Common Status Codes
-
-| Code | Meaning |
-|------|---------|
-| `200 OK` | Request succeeded |
-| `201 Created` | Resource created |
-| `202 Accepted` | Async job started |
-| `204 No Content` | Successful deletion |
-| `400 Bad Request` | Invalid request |
-| `401 Unauthorized` | Authentication required |
-| `403 Forbidden` | Access denied |
-| `404 Not Found` | Resource not found |
-| `409 Conflict` | Resource conflict |
-| `422 Unprocessable Entity` | Validation error |
-| `503 Service Unavailable` | Runtime not initialized |
-
-## Related
-
-- [API Overview](/docs/api/overview)
-- [Core Layer API](/docs/api/core)
-- [Domain Layer API](/docs/api/domains/openehr)
-- [Strategy Layer API](/docs/api/strategies/openehr/rps-dual)
+Inspect the returned error code/message; do not turn an error into empty data.
+Pending or stale store setup blocks data operations. A health response does not
+replace setup verification. See [configuration](/docs/getting-started/configuration)
+and [store lifecycle](/docs/runtime/context-and-stores).

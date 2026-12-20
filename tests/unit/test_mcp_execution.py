@@ -121,7 +121,7 @@ def test_every_reviewed_read_operation_exists_in_its_published_manifest():
 def test_native_tools_require_explicit_server_enablement(client, monkeypatch):
     monkeypatch.delenv("KEHRNEL_MCP_ALLOW_WRITES")
     names = {tool["name"] for tool in rpc(client, "tools/list")["result"]["tools"]}
-    assert names == {"kehrnel_list_activations", "kehrnel_describe_strategy", "kehrnel_api_catalog", "kehrnel_read_operation"}
+    assert names == {"kehrnel_list_activations", "kehrnel_describe_strategy", "kehrnel_api_catalog", "kehrnel_read_operation", "kehrnel_search_documentation", "kehrnel_read_documentation", "kehrnel_strategy_contract"}
     assert "error" in call(client, "kehrnel_api_request", {"method": "POST", "path": "/environments/{env_id}/denied"})
 
 

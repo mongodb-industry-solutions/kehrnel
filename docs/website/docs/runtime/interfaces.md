@@ -10,6 +10,7 @@ strategy schemas, setup readiness and destructive confirmations.
 
 | Function | HTTP API | CLI | MCP |
 | --- | --- | --- | --- |
+| Read setup/configuration/strategy documentation | `/guide` | CLI help and MCP stdio bridge | documentation search/read tools, resources and `kehrnel_strategy_contract` |
 | Discover packs/operations | `/strategies`, `/{id}`, `/environments/{env}/capabilities` | `strategy list`, `op capabilities`, `op schema` | metadata tools and `kehrnel_api_catalog` |
 | Query, compile or call a declared operation | `/environments/{env}/run` | `run OP --slot SLOT --data-store STORE` | `kehrnel_read_operation` for reviewed reads; native `kehrnel_run_operation` otherwise |
 | Activate and manage slots/stores/releases | environment activation/data-store/release routes | `core env activate --variant`, `api request` | native `kehrnel_api_request` |

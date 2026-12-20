@@ -18,7 +18,7 @@ Full configuration, data model, and CLI workflows:
 
 Requirements:
 
-- Environment resolved from `x-active-env` (or platform default)
+- Environment, slot and store resolved from `x-kehrnel-env`, `x-kehrnel-strategy` and `x-kehrnel-data-store`
 - Active activation with `strategy_id: fhir.resource_store` and `domain: fhir`
 - Resources denormalized for the requested parameters (`fhir_denormalize`)
 
@@ -37,7 +37,9 @@ Requirements:
 ```bash
 curl -sS -X POST "http://localhost:8080/api/domains/fhir/search" \
   -H "Content-Type: application/json" \
-  -H "x-active-env: dev" \
+  -H "X-API-Key: $KEHRNEL_API_KEY" \
+  -H "x-kehrnel-env: dev" -H "x-kehrnel-strategy: fhir:r4" \
+  -H "x-kehrnel-data-store: store-1" \
   -d '{
     "resource_type": "Patient",
     "criteria": { "family": "Smith" },
@@ -79,8 +81,9 @@ Generation, denormalization, indexes, and diagnostics use the universal runtime 
 | `POST /api/domains/fhir/semantic/materialize` | Explicitly embed selected stored resources and persist rebuildable sidecar chunks |
 | `POST /api/domains/fhir/semantic/search` | Embed a query and execute Atlas Vector Search over configured sidecars |
 
-Every operation is also available through `POST /environments/{env}/run` and
-the CLI `kehrnel core env run ...`. Configuration is supplied once during
+Declared strategy operations are available through `POST /environments/{env}/run` and
+the CLI `kehrnel run OP --env ENV --slot SLOT --data-store STORE`. Domain-only
+endpoints use `kehrnel api request`; do not infer an operation name from an HTTP path. Configuration is supplied once during
 strategy activation; credentials remain in environment bindings.
 
 Migration history is stored in `_kehrnel_fhir_migration_runs` and
@@ -91,10 +94,10 @@ and remain subject to the caller's retention policy.
 
 ## Maturity
 
-The FHIR resource-store accelerator is delivered as `fhir.resource_store`. R4 is
-currently a minimal Patient/Observation tier; R5 and R6 are package-backed. Its
+The FHIR resource-store accelerator is delivered as `fhir.resource_store`. R4, R5 and R6 use bundled release schemas and search configuration; R4 includes the
+US Core overlay. Supported resource sets differ for generation, persistence and search. Its
 authoritative scope is the active CapabilityStatement and detailed capability
 response. Semantic execution is advertised only when its embedding, storage,
 index, and Atlas adapters are actually available.
 
-`fhir.resource_store` is the only FHIR strategy in kehrnel.
+`fhir.resource_store` is the FHIR strategy covered by this guide.

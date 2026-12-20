@@ -8,11 +8,11 @@ This page indexes detailed endpoint-group references used by the layer pages.
 
 Source of truth:
 
-- Generated canonical inventory: [`docs/cli-api-reference.md`](https://github.com/mongodb-industry-solutions/kehrnel/blob/main/docs/cli-api-reference.md)
+- Runtime discovery and CLI/API reference: [`docs/cli-api-reference.md`](https://github.com/mongodb-industry-solutions/kehrnel/blob/main/docs/cli-api-reference.md)
 
 Use these references for endpoint-level details:
 
-- [FHIR Preview Endpoints](/docs/api/endpoints/fhir-preview)
+- [FHIR Resource Store endpoints](/docs/api/domains/fhir)
 - [openEHR Templates](/docs/api/endpoints/openehr-templates)
 - [openEHR EHR](/docs/api/endpoints/openehr-ehr)
 - [openEHR Composition & Directory](/docs/api/endpoints/openehr-composition-directory)

@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator
 
 from kehrnel.api.core.request_context import resolve_env_id, parse_scope
 from .execution import execution_tools, execute, READ_OPS, CORE_READ
+from .documentation import documentation_tools, documentation_call, resource_call
 
 router = APIRouter()
 PROTOCOL = "2025-06-18"
@@ -113,32 +114,40 @@ async def mcp(request: Request):
             return Response(status_code=202)
         return _error(None, -32600, "This method requires a request id", 400)
     if method == "initialize":
-        result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {"listChanged": False}}, "serverInfo": {"name": "kehrnel", "version": "0.1.0"}, "instructions": "Select one environment, activation slot and data store. Discover operations before calling them. Read-only tools use a reviewed allowlist. Native write tools require KEHRNEL_MCP_ALLOW_WRITES and are unavailable through HDL read-only connections."}
+        result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {"listChanged": False}, "resources": {"subscribe": False, "listChanged": False}}, "serverInfo": {"name": "kehrnel", "version": "0.1.0"}, "instructions": "Start with kehrnel_search_documentation and kehrnel_strategy_contract to learn installation, configuration and the four strategy contracts before activation. Documentation resources are also available. Select one environment, activation slot and data store. Discover operations before calling them. Read-only tools use a reviewed allowlist. Native write tools require KEHRNEL_MCP_ALLOW_WRITES and are unavailable through HDL read-only connections."}
     elif method == "ping":
         result = {}
+    elif method in {"resources/list", "resources/read", "resources/templates/list"}:
+        try:
+            result = resource_call(method, params)
+        except ValueError as exc:
+            return _error(identifier, -32602, str(exc))
     elif method in {"tools/list", "tools/call"}:
         runtime = getattr(request.app.state, "strategy_runtime", None)
-        if runtime is None:
-            return _error(identifier, -32002, "Strategy runtime is unavailable", 503)
         if method == "tools/list":
             if params:
                 return _error(identifier, -32602, "Tool listing does not accept parameters")
-            result = {"tools": TOOLS + execution_tools(request)}
+            result = {"tools": TOOLS + execution_tools(request) + documentation_tools()}
         else:
             if set(params) - {"name", "arguments"}:
                 return _error(identifier, -32602, "Unknown tool parameters")
-            tool = next((item for item in TOOLS + execution_tools(request) if item["name"] == params.get("name")), None)
+            tool = next((item for item in TOOLS + execution_tools(request) + documentation_tools() if item["name"] == params.get("name")), None)
             if tool is None:
                 return _error(identifier, -32602, "Unknown or unavailable tool")
             arguments = params.get("arguments", {})
             if not Draft202012Validator(tool["inputSchema"]).is_valid(arguments):
                 return _error(identifier, -32602, "Arguments do not match the tool schema")
             try:
-                output = (_call(runtime, env_id, tool["name"], arguments, scope) if tool["name"] in {item["name"] for item in TOOLS}
-                          else await execute(request, env_id, tool["name"], arguments, scope))
+                if tool["name"] in {item["name"] for item in documentation_tools()}:
+                    output = documentation_call(tool["name"], arguments)
+                elif runtime is None:
+                    output = {"error": "RUNTIME_UNAVAILABLE", "message": "Strategy runtime is unavailable; documentation remains accessible."}
+                else:
+                    output = (_call(runtime, env_id, tool["name"], arguments, scope) if tool["name"] in {item["name"] for item in TOOLS}
+                              else await execute(request, env_id, tool["name"], arguments, scope))
                 content = json.dumps(output, ensure_ascii=False, allow_nan=False)
                 if len(content.encode()) > MAX_OUTPUT:
-                    output = {"error": "RESULT_TOO_LARGE", "message": "Metadata exceeds the response budget."}
+                    output = {"error": "RESULT_TOO_LARGE", "message": "Result exceeds the response budget. Use documentation paging or a narrower contract pointer."}
             except ValueError as exc:
                 output = {"error": "INVALID_TOOL_ARGUMENTS", "message": str(exc)}
             except asyncio.TimeoutError:

@@ -4,51 +4,18 @@ sidebar_position: 2
 
 # API Layers
 
-The API is organized in four layers. Start here to decide where an operation belongs, then use the layer page for details.
+| Layer | Responsibility | Entry points |
+| --- | --- | --- |
+| Core | Strategy discovery, environments, slots, stores, releases and dispatch | `/strategies`, `/environments/{env}/...` |
+| Common | Authentication, request scope, response conventions and budgets | [Common conventions](/docs/api/common/mappings) |
+| Domain | openEHR records/templates/AQL, FHIR resources/search, SNOMED terminology | `/api/domains/openehr`, `/api/domains/fhir`, `/api/domains/snomedct` |
+| Strategy | Exact manifest operations and specialized handlers | `/environments/{env}/run`, strategy-specific API prefixes |
 
-## 1. Core Layer
+openEHR Analytics is a separate strategy in the openEHR domain. Its facts, rules,
+queries and jobs use its declared operations; it is not an additional REST EHR
+implementation. Keep its destination database separate from operational compositions.
 
-Platform-level runtime surfaces that are domain-agnostic and strategy-agnostic.
-
-- OpenAPI contracts and slices
-- Strategy registry and activation lifecycle
-- Environment endpoint discovery
-
-Use this layer for contract generation, platform introspection, and runtime control.
-
-See: [Core Layer API](/docs/api/core)
-
-## 2. Common Layer
-
-Cross-cutting API behavior shared by all layers.
-
-- Authentication and authorization model
-- Request and response conventions
-- Error handling and status codes
-
-Use this layer to implement consistent clients and middleware.
-
-See: [Common Layer API](/docs/api/common/mappings)
-
-## 3. Domain Layer
-
-Clinical domain operations that implement standard domain behavior.
-
-- openEHR APIs (EHR, templates, composition, query, versioning)
-- FHIR preview APIs
-
-Use this layer for canonical healthcare data operations.
-
-See: [Domain Layer API](/docs/api/domains/openehr)
-
-## 4. Strategy Layer
-
-Strategy-specific behavior for a concrete persistence or execution strategy.
-
-- Strategy configuration
-- Ingest/preview operations
-- Synthetic generation and job management
-
-Use this layer for strategy runtime workflows.
-
-See: [Strategy Layer API](/docs/api/strategies/openehr/rps-dual)
+All layers share environment authorization and per-request slot/store selection.
+Use [Core](/docs/api/core), [domain guides](/docs/api/domains/openehr),
+[strategy execution](/docs/api/strategies/openehr/rps-dual), and the
+[four strategy contracts](/docs/strategies/overview).

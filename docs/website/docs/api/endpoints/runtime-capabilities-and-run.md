@@ -27,7 +27,7 @@ Typical request body:
 ```json
 {
   "operation": "ensure_dictionaries",
-  "domain": "openehr",
+  "domain": "openehr:clinical",
   "strategy_id": "openehr.rps_dual",
   "data_mode": "profile.search_shortcuts",
   "source": {"type": "resource", "name": "src"},
@@ -52,5 +52,8 @@ Typical strategy operations executed through `/run` include:
 
 ```bash
 kehrnel op capabilities --env dev
-kehrnel run ensure_dictionaries --env dev --domain openehr
+kehrnel run ensure_dictionaries --env dev --slot openehr:clinical --data-store store-1
 ```
+
+Use `x-kehrnel-env`, `x-kehrnel-strategy` and `x-kehrnel-data-store` on these requests.
+A declared capability still requires a ready store and valid operation schema.

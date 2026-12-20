@@ -17,3 +17,6 @@ the four pack manifests, schemas and defaults. Build the guide with
 
 Other historical source documents remain in this folder but are outside the
 current published strategy documentation scope.
+
+MCP packages these maintained guides and all four strategy contracts for offline discovery.
+Regenerate with `python scripts/generate_mcp_documentation.py`; validate with `--check`.

@@ -4,208 +4,73 @@ sidebar_position: 3
 
 # Configuration
 
-\{kehrnel\} uses environment variables for configuration. This guide covers all available options.
+Configuration has three distinct levels: runtime deployment settings, a shared
+strategy activation, and each data store's effective configuration. CLI/MCP request
+selection does not edit any of them. Store configuration comes from the activation
+or a pinned release; its database belongs to that store.
 
-## Environment Variables
+## Runtime deployment settings
 
-### MongoDB Connection
+| Setting | Current behavior |
+| --- | --- |
+| `KEHRNEL_API_HOST`, `KEHRNEL_API_PORT` | Direct API defaults: `0.0.0.0`, `8000`; launcher defaults: `127.0.0.1:8080` |
+| `KEHRNEL_API_RELOAD` | Direct API default false; launcher uses `--reload` / `--no-reload` |
+| `KEHRNEL_AUTH_ENABLED` | Direct API default true; launcher default false only when unset |
+| `KEHRNEL_API_KEYS` | Comma-separated accepted API keys; required for authenticated deployments |
+| `KEHRNEL_ADMIN_API_KEYS` | Keys permitted to perform administrative operations |
+| `KEHRNEL_API_KEY_ENV_SCOPES` | JSON map of keys to permitted environment IDs (or `"*"`); no implicit multi-tenant default |
+| `KEHRNEL_DEFAULT_ENV_ID`, `KEHRNEL_SINGLE_TENANT` | Explicit default-environment behavior for single-tenant deployments |
+| `KEHRNEL_CORS_ORIGINS` | Exact permitted origins; direct API default is no cross-origin access. MCP requires exact allowed origins even if HTTP CORS uses `*` |
+| `KEHRNEL_REGISTRY_BACKEND` | Direct API default `file`; launcher prefers `mongodb` when its URI is configured |
+| `KEHRNEL_REGISTRY_PATH` | File registry path; direct API default `.kehrnel_registry.json` |
+| `KEHRNEL_REGISTRY_MONGODB_URI`, `KEHRNEL_REGISTRY_DATABASE` | MongoDB registry connection and database; database default `kehrnel_registry` |
+| `CORE_MONGODB_URL`, `CORE_DATABASE_NAME` | Core/job storage and HDL binding resolution; not a substitute for a selected strategy store database |
+| `KEHRNEL_BINDINGS_RESOLVER` | Optional `module:function` resolver; built-in `env://NAME` references always work, and HDL resolver auto-detects its required settings |
+| `ENV_SECRETS_KEY` | Required by the HDL encrypted binding resolver; base64-encoded 32-byte key, supplied server-side |
+| `KEHRNEL_STRATEGY_PATHS` | Additional pack directories; built-in packs are discovered separately |
+| `KEHRNEL_ENABLE_STRATEGY_LOAD` | Enables administrative dynamic loading; default true |
+| `KEHRNEL_MCP_ALLOW_WRITES` | Default false; enables native MCP write tools, never HDL read-only writes |
+| `KEHRNEL_RATE_LIMIT`, `KEHRNEL_RATE_LIMIT_MAX_CLIENTS` | HTTP rate-limit defaults: 60 requests/minute and 5000 tracked clients |
+| `KEHRNEL_MAX_QUERY_RESULTS`, `KEHRNEL_MAX_QUERY_TIME_MS` | openEHR AQL repository limits: 1000 rows and 15000 ms by default; individual strategy compilers have additional budgets |
+| `KEHRNEL_MAX_UPLOAD_BYTES`, `KEHRNEL_MAX_OPT_BYTES` | Upload defaults: 10 MiB and 5 MiB; MCP has its own smaller budgets |
+| `KEHRNEL_ALLOW_LOCAL_FILE_INPUTS` | Default false; controls endpoints accepting server-local input paths |
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `CORE_MONGODB_URL` | MongoDB connection string | `mongodb://localhost:27017` |
-| `CORE_DATABASE_NAME` | Database name | `kehrnel_db` |
-| `KEHRNEL_MONGO_TLS_ALLOW_INVALID_CERTS` | Allow invalid TLS certificates | `false` |
-| `KEHRNEL_MONGO_TLS_CA_FILE` | Path to CA certificate file | - |
+These values are configuration names, not a request to disclose deployment secrets.
+The runtime loads the selected `.env.local` with `./startKehrnel --env-file .env.local`;
+use your deployment's secret manager in shared environments.
 
-### API Server
+## Strategy schemas, defaults and indexes
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KEHRNEL_API_HOST` | API server host | `0.0.0.0` |
-| `KEHRNEL_API_PORT` | API server port | `8000` |
-| `KEHRNEL_API_RELOAD` | Enable auto-reload for development | `false` |
-| `KEHRNEL_DEBUG` | Enable debug mode | `false` |
+Use the complete shipped JSON documents, not a copied subset of an old schema:
 
-### Security
+| Strategy | Configuration and operations |
+| --- | --- |
+| openEHR RPS Dual | [Configuration](/docs/strategies/openehr/rps-dual/configuration), [pack contract](/docs/strategies/openehr/rps-dual/reference) |
+| openEHR Analytics | [Guide](/docs/strategies/openehr/analytics), [pack contract](/docs/strategies/openehr/analytics/reference) |
+| SNOMED CT | [Configuration](/docs/strategies/snomedct/mongodb/configuration), [pack contract](/docs/strategies/snomedct/mongodb/reference) |
+| FHIR Resource Store | [Configuration](/docs/strategies/fhir/resource-store/configuration), [pack contract](/docs/strategies/fhir/resource-store/reference) |
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KEHRNEL_AUTH_ENABLED` | Enable API key authentication | `true` |
-| `KEHRNEL_API_KEYS` | Comma-separated list of valid API keys | - |
-| `KEHRNEL_ADMIN_API_KEYS` | Comma-separated list of admin API keys | - |
-| `KEHRNEL_API_KEY_ENV_SCOPES` | JSON mapping of API keys to environment scopes | - |
-| `KEHRNEL_CORS_ORIGINS` | Comma-separated list of allowed CORS origins | `*` |
-| `ENV_SECRETS_KEY` | Encryption key for environment secrets | - |
+REST exposes the loaded manifest at `GET /strategies/{strategy_id}` and the storage
+specification at `GET /strategies/{strategy_id}/spec`. MCP's
+`kehrnel_strategy_contract` supplies shipped `schema`, `defaults`, `spec` and exact
+operation schemas before activation. Shipped defaults are not the tenant's effective
+configuration: inspect the authorized activation/release through the API for that.
 
-### Rate Limiting
+Activation uses a server-resolved `bindings_ref`; never put connection credentials
+in strategy JSON. The HDL resolver uses references such as
+`hdl:env:ENVIRONMENT_KEY:mongo:DATABASE`; other deployments can configure their own
+resolver. The built-in `env://NAME` scheme reads the named server variable (a
+MongoDB URI or binding JSON); the variable must identify the intended database.
+Use the reference issued by that resolver. Plaintext `bindings` require
+explicit auth-disabled development and `allow_plaintext_bindings`.
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KEHRNEL_RATE_LIMIT` | Requests per minute per client | `60` |
-| `KEHRNEL_RATE_LIMIT_MAX_CLIENTS` | Maximum tracked clients | `5000` |
+## Request scope and store lifecycle
 
-### Query Limits
+Send `x-kehrnel-env`, `x-kehrnel-strategy` (for example `openehr:analytics`), and
+`x-kehrnel-data-store`. Missing store selection is accepted only for an activation
+with one store. With several stores it returns `DATA_STORE_REQUIRED`.
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KEHRNEL_MAX_QUERY_RESULTS` | Maximum rows returned per query | `1000` |
-| `KEHRNEL_MAX_QUERY_TIME_MS` | Query timeout in milliseconds | `15000` |
-| `KEHRNEL_MAX_STORED_QUERY_LIST` | Maximum stored queries | `500` |
-
-### File Handling
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KEHRNEL_ALLOW_LOCAL_FILE_INPUTS` | Allow local file paths in API | `false` |
-| `KEHRNEL_ALLOW_ABSOLUTE_CONFIG_PATHS` | Allow absolute paths in config | `false` |
-| `KEHRNEL_MAX_UPLOAD_BYTES` | Maximum upload size | `10485760` (10MB) |
-| `KEHRNEL_MAX_OPT_BYTES` | Maximum OPT template size | `5242880` (5MB) |
-
-### Strategy Runtime
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `KEHRNEL_REGISTRY_PATH` | Path to activation registry file | `.kehrnel_registry.json` |
-| `KEHRNEL_STRATEGY_PATHS` | Additional strategy pack locations (`:` or `,` separated) | - |
-| `KEHRNEL_ENABLE_STRATEGY_LOAD` | Enable dynamic strategy loading | `true` |
-
-## Configuration File
-
-Create a `.env.local` file in your project root:
-
-```bash
-# .env.local
-
-# MongoDB
-CORE_MONGODB_URL=mongodb+srv://<username>:<password>@cluster.mongodb.net
-CORE_DATABASE_NAME=my_cdr
-
-# API
-KEHRNEL_API_HOST=0.0.0.0
-KEHRNEL_API_PORT=8000
-
-# Security
-KEHRNEL_AUTH_ENABLED=true
-KEHRNEL_API_KEYS=<comma-separated-api-keys>
-KEHRNEL_CORS_ORIGINS=http://localhost:3000,https://app.example.org
-
-# Limits
-KEHRNEL_MAX_QUERY_RESULTS=5000
-KEHRNEL_MAX_QUERY_TIME_MS=30000
-KEHRNEL_RATE_LIMIT=120
-```
-
-## Strategy Configuration
-
-Each strategy has its own configuration schema. For the openEHR RPS Dual strategy:
-
-### Schema (`schema.json`)
-
-```json
-{
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "type": "object",
-  "properties": {
-    "collections": {
-      "type": "object",
-      "properties": {
-        "compositions": {
-          "type": "object",
-          "properties": {
-            "name": { "type": "string", "default": "compositions_rps" },
-            "encodingProfile": {
-              "type": "string",
-              "enum": ["profile.codedpath", "profile.search_shortcuts"],
-              "default": "profile.codedpath"
-            }
-          }
-        },
-        "search": {
-          "type": "object",
-          "properties": {
-            "name": { "type": "string", "default": "compositions_search" },
-            "encodingProfile": {
-              "type": "string",
-              "enum": ["profile.codedpath", "profile.search_shortcuts"],
-              "default": "profile.search_shortcuts"
-            },
-            "enabled": { "type": "boolean", "default": true },
-            "atlasIndex": {
-              "type": "object",
-              "properties": {
-                "name": { "type": "string", "default": "search_nodes_index" }
-              }
-            }
-          }
-        }
-      }
-    },
-    "paths": {
-      "type": "object",
-      "properties": {
-        "separator": { "type": "string", "enum": ["."], "default": "." }
-      }
-    }
-  }
-}
-```
-
-The full strategy contract lives in the strategy pack itself. Use the dedicated
-[RPS Dual configuration guide](/docs/strategies/openehr/rps-dual/configuration)
-for the complete, current reference.
-
-### Defaults (`defaults.json`)
-
-```json
-{
-  "collections": {
-    "compositions": {
-      "name": "compositions_rps",
-      "encodingProfile": "profile.codedpath"
-    },
-    "search": {
-      "name": "compositions_search",
-      "encodingProfile": "profile.search_shortcuts",
-      "enabled": true,
-      "atlasIndex": {
-        "name": "search_nodes_index",
-        "definition": "file://bundles/searchIndex/searchIndex.json"
-      }
-    },
-    "codes": { "name": "_codes", "seed": "file://bundles/dictionaries/_codes.json" },
-    "shortcuts": { "name": "_shortcuts", "seed": "file://bundles/shortcuts/shortcuts.json" }
-  },
-  "fields": {
-    "document": {
-      "ehr_id": "ehr_id",
-      "comp_id": "comp_id",
-      "tid": "tid",
-      "v": "v",
-      "time_committed": "time_c",
-      "sort_time": "sort_time",
-      "cn": "cn",
-      "sn": "sn"
-    }
-  },
-  "transform": {
-    "apply_shortcuts": true,
-    "coding": {
-      "arcodes": { "strategy": "sequential" },
-      "atcodes": { "strategy": "negative_int" }
-    }
-  }
-}
-```
-
-## API Key Scopes
-
-You can restrict API keys to specific environments:
-
-```bash
-KEHRNEL_API_KEY_ENV_SCOPES='{"key1": ["dev", "staging"], "key2": ["production"]}'
-```
-
-## Next Steps
-
-- [CLI Reference](/docs/cli/overview) - Command-line tools
-- [Strategy Configuration](/docs/strategies/openehr/rps-dual/configuration) - Deep dive into strategy settings
+Activation and additional-store setup must finish storage, dictionaries/bootstrap
+and verification. Search indexes may still be building. Do not treat a registered
+store as ready. Read [store setup and releases](/docs/runtime/context-and-stores)
+and [API/CLI/MCP coverage](/docs/runtime/interfaces) before running operations.

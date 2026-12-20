@@ -37,6 +37,46 @@ workbench reads, clinical queries, timelines and sequences. FHIR and SNOMED
 expose their reviewed query, catalog and terminology reads. Use
 `kehrnel_describe_strategy` for the exact active list.
 
+## Documentation and complete pack contracts
+
+Documentation is available through read-only tools and standard MCP resources,
+even before any strategy is activated. The MCP endpoint still requires its normal
+API key and authorized environment; documentation access does not create an environment.
+
+| Tool | What it returns |
+| --- | --- |
+| `kehrnel_search_documentation` | Search/list installation, setup, runtime settings, CLI/API guides and the four strategy books; optional strategy filter |
+| `kehrnel_read_documentation` | Exact guide text with source path/digest; follow `nextOffset` for the complete document |
+| `kehrnel_strategy_contract` | `overview`, complete `schema`, `defaults`, `spec`, paged `operations`, or one `operation` with input/output schema; optional JSON pointer |
+
+`resources/list` pages the packaged documents; `resources/read` retrieves a listed
+URI. Large documents have numbered parts, so every resource fits the response
+budget. There are no dynamic resource templates or arbitrary URL/file reads.
+The same documentation tools work through HDL; documentation resources respect
+its corresponding tool allowlist. Prompts, subscriptions and sampling are not implemented.
+
+Example tool arguments:
+
+```json
+{"name":"kehrnel_search_documentation","arguments":{"query":"configuration"}}
+```
+
+```json
+{"name":"kehrnel_strategy_contract","arguments":{"strategyId":"openehr.analytics","section":"operation","operation":"analytics_query"}}
+```
+
+Read `schema` and `defaults`, follow setup instructions, select explicit scope,
+complete store verification, and then discover the active slot with
+`kehrnel_describe_strategy`. Shipped configuration documentation does not expose
+live tenant credentials or replace authorized inspection of an activation/release.
+A runtime may load an override pack; compare its actual manifest/version with the
+shipped contract. Metadata access never grants permission to execute writes.
+
+The package includes a deterministic documentation bundle, so wheels/containers
+can serve the guide without a Git checkout or Internet access. Regenerate it with
+`python scripts/generate_mcp_documentation.py`; `--check` detects stale pages or
+pack contracts. The bundle includes only these four strategy books.
+
 ## Local stdio
 
 ```bash

@@ -4,34 +4,24 @@ sidebar_position: 6
 
 # Strategy CLI Layer
 
-`strategy` commands manage strategy selection and discovery.
-
-## Commands
-
-- `kehrnel strategy use <strategy_id>`
-- `kehrnel strategy current`
-- `kehrnel strategy list [--domain ...]`
-- `kehrnel strategy build-search-index [--env ...] [--out ...]`
-
-`strategy list` calls runtime catalog APIs and can filter by domain.
-`strategy build-search-index` asks the active strategy to generate the Atlas Search definition that matches its current mappings configuration.
-
-## Recommended workflow
+`strategy list` discovers loaded manifests, `strategy use` selects local defaults,
+and `strategy current` displays them. None of these activates a database.
+`strategy build-search-index` generates a definition from active mappings; generating
+a JSON definition is not proof that the corresponding Search index is ready.
 
 ```bash
-export RUNTIME_URL="${RUNTIME_URL:-http://localhost:8080}"
-
-kehrnel setup --runtime-url "$RUNTIME_URL"
 kehrnel strategy list --domain openehr
-kehrnel strategy use openehr.rps_dual --domain openehr
-kehrnel op list --strategy openehr.rps_dual
-kehrnel op schema synthetic_generate_batch --strategy openehr.rps_dual
-kehrnel run ensure_dictionaries --env dev --domain openehr
-kehrnel strategy build-search-index --env dev --domain openehr --strategy openehr.rps_dual --out .kehrnel/search-index.json
+kehrnel op list --strategy openehr.analytics
+kehrnel op schema analytics_query --strategy openehr.analytics
+kehrnel op capabilities --env tenant
 ```
 
-## Continue Reading
+Use the exact strategy ID: `openehr.rps_dual`, `openehr.analytics`,
+`snomedct.mongodb`, or `fhir.resource_store`. Activate using `core env activate
+--domain DOMAIN --variant NAME --strategy ID --config FILE --bindings-ref REF`.
+Use `run --slot DOMAIN:NAME --data-store STORE` for operations afterwards.
 
-- [Common CLI Layer](/docs/cli/common)
-- [openEHR RPS Dual CLI Workflows](/docs/strategies/openehr/rps-dual/cli-workflows)
-- [openEHR RPS Dual Configuration](/docs/strategies/openehr/rps-dual/configuration)
+The API's loaded manifest is authoritative for that runtime. The maintained guide
+also includes a complete generated contract for each of the four strategies;
+MCP exposes these via `kehrnel_strategy_contract`, including operation input/output
+schemas before activation. See [strategy guides](/docs/strategies/overview).
