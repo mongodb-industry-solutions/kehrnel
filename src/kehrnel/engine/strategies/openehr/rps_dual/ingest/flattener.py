@@ -451,11 +451,11 @@ class CompositionFlattener:
                     if isinstance(vers, dict):
                         for ver, code in vers.items():
                             ar_book[f"{rm}.{name}.{ver}"] = code
-        
+
         at_book = {}
         for k, v in (doc.get("at") or {}).items():
             at_book[k] = v
-        
+
         self.code_book["ar_code"] = ar_book
         self.code_book["at"] = at_book
         if isinstance(doc.get("_max"), int):
@@ -506,10 +506,10 @@ class CompositionFlattener:
             parts = sid.split(".")
             rm, name, ver = parts[0], parts[1] if len(parts) > 1 else "", ".".join(parts[2:])
             nested.setdefault(rm, {}).setdefault(name, {})[ver] = code
-        
+
         if isinstance(self.seq.get("ar_code"), int):
             nested["_max"] = max(max_code, self.seq.get("ar_code", 0))
-        
+
         previous_revision = self._codes_snapshot.get("_revision")
         selector = {"_id": self.codes_document_id, "_revision":
                     previous_revision if previous_revision is not None else {"$exists": False}}
@@ -924,14 +924,14 @@ class CompositionFlattener:
         sid_lower = sid.lower()
         if key == "ar_code" and sid_lower.startswith("at"):
             return self._at_code_to_int(sid)
-        
+
         book = self.code_book.setdefault(key, {})
         if sid in book:
             return book[sid]
 
         if self.role != "primary":
             raise UnknownCodeError(key, sid)
-        
+
         if key == "ar_code":
             if self.ar_strategy == "short_prefix":
                 code = self._encode_ar_short(sid)
@@ -1097,7 +1097,7 @@ class CompositionFlattener:
                         self._walk(itm, new_anc_codes, new_anc_pi, cn, kp_chain=base_kp + [k_long], list_index=idx)
 
     # --- Utility functions converted to private methods ---
-    
+
     @staticmethod
     def _archetype_id(obj: dict) -> str | None:
         ad = obj.get("archetype_details", {})
@@ -1134,7 +1134,7 @@ class CompositionFlattener:
         Everything else stays embedded in its parent.
         """
         return isinstance(obj, dict) and "archetype_node_id" in obj
-        
+
     def _sc_key(self, key: str) -> str:
         """Return shortcut key if available, otherwise return original key."""
         return self.shortcut_keys.get(key, key)
@@ -1148,7 +1148,7 @@ class CompositionFlattener:
     def _get_rules_for(self, template: int, original_num: str) -> list[dict]:
         if template in self.active_rules:
             return self.active_rules[template]
-        
+
         raw_block = self.raw_rules.get(original_num, {})
         if not raw_block:
             # Try version-flexible matching as fallback
@@ -1157,14 +1157,14 @@ class CompositionFlattener:
                 if rule_key.startswith(base_name + '.v'):
                     raw_block = self.raw_rules[rule_key]
                     break
-        
+
         compiled: list[dict] = []
         for r in raw_block.get("rules", []):
             w = r["when"]
             p_raw = w.get("pathChain", [])
             c_raw = w.get("contains", [])
             extra = [(k, v) for k, v in w.items() if k not in ("pathChain", "contains")]
-            
+
             try:
                 compiled_rule = {
                     "_path": tuple(self._seg_to_int(x) for x in p_raw),
@@ -1315,7 +1315,7 @@ class CompositionFlattener:
                     item["name"] = re.sub(r"\\(['\"\\])", r"\1", named.group(1) if named.group(1) is not None else named.group(2))
                 selectors.append(item)
         return selectors
-        
+
     def _seg_to_int(self, seg: str | int) -> Any:
         if isinstance(seg, int): return seg
         if isinstance(seg, str):
@@ -1399,7 +1399,7 @@ class CompositionFlattener:
                     break
             if not matches:
                 return False
-        
+
         # Wrap dblock to match "data.value" expectation in rules
         if any(self._dpath_get({"data": dblock}, path) != val_req for path, val_req in rule["_extra"]):
             return False
@@ -1485,10 +1485,12 @@ class CompositionFlattener:
         Writes to 'slim' using Search Keys (sf_*).
         """
         slim: dict = {}
-        
+
         # 1. Path
         if self.sf_path and "p" in rule["copy"]: 
-             slim[self.sf_path] = self._encode_path_for_profile(node.get(self.cf_path), self.search_encoding_profile)
+            slim[self.sf_path] = self._encode_path_for_profile(
+                node.get(self.cf_path), self.search_encoding_profile
+            )
 
         # 2. Archetype Path
         if self.sf_ap and self.cf_ap and self.cf_ap in node:
@@ -1496,7 +1498,7 @@ class CompositionFlattener:
 
         # 3. Ancestors
         if self.sf_anc and "_anc" in node:
-             slim[self.sf_anc] = node["_anc"]
+            slim[self.sf_anc] = node["_anc"]
 
         # Retain exact post-search correlation metadata from live ingestion.
         if self.sf_kp and "kp" in node:
@@ -1509,9 +1511,9 @@ class CompositionFlattener:
             if expr.startswith("data."):
                 sub = expr[5:] # Remove "data."
                 val = self._dpath_get(dblock, sub)
-                
+
                 if val is None: continue
-                
+
                 cur = slim.setdefault(self.sf_data, {})
                 path_parts = sub.split(".")
                 for part in path_parts[:-1]:
@@ -1635,25 +1637,18 @@ class CompositionFlattener:
         self.path_codec.shortcuts = self.shortcut_keys
 
     def _normalize_top_level_datetime(self, value: Any) -> Any:
+        from kehrnel.engine.domains.openehr.temporal import milliseconds
+
         if value is None:
             return None
         if isinstance(value, str):
             try:
-                return parser.isoparse(value)
+                return milliseconds(parser.isoparse(value))
             except Exception:
                 return value
         return value
-        
+
     def _to_bson_dates(self, obj):
-        if isinstance(obj, dict):
-            t0 = obj.get("_type")
-            if t0 in ("DV_DATE_TIME", "DV_DATE") and isinstance(obj.get("value"), str):
-                try:
-                    dt = parser.isoparse(obj["value"])
-                    if dt.tzinfo is not None: dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
-                    new = obj.copy(); new["_rps_original_value"] = obj["value"]; new["value"] = dt; return new
-                except Exception: return obj
-            return {k: self._to_bson_dates(v) for k, v in obj.items()}
-        if isinstance(obj, list):
-            return [self._to_bson_dates(item) for item in obj]
-        return obj
+        from kehrnel.engine.domains.openehr.temporal import to_bson
+
+        return to_bson(obj)

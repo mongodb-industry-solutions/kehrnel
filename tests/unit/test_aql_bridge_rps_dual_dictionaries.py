@@ -65,6 +65,32 @@ async def test_request_aql_uses_pinned_store_path_separator(monkeypatch):
     assert search_schema["separator"] == ":"
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("apply_shortcuts", [False, True])
+async def test_query_metadata_respects_shortcut_storage_policy(monkeypatch, apply_shortcuts):
+    from unittest.mock import AsyncMock
+
+    config = {"transform": {"apply_shortcuts": apply_shortcuts}}
+    context = {
+        "activation": SimpleNamespace(config=config),
+        "synced": {
+            "flat_collection": "compositions_rps",
+            "search_collection": "compositions_search",
+            "codes_collection": "_codes",
+            "shortcuts_collection": "_shortcuts",
+            "search_enabled": False,
+        },
+    }
+    monkeypatch.setattr(aql_service, "_detect_collection_format_for", AsyncMock(return_value="shortened"))
+    load = AsyncMock(return_value={"context": "cx", "start_time": "st", "value": "v"})
+    monkeypatch.setattr(aql_service, "_load_shortcut_map", load)
+    inputs = await aql_service._resolve_transformer_inputs_uncached(
+        object(), request=object(), context=context
+    )
+    assert inputs[3] == (load.return_value if apply_shortcuts else {})
+    assert load.await_count == int(apply_shortcuts)
+
+
 def test_aql_parser_preserves_quoted_literal_and_nested_version_alias():
     query = (
         "SELECT c/uid/value AS uid "

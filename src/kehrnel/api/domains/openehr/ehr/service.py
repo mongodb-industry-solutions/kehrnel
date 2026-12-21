@@ -1,3 +1,4 @@
+from kehrnel.engine.domains.openehr.temporal import milliseconds
 from kehrnel.api.domains.openehr.identity import system_id as creating_system_id
 #ehr/service.py
 
@@ -141,7 +142,7 @@ async def _create_ehr_logic(
     """
     Shared business logic for creating an EHR.
     """
-    time_created = datetime.now(timezone.utc)
+    time_created = milliseconds(datetime.now(timezone.utc))
     system_id = creating_system_id()
 
     if initial_status and initial_status.subject.external_ref:
@@ -161,11 +162,9 @@ async def _create_ehr_logic(
         # Create default subject
         subject = PartySelf(
             external_ref={
-                "id": {
-                    "value": str(uuid.uuid4())
-                },
+                "id": {"_type": "HIER_OBJECT_ID", "value": str(uuid.uuid4())},
                 "namespace": "patients",
-                "type": "PERSON"
+                "type": "PERSON",
             }
         )
 
@@ -200,13 +199,11 @@ async def _create_ehr_logic(
         time_created=DvDateTime(value=time_created),
         ehr_status=ehr_status,
         ehr_access=ObjectRef(
-            id=HierObjectID(value=str(uuid.uuid4())), type="EHR_ACCESS"
+            id=HierObjectID(value=f"{uuid.uuid4()}::{system_id}::1"), type="EHR_ACCESS"
         ),
         contributions=[
-            ObjectRef(
-                id=HierObjectID(value=contribution_id), type="CONTRIBUTION"
-            )
-        ]
+            ObjectRef(id=HierObjectID(value=contribution_id), type="CONTRIBUTION")
+        ],
     )
 
     try:
@@ -216,6 +213,10 @@ async def _create_ehr_logic(
             db
         )
     except PyMongoError as e:
+        if getattr(e, "code", None) in {11000, 112}:
+            raise HTTPException(
+                409, "An EHR with this identifier or subject already exists"
+            ) from e
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Could not create EHR due to a database error: {e}"
