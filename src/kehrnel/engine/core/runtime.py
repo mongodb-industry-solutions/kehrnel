@@ -1111,10 +1111,32 @@ class StrategyRuntime:
                 },
             )
 
+        if isinstance(activation_precondition, dict):
+            store_context = self._job_store_precondition(store, effective_config)
+            mismatches = {
+                field: {"expected": expected, "actual": store_context[field]}
+                for field, expected in activation_precondition.items()
+                if field in store_context and expected is not None and expected != store_context[field]
+            }
+            if mismatches:
+                raise KehrnelError(
+                    code="DATA_STORE_PRECONDITION_FAILED", status=409,
+                    message="The selected store configuration changed after authorization; create a new job.",
+                    details={"env_id": env_id, "domain": activation.domain, "mismatches": mismatches},
+                )
+
         return (activation, manifest, current_digest, effective_bindings,
                 effective_config, store, release, resolved_target_digest, allow_mismatch)
 
-    def _job_precondition(self, activation, manifest, target_digest=None):
+    def _job_store_precondition(self, store, effective_config):
+        return {
+            "dataStoreId": (store or {}).get("id"),
+            "storeRelease": (store or {}).get("release"),
+            "storeReleaseKind": (store or {}).get("release_kind"),
+            "effectiveConfigHash": self._config_hash(effective_config),
+        }
+
+    def _job_precondition(self, activation, manifest, target_digest=None, *, store=None, effective_config=None):
         return {
             "activationId": activation.activation_id,
             "strategyId": activation.strategy_id,
@@ -1122,6 +1144,7 @@ class StrategyRuntime:
             "manifestDigest": activation.manifest_digest or self._manifest_digest(manifest),
             "bindingsHash": activation.bindings_hash,
             "dataTargetDigest": target_digest,
+            **(self._job_store_precondition(store, effective_config) if effective_config is not None else {}),
         }
 
     async def prepare_synthetic_job(self, *, env_id, domain, op, payload,
@@ -1131,11 +1154,11 @@ class StrategyRuntime:
             "domain": domain, "op": op, "payload": payload, "data_store": data_store,
             "__activation_precondition": activation_precondition,
         })
-        activation, manifest, _, _, _, store, _, target_digest, _ = context
+        activation, manifest, _, _, effective_config, store, _, target_digest, _ = context
         return {
             "domain": activation.domain,
             "data_store": store.get("id") if store else None,
-            "activation_precondition": self._job_precondition(activation, manifest, target_digest),
+            "activation_precondition": self._job_precondition(activation, manifest, target_digest, store=store, effective_config=effective_config),
         }
 
     async def dispatch(self, env_id: str, op: str, payload: dict):
@@ -1148,7 +1171,7 @@ class StrategyRuntime:
         runner = getattr(self, "synthetic_job_runner", None)
         job_op = str(payload.get("op") or "").lower() if isinstance(payload, dict) else ""
         if runner and op.lower() == "op" and job_op in {"synthetic_generate_batch", "rebuild_slim_search_collection"}:
-            worker_precondition = self._job_precondition(activation, manifest, resolved_target_digest)
+            worker_precondition = self._job_precondition(activation, manifest, resolved_target_digest, store=store, effective_config=effective_config)
             return await runner(
                 env_id=env_id, domain=activation.domain, op=job_op,
                 payload=payload.get("payload") or {},

@@ -38,7 +38,7 @@ class Runtime:
 
     async def prepare_synthetic_job(self, **options):
         return {"domain": options["domain"], "data_store": options.get("data_store"),
-                "activation_precondition": {key: "fixture-" + key for key in ("activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest")}}
+                "activation_precondition": {key: "fixture-" + key for key in ("activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest", "effectiveConfigHash")}}
 
     async def dispatch(self, env_id, operation, payload):
         self.calls.append((env_id, operation, payload))
@@ -49,7 +49,7 @@ def interrupted_job(job_id="job-1"):
     return {
         "job_id": job_id, "status": "running", "phase": "generating", "progress": 40,
         "env_id": "env", "domain": "cdisc", "op": "cdisc_generate_synthetic_study",
-        "activation_precondition": {key: "fixture-" + key for key in ("activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest")},
+        "activation_precondition": {key: "fixture-" + key for key in ("activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest", "effectiveConfigHash")},
         "payload": {"recipe": {"studyId": "S"}}, "created_at": "2026-01-01T00:00:00Z",
     }
 

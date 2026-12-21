@@ -143,7 +143,7 @@ class SyntheticJobManager:
                     or isinstance(record.get("request"), dict)
                     or not isinstance(pin, dict)
                     or any(not pin.get(field) for field in (
-                        "activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest"))):
+                        "activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest", "effectiveConfigHash"))):
                 now = _now_iso()
                 record.update(
                     status="failed",

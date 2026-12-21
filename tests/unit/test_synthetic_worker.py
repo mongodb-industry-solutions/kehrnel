@@ -309,7 +309,7 @@ async def test_recovery_respects_capacity_and_does_not_replay_summaries(monkeypa
         store.upsert({'job_id': identifier, 'status': 'running', 'env_id': 'env', 'domain': 'test',
                       'op': 'synthetic_generate_batch', 'payload': {'allocate_mb': 1},
                       'activation_precondition': {key: 'fixture-' + key for key in
-                          ('activationId', 'strategyId', 'configHash', 'manifestDigest', 'dataTargetDigest')}})
+                          ('activationId', 'strategyId', 'configHash', 'manifestDigest', 'dataTargetDigest', 'effectiveConfigHash')}})
     store.upsert({'job_id': 'summary', 'status': 'running', 'env_id': 'env', 'domain': 'test',
                   'op': 'synthetic_generate_batch', 'payload': {'keys': ['models']}, 'request': {'model_count': 2}})
     manager = SyntheticJobManager(runtime(), store, executor=executor)
@@ -464,4 +464,60 @@ async def test_slow_parent_admission_respects_job_deadline(monkeypatch):
             domain='test', op='synthetic_generate_batch', payload={},
             progress_cb=must_not_run, should_cancel=lambda: False), timeout=5)
     assert caught.value.code == 'JOB_TIMEOUT'
+    assert_reaped(caught.value.details['worker']['worker_pid'])
+
+
+def release_runtime(monkeypatch):
+    rt = runtime_with_stores()
+    store = rt.registry.activation.data_stores[1]
+    store.update(release='release-a', release_kind='configuration-release')
+    store['setup']['release'] = store['release']
+    configs = {'release-a': {'database': store['database'], 'batch_size': 10},
+               'release-b': {'database': store['database'], 'batch_size': 20}}
+    async def load_release(env_id, activation, manifest, selected):
+        return deepcopy(configs[selected['release']]), {'digest': selected['release']}
+    monkeypatch.setattr(rt, '_store_config', load_release)
+    return rt, store, configs
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('change', ['release', 'effective_config'])
+async def test_queued_job_rejects_changed_release_config_in_same_database(monkeypatch, change):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    rt, store, configs = release_runtime(monkeypatch)
+    manager = SyntheticJobManager(rt)
+    job = await manager.create_job(env_id='env', domain='test:evaluation', op='synthetic_generate_batch',
+        payload={}, metadata={'data_store': 'store-2'})
+    pin = manager._jobs[job['job_id']]['activation_precondition']
+    assert pin['storeRelease'] == 'release-a'
+    assert pin['dataStoreId'] == 'store-2'
+    assert pin['effectiveConfigHash'] == rt._config_hash(configs['release-a'])
+    if change == 'release':
+        store['release'] = store['setup']['release'] = 'release-b'
+    else:
+        configs['release-a']['batch_size'] = 99
+    await manager._tasks[job['job_id']]
+    result = await manager.get_job(job['job_id'])
+    assert result['status'] == 'failed'
+    assert result['error']['code'] == 'DATA_STORE_PRECONDITION_FAILED'
+    assert not manager._active
+
+
+@pytest.mark.asyncio
+async def test_parent_rejects_release_switch_after_snapshot_in_same_database(monkeypatch):
+    from kehrnel.engine.core import synthetic_worker
+    rt, store, _ = release_runtime(monkeypatch)
+    original = synthetic_worker.dispatch_snapshot
+    async def repin_after_snapshot(*args, **kwargs):
+        snapshot = await original(*args, **kwargs)
+        store['release'] = store['setup']['release'] = 'release-b'
+        return snapshot
+    monkeypatch.setattr(synthetic_worker, 'dispatch_snapshot', repin_after_snapshot)
+    async def must_not_run(**values):
+        pytest.fail('An old snapshot must not run after the selected release changes')
+    with pytest.raises(KehrnelError) as caught:
+        await SpawnJobExecutor(timeout_seconds=20).run(rt, env_id='env', domain='test:evaluation',
+            data_store='store-2', op='synthetic_generate_batch', payload={},
+            progress_cb=must_not_run, should_cancel=lambda: False)
+    assert caught.value.code == 'DATA_STORE_PRECONDITION_FAILED'
     assert_reaped(caught.value.details['worker']['worker_pid'])
