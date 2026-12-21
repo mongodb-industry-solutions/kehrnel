@@ -1,6 +1,12 @@
+from ..versioning import latest_contribution, version_number_expression
+from kehrnel.engine.domains.openehr.temporal import to_bson, from_bson
+from ..inline_tags import write_inline_tags
+from ..write_policy import require_modifiable
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo.errors import PyMongoError
 import logging
+import re
+from fastapi import HTTPException
 from copy import deepcopy
 from datetime import datetime, timezone
 from typing import Dict, Optional, List
@@ -66,14 +72,14 @@ async def find_composition_by_uid(uid: str, db: AsyncIOMotorDatabase, config: Co
     The `_id` in the database is the composition's versioned UID
     """
     result = await db[config.compositions].find_one({"_id": uid})
-    return result
+    return from_bson(result)
 
 
 async def find_compositions_by_uids(uids: List[str], db: AsyncIOMotorDatabase, config: CompositionCollectionNames):
     if not uids:
         return []
     cursor = db[config.compositions].find({"_id": {"$in": list(uids)}})
-    return await cursor.to_list(length=len(uids))
+    return from_bson(await cursor.to_list(length=len(uids)))
 
 
 async def find_flattened_composition_by_uid(uid: str, db: AsyncIOMotorDatabase, config: CompositionCollectionNames):
@@ -102,16 +108,24 @@ async def find_latest_composition_by_object_id(object_id: str, db: AsyncIOMotorD
     # Regex to find all versions of a given composition object
     filter_criteria = {
         "_id": {
-            "$regex": f"^{object_id}::"
+            "$regex": f"^{re.escape(object_id)}::"
         }
     }
 
     # Find all matching documents, sort by time_created descending and get the first one
-    cursor = db[config.compositions].find(filter_criteria).sort("time_created", -1).limit(1)
+    cursor = db[config.compositions].aggregate(
+        [
+            {"$match": filter_criteria},
+            {"$set": {"__version_order": version_number_expression("$_id")}},
+            {"$sort": {"__version_order": -1}},
+            {"$limit": 1},
+            {"$unset": "__version_order"},
+        ]
+    )
     documents = await cursor.to_list(length=1)
 
     if documents:
-        return documents[0]
+        return from_bson(documents[0])
     return None
 
 
@@ -134,17 +148,53 @@ async def find_first_composition_by_object_id(object_id: str, db: AsyncIOMotorDa
     # Regex to find all versions of a given composition object
     filter_criteria = {
         "_id": {
-            "$regex": f"^{object_id}::"
+            "$regex": f"^{re.escape(object_id)}::"
         }
     }
 
     # Find all matching documents, sort by time_created ascending (1), and get the first one
-    cursor = db[config.compositions].find(filter_criteria).sort("time_created", 1).limit(1)
+    cursor = db[config.compositions].aggregate(
+        [
+            {"$match": filter_criteria},
+            {"$set": {"__version_order": version_number_expression("$_id")}},
+            {"$sort": {"__version_order": 1}},
+            {"$limit": 1},
+            {"$unset": "__version_order"},
+        ]
+    )
     documents = await cursor.to_list(length=1)
 
     if documents:
-        return documents[0]
+        return from_bson(documents[0])
     return None
+
+
+async def _check_latest_version(db, config, session, ehr_id, expected_uid):
+    """Check the audit head in the same transaction that commits the mutation."""
+    base = expected_uid.split("::")[0]
+    latest = await latest_contribution(
+        db, config.contributions, base, ehr_id=ehr_id, session=session
+    )
+    if not latest:
+        raise HTTPException(404, "Composition version not found")
+    versions = [
+        v
+        for v in latest.get("versions", [])
+        if v.get("uid", {}).get("value", "").split("::")[0] == base
+    ]
+    if not any(
+        v.get("uid", {}).get("value") == expected_uid and v.get("_type") != "DELETED"
+        for v in versions
+    ):
+        current = versions[0]["uid"]["value"]
+        raise HTTPException(
+            412,
+            "The composition has changed; retrieve its latest version before retrying",
+            headers={
+                "ETag": f'"{current}"',
+                "Location": f"/v1/ehr/{ehr_id}/composition/{current}",
+            },
+        )
 
 
 async def insert_composition_contribution_and_update_ehr(
@@ -155,7 +205,9 @@ async def insert_composition_contribution_and_update_ehr(
     config: CompositionCollectionNames,
     flattened_base_doc: Optional[Dict] = None,
     flattened_search_doc: Optional[Dict] = None,
-    merge_search_docs: bool = False
+    merge_search_docs: bool = False,
+    preceding_version_uid: Optional[str] = None,
+    inline_tags: Optional[dict] = None,
 ):
     """
     Inserts a new Composition, its Contribution, its flattened versions,
@@ -165,14 +217,37 @@ async def insert_composition_contribution_and_update_ehr(
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
+                await require_modifiable(db, config.ehr, ehr_id, session=session)
+                if preceding_version_uid:
+                    await _check_latest_version(db, config, session, ehr_id, preceding_version_uid)
+                if preceding_version_uid:
+                    await db[config.flatten_compositions].delete_one({"_id": preceding_version_uid}, session=session)
+                    if config.search_compositions:
+                        if merge_search_docs:
+                            await db[config.search_compositions].update_one({"_id": ehr_id}, {"$pull": {"comps": {"comp_id": preceding_version_uid}}}, session=session)
+                        else:
+                            await db[config.search_compositions].delete_one({"_id": preceding_version_uid}, session=session)
                 composition_doc["ehr_id"] = ehr_id
                 composition_uid = composition_doc["_id"]
+                await write_inline_tags(
+                    db,
+                    config.contributions,
+                    ehr_id,
+                    "COMPOSITION",
+                    composition_uid,
+                    inline_tags,
+                    session=session,
+                )
 
                 # Insert the new Contribution document
-                await db[config.contributions].insert_one(contribution_doc, session = session)
+                await db[config.contributions].insert_one(
+                    to_bson(contribution_doc), session=session
+                )
 
                 # Insert the new Composition document
-                await db[config.compositions].insert_one(composition_doc, session = session)
+                await db[config.compositions].insert_one(
+                    to_bson(composition_doc), session=session
+                )
 
                 # Insert the flattened base document whenever it exists. Search projections are optional,
                 # but the base flattened collection is required for EHR-scoped retrieval and AQL queries.
@@ -260,7 +335,12 @@ async def insert_composition_contribution_and_update_ehr(
                         reason="legacy_http_composition_insert",
                     )
             except PyMongoError as e:
-                logger.error(f"Composition creating transaction failed: {e}")
+                if preceding_version_uid and getattr(e, "code", None) in {112, 11000}:
+                    raise HTTPException(
+                        412,
+                        "The composition has changed; retrieve its latest version before retrying",
+                    ) from e
+                logger.error("Composition transaction failed: %s", type(e).__name__)
                 # Transaction is automatically aborted if there is an exception
                 # Re-raise it for the service layer to handle
                 raise
@@ -296,8 +376,11 @@ async def insert_compositions_contributions_and_update_ehr(
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
+                await require_modifiable(db, config.ehr, ehr_id, session=session)
                 await db[config.contributions].insert_many(contrib_docs, ordered=True, session=session)
-                await db[config.compositions].insert_many(comp_docs, ordered=True, session=session)
+                await db[config.compositions].insert_many(
+                    to_bson(comp_docs), ordered=True, session=session
+                )
 
                 if base_docs:
                     docs_to_insert = []
@@ -410,8 +493,12 @@ async def add_deletion_contribution_and_update_ehr(
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
+                await require_modifiable(db, config.ehr, ehr_id, session=session)
+                await _check_latest_version(db, config, session, ehr_id, preceding_version_uid)
                 # Insert the new contribution document marking the deletion
-                await db[config.contributions].insert_one(contribution_doc, session = session)
+                await db[config.contributions].insert_one(
+                    to_bson(contribution_doc), session=session
+                )
 
                 update_set_criteria = {
                     "$push": {
@@ -464,7 +551,14 @@ async def add_deletion_contribution_and_update_ehr(
                     reason="legacy_http_composition_delete",
                 )
             except PyMongoError as e:
-                logger.error(f"Composition deletion transaction failed: {e}")
+                if getattr(e, "code", None) in {112, 11000}:
+                    raise HTTPException(
+                        412,
+                        "The composition has changed; retrieve its latest version before retrying",
+                    ) from e
+                logger.error(
+                    "Composition deletion transaction failed: %s", type(e).__name__
+                )
                 raise
 
 
@@ -488,6 +582,7 @@ async def add_bulk_deletion_contributions_and_update_ehr(
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
+                await require_modifiable(db, config.ehr, ehr_id, session=session)
                 await db[config.contributions].insert_many(docs, ordered=True, session=session)
 
                 update_set_criteria = {

@@ -26,15 +26,30 @@ from kehrnel.engine.strategies.fhir.resource_store.import_resources import fhir_
 from kehrnel.engine.strategies.fhir.resource_store.strategy import MANIFEST
 
 def _tenant_config() -> tuple[str | None, str | None]:
-    """Resolve an explicitly authorized, test-only Mongo configuration."""
+    """Resolve (uri, database) for the sandbox tenant Mongo.
 
-    return os.getenv("FHIR_TEST_MONGODB_URI"), os.getenv("FHIR_TEST_DB")
+    Prefer explicit env (FHIR_TEST_MONGODB_URI / FHIR_TEST_DB); otherwise read the
+    sandbox tenant's CORE_MONGODB_URL / CORE_DATABASE_NAME from .env.local. We write
+    into the AUTHORIZED tenant database but isolate everything under a unique
+    collection prefix (below), cleaning up only our own prefixed collections — the
+    least-privilege tenant user cannot (and must not) drop databases.
+    """
+    uri = os.getenv("FHIR_TEST_MONGODB_URI")
+    db = os.getenv("FHIR_TEST_DB")
+    if uri and db:
+        return uri, db
+    try:
+        from dotenv import dotenv_values
+        vals = dotenv_values(".env.local")
+        return uri or vals.get("CORE_MONGODB_URL"), db or vals.get("CORE_DATABASE_NAME")
+    except Exception:
+        return uri, db
 
 
 MONGO_URI, TENANT_DB = _tenant_config()
 pytestmark = pytest.mark.skipif(
     not (MONGO_URI and TENANT_DB),
-    reason="Set FHIR_TEST_MONGODB_URI and FHIR_TEST_DB to run Mongo integration tests.",
+    reason="No tenant Mongo (set FHIR_TEST_MONGODB_URI+FHIR_TEST_DB or CORE_* in .env.local)",
 )
 
 # Unique, clearly test-scoped COLLECTION PREFIX inside the authorized tenant db.
@@ -66,7 +81,11 @@ _PATIENTS = [
 @pytest.fixture
 def seeded_db():
     client = pymongo.MongoClient(MONGO_URI, serverSelectionTimeoutMS=6000)
-    client.admin.command("ping")
+    try:
+        client.admin.command("ping")
+    except pymongo.errors.PyMongoError as exc:  # configured cluster unreachable from this machine
+        client.close()
+        pytest.skip(f"integration MongoDB is not reachable: {type(exc).__name__}")
     db = client[TENANT_DB]
     patient_coll = f"{PREFIX}Patient"
     _assert_test_collection(patient_coll)

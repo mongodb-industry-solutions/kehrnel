@@ -11,9 +11,20 @@
         "role": "target_strategy",
         "provenance": "mongodb_curated",
         "paths": [
-          {"industry": "healthcare", "segments": ["data-standards", "openehr", "operational-strategies"]}
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "openehr",
+              "operational-strategies"
+            ]
+          }
         ],
-        "tags": ["canonical-query", "aql", "operational-data"]
+        "tags": [
+          "canonical-query",
+          "aql",
+          "operational-data"
+        ]
       }
     },
     {
@@ -26,9 +37,20 @@
         "role": "target_strategy",
         "provenance": "mongodb_curated",
         "paths": [
-          {"industry": "healthcare", "segments": ["data-standards", "openehr", "operational-strategies"]}
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "openehr",
+              "operational-strategies"
+            ]
+          }
         ],
-        "tags": ["canonical-query", "aql", "ibm-compatibility"]
+        "tags": [
+          "canonical-query",
+          "aql",
+          "ibm-compatibility"
+        ]
       }
     },
     {
@@ -41,10 +63,28 @@
         "role": "target_strategy",
         "provenance": "mongodb_curated",
         "paths": [
-          {"industry": "healthcare", "segments": ["data-standards", "fhir", "operational-strategies"]},
-          {"industry": "pharmaceutical", "segments": ["data-standards", "fhir", "operational-strategies"]}
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "fhir",
+              "operational-strategies"
+            ]
+          },
+          {
+            "industry": "pharmaceutical",
+            "segments": [
+              "data-standards",
+              "fhir",
+              "operational-strategies"
+            ]
+          }
         ],
-        "tags": ["interoperability", "fhir-r4", "operational-data"]
+        "tags": [
+          "interoperability",
+          "fhir-r4",
+          "operational-data"
+        ]
       }
     },
     {
@@ -57,9 +97,20 @@
         "role": "target_strategy",
         "provenance": "mongodb_curated",
         "paths": [
-          {"industry": "pharmaceutical", "segments": ["data-standards", "cdisc", "study-data"]}
+          {
+            "industry": "pharmaceutical",
+            "segments": [
+              "data-standards",
+              "cdisc",
+              "study-data"
+            ]
+          }
         ],
-        "tags": ["clinical-trials", "sdr", "study-data"]
+        "tags": [
+          "clinical-trials",
+          "sdr",
+          "study-data"
+        ]
       }
     },
     {
@@ -72,26 +123,26 @@
         "role": "semantic_asset",
         "provenance": "mongodb_curated",
         "paths": [
-          {"industry": "healthcare", "segments": ["semantic-models", "context-objects"]},
-          {"industry": "pharmaceutical", "segments": ["semantic-models", "context-objects"]}
+          {
+            "industry": "healthcare",
+            "segments": [
+              "semantic-models",
+              "context-objects"
+            ]
+          },
+          {
+            "industry": "pharmaceutical",
+            "segments": [
+              "semantic-models",
+              "context-objects"
+            ]
+          }
         ],
-        "tags": ["semantics", "polymorphism", "preview"]
-      }
-    },
-    {
-      "strategyId": "genomics.variant_first",
-      "track": "preview",
-      "priority": 110,
-      "releaseBlocking": false,
-      "statement": "Discovery preview; not part of the supported runtime release gate.",
-      "catalog": {
-        "role": "target_strategy",
-        "provenance": "mongodb_curated",
-        "paths": [
-          {"industry": "healthcare", "segments": ["data-domains", "genomics"]},
-          {"industry": "pharmaceutical", "segments": ["data-domains", "genomics"]}
-        ],
-        "tags": ["variants", "precision-medicine", "preview"]
+        "tags": [
+          "semantics",
+          "polymorphism",
+          "preview"
+        ]
       }
     },
     {
@@ -104,25 +155,26 @@
         "role": "semantic_asset",
         "provenance": "mongodb_curated",
         "paths": [
-          {"industry": "healthcare", "segments": ["terminology", "snomed-ct"]},
-          {"industry": "pharmaceutical", "segments": ["terminology", "snomed-ct"]}
+          {
+            "industry": "healthcare",
+            "segments": [
+              "terminology",
+              "snomed-ct"
+            ]
+          },
+          {
+            "industry": "pharmaceutical",
+            "segments": [
+              "terminology",
+              "snomed-ct"
+            ]
+          }
         ],
-        "tags": ["terminology", "snomed-ct", "preview"]
-      }
-    },
-    {
-      "strategyId": "x12.co_single",
-      "track": "preview",
-      "priority": 130,
-      "releaseBlocking": false,
-      "statement": "Discovery preview; not part of the supported runtime release gate.",
-      "catalog": {
-        "role": "target_strategy",
-        "provenance": "mongodb_curated",
-        "paths": [
-          {"industry": "healthcare", "segments": ["data-standards", "x12", "claims"]}
-        ],
-        "tags": ["claims", "edi", "preview"]
+        "tags": [
+          "terminology",
+          "snomed-ct",
+          "preview"
+        ]
       }
     },
     {
@@ -149,6 +201,81 @@
           "medical-imaging",
           "tiered-metadata",
           "preview"
+        ]
+      }
+    },
+    {
+      "strategyId": "fhir.patient_record",
+      "track": "supported",
+      "priority": 50,
+      "releaseBlocking": true,
+      "statement": "Supported FHIR patient-record preset; existing runtime and regression contracts block release.",
+      "catalog": {
+        "role": "target_strategy",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "fhir",
+              "operational-strategies"
+            ]
+          }
+        ],
+        "tags": [
+          "fhir",
+          "patient-record"
+        ]
+      }
+    },
+    {
+      "strategyId": "fhir.analytics_views",
+      "track": "supported",
+      "priority": 60,
+      "releaseBlocking": true,
+      "statement": "Supported FHIR analytics-view preset; existing runtime and regression contracts block release.",
+      "catalog": {
+        "role": "target_strategy",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "fhir",
+              "analytics"
+            ]
+          }
+        ],
+        "tags": [
+          "fhir",
+          "analytics"
+        ]
+      }
+    },
+    {
+      "strategyId": "openehr.analytics",
+      "track": "supported",
+      "priority": 70,
+      "releaseBlocking": true,
+      "statement": "Supported openEHR analytics; existing runtime and regression contracts block release.",
+      "catalog": {
+        "role": "target_strategy",
+        "provenance": "mongodb_curated",
+        "paths": [
+          {
+            "industry": "healthcare",
+            "segments": [
+              "data-standards",
+              "openehr",
+              "analytics"
+            ]
+          }
+        ],
+        "tags": [
+          "openehr",
+          "analytics"
         ]
       }
     }

@@ -92,9 +92,7 @@
   },
   "expectedComposition": {
     "ehr_id": "01010101-0202-4303-8404-050505050505",
-    "comp_id": {
-      "$oid": "64b64c2e5f6270b5c2c2c2c2"
-    },
+    "comp_id": "64b64c2e5f6270b5c2c2c2c2",
     "v": "1",
     "time_c": {
       "$date": "2026-01-01T12:00:00Z"
@@ -121,7 +119,8 @@
               "t": "DV_DATE_TIME",
               "v": {
                 "$date": "2026-01-01T10:00:00Z"
-              }
+              },
+              "_rps_original_value": "2026-01-01T10:00:00Z"
             }
           }
         }
@@ -152,13 +151,9 @@
     ]
   },
   "expectedSearch": {
-    "_id": {
-      "$oid": "64b64c2e5f6270b5c2c2c2c2"
-    },
+    "_id": "64b64c2e5f6270b5c2c2c2c2",
     "ehr_id": "01010101-0202-4303-8404-050505050505",
-    "comp_id": {
-      "$oid": "64b64c2e5f6270b5c2c2c2c2"
-    },
+    "comp_id": "64b64c2e5f6270b5c2c2c2c2",
     "tid": "Synthetic.Example",
     "sort_time": {
       "$date": "2026-01-01T12:00:00Z"

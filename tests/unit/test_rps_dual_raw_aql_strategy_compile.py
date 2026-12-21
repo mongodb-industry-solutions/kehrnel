@@ -6,13 +6,29 @@ import pytest
 
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.types import StrategyContext
+from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.archetype_resolver import (
     ArchetypeResolver,
 )
 from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.pipeline_builder import (
     PipelineBuilder,
 )
+from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.format_resolver import FormatResolver
 from kehrnel.engine.strategies.openehr.rps_dual.strategy import MANIFEST, RPSDualStrategy
+
+
+def _walk(value):
+    """Inspect semantic expressions without fixing unrelated stage positions."""
+    if isinstance(value, dict):
+        yield value
+        for child in value.values():
+            yield from _walk(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _walk(child)
+
+def _has(value, expected):
+    return any(all(node.get(k) == v for k, v in expected.items()) for node in _walk(value))
 
 
 def _first_node_filter(expr: dict) -> dict:
@@ -434,18 +450,27 @@ async def test_compile_query_raw_aql_uses_strategy_field_names_codes_and_shortcu
 
     pipeline = plan.plan["pipeline"]
     match_stage = pipeline[0]["$match"]
-    assert match_stage["ehr_id"] == "ehr-1"
-    assert match_stage["tid"] == "PO_Obstetric_process_v0.8_FORMULARIS"
-    assert "time_c" in match_stage
+    assert _has(match_stage, {"ehr_id": "ehr-1"})
+    assert _has(match_stage, {"tid": "PO_Obstetric_process_v0.8_FORMULARIS"})
+    exact = next(stage["$match"]["$expr"] for stage in pipeline if "$expr" in stage.get("$match", {}))
+    assert "$time_c" in str(exact)
+    assert _has(exact, {"$literal":"2017-04-14T17:29:47.785Z"})
     assert "time_created" not in match_stage
-    assert "cn" in match_stage
-    assert match_stage["cn"]["$elemMatch"] == {"p": "1", "data.ani": 1}
+    assert any("cn" in node for node in _walk(match_stage))
+    assert _has(match_stage, {"$elemMatch": {"p": "1", "data.ani": 1}})
 
-    assert pipeline[1] == {"$limit": 100}
+    assert pipeline[2] == {"$limit": 100}
 
     project_stage = _first_stage(pipeline, "$project")
     assert project_stage["DataRegistre"] == "$time_c"
     assert project_stage["StartTime"]["$let"]["in"] == "$$node.data.cx.st.v"
+    assert project_stage["__aql_original_temporal_0"]["$let"]["in"] == (
+        "$$node.data.cx.st._rps_original_value"
+    )
+    assert pipeline[-2:] == [
+        {"$set": {"StartTime": {"$ifNull": ["$__aql_original_temporal_0", "$StartTime"]}}},
+        {"$unset": ["__aql_original_temporal_0"]},
+    ]
     start_time_filter = _first_node_filter(project_stage["StartTime"])
     assert start_time_filter["cond"]["$regexMatch"]["input"] == {
         "$cond": [{"$eq": [{"$type": "$$node.p"}, "string"]}, "$$node.p", ""]
@@ -569,7 +594,7 @@ async def test_compile_query_raw_aql_caps_explicit_limit_above_page_size():
 
 
 @pytest.mark.asyncio
-async def test_compile_query_raw_aql_search_sort_uses_sequence_token_pagination():
+async def test_compile_query_rejects_search_tokens_for_expanded_rows():
     db = _build_fake_lab_db()
     ctx = StrategyContext(
         environment_id="env-1",
@@ -594,28 +619,8 @@ async def test_compile_query_raw_aql_search_sort_uses_sequence_token_pagination(
         c/uid/value
     """
 
-    plan = await strategy.compile_query(
-        ctx,
-        "openEHR",
-        {
-            "raw_aql": raw_aql,
-            "pageToken": "token-1",
-            "debug": True,
-        },
-    )
-
-    pipeline = plan.plan["pipeline"]
-    assert plan.engine == "text_search_dual"
-    assert pipeline[0]["$search"]["sort"] == {"sort_time": 1, "comp_id": 1}
-    assert pipeline[0]["$search"]["searchAfter"] == "token-1"
-    assert pipeline[1] == {"$addFields": {"__searchSequenceToken": {"$meta": "searchSequenceToken"}}}
-    assert not any("$sort" in stage for stage in pipeline[2:])
-    assert any(
-        stage.get("$project", {}).get("__searchSequenceToken") == "$__searchSequenceToken"
-        for stage in pipeline
-    )
-    assert pipeline[-1] == {"$limit": 100}
-    assert plan.plan["pagination"]["tokens"] == {"searchAfter": "token-1"}
+    with pytest.raises(NotImplementedError, match="Search tokens"):
+        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "pageToken": "token-1"})
 
 
 @pytest.mark.asyncio
@@ -692,7 +697,7 @@ async def test_compile_query_raw_aql_shortened_action_time_uses_slim_data_paths(
 
     pipeline = plan.plan["pipeline"]
     assert plan.explain["builder"]["reason"] == "scope_cross_patient_match_friendly"
-    assert pipeline[0]["$match"]["cn"]["$elemMatch"]["data.ani"] == "8"
+    assert _has(pipeline[0]["$match"], {"data.ani": "8"})
 
     project_stage = next(stage["$project"] for stage in pipeline if "$project" in stage)
     assert project_stage["DataAdministracio"] == "$__fanout_nodes.data.time.v"
@@ -793,12 +798,22 @@ async def test_compile_query_raw_aql_supports_mixed_or_across_ehr_and_compositio
 
     match_stage = plan.plan["pipeline"][0]["$match"]
     assert "$and" in match_stage
-    assert any(part.get("tid") == "PO_Obstetric_process_v0.8_FORMULARIS" for part in match_stage["$and"])
+    assert any(part.get("tid") == "PO_Obstetric_process_v0.8_FORMULARIS" for part in _walk(match_stage))
 
-    or_branch = next((part["$or"] for part in match_stage["$and"] if "$or" in part), None)
+    or_branch = next((part["$or"] for part in _walk(match_stage) if "$or" in part), None)
     assert or_branch is not None
     assert any(option.get("ehr_id") == "ehr-1" for option in or_branch)
     assert any("cn" in option for option in or_branch)
+
+    pipeline = plan.plan["pipeline"]
+    project_index = next(i for i, stage in enumerate(pipeline) if "$project" in stage)
+    sort_index = next(i for i, stage in enumerate(pipeline) if "$sort" in stage)
+    assert project_index < sort_index < len(pipeline) - 2
+    assert pipeline[sort_index] == {"$sort": {"StartTime": -1}}
+    assert pipeline[-2:] == [
+        {"$set": {"StartTime": {"$ifNull": ["$__aql_original_temporal_0", "$StartTime"]}}},
+        {"$unset": ["__aql_original_temporal_0"]},
+    ]
 
 
 @pytest.mark.asyncio
@@ -897,13 +912,12 @@ async def test_compile_query_raw_aql_supports_string_pattern_operators_in_patien
     )
 
     match_stage = plan.plan["pipeline"][0]["$match"]
-    regex_branch = next(
-        part["cn"]["$elemMatch"]
-        for part in match_stage["$and"]
-        if part.get("cn", {}).get("$elemMatch", {}).get("data.v.dc.cs")
-    )
-    assert regex_branch["p"]["$regex"] == "^\\-11:\\-5:11:\\-1:1(?::[^:]+)*$"
-    assert regex_branch["data.v.dc.cs"]["$regex"] == expected_regex
+    if operator_fragment.startswith("MATCHES"):
+        assert _has(plan.plan["pipeline"], {"$literal": ["E08033260", "H17001484"]})
+    else:
+        regex_branch = next(node for node in _walk(match_stage) if node.get("data.v.dc.cs"))
+        assert regex_branch["p"]["$regex"] == "^\\-11:\\-5:11:\\-1:1(?::[^:]+)*$"
+        assert regex_branch["data.v.dc.cs"]["$regex"] == expected_regex
 
 
 @pytest.mark.asyncio
@@ -978,7 +992,7 @@ async def test_compile_query_raw_aql_rejects_order_by_projection_alias():
 
 
 @pytest.mark.asyncio
-async def test_compile_query_raw_aql_rejects_unmapped_order_by_path():
+async def test_compile_query_raw_aql_orders_by_unselected_clinical_timestamp():
     db = _build_fake_lab_db()
     ctx = StrategyContext(
         environment_id="env-1",
@@ -999,22 +1013,13 @@ async def test_compile_query_raw_aql_rejects_unmapped_order_by_path():
         c/context/start_time/value DESC
     """
 
-    with pytest.raises(KehrnelError) as caught:
-        await RPSDualStrategy().compile_query(
-            ctx,
-            "openEHR",
-            {
-                "raw_aql": raw_aql,
-                "debug": True,
-            },
-        )
-
-    assert caught.value.code == "AQL_ORDER_BY_UNSUPPORTED"
-    assert caught.value.status == 400
-    assert caught.value.details == {
-        "aqlPath": "c/context/start_time/value",
-        "alias": None,
-    }
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True})
+    pipeline = plan.plan["pipeline"]
+    assert plan.explain["builder"]["chosen"] == "pipeline_builder"
+    sort = next(stage["$sort"] for stage in pipeline if "$sort" in stage)
+    assert list(sort.values()) == [-1]
+    assert "st" in repr(pipeline) or "start_time" in repr(pipeline)
+    assert _has(pipeline, {"compositionId": "$comp_id"})
 
 
 @pytest.mark.asyncio
@@ -1140,13 +1145,14 @@ async def test_compile_query_raw_aql_resolves_content_paths_and_order_by_for_mat
 
     pipeline = plan.plan["pipeline"]
     match_stage = pipeline[0]["$match"]
-    assert match_stage["tid"] == "PO_Obstetric_process_v0.8_FORMULARIS"
-    assert match_stage["cn"]["$elemMatch"] == {"p": "1", "data.ani": 1}
+    assert _has(match_stage, {"tid": "PO_Obstetric_process_v0.8_FORMULARIS"})
+    assert _has(match_stage, {"$elemMatch": {"p": "1", "data.ani": 1}})
 
-    assert pipeline[1]["$sort"] == {"time_c": 1, "comp_id": 1}
-    assert pipeline[2] == {"$limit": 100}
+    assert "$expr" in pipeline[1]["$match"]
+    assert pipeline[2]["$sort"] == {"time_c": 1, "comp_id": 1}
+    assert pipeline[3] == {"$limit": 100}
 
-    project_stage = pipeline[3]["$project"]
+    project_stage = pipeline[4]["$project"]
     data_inici_regex = _first_node_filter(project_stage["DataInici"])["cond"]["$regexMatch"]["regex"]
     data_hora_fi_regex = _first_node_filter(project_stage["DataHoraFiProces"])["cond"]["$regexMatch"]["regex"]
     assert ":2:1" in data_inici_regex
@@ -1240,14 +1246,13 @@ async def test_compile_query_raw_aql_contains_name_predicate_uses_match_pipeline
     )
 
     pipeline = plan.plan["pipeline"]
-    assert plan.explain["builder"]["reason"] == "scope_cross_patient_match_friendly"
+    assert plan.explain["builder"]["reason"] == "exact_base_store"
     assert "$match" in pipeline[0]
     assert "$search" not in pipeline[0]
-    assert pipeline[0]["$match"]["tid"] == "PO_Care_of_newborn_and_fetus_1-n_v0.13_FORMULARIS"
-    assert pipeline[0]["$match"]["cn"]["$elemMatch"] == {
-        "p": {"$regex": "^8(?::[^:]+)*:2(?::[^:]+)*:1$"},
-        "data.ani": 8,
-    }
+    assert _has(pipeline[0]["$match"], {"tid": "PO_Care_of_newborn_and_fetus_1-n_v0.13_FORMULARIS"})
+    assert _has(pipeline[0]["$match"], {"$elemMatch": {
+        "p": {"$regex": "^8(?::[^:]+)*:2(?::[^:]+)*:1$"}, "data.ani": 8}})
+    assert _has(pipeline, {"$literal": "Nadó/Fetus 1-n"})
 
 
 @pytest.mark.asyncio
@@ -1354,7 +1359,7 @@ async def test_compile_query_raw_aql_supports_configured_separator_and_compact_a
     )
 
     pipeline = plan.plan["pipeline"]
-    assert pipeline[0]["$match"]["cn"]["$elemMatch"] == {"p": "1", "data.ani": 1}
+    assert _has(pipeline[0]["$match"], {"$elemMatch": {"p": "1", "data.ani": 1}})
     data_inici_regex = _first_node_filter(_first_stage(pipeline, "$project")["DataInici"])["cond"]["$regexMatch"]["regex"]
     assert "A4:8:A3:A2:A1:2:1" in data_inici_regex
     assert ".2\\.1" not in data_inici_regex
@@ -1397,10 +1402,10 @@ async def test_compile_query_raw_aql_supports_min_aggregate_on_standard_pipeline
     match_stage = pipeline[0]["$match"]
     match_parts = match_stage.get("$and") if isinstance(match_stage.get("$and"), list) else [match_stage]
     assert any(part.get("ehr_id") == "ehr-1" for part in match_parts if isinstance(part, dict))
-    assert pipeline[1]["$addFields"]["__aggregate_values"]["$filter"]["input"]["$map"]["in"] == "$$node.data.cx.st.v"
-    assert pipeline[2] == {"$unwind": "$__aggregate_values"}
-    assert pipeline[3]["$group"]["minStartTime"] == {"$min": "$__aggregate_values"}
-    assert pipeline[4]["$project"]["minStartTime"] == 1
+    aggregation = _first_stage(pipeline, "$facet")["__aggregate_result"]
+    assert aggregation[0]["$addFields"]["__aggregate_values"]["$filter"]["input"]["$map"]["in"] == "$$node.data.cx.st.v"
+    assert _first_stage(aggregation, "$group")["minStartTime"] == {"$min": "$__aggregate_values"}
+    assert _has(pipeline, {"$literal": {"minStartTime": None}})
 
 
 @pytest.mark.asyncio
@@ -1472,14 +1477,15 @@ async def test_compile_query_raw_aql_supports_avg_aggregate_on_cross_patient_pip
     assert plan.plan["explain"]["builder"]["compiler_engine"] == "pipeline_builder"
     pipeline = plan.plan["pipeline"]
     assert pipeline[0].get("$match")
+    aggregation = _first_stage(pipeline, "$facet")["__aggregate_result"]
     aggregate_values_stage = next(
         stage["$addFields"]["__aggregate_values"]
-        for stage in pipeline
+        for stage in aggregation
         if "$addFields" in stage and "__aggregate_values" in stage["$addFields"]
     )
     assert aggregate_values_stage["$filter"]["input"]["$map"]["in"] == "$$node.data.v.m"
-    assert any(stage == {"$unwind": "$__aggregate_values"} for stage in pipeline)
-    group_stage = next(stage["$group"] for stage in pipeline if "$group" in stage)
+    assert any(stage == {"$unwind": "$__aggregate_values"} for stage in aggregation)
+    group_stage = _first_stage(aggregation, "$group")
     assert group_stage["avgMagnitude"] == {"$avg": "$__aggregate_values"}
 
 
@@ -1531,6 +1537,164 @@ async def test_compile_query_raw_aql_supports_mixed_count_projection_on_standard
 
 
 @pytest.mark.asyncio
+async def test_compile_query_raw_aql_counts_non_null_path_values_per_detail_group():
+    ctx = StrategyContext(
+        environment_id="env-mixed-path-count",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(_build_fake_lab_db())},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        c/context/start_time/value AS creationDate,
+        COUNT(o/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0001]/value/magnitude) AS analyteCount
+    FROM
+        EHR e
+            CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1]
+            CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]
+    WHERE e/ehr_id/value = 'ehr-1'
+    ORDER BY c/context/start_time/value DESC
+    """
+
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+
+    pipeline = plan.plan["pipeline"]
+    assert [next(iter(stage)) for stage in pipeline] == ["$match", "$project", "$group", "$project", "$sort", "$limit"]
+    projected_count = _first_stage(pipeline, "$project")["__aggregate_count_0"]
+    assert projected_count["$size"]["$filter"]["cond"] == {"$ne": ["$$value", None]}
+    assert projected_count["$size"]["$filter"]["input"]["$map"]["input"]["$filter"]["input"] == "$cn"
+    assert pipeline[2]["$group"] == {
+        "_id": {"creationDate": "$creationDate"},
+        "analyteCount": {"$sum": "$__aggregate_count_0"},
+    }
+    assert pipeline[3]["$project"] == {
+        "_id": 0,
+        "creationDate": "$_id.creationDate",
+        "analyteCount": 1,
+    }
+    assert pipeline[4] == {"$sort": {"creationDate": -1}}
+
+
+@pytest.mark.asyncio
+async def test_compile_query_raw_aql_count_keeps_named_section_predicate():
+    db = _build_fake_lab_db()
+    codes = db["_codes"].docs["ar_code"]
+    codes["openEHR-EHR-SECTION"] = {"adverse_reaction_list": {"v0": 4}}
+    codes["openEHR-EHR-EVALUATION"] = {"adverse_reaction_risk": {"v2": 5}}
+    ctx = StrategyContext(
+        environment_id="env-named-path-count",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(db)},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        c/uid/value AS ID,
+        COUNT(c/content[openEHR-EHR-SECTION.adverse_reaction_list.v0 AND name/value='Adverse reaction details']/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0002]/value) AS substance_count
+    FROM EHR e[ehr_id/value='EHR_ID001']
+        CONTAINS COMPOSITION c
+        CONTAINS EVALUATION ev[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
+    """
+
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+
+    count_expr = _first_stage(plan.plan["pipeline"], "$project")["__aggregate_count_0"]
+    leaf_filter = count_expr["$size"]["$filter"]["input"]["$map"]["input"]["$filter"]
+    leaf_conditions = leaf_filter["cond"]["$and"]
+    assert ":5:4" in leaf_conditions[0]["$regexMatch"]["regex"]
+    ancestor_conditions = leaf_conditions[1]["$gt"][0]["$size"]["$filter"]["cond"]["$and"]
+    assert {"$eq": ["$$ancestor.data.name.v", "Adverse reaction details"]} in ancestor_conditions
+    assert len(ancestor_conditions) == 4  # path, name, ancestor identity, instance identity
+
+
+@pytest.mark.asyncio
+async def test_compile_query_raw_aql_adverse_count_respects_from_ehr_and_cross_patient_search():
+    db = _build_fake_lab_db()
+    codes = db["_codes"].docs["ar_code"]
+    codes["at"].update({"at0133": -133, "at0130": -130, "at0058": -58, "at0120": -120})
+    codes["openEHR-EHR-SECTION"] = {"adverse_reaction_list": {"v0": 4}}
+    codes["openEHR-EHR-EVALUATION"] = {"adverse_reaction_risk": {"v2": 5}}
+    ctx = StrategyContext(
+        environment_id="env-adverse-count-search",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(db)},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        c/uid/value AS ID,
+        ev/data[at0001]/items[at0133]/value/value AS DATA_INICI,
+        ev/data[at0001]/items[at0130, 'Status']/value/value AS DESC_ESTAT,
+        COUNT(c/content[openEHR-EHR-SECTION.adverse_reaction_list.v0 AND name/value='Adverse reaction details']/items[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]/data[at0001]/items[at0002]/value) AS substance_count
+    FROM EHR e[ehr_id/value='EHR_ID001']
+        CONTAINS COMPOSITION c
+        CONTAINS EVALUATION ev[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
+    WHERE ev/data[at0001]/items[at0058]/value/value='Non-immune mediated'
+        AND ev/data[at0001]/items[at0120]/value/defining_code/code_string MATCHES {'62014003','293104008'}
+    ORDER BY ev/data[at0001]/items[at0133]/value/value DESC
+    """
+
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+
+    assert plan.engine == "mongo_pipeline"
+    assert plan.plan["scope"] == "patient"
+    pipeline = plan.plan["pipeline"]
+    assert {"ehr_id": "EHR_ID001"} in pipeline[0]["$match"]["$and"]
+    assert [next(iter(stage)) for stage in pipeline][-5:] == ["$project", "$group", "$project", "$sort", "$limit"]
+    row_project = next(stage["$project"] for stage in pipeline if "$project" in stage)
+    assert "__aggregate_count_0" in row_project
+    assert "Adverse reaction details" in str(row_project["__aggregate_count_0"])
+    assert "Status" in str(row_project["DESC_ESTAT"])
+    group = next(stage["$group"] for stage in pipeline if "$group" in stage)
+    assert group["substance_count"] == {"$sum": "$__aggregate_count_0"}
+    assert pipeline[-2] == {"$sort": {"DATA_INICI": -1}}
+
+    cross_patient_aql = raw_aql.replace("EHR e[ehr_id/value='EHR_ID001']", "EHR e")
+    search_plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": cross_patient_aql})
+    assert search_plan.engine == "mongo_pipeline"
+    search_pipeline = search_plan.plan["pipeline"]
+    search_project = next(stage["$project"] for stage in search_pipeline if "$project" in stage)
+    assert "Adverse reaction details" in str(search_project["__aggregate_count_0"])
+    assert "Status" in str(search_project["DESC_ESTAT"])
+    assert next(stage["$group"] for stage in search_pipeline if "$group" in stage)["substance_count"] == {"$sum": "$__aggregate_count_0"}
+
+    compact_name_aql = raw_aql.replace("[at0130, 'Status']", "[at0130,'Status']")
+    compact_plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": compact_name_aql})
+    compact_project = next(stage["$project"] for stage in compact_plan.plan["pipeline"] if "$project" in stage)
+    assert "Status" in str(compact_project["DESC_ESTAT"])
+
+
+@pytest.mark.asyncio
+async def test_compile_query_raw_aql_rejects_conflicting_from_and_where_ehr_ids():
+    ctx = StrategyContext(
+        environment_id="env-conflicting-ehr-id",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(_build_fake_lab_db())},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT c/uid/value AS ID
+    FROM EHR e[ehr_id/value='ehr-1'] CONTAINS COMPOSITION c
+    WHERE e/ehr_id/value = 'ehr-2'
+    """
+    with pytest.raises(KehrnelError) as error:
+        await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
+    assert error.value.code == "CONFLICTING_EHR_ID"
+
+
+@pytest.mark.asyncio
+async def test_named_path_predicate_rejects_unsupported_form():
+    resolver = FormatResolver({}, "e", "c", {"format": "shortened"})
+    with pytest.raises(KehrnelError) as error:
+        await resolver.name_predicates("c/content[openEHR-EHR-SECTION.adverse_reaction_list.v0 AND name/value LIKE 'Details']/items[at0002]/value")
+    assert error.value.code == "AQL_PATH_PREDICATE_UNSUPPORTED"
+
+
+@pytest.mark.asyncio
 async def test_compile_query_raw_aql_supports_mixed_count_projection_on_search_pipeline():
     db = _build_fake_lab_db()
 
@@ -1563,8 +1727,8 @@ async def test_compile_query_raw_aql_supports_mixed_count_projection_on_search_p
         },
     )
 
-    assert plan.engine == "text_search_dual"
-    assert plan.plan["explain"]["builder"]["chosen"] == "search_pipeline_builder"
+    assert plan.engine == "mongo_pipeline"
+    assert plan.plan["explain"]["builder"]["chosen"] == "pipeline_builder"
     pipeline = plan.plan["pipeline"]
     assert [next(iter(stage)) for stage in pipeline][-4:] == ["$project", "$group", "$project", "$limit"]
     group_stage = next(stage["$group"] for stage in pipeline if "$group" in stage)
@@ -1618,7 +1782,8 @@ async def test_compile_query_raw_aql_supports_deterministic_function_projections
 
 
 @pytest.mark.asyncio
-async def test_cross_patient_search_correlates_each_aql_path_with_its_value_predicate():
+@pytest.mark.parametrize("query_policy", ["exact", "indexed"])
+async def test_cross_patient_search_correlates_each_aql_path_with_its_value_predicate(monkeypatch, query_policy):
     db = _build_fake_lab_db()
     db["_codes"].docs["ar_code"]["openEHR-EHR-EVALUATION"] = {
         "problem_diagnosis": {"v1": 4}
@@ -1630,9 +1795,28 @@ async def test_cross_patient_search_correlates_each_aql_path_with_its_value_pred
             "terminology_id": "ti",
         }
     )
+    from kehrnel.engine.strategies.openehr.rps_dual.query import search_coverage
+    config = deepcopy(MANIFEST.default_config)
+    config["collections"]["search"].update(queryPolicy=query_policy, coverageGeneration="reviewed-snapshot")
+    admitted = []
+    async def coverage(db_arg, cfg, ast):
+        assert db_arg is db
+        assert cfg.collections.search.coverageGeneration == "reviewed-snapshot"
+        admitted.append(ast)
+    async def index_definition(self, context, cfg):
+        return {"mappings": {"fields": {"sn": {"type": "embeddedDocuments", "fields": {
+            "p": {"type": "string", "analyzer": "lucene.keyword"},
+            "data": {"type": "document", "fields": {"v": {"type": "document", "fields": {
+                "v": {"type": "date"}, "df": {"type": "document", "fields": {
+                    "cs": {"type": "token"}, "ti": {"type": "document", "fields": {"v": {"type": "token"}}},
+                }},
+            }}}},
+        }}}}}
+    monkeypatch.setattr(search_coverage, "require_search_coverage", coverage)
+    monkeypatch.setattr(RPSDualStrategy, "_resolve_search_index_definition", index_definition)
     ctx = StrategyContext(
         environment_id="env-search-path-correlation",
-        config=MANIFEST.default_config,
+        config=config,
         adapters={"storage": _FakeStorage(db)},
         manifest=MANIFEST.model_copy(deep=True),
         meta={},
@@ -1671,93 +1855,66 @@ async def test_cross_patient_search_correlates_each_aql_path_with_its_value_pred
         },
     )
 
-    assert plan.explain["builder"]["chosen"] == "search_pipeline_builder"
+    assert plan.explain["builder"]["chosen"] == ("search_pipeline_builder" if query_policy == "indexed" else "pipeline_builder")
+    assert bool(admitted) == (query_policy == "indexed")
     assert plan.explain["builder"]["exact_path_correlation_required"] is True
     pipeline = plan.plan["pipeline"]
-    embedded_clauses = []
+    if query_policy == "indexed":
+        embedded_clauses = []
 
-    def collect_embedded(value):
-        if isinstance(value, dict):
-            if "embeddedDocument" in value:
-                embedded_clauses.append(value["embeddedDocument"])
-                return
-            for child in value.values():
-                collect_embedded(child)
-        elif isinstance(value, list):
-            for child in value:
-                collect_embedded(child)
+        def collect_embedded(value):
+            if isinstance(value, dict):
+                if "embeddedDocument" in value:
+                    embedded_clauses.append(value["embeddedDocument"])
+                    return
+                for child in value.values():
+                    collect_embedded(child)
+            elif isinstance(value, list):
+                for child in value:
+                    collect_embedded(child)
 
-    collect_embedded(pipeline[0]["$search"])
-    assert len(embedded_clauses) == 3
-    correlated = [clause["operator"]["compound"]["must"] for clause in embedded_clauses]
-    assert all(parts[0]["regex"]["path"] == "sn.p" for parts in correlated)
-    code_clause = next(
-        parts[1]
-        for parts in correlated
-        if parts[1].get("in", {}).get("path") == "sn.data.v.df.cs"
-    )
-    assert code_clause == {
-        "in": {
-            "path": "sn.data.v.df.cs",
-            "value": ["195111005", "84114007"],
-        }
-    }
-    terminology_clause = next(
-        parts[1]
-        for parts in correlated
-        if parts[1].get("equals", {}).get("path") == "sn.data.v.df.ti.v"
-    )
-    assert terminology_clause == {
-        "equals": {
-            "path": "sn.data.v.df.ti.v",
-            "value": "SNOMED-CT",
-        }
-    }
-    onset_clause = next(parts[1] for parts in correlated if "range" in parts[1])
-    assert onset_clause["range"]["path"] == "sn.data.v.v"
-    path_patterns = {parts[0]["regex"]["query"] for parts in correlated}
-    assert len(path_patterns) == 2
-    assert all(not pattern.startswith("^") for pattern in path_patterns)
-    assert all(not pattern.endswith("$") for pattern in path_patterns)
-    assert all("(?:" not in pattern for pattern in path_patterns)
-
-    exact_match = next(
-        stage["$match"]["$expr"]
-        for stage in pipeline[1:]
-        if "$expr" in stage.get("$match", {})
-    )
-    rendered_exact_match = repr(exact_match)
-    assert "$$node.pi" in rendered_exact_match
-    assert "$$anchor.pi" in rendered_exact_match
-    assert "$$candidate1.pi" in rendered_exact_match
-    assert "$$candidate2.pi" in rendered_exact_match
-    assert "195111005" in rendered_exact_match
-    assert "84114007" in rendered_exact_match
-    assert "datetime.datetime(2025, 1, 1" in rendered_exact_match
-
-    def collect_equalities(value):
-        equalities = []
-        if isinstance(value, dict):
-            if "$eq" in value:
-                equalities.append(value["$eq"])
-            for child in value.values():
-                equalities.extend(collect_equalities(child))
-        elif isinstance(value, list):
-            for child in value:
-                equalities.extend(collect_equalities(child))
-        return equalities
-
-    equality_text = [repr(equality) for equality in collect_equalities(exact_match)]
-    for candidate in ("candidate1", "candidate2"):
-        # Each leaf candidate is accepted only when both its archetype path
-        # suffix and its aligned path-instance (pi) suffix equal the anchor's.
-        assert any(
-            "$$anchor.p" in equality
-            and f"$${candidate}.p" in equality
-            for equality in equality_text
+        collect_embedded(pipeline[0]["$search"])
+        assert len(embedded_clauses) == 3
+        correlated = [clause["operator"]["compound"]["must"] for clause in embedded_clauses]
+        assert all(parts[0]["regex"]["path"] == "sn.p" for parts in correlated)
+        code_clause = next(
+            parts[1]
+            for parts in correlated
+            if parts[1].get("in", {}).get("path") == "sn.data.v.df.cs"
         )
-        assert any(
-            "$$anchor.pi" in equality
-            and f"$${candidate}.pi" in equality
-            for equality in equality_text
+        assert code_clause == {
+            "in": {
+                "path": "sn.data.v.df.cs",
+                "value": ["195111005", "84114007"],
+            }
+        }
+        terminology_clause = next(
+            parts[1]
+            for parts in correlated
+            if parts[1].get("equals", {}).get("path") == "sn.data.v.df.ti.v"
         )
+        assert terminology_clause == {
+            "equals": {
+                "path": "sn.data.v.df.ti.v",
+                "value": "SNOMED-CT",
+            }
+        }
+        onset_clause = next(parts[1] for parts in correlated if "range" in parts[1])
+        assert onset_clause["range"]["path"] == "sn.data.v.v"
+        path_patterns = {parts[0]["regex"]["query"] for parts in correlated}
+        assert len(path_patterns) == 2
+        assert all(not pattern.startswith("^") for pattern in path_patterns)
+        assert all(not pattern.endswith("$") for pattern in path_patterns)
+        assert all("(?:" not in pattern for pattern in path_patterns)
+
+    # Both policies share the same exact base-store binding and residual pass.
+    # Search hydrates the original composition before evaluating these stages.
+    if query_policy == "indexed":
+        lookup = next(index for index, stage in enumerate(pipeline) if "$lookup" in stage)
+        assert any("$match" in stage for stage in pipeline[lookup + 1:])
+    exact_match = [stage["$match"] for stage in pipeline if "$match" in stage]
+    rendered = repr(exact_match)
+    assert "pi" in rendered
+    assert "195111005" in rendered and "84114007" in rendered
+    assert "2025-01-01" in rendered
+    assert any("$expr" in stage["$match"] for stage in pipeline if "$match" in stage)

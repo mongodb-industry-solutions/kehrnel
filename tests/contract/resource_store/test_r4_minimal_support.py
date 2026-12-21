@@ -49,18 +49,20 @@ def test_r4_reports_package_backed_release_evidence_and_scope():
     assert len(capabilities["storable_resource_types"]) > 2
     assert "Patient" in capabilities["storable_resource_types"]
     assert "Observation" in capabilities["storable_resource_types"]
-    assert capabilities["generatable_resource_types"] == []
-    assert capabilities["synthetic_writable_resource_types"] == []
-    # Chaining and compartment search are still not enabled for R4
-    assert capabilities["chaining_supported"] is False
-    assert capabilities["reverse_chaining_supported"] is False
-    assert capabilities["chaining_limits"]["maximum_hops"] == 0
-    assert any(
+    # fhir-gen covers R4 (124 / 126 known types conform to the R4 base schema).
+    assert len(capabilities["generatable_resource_types"]) > 100
+    assert "Evidence" not in capabilities["generatable_resource_types"]
+    assert {"Patient", "Observation"} <= set(capabilities["synthetic_writable_resource_types"])
+    # Chaining, reverse chaining and compartment search are enabled for R4
+    assert capabilities["chaining_supported"] is True
+    assert capabilities["reverse_chaining_supported"] is True
+    assert capabilities["chaining_limits"]["maximum_hops"] == 1
+    assert not any(
         item["code"] == "compartment and chained search"
         for item in capabilities["unsupported_interactions"]
     )
-    assert capabilities["compartments"]["Patient"]["supported"] is False
-    assert capabilities["compartments"]["Patient"]["searchable_resource_types"] == []
+    assert capabilities["compartments"]["Patient"]["supported"] is True
+    assert {"Observation", "Condition", "Encounter"} <= set(capabilities["compartments"]["Patient"]["searchable_resource_types"])
 
 
 def test_r4_catalog_reflects_full_r4_schema():
@@ -134,8 +136,23 @@ async def test_r4_patient_can_be_structurally_projected_in_a_dry_run():
     assert report["ok"] is True
     assert report["committed"] is False
     assert report["fhir_release"] == "R4"
-    assert report["validation"]["level"] == "structure"
+    # R4 is schema-backed like R5/R6, so imports are base-validated by default.
+    assert report["validation"]["level"] == "base"
     assert report["search_projection"]["projected"] == 1
+
+
+@pytest.mark.asyncio
+async def test_r4_import_rejects_schema_invalid_values_by_default():
+    report = await fhir_import_resources(
+        _ctx(),
+        {
+            "resource": {"resourceType": "Observation", "id": "r4-bad", "status": "final", "code": {"text": "x"}, "valueQuantity": {"value": "bad"}},
+            "dry_run": True,
+        },
+    )
+    assert report["ok"] is False
+    assert report["validation"]["level"] == "base"
+    assert report["validation"]["invalid"] == 1
 
 
 @pytest.mark.asyncio

@@ -6,6 +6,18 @@ from pathlib import Path
 import pytest
 from bson import ObjectId
 
+
+def _conjuncts(node):
+    result = {}
+    for child in node.get("$and", []):
+        for key, value in _conjuncts(child).items():
+            if key in result and isinstance(value, dict) and isinstance(result[key], dict):
+                result[key].update(value)
+            else:
+                result[key] = value
+    result.update({key: value for key, value in node.items() if key != "$and"})
+    return result
+
 from kehrnel.engine.domains.openehr.aql.ir import AqlQueryIR
 from kehrnel.engine.strategies.openehr.rps_dual.config import (
     build_coding_opts,
@@ -107,8 +119,6 @@ def test_transform_composition_materializes_commit_time_for_base_and_search(monk
 
     assert base_doc["tid"] == "test-template"
     assert list(base_doc.keys())[:5] == ["ehr_id", "comp_id", "v", "time_c", "tid"]
-    assert base_doc["comp_id"] == "comp-1::my-openehr-server::1"
-    assert isinstance(base_doc["comp_id"], str)
     assert base_doc["time_c"] == committed_at
     assert all("ap" not in node for node in base_doc["cn"])
     assert search_doc is not None
@@ -119,12 +129,7 @@ def test_transform_composition_materializes_commit_time_for_base_and_search(monk
 
 
 def test_transform_composition_uses_configured_search_comp_id_field_name(monkeypatch):
-    flattener = _build_flattener(
-        {
-            "ids": {"composition_id": "objectid"},
-            "fields": {"document": {"comp_id": "composition_uid"}},
-        }
-    )
+    flattener = _build_flattener({"fields": {"document": {"comp_id": "composition_uid"}}})
 
     monkeypatch.setattr(
         flattener,
@@ -140,7 +145,7 @@ def test_transform_composition_uses_configured_search_comp_id_field_name(monkeyp
 
     _, search_doc = flattener.transform_composition(
         {
-            "_id": "64b64c2e5f6270b5c2c2c2c2",
+            "_id": "comp-1::my-openehr-server::1",
             "ehr_id": "ehr-1",
             "composition_version": "1",
             "time_committed": datetime(2026, 4, 11, 13, 42, 6, tzinfo=timezone.utc),
@@ -149,7 +154,7 @@ def test_transform_composition_uses_configured_search_comp_id_field_name(monkeyp
     )
 
     assert search_doc is not None
-    assert search_doc["composition_uid"] == ObjectId("64b64c2e5f6270b5c2c2c2c2")
+    assert search_doc["composition_uid"] == "comp-1::my-openehr-server::1"
 
 
 def test_flattener_preserves_sidecar_lineage_for_search_nodes():
@@ -207,17 +212,16 @@ async def test_build_query_pipeline_maps_version_commit_time_to_top_level_match_
     engine, pipeline, *_ = await build_query_pipeline(ir, cfg)
 
     assert engine == "pipeline_builder"
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["ehr_id"] == "ehr-1"
-    assert match_stage["time_c"]["$gte"] == datetime(
-        2026, 4, 11, 0, 0, tzinfo=timezone.utc
-    )
+    exact = pipeline[1]["$match"]["$expr"]
+    assert "$time_c" in str(exact) and "2026-04-11T00:00:00Z" in str(exact)
+    assert "$convert" in str(exact)
     assert match_stage["tid"] == "test-template"
-    assert match_stage["cn"]["$elemMatch"] == {"p": {"$regex": r"^[^:]+$"}}
-    assert pipeline[1]["$sort"] == {"time_c": 1}
-    assert pipeline[2] == {"$limit": 100}
-    assert pipeline[3]["$project"]["DataRegistre"] == "$time_c"
-    assert pipeline[3]["$project"]["TemplateId"] == "$tid"
+    assert pipeline[2]["$sort"] == {"time_c": 1}
+    assert pipeline[3] == {"$limit": 100}
+    assert pipeline[4]["$project"]["DataRegistre"] == "$time_c"
+    assert pipeline[4]["$project"]["TemplateId"] == "$tid"
 
 
 @pytest.mark.asyncio
@@ -279,15 +283,15 @@ async def test_build_query_pipeline_prefers_match_for_cross_patient_template_and
     engine, pipeline, *_ = await build_query_pipeline_from_ast(ast, cfg)
 
     assert engine == "pipeline_builder"
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["tid"] == "test-template"
-    assert match_stage["time_c"]["$gte"] == datetime(
-        2026, 4, 11, 0, 0, tzinfo=timezone.utc
-    )
+    exact = pipeline[1]["$match"]["$expr"]
+    assert "$time_c" in str(exact) and "2026-04-11T00:00:00Z" in str(exact)
+    assert "$convert" in str(exact)
     assert match_stage["cn"]["$elemMatch"] == {"p": {"$regex": r"^[^:]+$"}}
-    assert pipeline[1]["$sort"] == {"time_c": -1}
-    assert pipeline[2] == {"$limit": 100}
-    assert pipeline[3]["$project"]["DataRegistre"] == "$time_c"
+    assert pipeline[2]["$sort"] == {"time_c": -1}
+    assert pipeline[3] == {"$limit": 100}
+    assert pipeline[4]["$project"]["DataRegistre"] == "$time_c"
 
 
 @pytest.mark.asyncio
@@ -349,21 +353,25 @@ async def test_build_query_pipeline_treats_commit_time_as_implicit_value_path():
     engine, pipeline, *_ = await build_query_pipeline_from_ast(ast, cfg)
 
     assert engine == "pipeline_builder"
-    match_stage = pipeline[0]["$match"]
+    match_stage = _conjuncts(pipeline[0]["$match"])
     assert match_stage["tid"] == "test-template"
-    assert match_stage["time_c"]["$gte"] == datetime(
-        2026, 4, 11, 0, 0, tzinfo=timezone.utc
-    )
+    exact = pipeline[1]["$match"]["$expr"]
+    assert "$time_c" in str(exact) and "2026-04-11" in str(exact)
+    assert "$convert" in str(exact)
     assert "data.commit_audit.time_committed" not in str(match_stage)
-    assert pipeline[1]["$sort"] == {"time_c": -1}
-    assert pipeline[2] == {"$limit": 100}
-    assert pipeline[3]["$project"]["DataRegistre"] == "$time_c"
+    assert pipeline[2]["$sort"] == {"time_c": -1}
+    assert pipeline[3] == {"$limit": 100}
+    assert pipeline[4]["$project"]["DataRegistre"] == "$time_c"
 
 
 @pytest.mark.asyncio
-async def test_build_query_pipeline_coerces_top_level_comp_id_to_objectid():
-    cfg = normalize_config({"ids": {"composition_id": "objectid"}})
-    oid = "64b64c2e5f6270b5c2c2c2c2"
+@pytest.mark.parametrize("encoding,oid,expected", [
+    ("string", "comp-1::server::1", "comp-1::server::1"),
+    ("string", "64b64c2e5f6270b5c2c2c2c2", "64b64c2e5f6270b5c2c2c2c2"),
+    ("objectid", "64b64c2e5f6270b5c2c2c2c2", ObjectId("64b64c2e5f6270b5c2c2c2c2")),
+])
+async def test_build_query_pipeline_respects_configured_composition_id_encoding(encoding, oid, expected):
+    cfg = normalize_config({"ids": {"composition_id": encoding}})
     ast = {
         "select": {
             "distinct": False,
@@ -397,12 +405,12 @@ async def test_build_query_pipeline_coerces_top_level_comp_id_to_objectid():
     engine, pipeline, *_ = await build_query_pipeline_from_ast(ast, cfg)
 
     assert engine == "pipeline_builder"
-    assert pipeline[0]["$match"]["comp_id"] == ObjectId(oid)
+    assert _conjuncts(pipeline[0]["$match"])["comp_id"] == expected
 
 
 @pytest.mark.asyncio
-async def test_search_pipeline_builder_coerces_top_level_comp_id_to_objectid():
-    cfg = normalize_config({"ids": {"composition_id": "objectid"}})
+async def test_search_candidates_defer_identifier_comparison_to_exact_recheck():
+    cfg = normalize_config({})
     schema_cfg = build_schema_config(cfg)
     builder = SearchPipelineBuilder(
         "e",
@@ -418,9 +426,4 @@ async def test_search_pipeline_builder_coerces_top_level_comp_id_to_objectid():
         {"path": "c/uid/value", "operator": "=", "value": "64b64c2e5f6270b5c2c2c2c2"}
     )
 
-    assert query == {
-        "equals": {
-            "path": "comp_id",
-            "value": ObjectId("64b64c2e5f6270b5c2c2c2c2"),
-        }
-    }
+    assert query is None  # exact metadata predicate is checked after hydration

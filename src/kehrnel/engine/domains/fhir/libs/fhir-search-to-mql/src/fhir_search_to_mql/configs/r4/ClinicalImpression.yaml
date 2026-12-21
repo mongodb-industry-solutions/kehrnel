@@ -67,7 +67,29 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "performer reference (compartment link)"
+    fields:
+      - field: "_search.performerId"
+        referenceType: id
+      - field: "assessor.reference"
+        referenceType: full
+
+
 denormalization:
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: assessor
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: assessor.reference
+        target_field: performerId
+        datatype: string
+        extractType: id
+
   code:
     source: code
     target: _search

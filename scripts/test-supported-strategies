@@ -31,4 +31,5 @@ unset KEHRNEL_TEST_MONGODB_URI KEHRNEL_TEST_DB_NAME
   tests/unit/test_aql_bridge_rps_dual_dictionaries.py \
   tests/unit/test_rps_dual_*.py \
   tests/unit/test_fhir_*.py \
-  tests/unit/test_cdisc_*.py
+  tests/unit/test_cdisc_*.py \
+  tests/unit/openehr_analytics

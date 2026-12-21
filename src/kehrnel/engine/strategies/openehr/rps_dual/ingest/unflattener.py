@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
+from datetime import datetime, timezone
 
 from .encoding import PathCodec
 from .flattener import CompositionFlattener
@@ -25,6 +26,7 @@ class CompositionUnflattener:
         *,
         codec: PathCodec,
         shortcuts: Dict[str, str],
+        value_shortcuts: Dict[str, str] | None = None,
         nodes_field: str = "cn",
         path_field: str = "p",
         data_field: str = "data",
@@ -35,6 +37,7 @@ class CompositionUnflattener:
         self.separator = codec.separator
         self.shortcuts = shortcuts or {}
         self.inv_shortcuts = {v: k for k, v in self.shortcuts.items()}
+        self.inv_value_shortcuts = {v: k for k, v in (value_shortcuts or {}).items()}
 
         self.nodes_field = nodes_field
         self.path_field = path_field
@@ -63,6 +66,7 @@ class CompositionUnflattener:
         return cls(
             codec=flattener.path_codec,
             shortcuts=flattener.shortcut_keys,
+            value_shortcuts=flattener.shortcut_vals,
             nodes_field=flattener.cf_nodes,
             path_field=flattener.cf_path,
             data_field=flattener.cf_data,
@@ -76,6 +80,7 @@ class CompositionUnflattener:
         return cls(
             codec=flattener.path_codec,
             shortcuts=flattener.shortcut_keys,
+            value_shortcuts=flattener.shortcut_vals,
             nodes_field=flattener.cf_nodes,
             path_field=flattener.cf_path,
             data_field=flattener.cf_data,
@@ -119,7 +124,7 @@ class CompositionUnflattener:
             data = node.get(self.data_field) or {}
             if isinstance(data, dict):
                 # expand shortcut keys back to full keys
-                data = self.codec.expand_keys(data)
+                data = self._expand_stored_values(self.codec.expand_keys(data))
 
                 # restore selector string from encoded archetype_node_id (int -> "openEHR-...")
                 ani = data.get("archetype_node_id")
@@ -139,41 +144,94 @@ class CompositionUnflattener:
         # Ensure parents exist before children
         normalized.sort(key=lambda n: len(n["parts"]))
 
-        obj_by_path: Dict[str, Any] = {}
+        # A path identifies a template node, not an instance. Repeated
+        # observations, events and reused sections require the complete pi
+        # ancestry to select their parent.
+        obj_by_instance: Dict[tuple, Any] = {}
         root_obj: Optional[Dict[str, Any]] = None
 
         for n in normalized:
-            path_str = n["path"]
+            parts = tuple(n["parts"])
+            indices = tuple(n["pi"] or [-1] * len(parts))
+            if len(indices) != len(parts):
+                raise ValueError("Stored path and instance ancestry have different lengths")
+            key = (parts, indices)
+            if key in obj_by_instance:
+                raise ValueError("Stored composition contains duplicate node instances")
             data_obj = dict(n["data"]) if isinstance(n["data"], dict) else {}
-            obj_by_path[path_str] = data_obj
+            obj_by_instance[key] = data_obj
 
-            # root node has only one segment
-            if len(n["parts"]) == 1:
+            if len(parts) == 1:
+                if root_obj is not None:
+                    raise ValueError("Stored composition contains multiple roots")
                 root_obj = data_obj
                 continue
 
-            # p is leaf-to-root, so parent path drops the leaf segment
-            parent_path = self.separator.join(n["parts"][1:])
-            parent_obj = obj_by_path.get(parent_path)
+            parent_obj = obj_by_instance.get((parts[1:], indices[1:]))
             if not isinstance(parent_obj, dict):
-                continue
+                raise ValueError("Stored composition node has no matching parent instance")
 
-            kp_chain = n["kp"] if isinstance(n["kp"], list) else []
-            attr_name = self._expand_key(kp_chain[0]) if kp_chain else "_children"
-
-            idx = self._direct_list_index(n.get("pi"))
-
+            # kp includes embedded RM containers such as context/other_context.
+            # Walk the entire chain before attaching the emitted child.
+            key_path = n["kp"] if isinstance(n["kp"], list) else []
+            if not key_path:
+                raise ValueError("Stored composition child has no canonical key path")
+            for attribute in key_path[:-1]:
+                parent_obj = parent_obj.setdefault(self._expand_key(attribute), {})
+                if not isinstance(parent_obj, dict):
+                    raise ValueError("Stored key path conflicts with a scalar or collection")
+            attr_name = self._expand_key(key_path[-1])
+            idx = self._direct_list_index(indices)
             if idx is not None:
                 container = parent_obj.setdefault(attr_name, [])
                 if not isinstance(container, list):
-                    container = []
-                    parent_obj[attr_name] = container
-
+                    raise ValueError("Stored list instance conflicts with a single attribute")
                 while len(container) <= idx:
                     container.append({})
-
                 container[idx] = data_obj
             else:
                 parent_obj[attr_name] = data_obj
 
-        return root_obj or {}
+        return self._restore_rm_values(root_obj) if root_obj is not None else {}
+
+    def _expand_stored_values(self, value: Any) -> Any:
+        """Expand RM type tokens without rewriting identical clinical text."""
+        if isinstance(value, list):
+            return [self._expand_stored_values(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        return {
+            key: (
+                self.inv_value_shortcuts.get(item, item)
+                if key == "_type" and isinstance(item, str)
+                else self._expand_stored_values(item)
+            )
+            for key, item in value.items()
+        }
+
+    def _restore_rm_values(self, value):
+        """Restore canonical ID wrappers and UTC strings after BSON coercion."""
+        if isinstance(value, list):
+            return [self._restore_rm_values(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        result = {key: self._restore_rm_values(item) for key, item in value.items()}
+        details = result.get("archetype_details")
+        if isinstance(details, dict):
+            archetype_id = details.get("archetype_id")
+            if isinstance(archetype_id, (str, int)):
+                details["archetype_id"] = {"value": self.codec._selector_from_code(archetype_id)}
+        original = result.pop("_rps_original_value", None)
+        # The marker is written only for coerced temporal values. A configured
+        # value shortcut may have abbreviated the RM type at this point.
+        if original is not None:
+            result["value"] = original
+            return result
+        scalar = result.get("value")
+        if isinstance(scalar, datetime):
+            if result.get("_type") == "DV_DATE":
+                result["value"] = scalar.date().isoformat()
+            elif result.get("_type") == "DV_DATE_TIME":
+                utc = scalar.replace(tzinfo=timezone.utc) if scalar.tzinfo is None else scalar.astimezone(timezone.utc)
+                result["value"] = utc.isoformat().replace("+00:00", "Z")
+        return result

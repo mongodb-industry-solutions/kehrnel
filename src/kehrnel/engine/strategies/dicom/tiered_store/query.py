@@ -20,7 +20,7 @@ QUERY_SCHEMA = json.loads((ROOT / "query.schema.json").read_text())
 
 @lru_cache(maxsize=1)
 def package_digest():
-    from kehrnel.engine.core.manifest_digest import compute_package_digest
+    from kehrnel.contracts.package_digest import compute_package_digest
     return compute_package_digest(ROOT)
 
 
@@ -164,7 +164,7 @@ def compile_query(ctx, query):
                 "strategy_id": "dicom.tiered_store", "strategy_version": STRATEGY_VERSION,
                 "activation_id": (ctx.meta or {}).get("activation_id"),
                 "config_hash": digest(cfg),
-                "manifest_digest": ctx.manifest.package_digest if ctx.manifest else package_digest(),
+                "manifest_digest": getattr(ctx.manifest, "package_digest", None) or package_digest(),
                 "scope": "series" if filters.get("seriesUid") else "patient" if filters.get("patientId") else "cross_patient",
                 "scopeInjected": True, "sourceHeadersReturned": False,
                 "coverage": "partial" if resource == "research" else "catalog",

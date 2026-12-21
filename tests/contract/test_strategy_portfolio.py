@@ -45,12 +45,13 @@ def test_portfolio_partitions_every_discoverable_strategy():
         "openehr.rps_dual_ibm",
         "fhir.resource_store",
         "cdisc.sdr",
+        "fhir.patient_record",
+        "fhir.analytics_views",
+        "openehr.analytics",
     )
     assert portfolio.preview_ids == (
         "contextobjects.rps",
-        "genomics.variant_first",
         "snomedct.mongodb",
-        "x12.co_single",
         "dicom.tiered_store",
     )
 

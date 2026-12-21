@@ -20,6 +20,10 @@ from kehrnel.engine.strategies.fhir.resource_store.scripts.release_support impor
 )
 
 
+# fhir-gen output for these types does not satisfy the R4 base schema (required
+# references the generic engine cannot fill); they stay generation-unsupported on R4.
+R4_GENERATION_UNSUPPORTED = frozenset({"Evidence", "TestReport"})
+
 @dataclass(frozen=True)
 class ResourceCapabilitySets:
     """Resolved capability sets for one activated FHIR release."""
@@ -51,11 +55,11 @@ def resolve_resource_capabilities(
         str(value) for value in bridge.supported_search_resource_types(config_loader)
     )
     searchable = configured_search & schema_supported
-    generatable = (
-        frozenset()
-        if release == "R4"
-        else frozenset(bridge.known_generation_resource_types()) & schema_supported
-    )
+    # R4 generation is full fhir-gen coverage minus the types whose generated
+    # output does not satisfy the R4 base schema (measured: 124 / 126 conform).
+    generatable = frozenset(bridge.known_generation_resource_types()) & schema_supported
+    if release == "R4":
+        generatable = generatable - R4_GENERATION_UNSUPPORTED
     storable = searchable
     return ResourceCapabilitySets(
         schema_supported=schema_supported,
@@ -63,9 +67,5 @@ def resolve_resource_capabilities(
         storable=storable,
         generatable=generatable,
         synthetic_writable=generatable & storable,
-        recipe_resources=(
-            frozenset()
-            if release == "R4"
-            else frozenset(bridge.configured_cdr_resource_types(cfg))
-        ),
+        recipe_resources=frozenset(bridge.configured_cdr_resource_types(cfg)) & generatable,
     )

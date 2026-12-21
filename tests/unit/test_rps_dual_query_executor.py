@@ -97,7 +97,7 @@ async def test_execute_normalizes_object_ids_for_json_response_rows():
 async def test_execute_propagates_storage_failure_instead_of_returning_empty_cohort():
     class FailingStorage:
         async def aggregate(self, collection, pipeline):
-            raise RuntimeError("atlas index does not exist: secret-index-name")
+            raise RuntimeError("database read failed: secret-connection-name")
 
     ctx = StrategyContext(
         environment_id="env",
@@ -105,8 +105,8 @@ async def test_execute_propagates_storage_failure_instead_of_returning_empty_coh
         adapters={"storage": FailingStorage()},
     )
     plan = QueryPlan(
-        engine="text_search_dual",
-        plan={"collection": "search", "pipeline": [{"$search": {}}]},
+        engine="mongo_pipeline",
+        plan={"collection": "compositions", "pipeline": [{"$match": {}}]},
     )
 
     with pytest.raises(KehrnelError) as caught:
@@ -115,8 +115,8 @@ async def test_execute_propagates_storage_failure_instead_of_returning_empty_coh
     assert caught.value.code == "OPENEHR_QUERY_EXECUTION_FAILED"
     assert caught.value.status == 502
     assert caught.value.details == {
-        "engine": "text_search_dual",
-        "collection": "search",
+        "engine": "mongo_pipeline",
+        "collection": "compositions",
         "errorType": "RuntimeError",
     }
     assert "secret-index-name" not in str(caught.value)

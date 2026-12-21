@@ -6,6 +6,7 @@ from typer.testing import CliRunner
 
 from kehrnel.api.app import create_app
 import kehrnel.cli.unified as unified
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 @pytest.fixture
@@ -18,6 +19,7 @@ def client(tmp_path):
         "allow_plaintext_bindings": True,
     })
     assert response.status_code == 200, response.text
+    mark_fixture_store_ready(app.state.strategy_runtime, "dicom-preview", "dicom")
     return client
 
 

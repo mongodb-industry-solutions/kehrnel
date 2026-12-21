@@ -15,7 +15,7 @@ from typing import Any, Dict, Optional
 import yaml
 
 from kehrnel.engine.strategies.openehr.rps_dual import ingest as _ingest_pkg
-from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener, derive_composition_id
 
 
 class Transformer:
@@ -32,7 +32,7 @@ class Transformer:
             config={
                 "role": self.role,
                 "apply_shortcuts": False,
-                "paths": {"separator": "."},
+                "paths": {"separator": ":"},
                 "collections": {},
             },
             mappings_path=str(self._default_mappings_path),
@@ -56,11 +56,13 @@ class Transformer:
             return None
 
     def flatten(self, raw: Dict[str, Any]) -> Dict[str, Any]:
+        canonical = raw.get("canonicalJSON") or raw
+        ehr_id = raw.get("ehr_id", "ehr-1")
         composition = {
-            "_id": raw.get("_id", "comp-1"),
-            "ehr_id": raw.get("ehr_id", "ehr-1"),
+            "_id": raw.get("_id") or derive_composition_id(canonical, ehr_id),
+            "ehr_id": ehr_id,
             "composition_version": raw.get("composition_version"),
-            "canonicalJSON": raw.get("canonicalJSON") or raw,
+            "canonicalJSON": canonical,
         }
         base, search = self._flattener.transform_composition(composition)
         output = {"base": base}

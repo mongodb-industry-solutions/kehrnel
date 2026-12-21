@@ -1,7 +1,7 @@
 # FHIR Resource Store (`fhir.resource_store`)
 
-Strategy pack for native FHIR resources in MongoDB: a deliberately minimal R4
-Patient/Observation tier plus package-backed R5 and R6 support.
+Strategy pack for native FHIR resources in MongoDB: package-backed R4 (with the
+US Core profile pack), R5 and R6 support.
 
 - **Generation:** **fhir-gen** (`fhir_gen`) — `src/kehrnel/engine/domains/fhir/libs/fhir-data-generation`
 - **Search:** **fhir-mql** (`fhir_search_to_mql`) — `src/kehrnel/engine/domains/fhir/libs/fhir-search-to-mql`

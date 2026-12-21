@@ -7,10 +7,6 @@ import json
 from typing import Any, Iterable
 
 from kehrnel.engine.strategies.fhir.resource_store.scripts import bridge
-from fhir_search_to_mql.temporal import (
-    date_projection_index_spec,
-    has_date_search_parameters,
-)
 
 
 INDEX_MANIFEST_VERSION = "fhir-index-manifest.v2"
@@ -65,6 +61,9 @@ def build_index_manifest(
     max_managed_indexes_per_collection: int = DEFAULT_MANAGED_INDEX_BUDGET,
 ) -> dict[str, Any]:
     """Build a stable index manifest without connecting to MongoDB."""
+
+    # The FHIR extra is optional when serving other domains.
+    from fhir_search_to_mql.temporal import date_projection_index_spec, has_date_search_parameters
 
     supported = set(str(value) for value in loader.list_resources())
     requested = sorted(

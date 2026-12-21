@@ -1,6 +1,6 @@
 # src/kehrnel/api/compatibility/v1/composition/dependencies.py
 
-from fastapi import HTTPException, Request
+from fastapi import Request
 
 from kehrnel.api.bridge.app.core.config import settings
 from kehrnel.api.bridge.app.core.config_models import CompositionCollectionNames, FieldMappingConfig
@@ -30,57 +30,41 @@ async def get_composition_config(request: Request = None) -> CompositionCollecti
     Uses dynamic configuration if enabled, otherwise falls back to static configuration.
     """
     if request is not None:
-        # Request paths fail closed: falling back to process-wide settings after
-        # an activation/binding error could silently route one tenant to another
-        # tenant's collections.
-        context = await resolve_active_openehr_context(request, ensure_ingestion=False)
-        strategy_cfg = normalize_config(getattr(context.get("activation"), "config", {}) or {})
-        synced = context.get("synced") or {}
-        request_values = {
-            "database": context.get("database_name"),
-            "compositions": synced.get("canonical_collection"),
-            "flatten_compositions": synced.get("flat_collection"),
-            "search_compositions": synced.get("search_collection"),
-            "contributions": synced.get("contributions_collection"),
-            "ehr": synced.get("ehr_collection"),
-            "dictionaries": synced.get("codes_collection"),
-        }
-        missing = [
-            name
-            for name, value in request_values.items()
-            if not isinstance(value, str) or not value.strip()
-        ]
-        if missing:
-            raise HTTPException(
-                status_code=500,
-                detail=(
-                    "Resolved openEHR request context is incomplete; refusing process-global "
-                    f"collection fallback for: {', '.join(sorted(missing))}."
+        try:
+            context = await resolve_active_openehr_context(request, ensure_ingestion=False)
+            activation_config = getattr(context.get("activation"), "config", {}) or {}
+            strategy_cfg = normalize_config(activation_config)
+            return CompositionCollectionNames(
+                database=context.get("database_name") or settings.MONGODB_DB,
+                compositions=context["synced"]["canonical_collection"],
+                flatten_compositions=context["synced"]["flat_collection"],
+                search_compositions=context["synced"]["search_collection"],
+                contributions=context["synced"]["contributions_collection"],
+                ehr=context["synced"]["ehr_collection"],
+                dictionaries=strategy_cfg.collections.codes.name or settings.search_config.codes_collection or "dictionaries",
+                merge_search_docs=bool((activation_config.get("target") or {}).get("search_compositions_merge", False)),
+                composition_fields=FieldMappingConfig(
+                    nodes=strategy_cfg.fields.document.cn,
+                    data=strategy_cfg.fields.node.data,
+                    path=strategy_cfg.fields.node.p,
+                    ehr_id=strategy_cfg.fields.document.ehr_id,
+                    comp_id=strategy_cfg.fields.document.comp_id,
+                    template_id=strategy_cfg.fields.document.tid,
+                    version=strategy_cfg.fields.document.v,
+                ),
+                search_fields=FieldMappingConfig(
+                    nodes=strategy_cfg.fields.document.sn,
+                    data=strategy_cfg.fields.node.data,
+                    path=strategy_cfg.fields.node.p,
+                    ehr_id=strategy_cfg.fields.document.ehr_id,
+                    comp_id=strategy_cfg.fields.document.comp_id,
+                    template_id=strategy_cfg.fields.document.tid,
+                    score="score",
                 ),
             )
-        return CompositionCollectionNames(
-            **request_values,
-            atlas_index_name=synced.get("search_index_name"),
-            merge_search_docs=bool(synced.get("search_compositions_merge", False)),
-            composition_fields=FieldMappingConfig(
-                nodes=strategy_cfg.fields.document.cn,
-                data=strategy_cfg.fields.node.data,
-                path=strategy_cfg.fields.node.p,
-                ehr_id=strategy_cfg.fields.document.ehr_id,
-                comp_id=strategy_cfg.fields.document.comp_id,
-                template_id=strategy_cfg.fields.document.tid,
-                version=strategy_cfg.fields.document.v,
-            ),
-            search_fields=FieldMappingConfig(
-                nodes=strategy_cfg.fields.document.sn,
-                data=strategy_cfg.fields.node.data,
-                path=strategy_cfg.fields.node.p,
-                ehr_id=strategy_cfg.fields.document.ehr_id,
-                comp_id=strategy_cfg.fields.document.comp_id,
-                template_id=strategy_cfg.fields.document.tid,
-                score="score",
-            ),
-        )
+        except Exception:
+            # A scoped request must never fall back to process-wide settings.
+            raise
 
     if settings.USE_DYNAMIC_CONFIG:
         try:

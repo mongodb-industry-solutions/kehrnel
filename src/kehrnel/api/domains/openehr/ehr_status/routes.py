@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, status, Query, Response, Header
+from ..inline_tags import read_inline_tags, response_tag_headers
+from .repository import _contrib_coll
+from fastapi import APIRouter, Depends, status, Query, Response, Header, Request
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Optional
 from email.utils import formatdate
 
 from kehrnel.api.bridge.app.core.database import get_mongodb_ehr_db
-from kehrnel.api.bridge.app.core.config_models import CompositionCollectionNames
-from kehrnel.api.domains.openehr.composition.dependencies import get_composition_config
 from kehrnel.api.domains.openehr.ehr_status.models import EHRStatus, VersionedEHRStatus
 from kehrnel.api.common.models import RevisionHistory, OriginalVersionResponse
 
@@ -30,7 +30,10 @@ from kehrnel.api.domains.openehr.ehr_status.api_responses import (
 )
 
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     prefix="/ehr/{ehr_id}",
     tags=["EHR_STATUS"]
 )
@@ -46,20 +49,18 @@ router = APIRouter(
 )
 async def get_versioned_ehr_status_endpoint(
     ehr_id: str,
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
-    Retrieves metadata about a VERSIONED_EHR_STATUS, which is the container
+    Retrieves metadata about a VERSIONED_EHR_STATUS, which is the container 
     for all versions of a single EHR's status.
 
-    This includes its unique identifier (the base versioned_object_uid), the EHR
+    This includes its unique identifier (the base versioned_object_uid), the EHR 
     that owns it, and the time the very first version was created.
     """
     versioned_ehr_status = await retrieve_versioned_ehr_status(
         ehr_id=ehr_id,
-        db=db,
-        config=config,
+        db=db
     )
 
     return versioned_ehr_status
@@ -74,8 +75,7 @@ async def get_versioned_ehr_status_endpoint(
 )
 async def get_ehr_status_revision_history_endpoint(
     ehr_id: str,
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
     Retrieves the revision history of the VERSIONED_EHR_STATUS, which provides
@@ -87,8 +87,7 @@ async def get_ehr_status_revision_history_endpoint(
     """
     revision_history = await retrieve_ehr_status_revision_history(
         ehr_id=ehr_id,
-        db=db,
-        config=config,
+        db=db
     )
 
     return revision_history
@@ -106,8 +105,7 @@ async def get_ehr_status_version_endpoint(
     ehr_id: str,
     response: Response,
     version_at_time: Optional[str] = Query(None, alias="version_at_time", description="A given time in the extended ISO 8601 format"),
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
     Retrieves a version from the VERSIONED_EHR_STATUS identified by `ehr_id`
@@ -121,8 +119,7 @@ async def get_ehr_status_version_endpoint(
     version_response = await retrieve_ehr_status_version(
         ehr_id=ehr_id,
         version_at_time=version_at_time,
-        db=db,
-        config=config,
+        db=db
     )
 
     version_uid = version_response.uid.value
@@ -146,8 +143,7 @@ async def get_ehr_status_version_endpoint(
 async def get_ehr_status_version_by_id_endpoint(
     ehr_id: str,
     version_uid: str,
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
     Retrieves a specific VERSION of the EHR_STATUS identified by `version_uid`.
@@ -158,8 +154,7 @@ async def get_ehr_status_version_by_id_endpoint(
     version_response = await retrieve_ehr_status_version_by_uid(
         ehr_id=ehr_id,
         version_uid=version_uid,
-        db=db,
-        config=config,
+        db=db
     )
     return version_response
 
@@ -173,11 +168,10 @@ async def get_ehr_status_version_by_id_endpoint(
     responses=get_ehr_status_by_version_id_responses
 )
 async def get_ehr_status_by_version_id_endpoint(
-    ehr_id: str,
+    ehr_id: str, 
     version_uid: str,
     response: Response,
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
     Retrieves a specific version of the `EHR_STATUS` for a given EHR
@@ -189,17 +183,21 @@ async def get_ehr_status_by_version_id_endpoint(
     ehr_status, time_committed = await retrieve_ehr_status_by_version_uid(
         ehr_id=ehr_id,
         version_uid=version_uid,
-        db=db,
-        config=config,
+        db=db
     )
 
-    # Set the response headers
+    # Set the response headers 
     response.headers["ETag"] = f'"{version_uid}"'
     response.headers["Location"] = f"/v1/ehr/{ehr_id}/ehr_status/{version_uid}"
 
     last_modified_gmt = formatdate(time_committed.timestamp(), usegmt=True)
     response.headers["Last-Modified"] = last_modified_gmt
 
+    response.headers.update(
+        await response_tag_headers(
+            db, _contrib_coll(db), ehr_id, "EHR_STATUS", ehr_status.uid.value
+        )
+    )
     return ehr_status
 
 
@@ -215,8 +213,7 @@ async def get_ehr_status_endpoint(
     ehr_id: str,
     response: Response,
     version_at_time: Optional[str] = Query(None, alias="version_at_time", description="A given time in the extended ISO 8601 format"),
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
     Retrieves a version of the `EHR_STATUS` for a given EHR.
@@ -230,8 +227,7 @@ async def get_ehr_status_endpoint(
     ehr_status, time_committed = await retrieve_ehr_status_by_ehr_id(
         ehr_id = ehr_id,
         db = db,
-        version_at_time=version_at_time,
-        config=config,
+        version_at_time=version_at_time
     )
 
     version_uid = ehr_status.uid.value
@@ -243,6 +239,11 @@ async def get_ehr_status_endpoint(
     last_modified_gmt = formatdate(time_committed.timestamp(), usegmt = True)
     response.headers["Last-Modified"] = last_modified_gmt
 
+    response.headers.update(
+        await response_tag_headers(
+            db, _contrib_coll(db), ehr_id, "EHR_STATUS", ehr_status.uid.value
+        )
+    )
     return ehr_status
 
 
@@ -258,10 +259,14 @@ async def update_ehr_status_endpoint(
     ehr_id: str,
     response: Response,
     status_update: EHRStatus,
+    request: Request,
     # The If-Match header is mandatory for safe, concurrent updates
-    if_match: str = Header(..., alias = "If-Match", description = "The ETag of the concurrent EHR_STATUS version. Required for optimistic locking"),
+    if_match: str = Header(
+        ...,
+        alias="If-Match",
+        description="The ETag of the concurrent EHR_STATUS version. Required for optimistic locking",
+    ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
 ):
     """
     Updates the mutable status of a specific EHR (e.g., to make it no longer modifiable).
@@ -274,11 +279,11 @@ async def update_ehr_status_endpoint(
     """
 
     new_status, time_committed = await update_ehr_status(
-        ehr_id = ehr_id,
-        status_update_request = status_update,
-        if_match = if_match,
+        ehr_id=ehr_id,
+        status_update_request=status_update,
+        inline_tags=read_inline_tags(request),
+        if_match=if_match,
         db=db,
-        config=config,
     )
 
     # Set the response headers with the new version's details

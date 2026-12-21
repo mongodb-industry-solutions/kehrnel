@@ -8,6 +8,14 @@ from typing import List, Dict, Any, Optional, Tuple
 import logging
 import math
 import os
+from time import perf_counter
+from kehrnel.engine.domains.openehr.query_cache.cache import QueryArtifacts, artifacts_for, fingerprint
+from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+
+_utility_artifacts = QueryArtifacts()
+
+def _artifacts(request):
+    return artifacts_for(request.app.state) if request is not None else _utility_artifacts
 
 logger = logging.getLogger(__name__)
 
@@ -16,8 +24,7 @@ from kehrnel.api.domains.openehr.aql.repository import (
     find_stored_query_by_name,
     delete_stored_query_by_name,
     find_all_stored_queries,
-    execute_aql_query,
-    detect_collection_format
+    execute_aql_query
 )
 from kehrnel.api.bridge.app.core.config import settings
 from kehrnel.api.bridge.app.core.database import resolve_active_openehr_context
@@ -102,9 +109,6 @@ async def _detect_collection_format_for(
 ) -> str:
     try:
         sample_collection = db[collection_name]
-        count = await sample_collection.count_documents({})
-        if count <= 0:
-            return "full"
         sample = await sample_collection.find_one({})
         if sample and "cn" in sample:
             first_cn_element = sample["cn"][0] if sample["cn"] else {}
@@ -113,13 +117,14 @@ async def _detect_collection_format_for(
         if sample and "data" in sample and "cn" not in sample:
             return "shortened"
     except Exception as exc:
-        logger.info("Falling back to legacy collection format detection: %s", exc)
-    return await detect_collection_format(db, collection_name)
+        logger.info("Collection format detection failed; defaulting to full: %s", type(exc).__name__)
+    return "full"
 
 
-async def _resolve_transformer_inputs(
+async def _resolve_transformer_inputs_uncached(
     db: AsyncIOMotorDatabase,
     request: Optional[Request] = None,
+    context=None,
 ) -> Tuple[str, Dict[str, Any], Dict[str, Any], Dict[str, str], Any]:
     raw_cfg: Dict[str, Any] = {}
     strategy_cfg = normalize_config({})
@@ -129,8 +134,8 @@ async def _resolve_transformer_inputs(
         # Request execution must fail closed when its activation cannot be
         # resolved. Falling back to mutable process settings could select a
         # different tenant's collections.
-        context = await resolve_active_openehr_context(request, ensure_ingestion=False)
-        raw_cfg = getattr(context.get("activation"), "config", {}) or {}
+        context = context or await resolve_active_openehr_context(request, ensure_ingestion=False)
+        raw_cfg = context.get("config") or getattr(context.get("activation"), "config", {}) or {}
         synced = context.get("synced") or {}
 
     if raw_cfg or request_scoped:
@@ -254,13 +259,66 @@ async def _resolve_transformer_inputs(
     search_schema_config["codes_doc_id"] = codes_doc_id
     search_schema_config["shortcuts_doc_id"] = shortcuts_doc_id
 
-    shortcut_map = await _load_shortcut_map(
-        db,
-        collection=schema_config["shortcuts_collection"],
-        doc_id=shortcuts_doc_id,
-    )
+    shortcut_map = {}
+    if not request_scoped or strategy_cfg.transform.apply_shortcuts:
+        shortcut_map = await _load_shortcut_map(
+            db,
+            collection=schema_config["shortcuts_collection"],
+            doc_id=shortcuts_doc_id,
+        )
     runtime_strategy = build_runtime_strategy(strategy_cfg)
+    search_schema_config["query_policy"] = strategy_cfg.collections.search.queryPolicy
+    search_schema_config["coverage_config"] = strategy_cfg.model_dump()
     return collection_format, schema_config, search_schema_config, shortcut_map, runtime_strategy
+
+
+async def _admit_search(db, search_schema, ast, *, requested, force=False):
+    if not requested:
+        return False
+    if search_schema.get("query_policy", "exact") != "indexed":
+        if force:
+            raise HTTPException(409, detail={"code": "AQL_SEARCH_COVERAGE_UNVERIFIED", "message": "Use the exact query route until an immutable Search projection is certified"})
+        return False
+    from kehrnel.engine.strategies.openehr.rps_dual.query.search_coverage import require_search_coverage
+    from kehrnel.engine.core.errors import KehrnelError
+    try:
+        await require_search_coverage(db, normalize_config(search_schema.get("coverage_config") or {}), ast)
+    except KehrnelError as exc:
+        raise HTTPException(exc.status, detail={"code": exc.code, "message": str(exc)}) from exc
+    return True
+
+
+async def _resolve_transformer_inputs(db, request=None):
+    if request is not None and not isinstance(request, Request):
+        return await _resolve_transformer_inputs_uncached(db, request)
+    # Resolve authorization and target on every request, including cache hits.
+    context = await resolve_active_openehr_context(request, ensure_ingestion=False) if request is not None else None
+    if context:
+        activation = context.get("activation")
+        scope = fingerprint(["http-aql-v1", context.get("env_id"),
+            getattr(activation, "activation_id", None), getattr(activation, "config", {}),
+            context.get("data_target_digest"), context.get("synced"),
+            getattr(context.get("runtime"), "_query_cache_epoch", 0),
+            id(getattr(db, "client", db)), getattr(db, "name", None)])
+    else:
+        scope = fingerprint(["utility-aql-v1", id(db), settings.search_config.model_dump()])
+    async def load():
+        inputs = await _resolve_transformer_inputs_uncached(db, request, context=context)
+        schema = inputs[1]
+        codes = await db[schema["codes_collection"]].find_one({"_id": schema["codes_doc_id"]})
+        revision = fingerprint([scope, inputs[:4], codes])
+        from kehrnel.engine.strategies.openehr.rps_dual.services.codes_service import _extract_code_items
+        return {"inputs": inputs, "revision": revision, "codes": _extract_code_items(codes)}
+    try:
+        metadata, cache_status = await _artifacts(request).metadata.get_or_build(scope, load)
+    except PreparedQueryError as exc:
+        raise HTTPException(exc.status, detail={"code": exc.code, "message": str(exc)}) from exc
+    if request is not None:
+        request.state._query_scope = scope
+        request.state._query_revision = metadata["revision"]
+        request.state._query_metadata_cache = cache_status
+        request.state._query_code_items = metadata["codes"]
+    return metadata["inputs"]
 
 
 async def build_aql_pipeline(
@@ -307,7 +365,9 @@ async def build_aql_pipeline(
         force_search
         or (False if request is not None else settings.search_config.force_search_strategy)
     )
-    if dual_strategy and transformer.should_use_search_strategy(ehr_id, effective_force_search):
+    if await _admit_search(db, search_schema_config, ast_query,
+        requested=dual_strategy and transformer.should_use_search_strategy(transformer.ehr_id, effective_force_search),
+        force=effective_force_search):
         pipeline = await transformer.build_search_pipeline()
     else:
         pipeline = await transformer.build_pipeline()
@@ -355,10 +415,19 @@ def _extract_columns_from_ast(ast_query: Dict[str, Any]) -> List[Dict[str, Any]]
 
 
 def _convert_datetime_objects(obj: Any) -> Any:
+    from kehrnel.engine.domains.openehr.temporal import from_bson
+
+    return _aware_datetimes(from_bson(obj))
+
+
+def _aware_datetimes(obj: Any) -> Any:
+    from datetime import datetime, timezone
+    if isinstance(obj, datetime) and obj.tzinfo is None:
+        obj = obj.replace(tzinfo=timezone.utc)
     if isinstance(obj, dict):
-        return {k: _convert_datetime_objects(v) for k, v in obj.items()}
+        return {k: _aware_datetimes(v) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [_convert_datetime_objects(item) for item in obj]
+        return [_aware_datetimes(item) for item in obj]
     if isinstance(obj, float):
         if math.isfinite(obj):
             return float(format(obj, ".15g"))
@@ -480,12 +549,15 @@ async def execute_aql_query_payload(
     timeout_ms: Optional[int] = None,
     feature_mode: Optional[str] = None,
     force_search: bool = False,
+    _compile_only: bool = False,
+    _prepared_plan: Optional[Dict[str, Any]] = None,
+    _resolved_inputs=None,
 ) -> Dict[str, Any]:
-    collection_format, schema_config, search_schema_config, shortcut_map, runtime_strategy = await _resolve_transformer_inputs(
-        db,
-        request=request,
-    )
+    started = perf_counter()
+    inputs = _resolved_inputs if _resolved_inputs is not None else await _resolve_transformer_inputs(db, request=request)
+    collection_format, schema_config, search_schema_config, shortcut_map, runtime_strategy = inputs
 
+    metadata_ms = (perf_counter() - started) * 1000
     effective_ast = _apply_query_runtime_options(
         ast_query,
         parameters=query_parameters,
@@ -508,6 +580,9 @@ async def execute_aql_query_payload(
         shortcut_map=shortcut_map,
     )
 
+    if request is not None and hasattr(request.state, "_query_code_items") and transformer.archetype_resolver is not None:
+        transformer.archetype_resolver.seed_code_items(request.state._query_code_items)
+
     dual_strategy = bool(
         search_schema_config.get(
             "enabled",
@@ -518,10 +593,9 @@ async def execute_aql_query_payload(
         force_search
         or (False if request is not None else settings.search_config.force_search_strategy)
     )
-    use_search_strategy = dual_strategy and transformer.should_use_search_strategy(
-        ehr_id,
-        effective_force_search,
-    )
+    use_search_strategy = await _admit_search(db, search_schema_config, effective_ast,
+        requested=dual_strategy and transformer.should_use_search_strategy(transformer.ehr_id, effective_force_search),
+        force=effective_force_search)
 
     logger.info(
         "AQL strategy decision: %s (ehr_id=%s, dual_strategy=%s, force_search=%s)",
@@ -531,12 +605,31 @@ async def execute_aql_query_payload(
         effective_force_search,
     )
 
-    if use_search_strategy:
-        pipeline = await transformer.build_search_pipeline()
-        target_collection = search_schema_config["collection"]
+    async def compile_plan():
+        if use_search_strategy:
+            pipeline = await transformer.build_search_pipeline()
+            target = search_schema_config["collection"]
+        else:
+            pipeline = await transformer.build_pipeline()
+            target = schema_config["collection"]
+        return {"pipeline": pipeline, "collection": target, "use_search": use_search_strategy}
+
+    compiling = perf_counter()
+    if _compile_only:
+        return await compile_plan()
+    if _prepared_plan is not None:
+        plan, cache_status = _prepared_plan, "prepared"
+    elif request is not None and hasattr(request.state, "_query_revision"):
+        key = fingerprint([request.state._query_revision, effective_ast, ehr_id,
+                           normalized_feature_mode, effective_force_search])
+        try:
+            plan, cache_status = await _artifacts(request).plans.get_or_build(key, compile_plan)
+        except PreparedQueryError as exc:
+            raise HTTPException(exc.status, detail={"code": exc.code, "message": str(exc)}) from exc
     else:
-        pipeline = await transformer.build_pipeline()
-        target_collection = schema_config["collection"]
+        plan, cache_status = await compile_plan(), "disabled"
+    compile_ms = (perf_counter() - compiling) * 1000
+    pipeline, target_collection, use_search_strategy = plan["pipeline"], plan["collection"], plan["use_search"]
 
     logger.info(
         "Built %s pipeline with %s stages, targeting collection: %s",
@@ -545,6 +638,7 @@ async def execute_aql_query_payload(
         target_collection,
     )
 
+    db_started = perf_counter()
     try:
         results = await execute_aql_query(
             pipeline=pipeline,
@@ -554,7 +648,7 @@ async def execute_aql_query_payload(
             collection_name=target_collection,
         )
     except PyMongoError as exc:
-        if use_search_strategy and _is_atlas_search_unavailable(exc):
+        if _prepared_plan is None and use_search_strategy and _is_atlas_search_unavailable(exc):
             logger.warning(
                 "Atlas Search is unavailable for this MongoDB target; retrying AQL with the standard match pipeline."
             )
@@ -571,6 +665,7 @@ async def execute_aql_query_payload(
         else:
             raise
 
+    db_ms = (perf_counter() - db_started) * 1000
     rows = results if isinstance(results, list) else ([results] if results else [])
     serializable_rows = [_convert_datetime_objects(result) for result in rows]
     columns = _extract_columns_from_ast(effective_ast)
@@ -601,6 +696,11 @@ async def execute_aql_query_payload(
             "offset": offset,
             "featureMode": normalized_feature_mode,
         }
+
+    if request is not None:
+        request.state._query_timings = {"metadata": metadata_ms, "compile_bind": compile_ms,
+            "db_fetch": db_ms, "service": (perf_counter() - started) * 1000}
+        request.state._query_plan_cache = cache_status
 
     return {
         "columns": columns,
@@ -679,9 +779,10 @@ async def process_aql_query(
     """
 
     try:
+        started = perf_counter()
         # Step 1: Parse AQL into AST
-        parser = AQLParser(aql_query)
-        ast = parser.parse_with_method("handwritten")
+        ast = _artifacts(request).parse(aql_query, lambda text: AQLParser(text).parse_with_method("handwritten"), "http-aql-v1")
+        parse_ms = (perf_counter() - started) * 1000
         payload = await execute_aql_query_payload(
             ast_query=ast,
             request_url=request_url,
@@ -699,6 +800,9 @@ async def process_aql_query(
             force_search=force_search,
         )
 
+        if request is not None:
+            request.state._query_timings["parse"] = parse_ms
+            request.state._query_timings["service"] = (perf_counter() - started) * 1000
         meta = MetaData(
             href=str(request_url),
             executed_aql=aql_query
@@ -775,3 +879,65 @@ async def remove_stored_query(name: str, db: AsyncIOMotorDatabase) -> None:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=_safe_error_message(f"Database error while deleting stored query '{name}'")
         )
+
+def query_timing_headers(request):
+    timings = getattr(request.state, "_query_timings", {})
+    return {
+        "Server-Timing": ", ".join(f"{name};dur={value:.3f}" for name, value in timings.items()),
+        "X-Kehrnel-Query-Cache": getattr(request.state, "_query_plan_cache", "none"),
+    }
+
+
+async def prepare_aql_query(request, db, payload, feature_mode=None):
+    try:
+        if set(payload) - {"aql", "parameterTypes", "ehrId", "fetch", "offset", "forceSearch"}:
+            raise PreparedQueryError("Unknown prepare option")
+        raw = payload.get("aql")
+        artifacts = _artifacts(request)
+        ast = artifacts.parse(raw, lambda text: AQLParser(text).parse_with_method("handwritten"), "http-aql-v1")
+        mode = enforce_aql_feature_mode(ast, feature_mode)
+        options = {"ehr_id": payload.get("ehrId"), "fetch": payload.get("fetch"),
+                   "offset": payload.get("offset"), "force_search": payload.get("forceSearch", False),
+                   "feature_mode": mode}
+        if options["ehr_id"] is not None and not isinstance(options["ehr_id"], str):
+            raise PreparedQueryError("ehrId must be a string")
+        if type(options["force_search"]) is not bool:
+            raise PreparedQueryError("forceSearch must be a boolean")
+        for key in ("fetch", "offset"):
+            if options[key] is not None and (type(options[key]) is not int or options[key] < 0):
+                raise PreparedQueryError(f"{key} must be a nonnegative integer")
+        inputs = await _resolve_transformer_inputs(db, request)
+        scope, revision = request.state._query_scope, request.state._query_revision
+        async def compile(parameters):
+            return await execute_aql_query_payload(ast_query=ast, request_url=str(request.url),
+                db=db, request=request, query_parameters=parameters, _compile_only=True, _resolved_inputs=inputs, **options)
+        return await artifacts.prepare(scope=scope, revision=revision, ast=ast,
+            types=payload.get("parameterTypes", {}), compile=compile, options=options)
+    except PreparedQueryError as exc:
+        raise HTTPException(exc.status, detail={"code": exc.code, "message": str(exc)}) from exc
+    except (ParseError, ValueError, TypeError, NotImplementedError) as exc:
+        raise HTTPException(400, detail="Cannot prepare this AQL query") from exc
+
+
+async def execute_prepared_aql_query(request, db, token, payload):
+    started = perf_counter()
+    try:
+        if set(payload) - {"parameters"}:
+            raise PreparedQueryError("Execute accepts only parameters; query options are fixed at preparation")
+        inputs = await _resolve_transformer_inputs(db, request)
+        metadata_ms = (perf_counter() - started) * 1000
+        binding = perf_counter()
+        plan, record = _artifacts(request).bind(token, scope=request.state._query_scope,
+            revision=request.state._query_revision, parameters=payload.get("parameters", {}))
+        bind_ms = (perf_counter() - binding) * 1000
+        result = await execute_aql_query_payload(ast_query=record["ast"], request_url=str(request.url),
+            db=db, request=request, query_parameters=payload.get("parameters", {}),
+            _prepared_plan=plan, _resolved_inputs=inputs, **record["options"])
+        request.state._query_timings["metadata"] = metadata_ms
+        request.state._query_timings["compile_bind"] += bind_ms
+        request.state._query_timings["service"] = (perf_counter() - started) * 1000
+        return {"columns": result["columns"], "rows": result["rows"], "meta": result["meta"]}
+    except PreparedQueryError as exc:
+        raise HTTPException(exc.status, detail={"code": exc.code, "message": str(exc)}) from exc
+    except PyMongoError as exc:
+        raise HTTPException(502, detail="Prepared query database execution failed") from exc

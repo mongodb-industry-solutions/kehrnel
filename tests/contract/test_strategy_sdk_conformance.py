@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 
+from kehrnel.strategy_sdk.manifest import StrategyManifest
 from kehrnel.engine.core.pack_loader import (
     iter_strategy_manifest_paths,
     load_strategy_manifest,
@@ -26,6 +27,14 @@ STRATEGY_ROOT = (
 )
 
 
+def query_manifest():
+    """Exercise the SDK contract independently of the bundled catalog."""
+    return StrategyManifest(
+        id="example.query", name="Query fixture", version="1.0.0",
+        domain="example", capabilities=["query"], ops=[],
+    )
+
+
 def test_sdk_and_runtime_share_one_plugin_abi():
     assert RuntimeStrategyPlugin is StrategyPlugin
     assert RuntimeStrategyContext is StrategyContext
@@ -43,7 +52,7 @@ def test_every_bundled_strategy_conforms_to_the_public_sdk():
         if not report.is_conformant
     }
     assert failures == {}
-    assert len(reports) == 9
+    assert len(reports) == 10
     assert "dicom.tiered_store" in {report.strategy_id for report in reports}
 
 
@@ -51,9 +60,7 @@ def test_declared_capability_requires_its_runtime_hook():
     class MissingQueryStrategy(StrategyPlugin):
         pass
 
-    manifest = load_strategy_manifest(
-        STRATEGY_ROOT / "genomics" / "variant_first" / "manifest.json"
-    )
+    manifest = query_manifest()
     broken = validate_strategy_plugin(manifest, MissingQueryStrategy())
 
     assert not broken.is_conformant
@@ -72,9 +79,7 @@ def test_declared_capability_rejects_an_incompatible_hook_signature():
         async def execute_query(self):
             return None
 
-    manifest = load_strategy_manifest(
-        STRATEGY_ROOT / "genomics" / "variant_first" / "manifest.json"
-    )
+    manifest = query_manifest()
     strategy = InvalidQueryStrategy()
     strategy.manifest = manifest
     report = validate_strategy_plugin(manifest, strategy)
@@ -91,9 +96,7 @@ def test_strategy_handle_validates_with_the_runtime_context():
         async def validate_config(self, ctx):
             self.seen_context = ctx
 
-    manifest = load_strategy_manifest(
-        STRATEGY_ROOT / "genomics" / "variant_first" / "manifest.json"
-    )
+    manifest = query_manifest()
     strategy = ContextAwareStrategy()
     strategy.manifest = manifest
     handle = StrategyHandle(manifest, strategy)

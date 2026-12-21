@@ -1,6 +1,8 @@
 """Behavioral regressions for corruption discovered during WIP recovery."""
 from collections import Counter
 from copy import deepcopy
+from pathlib import Path
+import json
 from importlib import import_module
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -15,6 +17,17 @@ from kehrnel.engine.core.types import StrategyContext
 from kehrnel.engine.strategies.openehr.rps_dual.strategy import RPSDualStrategy
 
 admin = import_module("kehrnel.api.core.admin.routes")
+
+
+@pytest.fixture
+def retry_payload(monkeypatch):
+    from kehrnel.api.domains.openehr.composition import serialization
+    from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec
+
+    fixtures = Path(__file__).parents[1] / "fixtures/openehr_rest"
+    codec = SimplifiedCompositionCodec.from_opt((fixtures / "vitals.opt").read_text())
+    monkeypatch.setattr(serialization, "load_codec", AsyncMock(return_value=codec))
+    return json.loads((fixtures / "composition.json").read_text())
 
 
 def test_control_api_registers_each_route_once():
@@ -63,17 +76,14 @@ async def test_unavailable_probe_includes_unique_freshness_checks():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("stored_content_matches", [True, False])
 async def test_idempotent_correction_replays_matching_content_and_rejects_conflict(
-    monkeypatch, stored_content_matches
+    monkeypatch, stored_content_matches, retry_payload
 ):
     uid = "composition-1::my-openehr-server::2"
-    payload = {
-        "_type": "COMPOSITION",
-        "archetype_details": {"template_id": {"value": "test-template"}},
-        "name": {"_type": "DV_TEXT", "value": "Example"},
-    }
+    payload = retry_payload
     expected = service._materialize_versioned_composition_payload(payload, uid)
     stored = {
         "_id": uid,
+        "ehr_id": "ehr-1",
         "time_created": "2026-10-04T00:00:00Z",
         "data": expected if stored_content_matches else {"_type": "COMPOSITION"},
     }
@@ -108,15 +118,11 @@ async def test_idempotent_correction_replays_matching_content_and_rejects_confli
 
 
 @pytest.mark.asyncio
-async def test_concurrent_identical_correction_returns_committed_version(monkeypatch):
+async def test_concurrent_identical_correction_returns_committed_version(monkeypatch, retry_payload):
     uid = "composition-1::my-openehr-server::2"
-    payload = {
-        "_type": "COMPOSITION",
-        "archetype_details": {"template_id": {"value": "test-template"}},
-        "name": {"_type": "DV_TEXT", "value": "Example"},
-    }
+    payload = retry_payload
     expected = service._materialize_versioned_composition_payload(payload, uid)
-    stored = {"_id": uid, "time_created": "2026-10-04T00:00:00Z", "data": expected}
+    stored = {"_id": uid, "ehr_id": "ehr-1", "time_created": "2026-10-04T00:00:00Z", "data": expected}
     collection = SimpleNamespace(find_one=AsyncMock(side_effect=[None, stored]))
     monkeypatch.setattr(service, "retrieve_composition", AsyncMock(return_value=object()))
     monkeypatch.setattr(

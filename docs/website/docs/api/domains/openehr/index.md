@@ -24,11 +24,14 @@ This is the current most mature domain implementation in \{kehrnel\}.
 
 Detailed endpoint groups:
 
+- [openEHR REST integration and coverage](/docs/api/domains/openehr/rest-compatibility)
+
 - [openEHR Templates](/docs/api/endpoints/openehr-templates)
 - [openEHR EHR](/docs/api/endpoints/openehr-ehr)
 - [openEHR Composition & Directory](/docs/api/endpoints/openehr-composition-directory)
 - [openEHR Versioning](/docs/api/endpoints/openehr-versioning)
 - [openEHR Query](/docs/api/endpoints/openehr-query)
+- [AQL 1.1.0 Support Matrix](/docs/strategies/openehr/rps-dual/aql-support)
 
 ## FHIR Domain (Preview)
 

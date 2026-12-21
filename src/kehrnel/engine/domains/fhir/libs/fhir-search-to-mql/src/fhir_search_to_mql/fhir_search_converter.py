@@ -4,6 +4,7 @@ Main FHIR Search to MQL Converter.
 This is the primary interface for converting FHIR search queries to MongoDB queries.
 """
 
+import re
 from typing import Dict, Any, Optional, List
 from urllib.parse import urlencode
 
@@ -216,8 +217,8 @@ class FHIRSearchConverter:
 
                     if param_config is not None:
                         converter = self._get_converter(param_config)
-                        mongo_query = converter.convert(
-                            param_value, modifier=modifier, prefix=prefix
+                        mongo_query = self._convert_or_values(
+                            converter, param_config, param_value, modifier, prefix
                         )
                     else:
                         mongo_query = self._convert_special_param(
@@ -231,8 +232,8 @@ class FHIRSearchConverter:
                 else:
                     param_config = self._get_parameter_config(config, param_name)
                     converter = self._get_converter(param_config)
-                    mongo_query = converter.convert(
-                        param_value, modifier=modifier, prefix=prefix
+                    mongo_query = self._convert_or_values(
+                        converter, param_config, param_value, modifier, prefix
                     )
 
                 # Reference :identifier and _has produce MultiStepQuery objects
@@ -626,8 +627,8 @@ class FHIRSearchConverter:
 
                         if param_config is not None:
                             converter = self._get_converter(param_config)
-                            mongo_query = converter.convert(
-                                param_value, modifier=modifier, prefix=prefix
+                            mongo_query = self._convert_or_values(
+                                converter, param_config, param_value, modifier, prefix
                             )
                         else:
                             mongo_query = self._convert_special_param(
@@ -641,8 +642,8 @@ class FHIRSearchConverter:
                     else:
                         param_config = self._get_parameter_config(config, param_name)
                         converter = self._get_converter(param_config)
-                        mongo_query = converter.convert(
-                            param_value, modifier=modifier, prefix=prefix
+                        mongo_query = self._convert_or_values(
+                            converter, param_config, param_value, modifier, prefix
                         )
 
                     if is_multi_step_query(mongo_query):
@@ -713,6 +714,39 @@ class FHIRSearchConverter:
             param_config = {**param_config, '_parameter_name': param_name}
         return param_config
     
+    _OR_PREFIX = re.compile(r"^(eq|ne|gt|lt|ge|le|sa|eb|ap)(?=[0-9-])")
+
+    def _convert_or_values(self, converter, param_config, value, modifier, prefix):
+        """Apply FHIR comma-OR semantics (``a,b`` matches a OR b).
+
+        Commas escaped as ``\\,`` stay literal. For prefixed types each
+        alternative may carry its own prefix (``ge2020,le2010``). ``:not``
+        negates every alternative, so the parts are combined with ``$and``.
+        """
+        text = "" if value is None else str(value)
+        parts = [part.replace("\\,", ",") for part in re.split(r"(?<!\\),", text)]
+        parts = [part for part in parts if part != ""]
+        if len(parts) <= 1:
+            return converter.convert(text.replace("\\,", ","), modifier=modifier, prefix=prefix)
+        param_type = str((param_config or {}).get("type") or "").lower() if isinstance(param_config, dict) else ""
+        queries = []
+        for index, part in enumerate(parts):
+            part_prefix = prefix if index == 0 else None
+            if index and param_type in {"date", "number", "quantity"}:
+                match = self._OR_PREFIX.match(part)
+                if match:
+                    part_prefix, part = match.group(1), part[match.end():]
+            query = converter.convert(part, modifier=modifier, prefix=part_prefix)
+            if is_multi_step_query(query):
+                raise ConversionError("Comma-separated (OR) values are not supported for multi-step parameters")
+            if query:
+                queries.append(query)
+        if not queries:
+            return {}
+        if len(queries) == 1:
+            return queries[0]
+        return {"$and": queries} if modifier == "not" else {"$or": queries}
+
     def _get_converter(self, param_config: Dict[str, Any]):
         """
         Get converter instance for parameter type.

@@ -18,11 +18,14 @@ class FhirSearchRequest(BaseModel):
         default_factory=dict,
         description="FHIR search criteria as param → value map.",
     )
-    limit: int = Field(
-        default=20,
+    limit: int | None = Field(
+        default=None,
         ge=1,
         le=1000,
-        description="Maximum number of results (maps to FHIR _count).",
+        description=(
+            "Maximum number of results (maps to FHIR _count). When omitted, the "
+            "activation's query.default_count applies."
+        ),
     )
     offset: int = Field(
         default=0,

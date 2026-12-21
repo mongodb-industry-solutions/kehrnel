@@ -28,10 +28,18 @@ def _sample_metadata():
         fail("DICOM_SAMPLE_INVALID", "The pinned domain demo samples are unavailable or invalid.", 503)
 
 
+def _reference_architecture():
+    """The Builder outcome catalog is optional; the runtime works without it."""
+    try:
+        from kehrnel.engine.core.outcome_catalog import load_bundled_industry_outcome_catalog
+    except ImportError:
+        return None
+    architecture = next((item for item in load_bundled_industry_outcome_catalog().reference_architectures
+                         if item.artifact_ref.id == 'architecture.healthcare.dicom-metadata'), None)
+    return architecture.to_wire() if architecture else None
+
+
 def catalog(ctx, _):
-    from kehrnel.engine.core.outcome_catalog import load_bundled_industry_outcome_catalog
-    architecture = next(item for item in load_bundled_industry_outcome_catalog().reference_architectures
-                        if item.artifact_ref.id == 'architecture.healthcare.dicom-metadata')
     cfg = config(ctx)
     return {"ok": True, "contract": "dicom-rule-catalog/v1", "profileSchema": rules.PROFILE_SCHEMA,
             "profiles": copy.deepcopy(PROFILES["profiles"]), "placementGuide": copy.deepcopy(PROFILES["placementGuide"]),
@@ -41,7 +49,7 @@ def catalog(ctx, _):
             "supportedAggregations": ["distinct", "common", "range"],
             "groupSemantics": "same_instance_scalar_tuple", "naturalLanguage": "bounded explicit field comparisons",
             "limits": {"batchDocuments":cfg["ingest"]["max_documents"],"fields":32,"groups":8,"embeddedSummaryBytes":262144},
-            "referenceArchitecture": architecture.to_wire(),
+            "referenceArchitecture": _reference_architecture(),
             "runtimeWorkflow": [
                 {"id":"intake","label":"Reception inbox","operation":"dicom_rule_receive","status":"bounded",
                  "detail":"Immutable source batch and pinned rules; no projection work at reception."},

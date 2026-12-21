@@ -128,6 +128,15 @@ async def execute(ctx: StrategyContext, plan: QueryPlan) -> QueryResult:
             message="The active openEHR strategy has no query storage adapter.",
             details={"engine": plan.engine, "collection": collection},
         )
+    if plan.engine != "mongo_pipeline":
+        # Prepared/cached plans must not outlive revoked coverage or an index
+        # replacement. This admission check intentionally runs on every read.
+        from ..config import normalize_config
+        from .search_coverage import require_search_coverage
+        await require_search_coverage(
+            getattr(storage, "db", None), normalize_config(ctx.config),
+            plan.plan.get("coverage_ast") or {},
+        )
     try:
         if plan.engine == "mongo_pipeline":
             db_started = perf_counter()
@@ -154,6 +163,7 @@ async def execute(ctx: StrategyContext, plan: QueryPlan) -> QueryResult:
                 "errorType": type(exc).__name__,
             },
         ) from exc
+    result_started = perf_counter()
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
         raise KehrnelError(
             code="OPENEHR_QUERY_RESULT_INVALID",
@@ -183,5 +193,6 @@ async def execute(ctx: StrategyContext, plan: QueryPlan) -> QueryResult:
     if db_duration_ms is not None:
         explain_timings = dict(explain.get("timings") or {})
         explain_timings["kehrnel_db_ms"] = db_duration_ms
+        explain_timings["kehrnel_result_ms"] = round((perf_counter() - result_started) * 1000, 3)
         explain["timings"] = explain_timings
     return QueryResult(engine_used=plan.engine, rows=rows, explain=explain)

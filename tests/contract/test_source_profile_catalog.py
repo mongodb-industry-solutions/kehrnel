@@ -52,7 +52,11 @@ def test_bundled_profile_schema_and_normalized_digest():
     value = catalog()
     wire = value.to_wire()
     jsonschema.validate(wire, json.loads((SCHEMAS / "source-profile-catalog.schema.json").read_text()))
-    assert len(value.profiles) == 1
+    assert {profile.artifact_ref.id for profile in value.profiles} == {
+        "exchange.openehr-json.rps-dual-design", "exchange.fhir-r4-json",
+        "exchange.openehr-json", "exchange.cdisc-dataset-json",
+        "exchange.dicom-metadata-json", "app.openmrs.mysql", "app.bahmni.reference",
+    }
     profile = value.profiles[0]
     jsonschema.validate(profile.to_wire(), json.loads((SCHEMAS / "source-profile.schema.json").read_text()))
     assert profile.artifact_ref.digest == source_profile_content_digest(profile)
@@ -68,8 +72,9 @@ def test_bundled_profile_schema_and_normalized_digest():
     assert profile.capability_maturity.value == "specified"
     assert profile.category_ids == ["healthcare.ehr", "healthcare.interoperability"]
     assert profile.mapping_routes[0].to_wire() == {"targetModel": "openehr", "mode": "direct", "readiness": "proposed", "strategyIds": ["openehr.rps_dual"]}
-    assert "ibm" not in json.dumps(wire).lower()
-    assert not any(name in json.dumps(wire).lower() for name in ("fhir", "dicom", "cdisc", "production_validated"))
+    profile_wire = json.dumps(profile.to_wire()).lower()
+    assert "ibm" not in profile_wire
+    assert not any(name in profile_wire for name in ("fhir", "dicom", "cdisc", "production_validated"))
 
 
 @pytest.mark.parametrize("case", ["empty", "duplicate", "kind", "tamper", "malformed", "unknown-field"])
@@ -114,7 +119,10 @@ async def test_actual_http_wire_and_no_runtime_effects(tmp_path, monkeypatch):
         response = await client.get(PATH)
         assert response.status_code == 200, response.text
         assert_private(response)
-        assert response.json() == catalog().to_wire()
+        assert response.json() == {
+            "contract": "source-profile-catalog/v1",
+            "profiles": [catalog().profiles[0].to_wire()],
+        }
         profile = SourceProfile.model_validate(response.json()["profiles"][0])
         assert source_profile_content_digest(profile) == profile.artifact_ref.digest
         installed = (await client.get("/v1/strategies")).json()["strategies"]
@@ -257,7 +265,7 @@ def test_pure_loading_and_boundary_import_without_recovered_graph(tmp_path):
 import sys
 from kehrnel.engine.core.source_profiles import load_source_profile_catalog
 value = load_source_profile_catalog()
-assert len(value.profiles) == 1
+assert len(value.profiles) == 7
 assert not any(name.startswith(('kehrnel.api', 'kehrnel.engine.strategies')) for name in sys.modules)
 import kehrnel.api.core.design_catalogs
 assert not any(name.startswith(('kehrnel.engine.strategies', 'kehrnel.engine.core.implementation_package')) for name in sys.modules)
@@ -266,7 +274,7 @@ assert 'kehrnel.engine.core.strategy_portfolio' not in sys.modules
 assert 'kehrnel.contracts.schema_registry' not in sys.modules
 '''
     env = {k: v for k, v in os.environ.items() if not k.startswith(('KEHRNEL_HDL', 'KEHRNEL_API_KEY'))}
-    env.update(PYTHONPATH=str(SRC), PYTHONDONTWRITEBYTECODE="1")
+    env.update(PYTHONPATH=os.pathsep.join([str(SRC), env.get("PYTHONPATH", "")]), PYTHONDONTWRITEBYTECODE="1")
     result = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
 

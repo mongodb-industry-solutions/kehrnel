@@ -13,6 +13,8 @@ import re
 
 import jsonschema
 
+from kehrnel.engine.domains.dicom import json_model
+
 from . import model
 from .common import bounded_bson, centers, config, digest, fail
 
@@ -26,7 +28,7 @@ PROFILE_SCHEMA = {
         "modalities": {"type": "array", "maxItems": 32, "uniqueItems": True,
                        "items": {"type": "string", "pattern": "^[A-Z0-9]{1,16}$"}},
         "sopClasses": {"type": "array", "maxItems": 32, "uniqueItems": True,
-                       "items": {"type": "string", "pattern": model.UID_RE.pattern, "maxLength": 64}},
+                       "items": {"type": "string", "pattern": json_model.UID_RE.pattern, "maxLength": 64}},
         "fields": {"type": "array", "minItems": 1, "maxItems": 32, "items": {
             "type": "object", "additionalProperties": False,
             "required": ["name", "source", "path", "type", "aggregate", "target"],
@@ -78,24 +80,17 @@ def validate(profile):
 
 
 def _read(node, path, dicom):
+    if dicom:
+        return json_model.read_path(node, path)
+    # Non-header sources are plain JSON documents, not DICOM attributes.
     if not path:
-        if dicom and (not isinstance(node,dict) or "vr" not in node):
-            return []
-        if dicom and isinstance(node, dict) and "vr" in node:
-            if node["vr"] == "SQ" or "InlineBinary" in node or "BulkDataURI" in node:
-                return []
-            values = node.get("Value", [])
-            values = values if isinstance(values,list) else [values]
-            return [(value,node.get("vr")) for value in values]
         return node if isinstance(node, list) else ([] if node is None else [node])
-    if dicom and isinstance(node, dict) and node.get("vr") == "SQ":
-        node = node.get("Value", [])
     step, *rest = path
     if step == "*":
         if not isinstance(node, list):
             return []
-        return list(itertools.chain.from_iterable(_read(child, rest, dicom) for child in node))
-    return _read(node.get(step), rest, dicom) if isinstance(node, dict) else []
+        return list(itertools.chain.from_iterable(_read(child, rest, False) for child in node))
+    return _read(node.get(step), rest, False) if isinstance(node, dict) else []
 
 
 def extract(raw, field):
@@ -112,7 +107,7 @@ def extract(raw, field):
                 invalid += 1
         else:
             try:
-                if field["source"] == "header" and vr not in model.NUMERIC_VRS:
+                if field["source"] == "header" and vr not in json_model.NUMERIC_VRS:
                     raise ValueError()
                 if isinstance(value, bool) or not isinstance(value, (str, int, float)):
                     raise ValueError()

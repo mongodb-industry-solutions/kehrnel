@@ -431,6 +431,14 @@
           "kind": "atlas_search",
           "indexNameFromConfig": "collections.search.atlasIndex.name",
           "definitionFromConfig": "collections.search.atlasIndex.definition",
+          "requirement": "conditional",
+          "condition": "Required when the search collection is enabled and AQL predicates need analytics sidecar fields not covered by EHR ID, template, or commit-time B-tree filters.",
+          "configResolved": true,
+          "workloads": [
+            "analytics_sidecar_filter",
+            "cross_patient_search",
+            "token_pagination"
+          ],
           "purpose": "Cross-patient filtered retrieval using embeddedDocument + wildcard/range"
         }
       },

@@ -82,7 +82,7 @@ class PrimitiveGenerator:
         return self.rng.randint(lo, hi)
 
     def gen_integer64(self, **_) -> str:
-        # FHIR JSON encodes integer64 as a decimal string to avoid precision loss.
+        """FHIR integer64 is serialized as a JSON string in R5/R6."""
         return str(self.rng.randint(-10**9, 10**9))
 
     def gen_decimal(
@@ -151,10 +151,8 @@ class PrimitiveGenerator:
 
     def gen_oid(self, **_) -> str:
         """OID: urn:oid:x.x.x..."""
-        first = self.rng.randint(0, 2)
-        second = self.rng.randint(0, 39 if first < 2 else 999)
-        parts = [str(first), str(second)] + [
-            str(self.rng.randint(0, 999)) for _ in range(self.rng.randint(2, 6))
+        parts = [str(self.rng.randint(0, 2))] + [
+            str(self.rng.randint(0, 999)) for _ in range(self.rng.randint(3, 7))
         ]
         return "urn:oid:" + ".".join(parts)
 

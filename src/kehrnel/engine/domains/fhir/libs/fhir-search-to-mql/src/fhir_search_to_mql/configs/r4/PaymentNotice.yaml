@@ -35,7 +35,29 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  provider:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "provider reference (compartment link)"
+    fields:
+      - field: "_search.providerId"
+        referenceType: id
+      - field: "provider.reference"
+        referenceType: full
+
+
 denormalization:
+  provider:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: provider
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: provider.reference
+        target_field: providerId
+        datatype: string
+        extractType: id
+
   date:
     source: $resource
     target: _search

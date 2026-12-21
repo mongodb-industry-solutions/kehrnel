@@ -1495,6 +1495,8 @@ aborting the whole document.
 | Project | Role |
 |---------|------|
 | [fhir-data-generation](../fhir-data-generation/) | `fhir-gen` — synthetic FHIR R5 data for the same 84 types |
+| [R4_CLI_Commands.md](R4_CLI_Commands.md) | `fhir-mql` CLI for R4 (`configs/r4`) and R4 + US Core (`configs/r4-us-core`) |
+| [docs/](docs/README.md) | API reference, guides and examples |
 | [fhir-data-generation E2E_COMBINED.md](../fhir-data-generation/E2E_COMBINED.md) | `run_cli_e2e.py` — gen → mql on one DB per scenario |
 | [FHIR-GEN](../FHIR-GEN/) | Parent monorepo / related generators (if applicable in your layout) |
 

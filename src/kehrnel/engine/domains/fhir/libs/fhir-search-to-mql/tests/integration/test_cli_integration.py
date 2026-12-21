@@ -181,8 +181,10 @@ class TestCLIDenormalize:
         _seed_patients(cli_db)
         _seed_observations(cli_db)
 
+        # Default denormalize also expands CORE_DEPENDENCIES; this test pins the
+        # explicit list, so opt out of dependency expansion.
         rc = cli.main(_cli_args_with_db(
-            cli_db, "denormalize", "Patient", "Observation", "--format", "json"
+            cli_db, "denormalize", "Patient", "Observation", "--no-with-deps", "--format", "json"
         ))
         captured = capsys.readouterr()
         assert rc == cli.EXIT_OK

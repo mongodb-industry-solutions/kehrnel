@@ -51,7 +51,92 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  focus:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "focus reference (compartment link)"
+    fields:
+      - field: "_search.focusId"
+        referenceType: id
+      - field: "focus.reference"
+        referenceType: full
+
+  owner:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "owner reference (compartment link)"
+    fields:
+      - field: "_search.ownerId"
+        referenceType: id
+      - field: "owner.reference"
+        referenceType: full
+
+  patient:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "patient reference (compartment link)"
+    fields:
+      - field: "_search.patientId"
+        referenceType: id
+      - field: "for.reference"
+        referenceType: full
+
+  requester:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "requester reference (compartment link)"
+    fields:
+      - field: "_search.requesterId"
+        referenceType: id
+      - field: "requester.reference"
+        referenceType: full
+
+
 denormalization:
+  focus:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: focus
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: focus.reference
+        target_field: focusId
+        datatype: string
+        extractType: id
+
+  owner:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: owner
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: owner.reference
+        target_field: ownerId
+        datatype: string
+        extractType: id
+
+  patient:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: for
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: for.reference
+        target_field: patientId
+        datatype: string
+        extractType: id
+
+  requester:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: requester
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: requester.reference
+        target_field: requesterId
+        datatype: string
+        extractType: id
+
   code:
     source: code
     target: _search

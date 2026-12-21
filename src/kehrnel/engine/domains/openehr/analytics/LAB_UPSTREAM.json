@@ -1,0 +1,35 @@
+{
+  "source": "mongodb-industry-solutions/openehr-analytics-lab",
+  "reviewed": "2026-11-30",
+  "files": [
+    {
+      "file": "queries.py",
+      "sha256": "3b85240151cb43f2ee67e56f5a97abc57e1ce3021db7fda2d9f1f6ea881e52b6"
+    },
+    {
+      "file": "applicability.py",
+      "sha256": "bf9e45063b9a75fdf0de5bcbfc33589bcd4c33a97483c9951128f4f90730ca87"
+    },
+    {
+      "file": "query_budget.py",
+      "sha256": "d4c1c094f5a60ec3dc9102442658fa359ad0de1bf454fa65941297be851542af"
+    },
+    {
+      "file": "search_planner.py",
+      "sha256": "b4aa8179edbb1bb95d9b255264d78ce397aa2648f089c250dfdf3ad84ded2422"
+    },
+    {
+      "file": "group_labels.py",
+      "sha256": "dd9c75e8f96543a535bce7c61b9aaa6bf1fcef3e4846c8c38af40db44d2f5931"
+    },
+    {
+      "file": "temporal.py",
+      "sha256": "4275c907414d09347552a9d298dadda5b1ef4d3f5d7313d7ba2822264697652f"
+    },
+    {
+      "file": "concepts.py",
+      "sha256": "df1aa5c64f0e95af2042c91926b6d82a4106c04cf96f3064c0092499086d457d"
+    }
+  ],
+  "adaptation": "Reuse pure query compilation and bounded admission. Serving resolves environment collections and approved revisions; no pilot generation publication or in-memory population counters."
+}

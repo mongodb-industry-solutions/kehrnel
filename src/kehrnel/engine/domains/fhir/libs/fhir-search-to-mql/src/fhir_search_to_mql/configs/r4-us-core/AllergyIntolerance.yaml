@@ -79,7 +79,71 @@ search_parameters:
     fields:
       - field: "meta.profile"
 
+  asserter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "asserter reference (compartment link)"
+    fields:
+      - field: "_search.asserterId"
+        referenceType: id
+      - field: "asserter.reference"
+        referenceType: full
+
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "encounter reference (compartment link)"
+    fields:
+      - field: "_search.encounterId"
+        referenceType: id
+      - field: "encounter.reference"
+        referenceType: full
+
+  recorder:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "recorder reference (compartment link)"
+    fields:
+      - field: "_search.recorderId"
+        referenceType: id
+      - field: "recorder.reference"
+        referenceType: full
+
+
 denormalization:
+  asserter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: asserter
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: asserter.reference
+        target_field: asserterId
+        datatype: string
+        extractType: id
+
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: encounter
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: encounter.reference
+        target_field: encounterId
+        datatype: string
+        extractType: id
+
+  recorder:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: recorder
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: recorder.reference
+        target_field: recorderId
+        datatype: string
+        extractType: id
+
   clinicalStatus:
     source: clinicalStatus
     target: _search

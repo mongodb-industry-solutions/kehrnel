@@ -3,15 +3,17 @@
 from typing import Dict, Any, List, Optional
 import json
 import re
+from datetime import datetime
+from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
+from ..scalar_functions import is_function_condition, scalar_function
+from ..predicate_expressions import any_truth, compare, has_value, is_temporal_function, logical
 from .condition_processor import ConditionProcessor
 from ..contains_clause import (
     build_shortened_contains_condition,
     build_shortened_row_fanout_spec,
-    count_negated_contains_edges,
 )
 from .value_formatter import ValueFormatter
 from .format_resolver import FormatResolver
-from kehrnel.engine.core.errors import KehrnelError
 import uuid
 from bson import Binary
 
@@ -47,10 +49,10 @@ class PipelineBuilder:
         # the compatibility contract tests depend on. The newer (raw_aql) feature
         # path keeps the $and-branch shape.
         self.compatibility_match = compatibility_match
-
+        
         # Use the provided FormatResolver (which should have ArchetypeResolver configured)
         self.format_resolver = format_resolver
-
+        
         self.condition_processor = ConditionProcessor(
             ehr_alias, composition_alias, schema_config, format_resolver, let_variables, version_alias=version_alias
         )
@@ -58,100 +60,63 @@ class PipelineBuilder:
         self._projection_source_cache: Dict[str, Optional[Dict[str, Any]]] = {}
         self._projection_source_cache_hits = 0
         self._projection_source_cache_misses = 0
+        self._original_temporal_columns: Dict[str, str] = {}
 
     def _root_path_regex(self) -> str:
         separator = self.schema_config.get("separator", ":") or ":"
         return rf"^[^{re.escape(separator)}]+$"
 
     async def build_match_stage(self, ast: Dict[str, Any], ehr_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
-        """Constructs the $match stage of the aggregation pipeline."""
-        where_clause = ast.get("where")
-        contains_clause = ast.get("contains")
+        """Build a safe candidate predicate without merging different clinical leaves."""
+        cp = self.condition_processor
+        async def candidate(node):
+            if not node:
+                return {}
+            op = str(node.get("operator") or "").upper()
+            if op in {"AND", "OR"}:
+                children = [await candidate(c) for c in self._iter_where_children(node)]
+                if op == "OR" and any(not c for c in children):
+                    return {}
+                children = [c for c in children if c]
+                return {"$" + op.lower(): children} if children else {}
+            # Identifier sets are exact top-level matches and can use an index
+            # before any clinical node scans. Keep the residual evaluator too.
+            if op == "MATCHES" and node.get("path") in {
+                "ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"
+            } and isinstance(node.get("value"), (list, dict)):
+                path = node["path"]
+                field = self.schema_config.get("comp_id", "comp_id") if path == f"{self.composition_alias}/uid/value" else self.schema_config.get("ehr_id", "ehr_id")
+                values = self._format_condition_value(path, node["value"])
+                return {field: {"$in": list(values.values()) if isinstance(values, dict) else values}}
+            # Negative array predicates are only safe after binding an instance.
+            if is_function_condition(node) or op in {"NOT", "NOT EXISTS", "!=", "<>", "MATCHES"} or self._path_operand_path(node.get("value")):
+                return {}
+            # Temporal values can be BSON dates or lexical RM values. Only
+            # exact contextual comparison may exclude those rows.
+            value = node.get("value")
+            identifier = node.get("path") in {"ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"}
+            if self._supports_exact_row_correlation() and not identifier and (isinstance(value, datetime) or isinstance(value, str) and self.value_formatter._is_iso_date_string(value)):
+                return {}
+            path = node.get("path")
+            if not path:
+                raise NotImplementedError("Unsupported WHERE expression; no predicate was discarded.")
+            direct = cp._build_top_level_condition(path, op, node.get("value"))
+            if direct:
+                return direct
+            leaf = await cp._create_elem_match_for_single_condition(path.split('/')[0], node)
+            return {self.schema_config['composition_array']: cp._wrap_elem_match(leaf)}
 
-        # Initialize match conditions even if there's no WHERE clause
-        # (we might still need to add EHR ID or other conditions)
-        match_conditions = {}
-
-        # Process WHERE clause if it exists
-        ehr_conditions = {}
-        comp_conditions_structure = None
-
-        if where_clause:
-            # Process WHERE clause with proper OR/AND support
-            processed_where = self.condition_processor.process_where_clause(where_clause)
-
-            if self.condition_processor.requires_mixed_level_match(processed_where):
-                match_conditions = await self.condition_processor.build_mixed_level_match(
-                    processed_where,
-                    self.schema_config['composition_array'],
-                )
-            else:
-                # Separate EHR-level conditions from composition-node conditions
-                ehr_conditions, comp_conditions_structure = self.condition_processor.separate_conditions(processed_where)
-
-        # When the WHERE clause carries composition-node ($elemMatch) predicates we
-        # keep every clause as a standalone top-level $and branch rather than
-        # flattening scalar fields, so the composition filters remain explicit.
-        # In compatibility mode we instead preserve the historical flat shape, where
-        # composition filters are merged into a single composition-array key.
-        has_comp_where = comp_conditions_structure is not None and not self.compatibility_match
-
-        def _add_top_level(condition: Dict[str, Any]) -> None:
-            if has_comp_where:
-                self._append_and_condition(match_conditions, condition)
-            else:
-                self._merge_top_level_match_conditions(match_conditions, condition)
-
-        # Add EHR-level conditions
-        if ehr_conditions:
-            _add_top_level(ehr_conditions)
-
-        # Add external EHR ID if provided and not already in conditions
-        ehr_field = self.schema_config.get("ehr_id", "ehr_id")
-        if ehr_id and not self._top_level_field_present(match_conditions, ehr_field):
-            # For shortened format collections, keep EHR ID as string to match document format
-            _add_top_level({
-                ehr_field: self.value_formatter.format_id_value(
-                ehr_id,
-                self.schema_config.get("ehr_id_encoding", "string"),
-                )
-            })
-
-        # Process CONTAINS clause for composition filtering
-        if contains_clause:
-            contains_conditions = await self._process_contains_clause(contains_clause)
-            if contains_conditions:
-                comp_array_field = self.schema_config['composition_array']
-                if comp_array_field in match_conditions and "$and" not in match_conditions and "$or" not in match_conditions:
-                    # Merge with existing composition conditions using $and
-                    match_conditions[comp_array_field] = {
-                        "$and": [match_conditions[comp_array_field], contains_conditions]
-                    }
-                elif self._is_negated_condition(contains_conditions):
-                    # NOT CONTAINS predicates cannot be flattened alongside other
-                    # top-level predicates; combine them through an explicit $and.
-                    self._append_and_condition(match_conditions, {comp_array_field: contains_conditions})
-                else:
-                    _add_top_level({comp_array_field: contains_conditions})
-
-        # Add composition-level conditions with proper OR/AND support
-        if comp_conditions_structure:
-            comp_array_field = self.schema_config['composition_array']
-            comp_match = await self.condition_processor.build_composition_match(comp_conditions_structure)
-            if comp_array_field in match_conditions and "$and" not in match_conditions and "$or" not in match_conditions:
-                # Merge with existing composition conditions properly
-                existing_condition = match_conditions[comp_array_field]
-                match_conditions[comp_array_field] = self._merge_composition_conditions(existing_condition, comp_match)
-            elif self.compatibility_match:
-                # Legacy/compatibility shape: keep composition filters on a single
-                # flat composition-array key alongside scalar top-level fields.
-                self._merge_top_level_match_conditions(match_conditions, {comp_array_field: comp_match})
-            else:
-                # WHERE predicates that resolve to composition-node ($elemMatch)
-                # filters stay as standalone $and branches alongside top-level fields.
-                self._append_and_condition(match_conditions, {comp_array_field: comp_match})
-
-        return {"$match": match_conditions} if match_conditions else None
+        conditions = []
+        if ehr_id is not None:
+            conditions.append({self.schema_config.get("ehr_id", "ehr_id"):
+                self.value_formatter.format_id_value(ehr_id, self.schema_config.get("ehr_id_encoding", "string"))})
+        where = await candidate(ast.get("where"))
+        if where:
+            conditions.append(where)
+        contains = await self._process_contains_clause(ast.get("contains"))
+        if contains:
+            conditions.append({self.schema_config['composition_array']: contains})
+        return {"$match": conditions[0] if len(conditions) == 1 else {"$and": conditions} if conditions else {}}
 
     def _is_negated_condition(self, condition: Dict[str, Any]) -> bool:
         return isinstance(condition, dict) and "$not" in condition
@@ -230,7 +195,7 @@ class PipelineBuilder:
         def get_p_value(condition):
             if "$elemMatch" in condition:
                 elem_match = condition["$elemMatch"]
-
+                
                 # Handle direct p field
                 if "p" in elem_match:
                     p_val = elem_match["p"]
@@ -238,7 +203,7 @@ class PipelineBuilder:
                         return p_val
                     elif isinstance(p_val, dict) and "$regex" in p_val:
                         return p_val["$regex"]
-
+                
                 # Handle p field inside $and array
                 elif "$and" in elem_match:
                     for and_condition in elem_match["$and"]:
@@ -249,8 +214,8 @@ class PipelineBuilder:
                             elif isinstance(p_val, dict) and "$regex" in p_val:
                                 return p_val["$regex"]
             return None
-
-        # Helper function to extract all conditions from $elemMatch
+        
+        # Helper function to extract all conditions from $elemMatch 
         def extract_conditions(condition):
             if "$elemMatch" in condition:
                 elem_match = condition["$elemMatch"]
@@ -263,46 +228,46 @@ class PipelineBuilder:
                 else:
                     return elem_match
             return {}
-
+        
         # Check if both conditions are $elemMatch targeting the same p-value
         if "$elemMatch" in existing and "$elemMatch" in new:
             existing_p = get_p_value(existing)
             new_p = get_p_value(new)
-
+            
             # If they target the same p-value, merge into single $elemMatch
             if existing_p and new_p and existing_p == new_p:
                 # Extract all conditions from both elemMatch
                 existing_conditions = extract_conditions(existing)
                 new_conditions = extract_conditions(new)
-
+                
                 # Merge all conditions
                 merged_conditions = {}
                 merged_conditions.update(existing_conditions)
                 merged_conditions.update(new_conditions)
-
+                
                 # Ensure we use the exact p-value match (not regex) when possible
                 if existing_p:
                     merged_conditions["p"] = existing_p
-
+                
                 return {"$elemMatch": merged_conditions}
             else:
                 # Different p-values, use $all
                 return {"$all": [existing, new]}
-
+        
         # If existing is $all and new is $elemMatch, add to the $all array
         elif "$all" in existing and "$elemMatch" in new:
             existing_all = existing["$all"]
             return {"$all": existing_all + [new]}
-
+        
         # If existing is $elemMatch and new is $all, add existing to new's $all array
         elif "$elemMatch" in existing and "$all" in new:
             new_all = new["$all"]
             return {"$all": [existing] + new_all}
-
+        
         # If both are $all, combine their arrays
         elif "$all" in existing and "$all" in new:
             return {"$all": existing["$all"] + new["$all"]}
-
+        
         # Default fallback - this shouldn't happen in normal operation
         else:
             return {"$all": [existing, new]}
@@ -311,23 +276,23 @@ class PipelineBuilder:
         """
         Constructs the $addFields stage for LET variables.
         This stage adds computed fields to documents based on LET expressions.
-
+        
         Returns:
             Optional[Dict[str, Any]]: MongoDB $addFields stage or None if no LET clause
         """
         if not self.let_variables:
             return None
-
+        
         add_fields = {}
-
+        
         for var_name, expression in self.let_variables.items():
             # Remove $ prefix for field name (MongoDB field names don't use $)
             field_name = var_name.lstrip('$')
-
+            
             # Resolve the expression to MongoDB aggregation expression
             resolved_expression = self._resolve_expression(expression, "let")
             add_fields[field_name] = resolved_expression
-
+        
         return {"$addFields": add_fields}
 
     @staticmethod
@@ -342,6 +307,10 @@ class PipelineBuilder:
 
     @staticmethod
     def _string_expr(expr: Any) -> Any:
+        if isinstance(expr, dict) and set(expr) == {"$literal"}:
+            literal = expr["$literal"]
+            if isinstance(literal, str) and not literal.startswith("$"):
+                return literal
         if isinstance(expr, str) and not expr.startswith("$"):
             return expr
         return {
@@ -398,29 +367,15 @@ class PipelineBuilder:
         tail = "".join(current).strip()
         if tail:
             args.append(tail)
+        if (args and not tail) or any(not arg for arg in args) or depth or quote:
+            raise ValueError("Malformed scalar function arguments.")
         return args
 
     def _parse_function_arg(self, arg_text: str) -> Dict[str, Any]:
         arg = str(arg_text or "").strip()
-        if re.fullmatch(r"(['\"]).*\1", arg):
-            return {"type": "literal", "value": arg[1:-1]}
-        if re.fullmatch(r"-?\d+", arg):
-            return {"type": "literal", "value": int(arg)}
-        if re.fullmatch(r"-?\d+\.\d+", arg):
-            return {"type": "literal", "value": float(arg)}
-
-        nested_function = re.match(r"^(\w+)\s*\((.*)\)$", arg, re.IGNORECASE)
-        if nested_function:
-            return {
-                "type": "functionCall",
-                "path": arg,
-                "function": {
-                    "name": nested_function.group(1),
-                    "args": nested_function.group(2).strip(),
-                },
-            }
-
-        return {"type": "dataMatchPath", "path": arg}
+        if arg.startswith("$"):
+            raise NotImplementedError("Parameters inside scalar function arguments are not supported yet.")
+        return AQLToASTParser("")._parse_column_value(arg)
 
     def _first_matching_node_value(
         self,
@@ -429,14 +384,24 @@ class PipelineBuilder:
         path_field: str,
         path_regex_pattern: Any,
         data_path: str,
+        name_predicates: Optional[List[Dict[str, str]]] = None,
     ) -> Dict[str, Any]:
         return {
             "$let": {
                 "vars": {
-                    "node": self._first_matching_node_expr(
-                        nodes_expr,
-                        path_field=path_field,
-                        path_regex_pattern=path_regex_pattern,
+                    "node": (
+                        {"$first": self._matching_nodes_expr(
+                            nodes_expr,
+                            path_field=path_field,
+                            path_regex_pattern=path_regex_pattern,
+                            name_predicates=name_predicates,
+                            limit=1,
+                        )}
+                        if name_predicates else self._first_matching_node_expr(
+                            nodes_expr,
+                            path_field=path_field,
+                            path_regex_pattern=path_regex_pattern,
+                        )
                     )
                 },
                 "in": f"$$node.{data_path}",
@@ -449,18 +414,40 @@ class PipelineBuilder:
         *,
         path_field: str,
         path_regex_pattern: Any,
+        name_predicates: Optional[List[Dict[str, str]]] = None,
         limit: Optional[int] = None,
     ) -> Dict[str, Any]:
+        conditions: List[Dict[str, Any]] = [{
+            "$regexMatch": {
+                "input": self._safe_string_expr(f"$$node.{path_field}"),
+                "regex": path_regex_pattern,
+            }
+        }]
+        for predicate in name_predicates or []:
+            code = str(predicate["code"])
+            node_path = self._safe_string_expr(f"$$node.{path_field}")
+            ancestor_path = self._safe_string_expr(f"$$ancestor.{path_field}")
+            ancestor_conditions: List[Dict[str, Any]] = [
+                {"$eq": [{"$first": {"$split": [ancestor_path, self.schema_config.get("separator", ":")]}}, code]},
+                {"$eq": [f"$$ancestor.{self.format_resolver._data_path(['name', 'value'])}", predicate["name"]]},
+                {"$eq": [self._fanout_alias_path_expr(node_path, code), self._fanout_alias_path_expr(ancestor_path, code)]},
+            ]
+            if self._supports_exact_row_correlation():
+                instance_field = self.schema_config.get("path_instance_field", "pi")
+                ancestor_conditions.append({"$eq": [
+                    self._fanout_alias_instance_expr(node_path, f"$$node.{instance_field}", code),
+                    self._fanout_alias_instance_expr(ancestor_path, f"$$ancestor.{instance_field}", code),
+                ]})
+            conditions.append({"$gt": [{"$size": {"$filter": {
+                "input": nodes_expr,
+                "as": "ancestor",
+                "cond": {"$and": ancestor_conditions},
+            }}}, 0]})
         filter_expr = {
             "$filter": {
                 "input": nodes_expr,
                 "as": "node",
-                "cond": {
-                    "$regexMatch": {
-                        "input": self._safe_string_expr(f"$$node.{path_field}"),
-                        "regex": path_regex_pattern,
-                    }
-                },
+                "cond": conditions[0] if len(conditions) == 1 else {"$and": conditions},
             }
         }
         if limit is not None:
@@ -626,6 +613,9 @@ class PipelineBuilder:
         }
 
     async def _get_row_fanout_spec(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        from ..bindings import has_positive_branches, build_binding_spec
+        if has_positive_branches(ast.get("contains")):
+            return await build_binding_spec(self, ast)
         if self.format != "shortened":
             return None
         return await build_shortened_row_fanout_spec(
@@ -756,17 +746,25 @@ class PipelineBuilder:
 
     def _build_fanout_regex_expr(self, alias_path_expr: Any, selector_codes: List[str]) -> Any:
         separator = self.schema_config.get("separator", ":") or ":"
-        prefix = separator.join(reversed([str(code) for code in selector_codes]))
+        prefix = re.escape(separator).join(re.escape(str(code)) for code in reversed(selector_codes))
         pieces: List[Any] = ["^"]
         if prefix:
-            pieces.extend([prefix, separator])
-        pieces.extend([alias_path_expr, {"$literal": "$"}])
+            pieces.extend([prefix, re.escape(separator)])
+        escaped_alias = alias_path_expr
+        for char in "\\. |+*?^$()[]{}".replace(" ", ""):
+            escaped_alias = {"$replaceAll": {"input": escaped_alias, "find": {"$literal": char}, "replacement": {"$literal": "\\" + char}}}
+        pieces.extend([escaped_alias, {"$literal": "$"}])
         return {"$concat": pieces}
 
     async def build_row_fanout_stages(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
+        from ..contains_predicates import build_contains_filter
         spec = await self._get_row_fanout_spec(ast)
+        if spec and spec.get("mode") == "bindings":
+            from ..bindings import build_binding_stages
+            return build_binding_stages(self, spec)
+        contains_filter = await build_contains_filter(self, ast, spec or {})
         if not spec:
-            return []
+            return [contains_filter] if contains_filter else []
 
         composition_array_field = self.schema_config["composition_array"]
         path_field = self.schema_config["path_field"]
@@ -775,7 +773,7 @@ class PipelineBuilder:
         }
         if self._supports_exact_row_correlation():
             fanout_add_fields["__fanout_instances"] = self._build_fanout_instances_document(spec)
-        return [
+        stages = [
             {
                 "$addFields": {
                     "__fanout_nodes": {
@@ -795,6 +793,9 @@ class PipelineBuilder:
             {"$unwind": "$__fanout_nodes"},
             {"$addFields": fanout_add_fields},
         ]
+        if contains_filter:
+            stages.append(contains_filter)
+        return stages
 
     def _iter_where_children(self, node: Dict[str, Any]) -> List[Dict[str, Any]]:
         children = node.get("conditions")
@@ -819,18 +820,19 @@ class PipelineBuilder:
         return bool(alias and alias != self.composition_alias and alias in set(spec.get("full_aliases", [])))
 
     def _format_condition_value(self, path: str, value: Any) -> Any:
-        formatted_value = self.value_formatter.format_value(value)
+        if value is None:
+            return None
         if path in {"ehr_id", f"{self.ehr_alias}/ehr_id/value"}:
             return self.value_formatter.format_id_value(
-                formatted_value,
+                value,
                 self.schema_config.get("ehr_id_encoding", "string"),
             )
         if path == f"{self.composition_alias}/uid/value":
             return self.value_formatter.format_id_value(
-                formatted_value,
+                value,
                 self.schema_config.get("composition_id_encoding", "string"),
             )
-        return formatted_value
+        return self.value_formatter.format_value(value)
 
     def _build_regex_predicate_expr(self, field_expr: Any, pattern: str) -> Dict[str, Any]:
         return {
@@ -873,23 +875,25 @@ class PipelineBuilder:
         preformatted: bool = False,
     ) -> Optional[Dict[str, Any]]:
         op = str(operator or "").upper()
+        if not preformatted and op in {"=", "!=", "<>", ">", "<", ">=", "<="} and isinstance(value, str) and self.value_formatter._is_iso_date_string(value):
+            # Keep lexical precision visible to the temporal evaluator.
+            return compare(field_expr, {"$literal": value}, op, temporal=True)
         formatted_value = value if preformatted else self.value_formatter.format_value(value)
+        comparison_value = formatted_value
+        if not preformatted and isinstance(formatted_value, str):
+            comparison_value = {"$literal": formatted_value}
 
-        if op == "=":
-            return {"$eq": [field_expr, formatted_value]}
-        if op in {"!=", "<>"}:
-            return {"$ne": [field_expr, formatted_value]}
-        if op == ">":
-            return {"$gt": [field_expr, formatted_value]}
-        if op == "<":
-            return {"$lt": [field_expr, formatted_value]}
-        if op == ">=":
-            return {"$gte": [field_expr, formatted_value]}
-        if op == "<=":
-            return {"$lte": [field_expr, formatted_value]}
+        if op in {"=", "!=", "<>", ">", "<", ">=", "<="}:
+            return compare(field_expr, comparison_value, op)
         if op == "LIKE":
-            return self._build_regex_predicate_expr(field_expr, self._build_aql_like_pattern(formatted_value))
+            return {"$cond": [has_value(field_expr), self._build_regex_predicate_expr(field_expr, self._build_aql_like_pattern(formatted_value)), None]}
         if op == "MATCHES":
+            if isinstance(formatted_value, (list, dict)):
+                values = list(formatted_value.values()) if isinstance(formatted_value, dict) else formatted_value
+                return {"$cond": [has_value(field_expr), {"$cond": [
+                    {"$in": [field_expr, {"$literal": values}]}, True,
+                    None if None in values else False,
+                ]}, None]}
             return self._build_regex_predicate_expr(field_expr, self._build_matches_pattern(formatted_value))
         return None
 
@@ -903,13 +907,17 @@ class PipelineBuilder:
     def _build_direct_field_condition_expr(self, path: str, field_expr: Any, operator: str, value: Any) -> Optional[Dict[str, Any]]:
         op = str(operator or "").upper()
         if op == "EXISTS":
-            return {"$ne": [{"$type": field_expr}, "missing"]}
+            return has_value(field_expr)
         if op == "NOT EXISTS":
-            return {"$eq": [{"$type": field_expr}, "missing"]}
+            return {"$not": [has_value(field_expr)]}
+        identifier = path in {"ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"}
+        if not identifier and op in {"=", "!=", "<>", ">", "<", ">=", "<="} and isinstance(value, str) and self.value_formatter._is_iso_date_string(value):
+            return compare(field_expr, {"$literal": value}, op, temporal=True)
+        formatted = self._format_condition_value(path, value)
         return self._build_value_predicate_expr(
             field_expr,
             op,
-            self._format_condition_value(path, value),
+            {"$literal": formatted} if op in {"=", "!=", "<>", ">", "<", ">=", "<="} else formatted,
             preformatted=True,
         )
 
@@ -943,6 +951,16 @@ class PipelineBuilder:
         if not self._supports_exact_row_correlation():
             return None
 
+        if spec.get("mode") == "bindings":
+            from ..bindings import ancestry_match
+            slot = spec["slots"].get(variable_alias)
+            if slot is None:
+                return None
+            ref = f"$__binding_nodes.{slot}"
+            return ancestry_match(self, candidate_path_expr, candidate_instance_expr,
+                                  f"{ref}.{self.schema_config['path_field']}",
+                                  f"{ref}.{self.schema_config.get('path_instance_field', 'pi')}")
+
         alias_index = spec.get("alias_index") or {}
         target_alias = spec.get("target_alias")
         target_index = alias_index.get(target_alias)
@@ -972,6 +990,48 @@ class PipelineBuilder:
             ]
         }
 
+    async def _build_path_comparison_expr(self, left, right, operator, spec, nodes_expr):
+        async def operand(path, variable):
+            pattern, data = await self.format_resolver.translate_aql_path(path)
+            if pattern is None:
+                raise NotImplementedError("Mixed metadata/path comparisons are not supported yet")
+            alias = path.split("/", 1)[0]
+            filt = self._matching_nodes_expr(nodes_expr, path_field=self.schema_config['path_field'],
+                path_regex_pattern=pattern, name_predicates=await self.format_resolver.name_predicates(path))
+            correlation = self._build_candidate_correlation_expr(spec, alias,
+                candidate_path_expr=f"$$node.{self.schema_config['path_field']}",
+                candidate_instance_expr=f"$$node.{self.schema_config.get('path_instance_field','pi')}")
+            conditions = []
+            if correlation:
+                conditions.append(correlation)
+            if conditions:
+                filt = {"$filter": {"input": filt, "as": "node", "cond": {"$and": conditions}}}
+            return filt, f"$${variable}.{data}", alias
+        lhs, lv, la = await operand(left, "left")
+        rhs, rv, ra = await operand(right, "right")
+        comparison = self._build_value_predicate_expr(lv, operator, rv, preformatted=True)
+        if comparison is None:
+            raise NotImplementedError("Unsupported path comparison")
+        # Match the shared named ancestor (including the alias itself), rather
+        # than comparing values from unrelated occurrences of the same path.
+        def ancestry(alias):
+            out = []
+            while alias and alias not in out:
+                out.append(alias); alias = (self.context_map.get(alias) or {}).get('parent')
+            return out
+        common = next((a for a in ancestry(la) if a in ancestry(ra)), None)
+        archetype = (self.context_map.get(common) or {}).get('archetype_id')
+        if archetype:
+            code = await self.format_resolver.archetype_resolver.get_archetype_code(archetype)
+            if code is not None:
+                pf, pi = self.schema_config['path_field'], self.schema_config.get('path_instance_field','pi')
+                comparison = logical('AND', [comparison,
+                    {'$eq': [self._fanout_alias_path_expr(f'$$left.{pf}', str(code)), self._fanout_alias_path_expr(f'$$right.{pf}', str(code))]},
+                    {'$eq': [self._fanout_alias_instance_expr(f'$$left.{pf}', f'$$left.{pi}', str(code)), self._fanout_alias_instance_expr(f'$$right.{pf}', f'$$right.{pi}', str(code))]},
+                ])
+        return any_truth({'$map': {'input': lhs, 'as': 'left', 'in':
+            any_truth({'$map': {'input': rhs, 'as': 'right', 'in': comparison}})}})
+
     async def _build_leaf_row_match_expr(
         self,
         condition: Dict[str, Any],
@@ -983,8 +1043,11 @@ class PipelineBuilder:
         operator = str(condition.get("operator") or "").upper()
         if not isinstance(path, str) or not operator:
             return None
-        if self._path_operand_path(condition.get("value")) is not None:
-            return None
+        if is_function_condition(condition):
+            return await self._build_function_condition_expr(condition, spec)
+        rhs = self._path_operand_path(condition.get("value"))
+        if rhs is not None:
+            return await self._build_path_comparison_expr(path, rhs, operator, spec, nodes_expr)
 
         direct_field_expr = self._resolve_row_match_direct_field_expr(path)
         if direct_field_expr is not None:
@@ -1018,28 +1081,20 @@ class PipelineBuilder:
         if correlation_expr is not None:
             conds.append(correlation_expr)
 
-        if operator not in {"EXISTS", "NOT EXISTS"}:
-            value_expr = self._build_value_predicate_expr(f"$$node.{data_path}", operator, condition.get("value"))
-            if value_expr is None:
-                return None
-            conds.append(value_expr)
-
         filter_expr = self._combine_exprs("$and", conds)
         if filter_expr is None:
             return None
-
-        match_count_expr = {
-            "$size": {
-                "$filter": {
-                    "input": nodes_expr,
-                    "as": "node",
-                    "cond": filter_expr,
-                }
-            }
-        }
-        if operator == "NOT EXISTS":
-            return {"$eq": [match_count_expr, 0]}
-        return {"$gt": [match_count_expr, 0]}
+        selected = {"$filter": {"input": self._matching_nodes_expr(nodes_expr,
+            path_field=path_field, path_regex_pattern=path_regex_pattern,
+            name_predicates=await self.format_resolver.name_predicates(path)),
+            "as": "node", "cond": filter_expr}}
+        if operator in {"EXISTS", "NOT EXISTS"}:
+            exists = {"$anyElementTrue": [{"$map": {"input": selected, "as": "node", "in": has_value(f"$$node.{data_path}")}}]}
+            return {"$not": [exists]} if operator == "NOT EXISTS" else exists
+        value_expr = self._build_value_predicate_expr(f"$$node.{data_path}", operator, condition.get("value"))
+        if value_expr is None:
+            return None
+        return any_truth({"$map": {"input": selected, "as": "node", "in": value_expr}})
 
     async def _build_row_where_expr(
         self,
@@ -1052,27 +1107,64 @@ class PipelineBuilder:
             return None
 
         operator = str(node.get("operator") or "").upper()
+        if operator == "NOT":
+            children = self._iter_where_children(node)
+            if len(children) != 1:
+                raise NotImplementedError("Unsupported NOT expression")
+            expression = await self._build_row_where_expr(children[0], spec, nodes_expr=nodes_expr)
+            if expression is None:
+                raise NotImplementedError("Unsupported expression inside NOT")
+            return logical("NOT", [expression])
         if operator in {"AND", "OR"}:
             child_exprs: List[Dict[str, Any]] = []
             children = self._iter_where_children(node)
             for child in children:
                 child_expr = await self._build_row_where_expr(child, spec, nodes_expr=nodes_expr)
                 if child_expr is None:
-                    if operator == "OR":
-                        return None
-                    continue
+                    raise NotImplementedError("Unsupported WHERE expression in exact instance filtering.")
                 child_exprs.append(child_expr)
-            return self._combine_exprs(f"${operator.lower()}", child_exprs)
+            return logical(operator, child_exprs)
 
         return await self._build_leaf_row_match_expr(node, spec, nodes_expr=nodes_expr)
 
+    async def _build_function_condition_expr(self, condition, spec):
+        operator = str(condition.get("operator") or "").upper()
+        mongo_op = {"=": "$eq", "!=": "$ne", "<>": "$ne", ">": "$gt", ">=": "$gte", "<": "$lt", "<=": "$lte"}.get(operator)
+        if not mongo_op:
+            raise NotImplementedError("Scalar function predicates require a comparison operator.")
+        left_spec = condition.get("expression") or AQLToASTParser("")._parse_column_value(condition["path"])
+        right_spec = condition.get("value")
+        if not isinstance(right_spec, dict):
+            right_spec = {"type": "literal", "value": right_spec}
+        left = await self._build_value_projection_expr(left_spec, spec)
+        right = await self._build_value_projection_expr(right_spec, spec)
+        return compare(left, right, operator, temporal=is_temporal_function(left_spec) or is_temporal_function(right_spec))
+
     async def build_row_exact_match_stage(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if not self._supports_exact_row_correlation():
+            def has_function(node):
+                return isinstance(node, dict) and (is_function_condition(node) or node.get("operator") == "NOT" or any(has_function(c) for c in self._iter_where_children(node)))
+            if has_function(ast.get("where")):
+                raise NotImplementedError("Scalar function predicates and NOT require shortened storage with full occurrence identity.")
             return None
 
         spec = await self._get_row_fanout_spec(ast)
-        if not spec or not self._where_has_row_sensitive_alias(ast.get("where"), spec):
+        if not ast.get("where"):
             return None
+        def needs_exact(node):
+            if not isinstance(node, dict):
+                return False
+            if is_function_condition(node) or node.get('operator') in {'NOT', 'EXISTS', 'NOT EXISTS', '!=', '<>'}:
+                return True
+            value = node.get("value")
+            identifier = node.get("path") in {"ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"}
+            if not identifier and (isinstance(value, datetime) or isinstance(value, str) and self.value_formatter._is_iso_date_string(value)):
+                return True
+            path = node.get('path')
+            return (isinstance(path, str) and (node.get('value') is None or self._resolve_row_match_direct_field_expr(path) is None)) or any(needs_exact(c) for c in self._iter_where_children(node))
+        if not spec and not needs_exact(ast['where']):
+            return None
+        spec = spec or {}
 
         row_expr = await self._build_row_where_expr(
             ast.get("where"),
@@ -1080,8 +1172,8 @@ class PipelineBuilder:
             nodes_expr=f"${self.schema_config['composition_array']}",
         )
         if row_expr is None:
-            return None
-        return {"$match": {"$expr": row_expr}}
+            raise NotImplementedError("This WHERE expression has no exact implementation.")
+        return {"$match": {"$expr": {"$eq": [row_expr, True]}}}
 
     async def _build_fanout_aware_projection(
         self,
@@ -1112,16 +1204,28 @@ class PipelineBuilder:
             return None
 
         selector_codes = await self.format_resolver.get_selector_codes(aql_path)
-        if variable == spec["target_alias"] and not selector_codes:
+        if spec.get("mode") == "bindings" and not selector_codes:
+            return {"kind":"direct", "expr":{"$ifNull":[f"$__binding_nodes.{spec['slots'][variable]}.{data_path}",None]}}
+        if variable == spec.get("target_alias") and not selector_codes:
             return {
                 "kind": "direct",
                 "expr": f"$__fanout_nodes.{data_path}",
             }
 
-        regex_expr = self._build_fanout_regex_expr(f"$__fanout_paths.{variable}", selector_codes)
+        # A missing OR operand has no anchor. Use a nonmatching string while
+        # the occurrence predicate independently excludes every candidate.
+        anchor = {"$ifNull":[f"$__fanout_paths.{variable}", ""]} if spec.get("mode") == "bindings" else f"$__fanout_paths.{variable}"
+        regex_expr = self._build_fanout_regex_expr(anchor, selector_codes)
         return {
             "kind": "filtered",
-            "nodes_expr": f"${self.schema_config['composition_array']}",
+            "nodes_expr": {"$filter": {
+                "input": f"${self.schema_config['composition_array']}", "as": "node",
+                "cond": self._build_candidate_correlation_expr(
+                    spec, variable,
+                    candidate_path_expr=f"$$node.{self.schema_config['path_field']}",
+                    candidate_instance_expr=f"$$node.{self.schema_config.get('path_instance_field', 'pi')}",
+                ) or True,
+            }},
             "path_field": self.schema_config["path_field"],
             "path_regex_pattern": regex_expr,
             "data_path": data_path,
@@ -1170,6 +1274,8 @@ class PipelineBuilder:
                 fanout_spec,
             )
             if fanout_source is not None:
+                if "name/value" in aql_path or "," in aql_path:
+                    fanout_source["name_predicates"] = await self.format_resolver.name_predicates(aql_path)
                 return fanout_source
 
         return {
@@ -1178,6 +1284,10 @@ class PipelineBuilder:
             "path_field": self.schema_config["path_field"],
             "path_regex_pattern": path_regex_pattern,
             "data_path": data_path,
+            "name_predicates": (
+                await self.format_resolver.name_predicates(aql_path)
+                if "name/value" in aql_path or "," in aql_path else []
+            ),
         }
 
     def _projection_expr_from_source(
@@ -1185,26 +1295,28 @@ class PipelineBuilder:
         source: Dict[str, Any],
         *,
         projection_cache_plan: Optional[Dict[str, Any]] = None,
+        data_path_override: Optional[str] = None,
     ) -> Any:
+        data_path = data_path_override or source.get("data_path")
         if source["kind"] == "direct":
             return source["expr"]
 
         cache_ref = None
-        if projection_cache_plan:
+        if projection_cache_plan and not source.get("name_predicates"):
             cache_ref = (projection_cache_plan.get("refs") or {}).get(
                 self._projection_cache_key(source)
             )
 
         if cache_ref:
-            return f"{cache_ref}.{source['data_path']}"
+            return f"{cache_ref}.{data_path}"
 
-        if projection_cache_plan and projection_cache_plan.get("needs_path_lookup"):
+        if projection_cache_plan and not source.get("name_predicates") and projection_cache_plan.get("needs_path_lookup"):
             lookup_expr = self._node_lookup_expr_from_source(source)
             if lookup_expr is not None:
                 return {
                     "$let": {
                         "vars": {"node": lookup_expr},
-                        "in": f"$$node.{source['data_path']}",
+                        "in": f"$$node.{data_path}",
                     }
                 }
 
@@ -1212,7 +1324,8 @@ class PipelineBuilder:
             source["nodes_expr"],
             path_field=source["path_field"],
             path_regex_pattern=source["path_regex_pattern"],
-            data_path=source["data_path"],
+            data_path=data_path,
+            name_predicates=source.get("name_predicates"),
         )
 
     async def _build_data_path_projection_expr(
@@ -1225,10 +1338,13 @@ class PipelineBuilder:
         source = await self._resolve_projection_source(aql_path, fanout_spec)
         if not source:
             return None
-        return self._projection_expr_from_source(
+        expression = self._projection_expr_from_source(
             source,
             projection_cache_plan=projection_cache_plan,
         )
+        if (fanout_spec or {}).get("mode") == "bindings":
+            return {"$ifNull":[expression, None]}
+        return expression
 
     async def _build_value_projection_expr(
         self,
@@ -1239,7 +1355,8 @@ class PipelineBuilder:
     ) -> Any:
         value_type = value_spec.get("type")
         if value_type == "literal":
-            return self.value_formatter.format_value(value_spec.get("value"))
+            value = value_spec.get("value")
+            return {"$literal": value} if isinstance(value, (str, dict, list)) else value
         if value_type == "dataMatchPath":
             aql_path = value_spec.get("path")
             if not aql_path:
@@ -1255,7 +1372,7 @@ class PipelineBuilder:
                 fanout_spec,
                 projection_cache_plan=projection_cache_plan,
             )
-        return None
+        raise NotImplementedError(f"Scalar operand type '{value_type}' is not supported.")
 
     async def _build_function_projection_expr(
         self,
@@ -1266,7 +1383,9 @@ class PipelineBuilder:
     ) -> Any:
         function = value_spec.get("function", {}) if isinstance(value_spec.get("function"), dict) else {}
         function_name = str(function.get("name") or "").upper()
-        arg_specs = [self._parse_function_arg(arg) for arg in self._split_function_args(str(function.get("args") or ""))]
+        arg_specs = function.get("arguments")
+        if arg_specs is None:
+            arg_specs = [self._parse_function_arg(arg) for arg in self._split_function_args(str(function.get("args") or ""))]
         arg_exprs = [
             await self._build_value_projection_expr(
                 arg_spec,
@@ -1286,6 +1405,24 @@ class PipelineBuilder:
                 raise ValueError("CONCAT expects at least one argument.")
             return {"$concat": [self._string_expr(expr) for expr in arg_exprs]}
 
+        if function_name in {"CONTAINS", "POSITION"}:
+            if len(arg_exprs) != 2:
+                raise ValueError(f"{function_name} expects two arguments.")
+            values = [self._string_expr(expr) for expr in arg_exprs]
+            index = {"$indexOfCP": values if function_name == "CONTAINS" else values[::-1]}
+            return {"$gte": [index, 0]} if function_name == "CONTAINS" else {"$add": [index, 1]}
+
+        if function_name == "CONCAT_WS":
+            if len(arg_exprs) < 2:
+                raise ValueError("CONCAT_WS expects a separator and at least one value.")
+            separator, *values = [self._string_expr(expr) for expr in arg_exprs]
+            pieces = []
+            for value in values:
+                if pieces:
+                    pieces.append(separator)
+                pieces.append(value)
+            return {"$concat": pieces}
+
         if function_name == "SUBSTRING":
             if len(arg_exprs) not in {2, 3}:
                 raise ValueError("SUBSTRING expects two or three arguments.")
@@ -1299,7 +1436,7 @@ class PipelineBuilder:
             length_expr = self._numeric_expr(arg_exprs[2]) if len(arg_exprs) == 3 else {"$strLenCP": string_expr}
             return {"$substrCP": [string_expr, start_expr, length_expr]}
 
-        raise NotImplementedError(f"Function '{function_name or 'UNKNOWN'}' is not supported yet.")
+        return scalar_function(function_name, arg_exprs)
 
     def _parse_aggregate_columns(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
         columns = ast.get("select", {}).get("columns", {})
@@ -1325,11 +1462,17 @@ class PipelineBuilder:
             if not alias:
                 alias = f"{function_name.lower()}Result"
 
+            distinct = bool(re.match(r"^DISTINCT\s+", str(function.get("args", "")).strip(), flags=re.I))
+            arg_text = re.sub(r"^DISTINCT\s+", "", str(function.get("args", "")).strip(), flags=re.I)
+            if distinct and (function_name != "COUNT" or "/" not in arg_text):
+                raise NotImplementedError("DISTINCT aggregate support requires COUNT with an explicit value path")
+
             aggregate_columns.append(
                 {
                     "alias": alias,
                     "function_name": function_name,
-                    "arg_text": str(function.get("args", "")).strip(),
+                    "arg_text": arg_text,
+                    "distinct": distinct,
                 }
             )
 
@@ -1357,7 +1500,7 @@ class PipelineBuilder:
             self.ehr_alias,
             self.composition_alias,
             self.version_alias or "",
-        }
+        } or arg_text in self.context_map
 
     def _aggregate_source_key(self, source: Dict[str, Any]) -> str:
         if source.get("kind") == "direct":
@@ -1374,18 +1517,23 @@ class PipelineBuilder:
                 "path_field": source.get("path_field"),
                 "path_regex_pattern": source.get("path_regex_pattern"),
                 "data_path": source.get("data_path"),
+                "name_predicates": source.get("name_predicates"),
             }
         )
+
+    def _row_count_value(self, aggregate: Dict[str, Any], spec: Optional[Dict[str, Any]]) -> Any:
+        slot = (spec or {}).get("slots", {}).get(aggregate.get("arg_text"))
+        if slot:
+            return {"$cond":[{"$ne":[{"$ifNull":[f"$__binding_nodes.{slot}",None]},None]},1,0]}
+        return 1
 
     async def _resolve_aggregate_projection_source(
         self,
         aql_path: str,
         fanout_spec: Optional[Dict[str, Any]],
     ) -> Optional[Dict[str, Any]]:
-        # Aggregate-only result sets must read each matched source value once.
-        # Reusing row fanout here duplicates descendant values for repeated aliases,
-        # so aggregate resolution stays on the full composition document for now.
-        return await self._resolve_projection_source(aql_path, None)
+        # Resolve the value within the same bound occurrence as WHERE/SELECT.
+        return await self._resolve_projection_source(aql_path, fanout_spec)
 
     def _build_aggregate_values_array_expr(self, source: Dict[str, Any]) -> Dict[str, Any]:
         if source.get("kind") == "direct":
@@ -1395,6 +1543,7 @@ class PipelineBuilder:
                 source["nodes_expr"],
                 path_field=source["path_field"],
                 path_regex_pattern=source["path_regex_pattern"],
+                name_predicates=source.get("name_predicates"),
             ),
             data_path=source["data_path"],
         )
@@ -1495,18 +1644,19 @@ class PipelineBuilder:
             return None
 
         fanout_spec = await self._get_row_fanout_spec(ast)
+        self._original_temporal_columns = {}
         projection = {"_id": 0}
         for col_data in columns.values():
             alias = col_data.get("alias")
             value_spec = col_data.get("value", {})
             value_type = value_spec.get("type")
-
+            
             # Check if this is a variable reference
             if value_type == "variable":
                 var_name = value_spec.get("name")
                 if not alias:
                     alias = var_name.lstrip('$')  # Use variable name as alias
-
+                
                 # Reference the field created by the LET stage
                 field_name = var_name.lstrip('$')
                 projection[alias] = f"${field_name}"
@@ -1529,14 +1679,14 @@ class PipelineBuilder:
             if value_type == "literal":
                 if not alias:
                     alias = "literal"
-                projection[alias] = self.value_formatter.format_value(value_spec.get("value"))
+                projection[alias] = {"$literal": value_spec.get("value")}
                 continue
-
+            
             # Handle regular path-based columns
             aql_path = value_spec.get("path")
             if not aql_path:
                 continue
-
+                
             if not alias:  # If no alias, use a more descriptive default based on full path
                 path_parts = aql_path.split('/')
                 if len(path_parts) >= 2:
@@ -1550,12 +1700,43 @@ class PipelineBuilder:
                 fanout_spec,
                 projection_cache_plan=projection_cache_plan,
             )
+            # Keep the BSON date in the visible field until ORDER BY, DISTINCT
+            # and pagination finish. Fresh RPS nodes retain the source text;
+            # expose it only in the final result row.
+            if (
+                aql_path == f"{self.composition_alias}/context/start_time/value"
+                and not self.has_mixed_aggregate_projection(ast)
+                and not ast.get("select", {}).get("distinct")
+            ):
+                source = await self._resolve_projection_source(aql_path, fanout_spec)
+                data_path = source.get("data_path") if source else None
+                if source and source["kind"] != "direct" and isinstance(data_path, str) and "." in data_path:
+                    hidden = f"__aql_original_temporal_{len(self._original_temporal_columns)}"
+                    while hidden in projection or hidden in (col.get("alias") for col in columns.values()):
+                        hidden += "_"
+                    projection[hidden] = self._projection_expr_from_source(
+                        source,
+                        projection_cache_plan=projection_cache_plan,
+                        data_path_override=data_path.rsplit(".", 1)[0] + "._rps_original_value",
+                    )
+                    self._original_temporal_columns[alias] = hidden
         return {"$project": projection}
+
+    def original_temporal_result_stages(self) -> List[Dict[str, Any]]:
+        if not self._original_temporal_columns:
+            return []
+        return [
+            {"$set": {
+                alias: {"$ifNull": [f"${hidden}", f"${alias}"]}
+                for alias, hidden in self._original_temporal_columns.items()
+            }},
+            {"$unset": list(self._original_temporal_columns.values())},
+        ]
 
     def build_sort_stage(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """
         Constructs the $sort stage from the ORDER BY clause.
-
+        
         Returns:
             Optional[Dict[str, Any]]: MongoDB $sort stage or None if no ORDER BY clause
         """
@@ -1565,7 +1746,7 @@ class PipelineBuilder:
         # Check if orderBy exists and has columns
         if not isinstance(columns, dict) or not columns:
             return None
-
+            
         sort_spec = {}
         projected_aliases = {
             col.get("value", {}).get("path"): col.get("alias")
@@ -1573,14 +1754,14 @@ class PipelineBuilder:
             if isinstance(col, dict) and isinstance(col.get("value"), dict) and col.get("alias")
         }
         projected_alias_names = {alias for alias in projected_aliases.values() if alias}
-
+        
         for col_data in columns.values():
             aql_path = col_data.get("path")
             variable = col_data.get("variable")
             direction = col_data.get("direction", "ASC").upper()
-
+            
             field_name = None
-
+            
             # Handle LET variable references in ORDER BY
             if variable:
                 # Use the field name created by the LET stage
@@ -1597,57 +1778,37 @@ class PipelineBuilder:
                     direct_field = self.format_resolver.resolve_document_field(aql_path)
                     if direct_field:
                         field_name = direct_field
-
+            
+            if not field_name and aql_path:
+                # Convert AQL path to MongoDB field name using same logic as projection
+                path_parts = aql_path.split('/')
+                if len(path_parts) >= 2:
+                    # Use variable + field name, e.g., "e_ehr_id" or "c_name"
+                    field_name = f"{path_parts[0]}_{path_parts[1]}"
+                else:
+                    field_name = path_parts[-1]
+            
             if not field_name:
-                raise KehrnelError(
-                    code="AQL_ORDER_BY_UNSUPPORTED",
-                    status=400,
-                    message=(
-                        f"ORDER BY path '{aql_path or variable or '<missing>'}' cannot "
-                        "be mapped to a deterministic MongoDB sort field. Select the "
-                        "full AQL path with an alias or use supported document metadata."
-                    ),
-                    details={"aqlPath": aql_path, "variable": variable},
-                )
-
+                continue
+                
             # Convert direction to MongoDB sort value
             sort_direction = 1 if direction == "ASC" else -1
             sort_spec[field_name] = sort_direction
-
+            
         return {"$sort": sort_spec} if sort_spec else None
 
     async def _process_contains_clause(self, contains_clause: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """
         Processes the CONTAINS clause to generate composition filtering conditions.
-
+        
         Args:
             contains_clause: The CONTAINS clause from the AST
-
+            
         Returns:
             MongoDB condition to filter compositions based on structure requirements
         """
         if not contains_clause:
             return None
-
-        negated_contains_edges = count_negated_contains_edges(contains_clause)
-        if negated_contains_edges:
-            if negated_contains_edges > 1:
-                raise NotImplementedError("Multiple NOT CONTAINS edges are not supported yet.")
-            if self.format != "shortened":
-                raise NotImplementedError("NOT CONTAINS is currently supported only for shortened-format composition nodes.")
-
-            negated_condition = await build_shortened_contains_condition(
-                contains_clause,
-                self.format_resolver.archetype_resolver,
-                path_field=self.schema_config.get("path_field", "p"),
-                data_field=self.schema_config.get("data_field", "data"),
-                separator=self.schema_config.get("separator", ":"),
-            )
-            if negated_condition and "$elemMatch" in negated_condition:
-                return {"$not": negated_condition}
-            raise NotImplementedError(
-                "NOT CONTAINS is currently supported only for linear archetype-predicate CONTAINS chains."
-            )
 
         if self.format == "shortened":
             shortened_condition = await build_shortened_contains_condition(
@@ -1656,6 +1817,7 @@ class PipelineBuilder:
                 path_field=self.schema_config.get("path_field", "p"),
                 data_field=self.schema_config.get("data_field", "data"),
                 separator=self.schema_config.get("separator", ":"),
+                positive_only=True,
             )
             if shortened_condition:
                 return shortened_condition
@@ -1701,18 +1863,18 @@ class PipelineBuilder:
     def build_limit_stage(self, ast: Dict[str, Any], *, default_limit: Optional[int] = None) -> Optional[Dict[str, Any]]:
         """
         Constructs the $limit stage from the LIMIT clause.
-
+        
         Returns:
             Optional[Dict[str, Any]]: MongoDB $limit stage or None if no LIMIT clause
         """
         limit_value = ast.get("limit")
-
+        
         # Check if limit exists and is a positive integer
         if limit_value is None:
             limit_value = default_limit
         if limit_value is None:
             return None
-
+            
         try:
             limit_int = int(limit_value)
             if limit_int <= 0:
@@ -1721,12 +1883,81 @@ class PipelineBuilder:
         except (ValueError, TypeError) as e:
             raise ValueError(f"Invalid LIMIT value: {limit_value}. Must be a positive integer.") from e
 
+    async def _build_independent_aggregate_stages(
+        self, ast: Dict[str, Any], aggregates: List[Dict[str, Any]],
+        project_stage: Optional[Dict[str, Any]] = None,
+        group_id: Optional[Dict[str, Any]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Summarize each source independently before combining bound rows.
+
+        Unwinding two paths would multiply their values. Keep per-row arrays
+        instead, and weight averages by the number of numeric values, including
+        when one observation contains more matching descendants than another.
+        """
+        fields = project_stage["$project"] if project_stage is not None else {}
+        group = {"_id": group_id}
+        output = {"_id": 0, **{field: f"$_id.{field}" for field in (group_id or {})}}
+        fanout = await self._get_row_fanout_spec(ast)
+        # Reuse the resolved array for repeated aggregates over the same source.
+        sources = {}
+        for index, aggregate in enumerate(aggregates):
+            alias, function = aggregate["alias"], aggregate["function_name"]
+            value_key, count_key = f"a{index}", f"n{index}"
+            if self._is_row_count_aggregate(aggregate):
+                # Mixed projections remove private binding fields before
+                # grouping, so preserve optional alias presence in that row.
+                hidden = f"__aggregate_presence_{index}"
+                while hidden in fields:
+                    hidden += "_"
+                presence = self._row_count_value(aggregate, fanout)
+                fields[hidden] = {"$literal":1} if presence == 1 else presence
+                group[value_key] = {"$sum": f"${hidden}"}
+                output[alias] = f"${value_key}"
+                continue
+            arg = str(aggregate.get("arg_text") or "").strip()
+            if "/" not in arg:
+                raise NotImplementedError("Path-based aggregate functions require a full AQL path argument.")
+            source = await self._resolve_aggregate_projection_source(arg, fanout)
+            if not source:
+                raise NotImplementedError(f"Unable to resolve aggregate source path '{arg}'.")
+            source_key = self._aggregate_source_key(source)
+            if source_key not in sources:
+                hidden = f"__aggregate_source_{len(sources)}"
+                while hidden in fields:
+                    hidden += "_"
+                fields[hidden] = self._build_aggregate_values_array_expr(source)
+                sources[source_key] = f"${hidden}"
+            values = sources[source_key]
+            if aggregate.get("distinct"):
+                group[value_key] = {"$push": values}
+                output[alias] = {"$size": {"$reduce": {
+                    "input": f"${value_key}", "initialValue": [],
+                    "in": {"$setUnion": ["$$value", "$$this"]},
+                }}}
+            elif function == "COUNT":
+                group[value_key] = {"$sum": {"$size": values}}
+                output[alias] = f"${value_key}"
+            elif function in {"MIN", "MAX"}:
+                operator = "$" + function.lower()
+                group[value_key] = {operator: {operator: values}}
+                output[alias] = {"$ifNull": [f"${value_key}", None]}
+            else:
+                numeric = {"$filter": {"input": values, "as": "value", "cond": {"$isNumber": "$$value"}}}
+                group[value_key] = {"$sum": {"$sum": numeric}}
+                group[count_key] = {"$sum": {"$size": numeric}}
+                total = f"${value_key}" if function == "SUM" else {"$divide": [f"${value_key}", f"${count_key}"]}
+                output[alias] = {"$cond": [{"$gt": [f"${count_key}", 0]}, total, None]}
+        stages = [{"$group": group}, {"$project": output}]
+        if project_stage is None:
+            stages.insert(0, {"$project": {"_id": 0, **fields}})
+        return stages
+
     async def build_aggregate_stages(self, ast: Dict[str, Any]) -> List[Dict[str, Any]]:
         """
         Constructs aggregation stages for SELECT clauses composed entirely of supported aggregate functions.
 
         Supported aggregate queries must project only aggregate functions.
-        MIN/MAX/SUM/AVG currently require a shared source path across all selected aggregates.
+        Different source paths are summarized independently within each binding.
         """
         aggregate_columns = self._parse_aggregate_columns(ast)
         if not aggregate_columns:
@@ -1740,8 +1971,9 @@ class PipelineBuilder:
 
         if not value_aggregates:
             group_stage = {"$group": {"_id": None}}
+            fanout = await self._get_row_fanout_spec(ast)
             for aggregate in row_count_aggregates:
-                group_stage["$group"][aggregate["alias"]] = {"$sum": 1}
+                group_stage["$group"][aggregate["alias"]] = {"$sum": self._row_count_value(aggregate, fanout)}
             return [
                 group_stage,
                 {
@@ -1753,9 +1985,7 @@ class PipelineBuilder:
             ]
 
         if row_count_aggregates:
-            raise NotImplementedError(
-                "COUNT(*) cannot be mixed with path-based aggregate functions yet."
-            )
+            return await self._build_independent_aggregate_stages(ast, aggregate_columns)
 
         first_aggregate = value_aggregates[0]
         first_arg = str(first_aggregate.get("arg_text") or "").strip()
@@ -1764,7 +1994,7 @@ class PipelineBuilder:
                 "Path-based aggregate functions currently require a full AQL path argument."
             )
 
-        source = await self._resolve_aggregate_projection_source(first_arg, None)
+        source = await self._resolve_aggregate_projection_source(first_arg, await self._get_row_fanout_spec(ast))
         if not source:
             raise NotImplementedError(
                 f"Unable to resolve aggregate source path '{first_arg}'."
@@ -1777,19 +2007,17 @@ class PipelineBuilder:
                 raise NotImplementedError(
                     "Path-based aggregate functions currently require a full AQL path argument."
                 )
-            other_source = await self._resolve_aggregate_projection_source(arg_text, None)
+            other_source = await self._resolve_aggregate_projection_source(arg_text, await self._get_row_fanout_spec(ast))
             if not other_source or self._aggregate_source_key(other_source) != source_key:
-                raise NotImplementedError(
-                    "Aggregate projections over different source paths are not supported yet."
-                )
+                return await self._build_independent_aggregate_stages(ast, aggregate_columns)
 
         aggregate_values_field = "__aggregate_values"
         group_stage = {"$group": {"_id": None}}
         value_ref = f"${aggregate_values_field}"
         for aggregate in value_aggregates:
-            group_stage["$group"][aggregate["alias"]] = self._build_group_accumulator(
-                aggregate["function_name"],
-                value_ref,
+            group_stage["$group"][aggregate["alias"]] = (
+                {"$addToSet": value_ref} if aggregate.get("distinct")
+                else self._build_group_accumulator(aggregate["function_name"], value_ref)
             )
 
         return [
@@ -1803,41 +2031,57 @@ class PipelineBuilder:
             {
                 "$project": {
                     "_id": 0,
-                    **{alias: 1 for alias in aggregate_aliases},
+                    **{a["alias"]: {"$size": "$" + a["alias"]} if a.get("distinct") else 1 for a in value_aggregates},
                 }
             },
         ]
 
-    def build_mixed_aggregate_stages(self, ast: Dict[str, Any], projected_fields: List[str]) -> List[Dict[str, Any]]:
+    async def build_mixed_aggregate_stages(
+        self,
+        ast: Dict[str, Any],
+        projected_fields: List[str],
+        project_stage: Dict[str, Any],
+    ) -> List[Dict[str, Any]]:
         aggregate_columns = self._parse_aggregate_columns(ast)
         if not aggregate_columns or not projected_fields:
             return []
         if not self._has_non_aggregate_projection(ast):
             return []
 
-        unsupported = [
-            aggregate for aggregate in aggregate_columns
-            if not self._is_row_count_aggregate(aggregate)
-        ]
-        if unsupported:
-            raise NotImplementedError(
-                "Mixed path-based aggregate projections are not supported yet; "
-                "grouped COUNT(*)/COUNT(e|c|v) projections are supported."
-            )
-
         group_id = {field: f"${field}" for field in projected_fields if field != "_id"}
         if not group_id:
             return []
 
+        fanout = await self._get_row_fanout_spec(ast)
+        if (fanout or {}).get("mode") == "bindings" or any(aggregate["function_name"] != "COUNT" for aggregate in aggregate_columns):
+            return await self._build_independent_aggregate_stages(ast, aggregate_columns, project_stage, group_id)
+
         group_stage = {"$group": {"_id": group_id}}
-        for aggregate in aggregate_columns:
-            group_stage["$group"][aggregate["alias"]] = {"$sum": 1}
+        for index, aggregate in enumerate(aggregate_columns):
+            if self._is_row_count_aggregate(aggregate):
+                group_stage["$group"][aggregate["alias"]] = {"$sum": 1}
+                continue
+            arg_text = str(aggregate.get("arg_text") or "").strip()
+            if "/" not in arg_text:
+                raise NotImplementedError("COUNT requires a full AQL path argument.")
+            source = await self._resolve_aggregate_projection_source(arg_text, await self._get_row_fanout_spec(ast))
+            if not source:
+                raise NotImplementedError("Unable to resolve COUNT source path.")
+            hidden_field = f"__aggregate_count_{index}"
+            values = self._build_aggregate_values_array_expr(source)
+            project_stage["$project"][hidden_field] = values if aggregate.get("distinct") else {"$size": values}
+            group_stage["$group"][aggregate["alias"]] = {
+                "$push" if aggregate.get("distinct") else "$sum": f"${hidden_field}"
+            }
 
         project_stage = {
             "$project": {
                 "_id": 0,
                 **{field: f"$_id.{field}" for field in group_id},
-                **{aggregate["alias"]: 1 for aggregate in aggregate_columns},
+                **{a["alias"]: {"$size": {"$reduce": {
+                    "input": "$" + a["alias"], "initialValue": [],
+                    "in": {"$setUnion": ["$$value", "$$this"]},
+                }}} if a.get("distinct") else 1 for a in aggregate_columns},
             }
         }
         return [group_stage, project_stage]
@@ -1845,29 +2089,29 @@ class PipelineBuilder:
     def build_distinct_stages(self, ast: Dict[str, Any], projected_fields: List[str]) -> List[Dict[str, Any]]:
         """
         Constructs the $group and $replaceRoot stages for DISTINCT queries.
-
+        
         DISTINCT in AQL removes duplicate rows from the result set. In MongoDB,
         this is implemented using:
         1. $group stage: Groups documents by all projected fields (compound _id)
         2. $replaceRoot stage: Flattens the grouped _id back to a normal document
-
+        
         Args:
             ast: The parsed AQL AST
             projected_fields: List of field names that are being projected (output columns)
-
+            
         Returns:
             List[Dict[str, Any]]: List containing $group and $replaceRoot stages,
                                   or empty list if DISTINCT is not requested
         """
         select_clause = ast.get("select", {})
         is_distinct = select_clause.get("distinct", False)
-
+        
         if not is_distinct:
             return []
-
+        
         if not projected_fields:
             return []
-
+        
         # Build the compound _id for $group using all projected fields
         # This ensures we group by all columns to find unique combinations
         group_id = {}
@@ -1875,17 +2119,17 @@ class PipelineBuilder:
             if field != "_id":  # Skip _id as it's handled separately
                 # Use the field name as key and reference the projected field value
                 group_id[field] = f"${field}"
-
+        
         if not group_id:
             return []
-
+        
         # Build the $group stage
         group_stage = {
             "$group": {
                 "_id": group_id
             }
         }
-
+        
         # Build the $replaceRoot stage to flatten the _id back to document fields
         # This converts {_id: {field1: val1, field2: val2}} to {field1: val1, field2: val2}
         replace_root_stage = {
@@ -1893,23 +2137,23 @@ class PipelineBuilder:
                 "newRoot": "$_id"
             }
         }
-
+        
         return [group_stage, replace_root_stage]
 
     def get_projected_field_names(self, ast: Dict[str, Any]) -> List[str]:
         """
         Extracts the list of field names that will be in the projection output.
         Used for building DISTINCT stages.
-
+        
         Args:
             ast: The parsed AQL AST
-
+            
         Returns:
             List[str]: List of projected field names (aliases or generated names)
         """
         columns = ast.get("select", {}).get("columns", {})
         field_names = []
-
+        
         for col_data in columns.values():
             alias = col_data.get("alias")
             value_spec = col_data.get("value", {})
@@ -1935,38 +2179,38 @@ class PipelineBuilder:
                     field_names.append(f"{path_parts[0]}_{path_parts[1]}")
                 else:
                     field_names.append(path_parts[-1])
-
+        
         return field_names
 
     def _resolve_expression(self, expression: Dict[str, Any], context: str = "select") -> Any:
         """
         Resolves an expression (from LET or elsewhere) to its MongoDB representation.
-
+        
         Args:
             expression: The expression dictionary from the AST
             context: The context where the expression is being resolved
-
+        
         Returns:
             MongoDB expression or literal value
         """
         expr_type = expression.get("type")
-
+        
         if expr_type == "literal":
             return expression.get("value")
-
+        
         elif expr_type == "dataMatchPath":
             path = expression.get("path")
             if not path:
                 return None
-
+                
             # For dataMatchPath in LET context, we need to handle it differently
             # This is a simplified approach - in production, you'd want more sophisticated path resolution
             if "/" in path:
                 parts = path.split("/")
                 alias = parts[0]
-
+                
                 if alias == self.ehr_alias:
-                    # EHR field mapping
+                    # EHR field mapping  
                     field_path = "/".join(parts[1:])
                     mapped_field = self.format_resolver.map_ehr_path_to_field(field_path)
                     return f"${mapped_field}"
@@ -1974,7 +2218,7 @@ class PipelineBuilder:
                     # For composition paths in LET, use array element access
                     field_path = "/".join(parts[1:])
                     data_path = f"{self.schema_config['data_field']}.{field_path.replace('/', '.')}"
-
+                    
                     # Return a more complex expression to find the matching element
                     return {
                         "$let": {
@@ -1999,21 +2243,21 @@ class PipelineBuilder:
                             "in": f"$$target_element.{data_path}"
                         }
                     }
-
+            
             return f"${path}"
-
+        
         elif expr_type == "concat":
             # Handle string concatenation using $concat
             operands = expression.get("operands", [])
             resolved_operands = [self._resolve_expression(op, context) for op in operands]
             return {"$concat": resolved_operands}
-
+        
         elif expr_type == "arithmetic":
             # Handle arithmetic operations
             operator = expression.get("operator")
             operands = expression.get("operands", [])
             resolved_operands = [self._resolve_expression(op, context) for op in operands]
-
+            
             if operator == "+":
                 return {"$add": resolved_operands}
             elif operator == "-":
@@ -2022,16 +2266,16 @@ class PipelineBuilder:
                 return {"$multiply": resolved_operands}
             elif operator == "/":
                 return {"$divide": resolved_operands}
-
+        
         elif expr_type == "conditional":
             # Handle conditional expressions using $cond
             condition = expression.get("condition")
             true_value = self._resolve_expression(expression.get("trueValue"), context)
             false_value = self._resolve_expression(expression.get("falseValue"), context)
-
+            
             # Convert condition to MongoDB expression
             mongo_condition = self._build_condition_expression(condition)
-
+            
             return {
                 "$cond": {
                     "if": mongo_condition,
@@ -2039,14 +2283,14 @@ class PipelineBuilder:
                     "else": false_value
                 }
             }
-
+        
         elif expr_type == "function":
             # Handle function calls
             func_name = expression.get("name")
             if func_name == "CURRENT_YEAR":
                 return {"$year": "$$NOW"}
             # Add more functions as needed
-
+        
         # Default: return as is
         return expression
 
@@ -2055,17 +2299,17 @@ class PipelineBuilder:
         Builds a MongoDB condition expression from an AST condition.
         """
         from .condition_processor import OPERATOR_MAP
-
+        
         if "path" in condition:
             field = self.format_resolver.resolve_path_to_mongo_field(condition["path"])
             operator = condition.get("operator", "=")
             value = condition.get("value")
-
+            
             if operator == "LIKE":
                 regex_pattern = self._build_aql_like_pattern(value)
                 return {"$regexMatch": {"input": field, "regex": regex_pattern, "options": "i"}}
             else:
                 mongo_op = OPERATOR_MAP.get(operator, "$eq")
                 return {mongo_op: [field, value]}
-
+        
         return condition

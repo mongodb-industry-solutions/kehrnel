@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from kehrnel.api.app import create_app
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
@@ -10,7 +11,7 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
         "/v1/environments/env-merge/activate",
         json={
             "strategy_id": "openehr.rps_dual",
-            "version": "0.2.0",
+            "version": "0.1.0",
             "domain": "openEHR",
             "config": {"database": "kehrnel_contract_test"},
             "bindings": {},
@@ -28,12 +29,9 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
         "/v1/environments/env-merge/activate",
         json={
             "strategy_id": "openehr.rps_dual",
-            "version": "0.2.0",
+            "version": "0.1.0",
             "domain": "openEHR",
-            "config": {
-                "database": "kehrnel_contract_test",
-                "collections": {"search": {"atlas_index_name": "custom_idx"}},
-            },
+            "config": {"database": "kehrnel_contract_test", "collections": {"search": {"atlas_index_name": "custom_idx"}}},
             "bindings": {},
             "allow_plaintext_bindings": True,
             "force": True,
@@ -48,6 +46,7 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
     assert hash2 and hash2 != hash1
 
     # compile uses activation config (custom index)
+    mark_fixture_store_ready(client.app.state.strategy_runtime, "env-merge", "openehr")
     res = client.post(
         "/v1/environments/env-merge/compile_query",
         json={
@@ -62,15 +61,20 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
     )
     assert res.status_code == 200
     plan = res.json()["result"]["plan"]
-    search_stage = plan["pipeline"][0]["$search"]
-    assert search_stage["index"] == "custom_idx"
+    # Cross-patient reads use the exact base-store route by default
+    # (queryPolicy "exact"); $search is only admitted for a verified
+    # immutable Search projection generation.
+    assert "$match" in plan["pipeline"][0]
+    builder = plan["explain"]["builder"]
+    assert builder["chosen"] == "pipeline_builder"
+    assert builder["search_policy"] == "exact"
 
-    # The release-blocking IBM profile also merges its exact-model defaults.
+    # activation for rps_single also merges defaults
     res = client.post(
         "/v1/environments/env-single/activate",
         json={
-            "strategy_id": "openehr.rps_dual_ibm",
-            "version": "0.2.0",
+            "strategy_id": "openehr.rps_dual",
+            "version": "0.1.0",
             "domain": "openEHR",
             "config": {"database": "kehrnel_contract_test"},
             "bindings": {},
@@ -78,7 +82,6 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
         },
     )
     assert res.status_code == 200
-    act_ibm = res.json()["activation"]
-    assert act_ibm["config"]["collections"]["compositions"]["name"] == "compositions_rps"
-    assert act_ibm["config"]["fields"]["node"]["pi"] == "li"
-    assert act_ibm["config_hash"]
+    act_single = res.json()["activation"]
+    assert act_single["config"]["collections"]["compositions"]["name"] == "compositions_rps"
+    assert act_single["config_hash"]

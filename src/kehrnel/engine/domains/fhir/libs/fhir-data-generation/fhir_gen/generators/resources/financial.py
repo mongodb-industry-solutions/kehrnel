@@ -29,7 +29,13 @@ def enrich_Coverage(
         r["beneficiary"] = store.get_reference("Patient", rng)
         r["subscriber"] = store.get_reference("Patient", rng)
     if store.has("Organization"):
-        r["insurer"] = store.get_reference("Organization", rng)
+        org_ref = store.get_reference("Organization", rng)
+        if settings.fhir_version == "R4":
+            # R4 Coverage.payor is 1..*; R5 replaced it with insurer.
+            r["payor"] = [org_ref]
+            r.pop("insurer", None)
+        else:
+            r["insurer"] = org_ref
     if settings.fhir_version == "R4":
         r["subscriberId"] = f"SUB{rng.randint(100000, 999999)}"  # plain string in R4
     else:
@@ -47,7 +53,12 @@ def enrich_Coverage(
             system="http://terminology.hl7.org/CodeSystem/coverage-class",
             code=rng.choice(["group", "plan", "subplan", "class"]),
         ),
-        "value": t.gen_Identifier(value=f"GRP{rng.randint(10000, 99999)}"),
+        # Coverage.class.value is a string in R4 and an Identifier in R5+.
+        "value": (
+            f"GRP{rng.randint(10000, 99999)}"
+            if settings.fhir_version == "R4"
+            else t.gen_Identifier(value=f"GRP{rng.randint(10000, 99999)}")
+        ),
     }]
     r["order"] = rng.randint(1, 3)
     return r
@@ -226,10 +237,10 @@ def enrich_ChargeItem(
         r["performer"] = [{"actor": store.get_reference("Practitioner", rng)}]
     r["occurrenceDateTime"] = t.p.gen_dateTime(min_year=2023, max_year=2024)
     r["quantity"] = t.gen_Quantity(value=1.0, unit="each")
-    r["unitPriceComponent"] = [{
+    r["unitPriceComponent"] = {
         "type": "base",
         "amount": t.gen_Money(),
-    }]
+    }
     return r
 
 
@@ -381,6 +392,18 @@ def enrich_PaymentNotice(
         r["reporter"] = store.get_reference("Practitioner", rng)
     if store.has("Claim"):
         r["request"] = store.get_reference("Claim", rng)
+    if settings.fhir_version == "R4":
+        # R4 PaymentNotice.payment is 1..1, but PaymentReconciliation is generated
+        # after (and references) PaymentNotice, so use a logical reference.
+        r["payment"] = {
+            "type": "PaymentReconciliation",
+            "identifier": t.gen_Identifier(
+                system="http://payer.example.org/payments",
+                value=f"PAY-{rng.randint(100000, 999999)}",
+            ),
+        }
+        if not r.get("amount"):
+            r["amount"] = t.gen_Money()
     return r
 
 

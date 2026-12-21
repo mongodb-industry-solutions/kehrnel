@@ -16,11 +16,12 @@ def test_all_discovered_strategies_validate(tmp_path):
         "contextobjects.rps",
         "dicom.tiered_store",
         "fhir.resource_store",
-        "genomics.variant_first",
+        "fhir.patient_record",
+        "fhir.analytics_views",
+        "openehr.analytics",
         "openehr.rps_dual",
         "openehr.rps_dual_ibm",
         "snomedct.mongodb",
-        "x12.co_single",
     }
     assert not [item for item in app.state.strategy_diagnostics if not item["is_valid"]]
     assert all(item.package_digest for item in strategies)

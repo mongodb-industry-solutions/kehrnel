@@ -140,7 +140,11 @@ def test_manifest_advertises_only_implemented_fhir_operations():
     manifest = _load("manifest.json")
     advertised = {operation["name"] for operation in manifest["ops"]}
 
-    assert advertised == set(_KNOWN_OPS)
+    # Store operations plus the optional feature operations (patient records, analytics
+    # views) implemented by fhir/features.py and refused when the feature is disabled.
+    from kehrnel.engine.strategies.fhir.features import RECORD_OPS, VIEW_OPS
+
+    assert advertised == set(_KNOWN_OPS) | RECORD_OPS | VIEW_OPS
     assert all(operation["kind"] != "extension" for operation in manifest["ops"])
 
 

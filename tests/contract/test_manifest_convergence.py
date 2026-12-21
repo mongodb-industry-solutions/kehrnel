@@ -22,12 +22,13 @@ EXPECTED_IDS = {
     "cdisc.sdr",
     "contextobjects.rps",
     "dicom.tiered_store",
+    "fhir.analytics_views",
+    "fhir.patient_record",
     "fhir.resource_store",
-    "genomics.variant_first",
+    "openehr.analytics",
     "openehr.rps_dual",
     "openehr.rps_dual_ibm",
     "snomedct.mongodb",
-    "x12.co_single",
 }
 
 
@@ -57,8 +58,11 @@ def test_ibm_profile_declares_inherited_rps_dual_runtime_contracts():
     ibm_ops = {operation.name: operation for operation in ibm.ops}
 
     assert ibm.adapters.model_dump() == primary.adapters.model_dump()
-    assert ibm.default_config["database"] == primary.default_config["database"]
-    assert "database" in ibm.config_schema["required"]
+    # This profile gets its destination from the selected data store; the
+    # shared runtime operations do not imply a shared default database.
+    assert "database" not in ibm.default_config
+    assert "database" not in ibm.config_schema.get("required", [])
+    jsonschema.Draft7Validator(ibm.config_schema).validate(ibm.default_config)
     assert {
         name: operation.kind for name, operation in ibm_ops.items()
     } == {

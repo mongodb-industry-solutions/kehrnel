@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+import json
+
 import jsonschema
 
 from kehrnel.engine.core.pack_loader import load_strategy
 from kehrnel.engine.core.plugin import StrategyPlugin
-from kehrnel.engine.core.types import ApplyPlan, ApplyResult, TransformResult
+from kehrnel.engine.core.types import ApplyPlan, ApplyResult, StrategyContext, TransformResult
 
 from . import catalog, headers, model, playground, query, synthetic
 from .common import ROOT, check_cancel, config, fail, storage, version, write
@@ -17,7 +19,8 @@ class DICOMTieredStoreStrategy(StrategyPlugin):
         self.manifest = manifest or load_strategy("dicom.tiered_store", ROOT)
 
     async def validate_config(self, ctx):
-        config(ctx)
+        # The SDK passes the raw config dict at activation; the runtime passes a context.
+        config(ctx if hasattr(ctx, "config") else StrategyContext(environment_id="validation", config=ctx or {}))
 
     async def plan(self, ctx):
         cfg = config(ctx)
@@ -72,6 +75,27 @@ class DICOMTieredStoreStrategy(StrategyPlugin):
                                    "search": search, "sharding": {"automatic": False,
                                        "reason": "Shard routing, zones, and UID uniqueness require deployment-specific validation."},
                                    "projectionVersion": version(cfg)})
+
+    async def compile_release(self, ctx):
+        """Strategy content of a configuration release (engine/core/config_releases.py).
+
+        The runtime already records the portable configuration and this
+        strategy's plan (collections, indexes, Search definition). DICOM adds
+        what a data store needs to reproduce its projections and summaries:
+        the projection version, the packaged rule profiles and the metadata
+        field selection, with a digest of the merged metadata registry.
+        """
+        cfg = config(ctx)
+        from .common import digest
+        from . import metadata_profile
+
+        rule_profiles = json.loads((ROOT / "rule-profiles.json").read_text(encoding="utf-8"))
+        return {
+            "projectionVersion": version(cfg),
+            "ruleProfiles": rule_profiles["profiles"],
+            "metadataProfile": metadata_profile._profile(),
+            "metadataRegistryDigest": "sha256:" + digest(metadata_profile.registry()),
+        }
 
     async def apply(self, ctx, plan):
         # Recompute artifacts: an untrusted apply payload cannot create arbitrary
@@ -184,12 +208,23 @@ class DICOMTieredStoreStrategy(StrategyPlugin):
             for response in responses:
                 if isinstance(response, BaseException):
                     raise response
-        # Reconcile removed series on an authoritative study re-import.
+        # Reconcile removed series on an authoritative study re-import. Their
+        # instances and research rows go with them so no orphan stays readable.
+        # Children are deleted before the series so a retry after a partial
+        # failure still finds the removed series and finishes the cascade.
+        removed_series = []
         for study_doc in transformed_studies:
             wanted = [x["si"] for x in study_doc.get("se", [])]
-            await storage(ctx).delete_many(cfg["collections"]["series"], {
-                **query.scoped(ctx, cfg), "_kehrnel.studyUid": study_doc["_id"],
-                "_id": {"$nin": wanted}})
+            removed = {**query.scoped(ctx, cfg), "_kehrnel.studyUid": study_doc["_id"], "_id": {"$nin": wanted}}
+            stale = [doc["_id"] for doc in await storage(ctx).aggregate(
+                cfg["collections"]["series"], [{"$match": removed}, {"$project": {"_id": 1}}])]
+            if stale:
+                children = {**query.scoped(ctx, cfg), "_kehrnel.studyUid": study_doc["_id"],
+                            "_kehrnel.seriesUid": {"$in": stale}}
+                await storage(ctx).delete_many(cfg["collections"]["instances"], children)
+                await storage(ctx).delete_many(cfg["collections"]["research"], children)
+                await storage(ctx).delete_many(cfg["collections"]["series"], removed)
+                removed_series += stale
         if cfg["projections"]["enabled"] and cfg["projections"]["refresh_on_ingest"]:
             for doc, projection in zip(transformed_instances, projections):
                 if projection:
@@ -209,6 +244,7 @@ class DICOMTieredStoreStrategy(StrategyPlugin):
                 "instances": len(retained), "projected": sum(x is not None for x in projections),
                 "headerMode": cfg["headers"]["mode"], "projectionVersion": version(cfg),
                 "affectedSeries": sorted(parents), "summaryRefreshRequired": bool(parents),
+                "removedSeries": sorted(removed_series),
                 "researchRefreshOnIngest": cfg["projections"]["refresh_on_ingest"],
                 "atomic": False, "retry": "idempotent source UID upserts; source revisions preserved"}
 
@@ -329,6 +365,9 @@ class DICOMTieredStoreStrategy(StrategyPlugin):
         if op.startswith("dicom_sample_"):
             from . import sample_runtime
             return await sample_runtime.dispatch(ctx, op, payload)
+        if op.startswith("dicomweb_"):
+            from . import dicomweb
+            return await dicomweb.dispatch(ctx, op, payload)
         if op.startswith("dicom_rule_"):
             return await playground.dispatch(ctx, op, payload)
         if op == "dicom_query":

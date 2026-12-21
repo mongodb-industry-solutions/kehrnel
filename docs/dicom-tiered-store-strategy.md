@@ -1,8 +1,8 @@
 # DICOM Tiered Metadata Store: executable preview
 
-The native pack is `dicom.tiered_store`, version 0.2.0. It validates a practical starting point for the customer's migration: preserve the study/instance model, derive a flat series catalog, promote a small set of typed routing fields, and retrieve detailed metadata separately. Research projections are optional.
+The native pack is `dicom.tiered_store`, version 0.5.0. It validates a practical starting point for the customer's migration: preserve the study/instance model, derive a flat series catalog, promote a small set of typed routing fields, and retrieve detailed metadata separately. Research projections are optional.
 
-This is an executable metadata strategy, with SDK, HTTP, CLI, discovery, configuration and data-model contracts. It is not a DICOMweb server or a completed Healthcare Data Lab imaging application.
+This is an executable metadata strategy, with SDK, HTTP, CLI, discovery, configuration and data-model contracts. Version 0.5.0 adds the read-only DICOMweb profile (QIDO-RS, WADO-RS) under `/api/domains/dicom/dicomweb`; it is not a completed Healthcare Data Lab imaging application.
 
 ## What is implemented
 
@@ -22,7 +22,7 @@ This is an executable metadata strategy, with SDK, HTTP, CLI, discovery, configu
 | Multi-tag research predicates | Up to 16 distinct promoted tags with AND semantics on the same SOP instance |
 | Research promotion | Configured top-level tags and modality filter produce a side collection through an explicit background build by default |
 | Research backfill | Resumable, bounded pages for one series; object bundles can supply the original metadata |
-| Optional Search index | Static mapping and apply support on the research sidecar; Atlas Search execution is not implemented |
+| Optional Search index | Metadata summaries: `dicom_metadata_apply_search` creates the index and `dicom_metadata_query` executes Atlas Search once it is ready. Research sidecar: static mapping and apply only; Search is not executed there |
 | Public demonstration seed | Deterministic two-center metadata, configurable modalities/series/day, repeated local patient/accession IDs and numeric ordering examples |
 | Schema and projection evolution | Storage version, source content revision and projection-configuration digest |
 
@@ -110,6 +110,8 @@ Exact and prefix matching use regular MongoDB queries and do not require an Atla
 Patient IDs are scoped by tenant and center. Repeated patient IDs or accession numbers do not merge people. Enterprise issuer-aware linking remains a separate identity service.
 
 Source Study, Series and SOP UIDs remain the database identities. Scoped upserts reject a conflicting UID in another tenant or center. A dedicated database per tenant is recommended. On a sharded collection, global UID uniqueness is not automatically guaranteed when the shard key differs from `_id`; shard-local uniqueness and identity routing must be designed before deployment. This preview does not automatically shard collections.
+
+Moving a UID to another parent is not supported. A series that appears under a different study (or a SOP under a different series, tenant or center) fails with `DICOM_UID_SCOPE_CONFLICT` (409); nothing is overwritten. To correct a misfiled series, re-import the old study without it, which removes the series with its instances and research rows (`removedSeries` in the ingest result), then import it under the new study and re-send its instances.
 
 The day projection uses legacy study `dt` interpreted in UTC. Original DICOM DA, TM, DT, VR, private attributes, nested sequences, empty values, bulk-data references and ContentIndex remain preserved. A local-calendar query policy based on original acquisition dates/timezones needs a separate contract and migration.
 
@@ -222,7 +224,7 @@ kehrnel run dicom_refresh_series_summary --env imaging --domain dicom \
   --set seriesUid=2.25.2001
 ```
 
-The synthetic operation accepts `seriesPerStudy` (1–32), `instances` per series (1–100), two modality codes, and an optional ISO day. A recipe with `seriesPerStudy=12`, `modalities=["MR","MR"]` and `day="2026-10-26"` exercises a twelve-series MRI study at each demo center. Persisted generation imports catalogs first and batches the instances. It generates no pixels and supplies no real acquisition geometry.
+The synthetic operation accepts `seriesPerStudy` (1–32), `instances` per series (1–100), one to nine modality codes (CT, MR, PT, MG, US, CR, DX, OT, SR; one study per code, alternating between the two demo centers), and an optional ISO day. A recipe with `seriesPerStudy=12`, `modalities=["MR","MR"]` and `day="2026-10-26"` exercises a twelve-series MRI study at each demo center. Persisted generation imports catalogs first and batches the instances. It generates no pixels and supplies no real acquisition geometry.
 
 The public SDK uses `StrategyHandle` with the same `StrategyContext`, plugin hooks and adapters. Contract tests exercise SDK activation, HTTP discovery/compilation and CLI-to-HTTP dispatch.
 

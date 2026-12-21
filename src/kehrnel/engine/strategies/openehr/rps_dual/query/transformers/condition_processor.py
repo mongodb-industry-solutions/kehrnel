@@ -326,9 +326,10 @@ class ConditionProcessor:
         if not field_name:
             return {}
 
-        formatted_value = self.value_formatter.format_value(value)
         if id_encoding is not None:
-            formatted_value = self.value_formatter.format_id_value(formatted_value, id_encoding)
+            formatted_value = self.value_formatter.format_id_value(value, id_encoding)
+        else:
+            formatted_value = self.value_formatter.format_value(value)
         return {field_name: self._build_data_condition(operator, formatted_value, preformatted=True)}
 
     def _build_aql_like_pattern(self, value: Any) -> str:

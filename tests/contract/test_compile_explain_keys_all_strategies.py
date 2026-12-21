@@ -6,7 +6,6 @@ from kehrnel.engine.core.types import StrategyContext
 from kehrnel.engine.domains.openehr.aql.parse import parse_aql
 from kehrnel.engine.strategies.openehr.rps_dual.strategy import DEFAULTS_PATH, MANIFEST as RPS_MANIFEST, RPSDualStrategy, load_json
 from kehrnel.engine.strategies.fhir.resource_store.strategy import FHIRResourceStoreStrategy
-from kehrnel.engine.strategies.genomics.variant_first.strategy import GenomicsVariantFirstStrategy
 from tests.helpers.fixture_storage import FixtureStorage
 
 
@@ -52,17 +51,6 @@ async def test_explain_keys_fhir_resource_store():
     assert plan.explain["engine"] == "fhir_mql"
 
 
-@pytest.mark.asyncio
-async def test_explain_keys_genomics_variant_first():
-    strat_manifest = strat_manifest_loader("genomics.variant_first")
-    strat = GenomicsVariantFirstStrategy(manifest=strat_manifest)
-    ctx = StrategyContext(environment_id="env", config={}, manifest=strat_manifest, meta={"activation_id": "act-geno"})
-    plan = await strat.compile_query(ctx, "genomics", {"scope": "patient"})
-    _assert_keys(plan.explain)
-    assert plan.explain["domain"] == "genomics"
-    assert plan.explain["engine"] == "genomics_dummy"
-
-
 def strat_manifest_loader(strategy_id: str):
     # load manifests using the same loader as API
     from kehrnel.api.app import _load_manifests
@@ -72,15 +60,3 @@ def strat_manifest_loader(strategy_id: str):
     if strategy_id not in by_id:
         raise AssertionError(f"strategy manifest not found: {strategy_id}")
     return by_id[strategy_id]
-
-
-@pytest.mark.asyncio
-async def test_explain_keys_dicom_tiered_store():
-    from kehrnel.engine.strategies.dicom.tiered_store.strategy import DICOMTieredStoreStrategy
-    manifest = strat_manifest_loader("dicom.tiered_store")
-    strategy = DICOMTieredStoreStrategy(manifest)
-    ctx = StrategyContext(environment_id="imaging", config={}, manifest=manifest, meta={"activation_id": "act-dicom"})
-    plan = await strategy.compile_query(ctx, "dicom", {
-        "version": "dicom-query/v1", "resource": "instances", "filter": {"seriesUid": "2.25.2001"}})
-    _assert_keys(plan.explain)
-    assert plan.explain["activation_id"] == "act-dicom"

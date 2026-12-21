@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from copy import deepcopy
 from types import SimpleNamespace
+from pathlib import Path
+from unittest.mock import AsyncMock
+import json
 
 import pytest
 
@@ -51,22 +54,6 @@ class _SummaryDb:
         return self._collections[name]
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class _SingleDocumentCollection:
     def __init__(self, document):
         self.document = document
@@ -84,24 +71,24 @@ class _SingleDocumentDb:
     def __getitem__(self, name):
         return self.collection
 
+@pytest.fixture(autouse=True)
+def registered_template(monkeypatch):
+    from kehrnel.api.domains.openehr.composition import serialization
+    from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec
+
+    fixture = Path(__file__).parents[1] / "fixtures/openehr_rest/vitals.opt"
+    codec = SimplifiedCompositionCodec.from_opt(fixture.read_text())
+    monkeypatch.setattr(serialization, "load_codec", AsyncMock(return_value=codec))
+
 
 def _composition_payload(uid_value: str) -> dict:
-    return {
-        "_type": "COMPOSITION",
-        "uid": {
-            "_type": "OBJECT_VERSION_ID",
-            "value": uid_value,
-        },
-        "archetype_details": {
-            "template_id": {
-                "value": "test-template",
-            }
-        },
-        "name": {
-            "_type": "DV_TEXT",
-            "value": "Example composition",
-        },
-    }
+    value = json.loads(
+        (
+            Path(__file__).parents[1] / "fixtures/openehr_rest/composition.json"
+        ).read_text()
+    )
+    value["uid"] = {"_type": "OBJECT_VERSION_ID", "value": uid_value}
+    return value
 
 
 @pytest.mark.asyncio
@@ -131,22 +118,11 @@ async def test_add_composition_rewrites_canonical_uid_before_flattening(monkeypa
 
     assert created.uid == "comp-create::my-openehr-server::1"
     assert created.data["uid"]["value"] == created.uid
-    assert flattener.raw_docs[0]["_id"] == "comp-create"
-    assert flattener.raw_docs[0]["_id"] == "comp-create"
-    assert flattener.raw_docs[0]["_id"] == "comp-create"
-    assert flattener.raw_docs[0]["_id"] == "comp-create"
+    assert flattener.raw_docs[0]["_id"] == created.uid
     assert flattener.raw_docs[0]["canonicalJSON"]["uid"]["value"] == created.uid
     assert flattener.raw_docs[0]["time_committed"] == created.time_created
     assert captured["composition_doc"]["data"]["uid"]["value"] == created.uid
     assert flattener.flush_calls == 1
-
-
-
-
-
-
-
-
 
 
 @pytest.mark.asyncio
@@ -158,6 +134,7 @@ async def test_add_composition_replays_identical_deterministic_version(monkeypat
     expected["uid"] = {"_type": "OBJECT_VERSION_ID", "value": uid}
     stored = {
         "_id": uid,
+        "ehr_id": "ehr-1",
         "time_created": "2026-10-04T00:00:00Z",
         "data": expected,
     }
@@ -222,7 +199,7 @@ async def test_bulk_add_compositions_batches_valid_items_and_reports_invalid_one
         "bulk-comp-2::my-openehr-server::1",
     ]
     assert captured["merge_search_docs"] is True
-    assert flattener.flush_calls == 1
+    assert flattener.flush_calls == 2  # each dictionary is registered before bulk persistence
 
 
 @pytest.mark.asyncio
@@ -254,7 +231,7 @@ async def test_update_composition_rewrites_uid_and_reflattens(monkeypatch):
 
     assert updated.uid == "comp-1::my-openehr-server::2"
     assert updated.data["uid"]["value"] == updated.uid
-    assert flattener.raw_docs[0]["_id"] == "comp-1"
+    assert flattener.raw_docs[0]["_id"] == updated.uid
     assert flattener.raw_docs[0]["canonicalJSON"]["uid"]["value"] == updated.uid
     assert flattener.raw_docs[0]["composition_version"] == "2"
     assert flattener.raw_docs[0]["time_committed"] == updated.time_created
@@ -414,3 +391,148 @@ async def test_list_composition_summaries_uses_ehr_refs_and_projects_only_needed
             },
         }
     ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_deterministic_create_replays_bson_clinical_times(monkeypatch, legacy):
+    from kehrnel.engine.domains.openehr.temporal import to_bson
+
+    uid = "stable-id::my-openehr-server::1"
+    payload = _composition_payload(uid)
+    timestamp = "2026-12-17T00:00:00.123456+05:30"
+    payload["context"]["start_time"]["value"] = timestamp
+    stored = to_bson({
+        "_id": uid, "ehr_id": "ehr-1", "data": payload,
+        "time_created": "2026-12-18T12:00:00Z",
+    })
+    if legacy:
+        stored.pop("ehr_id")
+    db = _SingleDocumentDb(stored)
+    monkeypatch.setattr(service, "find_ehr_by_id", AsyncMock(return_value={"_id": "ehr-1"}))
+    audit = AsyncMock(return_value={"ehr_id": "ehr-1"})
+    monkeypatch.setattr(service, "find_contribution_by_version_uid", audit)
+    insert = AsyncMock()
+    monkeypatch.setattr(service, "insert_composition_contribution_and_update_ehr", insert)
+    flattener = _CaptureFlattener()
+    result = await service.add_composition(
+        "ehr-1", CompositionCreate.model_validate(payload), db,
+        SimpleNamespace(compositions="compositions"), flattener,
+        composition_object_id="stable-id",
+    )
+    assert result.data["context"]["start_time"]["value"] == timestamp
+    assert result.time_created.isoformat() == "2026-12-18T12:00:00+00:00"
+    assert flattener.raw_docs == []
+    insert.assert_not_awaited()
+    assert audit.await_count == int(legacy)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("conflict", ["ehr", "legacy_ehr", "content", "metadata"])
+async def test_deterministic_create_rejects_other_write_identity(monkeypatch, conflict):
+    from fastapi import HTTPException
+
+    uid = "stable-id::my-openehr-server::1"
+    payload = _composition_payload(uid)
+    stored = {
+        "_id": uid, "ehr_id": "ehr-1", "data": deepcopy(payload),
+        "time_created": "2026-12-18T12:00:00Z",
+    }
+    if conflict == "ehr":
+        stored["ehr_id"] = "another-ehr"
+    elif conflict == "legacy_ehr":
+        stored.pop("ehr_id")
+    elif conflict == "content":
+        stored["data"]["composer"]["name"] = "Different provider"
+    else:
+        stored["source_metadata"] = {"source": "different"}
+    monkeypatch.setattr(service, "find_ehr_by_id", AsyncMock(return_value={"_id": "ehr-1"}))
+    monkeypatch.setattr(service, "find_contribution_by_version_uid", AsyncMock(return_value={"ehr_id": "another-ehr"}))
+    insert = AsyncMock()
+    monkeypatch.setattr(service, "insert_composition_contribution_and_update_ehr", insert)
+    with pytest.raises(HTTPException) as error:
+        await service.add_composition(
+            "ehr-1", CompositionCreate.model_validate(payload), _SingleDocumentDb(stored),
+            SimpleNamespace(compositions="compositions"), _CaptureFlattener(),
+            composition_object_id="stable-id",
+        )
+    assert error.value.status_code == 409
+    insert.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("operation", ["create", "update"])
+@pytest.mark.parametrize("outcome", ["identical", "different", "missing"])
+async def test_governed_write_retries_concurrent_commit(monkeypatch, operation, outcome):
+    from fastapi import HTTPException
+    from pymongo.errors import DuplicateKeyError
+    from kehrnel.engine.domains.openehr.temporal import to_bson
+
+    version = 1 if operation == "create" else 2
+    uid = f"stable-id::my-openehr-server::{version}"
+    payload = _composition_payload(uid)
+    stored = to_bson({
+        "_id": uid, "ehr_id": "ehr-1", "data": deepcopy(payload),
+        "time_created": "2026-12-18T12:00:00Z",
+    })
+    if outcome == "different":
+        stored["data"]["composer"]["name"] = "Concurrent writer"
+    elif outcome == "missing":
+        stored = None
+    collection = SimpleNamespace(find_one=AsyncMock(side_effect=[None, stored]))
+    db = {"compositions": collection}
+    monkeypatch.setattr(service, "find_ehr_by_id", AsyncMock(return_value={"_id": "ehr-1"}))
+    monkeypatch.setattr(service, "retrieve_composition", AsyncMock(return_value=object()))
+    write_error = DuplicateKeyError("concurrent create") if operation == "create" else HTTPException(412, "audit head advanced")
+    insert = AsyncMock(side_effect=write_error)
+    monkeypatch.setattr(service, "insert_composition_contribution_and_update_ehr", insert)
+    config = SimpleNamespace(compositions="compositions")
+    flattener = _CaptureFlattener()
+
+    async def write():
+        if operation == "create":
+            return await service.add_composition(
+                "ehr-1", CompositionCreate.model_validate(payload), db, config, flattener,
+                composition_object_id="stable-id",
+            )
+        return await service.update_composition(
+            "ehr-1", "stable-id::my-openehr-server::1", '"stable-id::my-openehr-server::1"',
+            CompositionCreate.model_validate(payload), db, config, flattener,
+            idempotency_key="request-1",
+        )
+    if outcome == "identical":
+        result = await write()
+        assert result.uid == uid
+        assert result.data == payload
+    else:
+        with pytest.raises(HTTPException) as error:
+            await write()
+        assert error.value.status_code == (409 if outcome == "different" else 500 if operation == "create" else 412)
+    assert collection.find_one.await_count == 2
+    assert flattener.raw_docs[0]["_id"] == uid
+    insert.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", ["duplicate", "transient", "precondition"])
+async def test_rest_correction_keeps_concurrent_write_preconditions(monkeypatch, failure):
+    from fastapi import HTTPException
+    from pymongo.errors import DuplicateKeyError, OperationFailure
+
+    errors = {
+        "duplicate": DuplicateKeyError("concurrent update"),
+        "transient": OperationFailure("write conflict", details={"errorLabels": ["TransientTransactionError"]}),
+        "precondition": HTTPException(412, "audit head advanced"),
+    }
+    monkeypatch.setattr(service, "retrieve_composition", AsyncMock(return_value=object()))
+    monkeypatch.setattr(service, "insert_composition_contribution_and_update_ehr", AsyncMock(side_effect=errors[failure]))
+    retry_read = AsyncMock()
+    monkeypatch.setattr(service, "_find_matching_composition_retry", retry_read)
+    with pytest.raises(HTTPException) as error:
+        await service.update_composition(
+            "ehr-1", "stable-id::my-openehr-server::1", '"stable-id::my-openehr-server::1"',
+            CompositionCreate.model_validate(_composition_payload("stable-id::my-openehr-server::1")),
+            object(), SimpleNamespace(), _CaptureFlattener(),
+        )
+    assert error.value.status_code == 412
+    retry_read.assert_not_awaited()

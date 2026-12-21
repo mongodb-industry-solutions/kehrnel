@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from kehrnel.api.core import request_context
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pydantic import ValidationError
 
@@ -12,7 +13,7 @@ from kehrnel.api.bridge.app.core.database import (
     get_mongodb_ehr_db,
     resolve_active_openehr_context,
 )
-from kehrnel.api.domains.openehr.aql.service import execute_aql_query_payload
+from kehrnel.api.domains.openehr.aql.service import execute_aql_query_payload, _artifacts
 from kehrnel.api.domains.openehr.composition.dependencies import get_composition_config
 from kehrnel.api.domains.openehr.composition.models import CompositionCreate
 from kehrnel.api.domains.openehr.composition.service import add_composition, retrieve_composition
@@ -38,15 +39,7 @@ router = APIRouter(prefix="/internal/v1", tags=["Internal Runtime"])
 
 
 def _extract_env_id(request: Request) -> str:
-    return (
-        request.headers.get("x-active-env")
-        or request.headers.get("x-env-id")
-        or request.headers.get("x-environment-id")
-        or request.query_params.get("env_id")
-        or request.query_params.get("environment")
-        or request.path_params.get("env_id")
-        or ""
-    ).strip()
+    return request_context.explicit_env_id(request) or ""
 
 
 async def _get_flattener(request: Request) -> CompositionFlattener:
@@ -97,7 +90,7 @@ async def _resolve_requested_uid(
         _, actual_version = _parse_version_uid(composition_uid)
         if requested_version is not None and requested_version != actual_version:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail=(
                     "version does not match the version encoded in compositionUid. "
                     f"Requested version={requested_version}, uid version={actual_version}."
@@ -187,14 +180,14 @@ async def create_composition(
         composition_create = CompositionCreate.model_validate(payload.composition)
     except ValidationError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=f"Request body must contain a valid canonical COMPOSITION: {exc}",
         ) from exc
 
     body_template_id = composition_create.template_id
     if body_template_id != payload.templateId:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=(
                 "templateId does not match the canonical composition payload. "
                 f"Request templateId='{payload.templateId}', payload templateId='{body_template_id}'."
@@ -300,7 +293,7 @@ async def execute_aql(
 
     try:
         result = await execute_aql_query_payload(
-            ast_query=AQLParser(aql).parse_with_method("handwritten"),
+            ast_query=_artifacts(request).parse(aql, lambda text: AQLParser(text).parse_with_method("handwritten"), "http-aql-v1"),
             request_url=str(request.url),
             db=db,
             ehr_id=payload.ehrId,

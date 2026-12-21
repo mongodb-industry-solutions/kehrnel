@@ -135,8 +135,10 @@ def test_public_catalog_to_runtime_handoff_requires_an_explicit_activation(tmp_p
     app.state.strategy_runtime.bindings_resolver = resolver
     with TestClient(app) as client:
         profiles = client.get("/v1/source-profiles")
-        assert profiles.status_code == 200
-        assert "exchange.dicom-metadata-json" in profiles.text
+        assert profiles.status_code == 503
+        assert profiles.json()["error"]["code"] == "SOURCE_PROFILE_CATALOG_UNAVAILABLE"
+        assert any(profile.artifact_ref.id == "exchange.dicom-metadata-json"
+                   for profile in load_source_profile_catalog().profiles)
         catalog = client.get("/v1/outcome-catalog")
         assert catalog.status_code == 200, catalog.text
         architecture = next(x for x in catalog.json()["referenceArchitectures"] if x["artifactRef"]["id"] == ARCHITECTURE_ID)
@@ -170,6 +172,8 @@ def test_public_catalog_to_runtime_handoff_requires_an_explicit_activation(tmp_p
             **recipe, "bindings_ref": "test://dicom-builder",
         })
         assert activated.status_code == 200, activated.text
+        from tests.helpers.ready_store import mark_fixture_store_ready
+        mark_fixture_store_ready(app.state.strategy_runtime, "dicom-builder-preview", "dicom")
         discovery = client.post("/v1/environments/dicom-builder-preview/run", json={
             "domain": "dicom", "operation": "dicom_query_catalog", "payload": {},
         })

@@ -2,6 +2,12 @@
   "mappings": {
     "dynamic": false,
     "fields": {
+      "_id": {
+        "type": "token"
+      },
+      "comp_id": {
+        "type": "objectId"
+      },
       "ehr_id": {
         "type": "token"
       },
@@ -42,6 +48,9 @@
                         }
                       }
                     }
+                  },
+                  "v": {
+                    "type": "date"
                   },
                   "magnitude": {
                     "type": "number"

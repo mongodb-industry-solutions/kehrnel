@@ -48,6 +48,7 @@ from kehrnel.engine.strategies.fhir.resource_store.scripts.serialization import 
 
 # FHIRSearchConverter loads 80+ YAML configs on init (~3–5s). Cache per search path set.
 _converter_cache: dict[tuple[str, ...], Any] = {}
+COMPARTMENT_TYPES = ("Patient", "Encounter", "Practitioner", "RelatedPerson", "Device")
 
 
 def _converter_cache_key(config_dir: Any, compartment_dir: Any) -> tuple[str, ...]:
@@ -416,6 +417,7 @@ def _resolve_system_code_projection(
 
 def _split_result_controls(
     query_string: str | None,
+    handling: str = "strict",
 ) -> tuple[str | None, dict[str, Any]]:
     """Extract result controls from a filter query string.
 
@@ -428,6 +430,14 @@ def _split_result_controls(
     filter_pairs: list[tuple[str, str]] = []
     controls: dict[str, Any] = {}
     for name, value in parse_qsl(query_string, keep_blank_values=True):
+        if name in _KNOWN_UNSUPPORTED_RESULT_CONTROLS and handling == "lenient":
+            # Lenient: unsupported *result* controls only shape the response
+            # (includes, element subsets, totals); dropping them never broadens
+            # the matched set, so they are ignored and reported.
+            controls.setdefault("_ignored", []).append(
+                {"name": name, "value": value, "reason": "unsupported result parameter"}
+            )
+            continue
         if name in _KNOWN_UNSUPPORTED_RESULT_CONTROLS:
             raise KehrnelError(
                 code="FHIR_SEARCH_UNSUPPORTED_PARAM",
@@ -446,6 +456,7 @@ def _split_result_controls(
 
     filtered = urlencode(filter_pairs) if filter_pairs else None
     return filtered, controls
+
 
 
 def _resolve_sort_field(spec: dict[str, Any] | None) -> str | None:
@@ -564,7 +575,10 @@ def normalize_compile_input(query: dict[str, Any] | None) -> dict[str, Any]:
     # Extract result controls (_count/_offset/_sort) from the filter string so
     # they never reach the (now fail-closed) fhir-mql converter. URL-form controls
     # thereby become equivalent to top-level ones; explicit top-level values win.
-    filter_query_string, url_controls = _split_result_controls(query_string)
+    requested_handling = "lenient" if str(payload.get("handling") or "strict").lower() == "lenient" else "strict"
+    filter_query_string, url_controls = _split_result_controls(query_string, requested_handling)
+    if url_controls.get("_ignored"):
+        payload["_ignored_result_controls"] = url_controls["_ignored"]
     for key in _SUPPORTED_RESULT_CONTROLS:
         if key in url_controls and payload.get(key) is None:
             payload[key] = url_controls[key]
@@ -605,6 +619,7 @@ def normalize_compile_input(query: dict[str, Any] | None) -> dict[str, Any]:
     handling = str(payload.get("handling") or "strict").lower()
     payload["handling"] = "lenient" if handling == "lenient" else "strict"
     return payload
+
 
 
 def _compile_mql(
@@ -719,7 +734,7 @@ async def compile_fhir_query(
         UnsupportedParameterError,
     ) = _require_converter()
     converter = build_search_converter(ctx)
-    ignored_params: list[dict[str, Any]] = []
+    ignored_params: list[dict[str, Any]] = list(normalized.pop("_ignored_result_controls", None) or [])
 
     # Enforce one server maximum result count across ALL input forms (URL _count,
     # structured _count, internal op limit). The request model caps body limit at
@@ -1539,10 +1554,20 @@ def fhir_capabilities(
         generatable = sorted(capability_sets.generatable)
         storable = sorted(capability_sets.storable)
         synthetic_writable = sorted(capability_sets.synthetic_writable)
-        patient_compartment_resources = sorted(
-            set(converter.get_compartment_resources("Patient"))
-            & set(capability_sets.searchable)
-        )
+        # Every compartment with a CompartmentDefinition (Patient, Encounter,
+        # Practitioner, RelatedPerson, Device), limited to searchable members.
+        compartment_resources = {}
+        for compartment_type in COMPARTMENT_TYPES:
+            try:
+                members = set(converter.get_compartment_resources(compartment_type))
+            except Exception:  # definition missing for this release
+                members = set()
+            compartment_resources[compartment_type] = sorted(
+                resource_type
+                for resource_type in members & set(capability_sets.searchable)
+                if _compartment_link_configured(converter, compartment_type, resource_type)
+            )
+        patient_compartment_resources = compartment_resources.get("Patient", [])
         generation_only = sorted(
             capability_sets.generatable - capability_sets.synthetic_writable
         )
@@ -1556,6 +1581,7 @@ def fhir_capabilities(
         generation_only = []
         recipe_resources = []
         patient_compartment_resources = []
+        compartment_resources = {}
         discovery_errors.append({"source": "resource_capabilities", "error": str(exc)})
 
     from kehrnel.engine.strategies.fhir.resource_store.scripts.cohort_blueprints import (
@@ -1572,7 +1598,9 @@ def fhir_capabilities(
         validation_levels = []
         discovery_errors.append({"source": "fhir_release", "error": str(exc)})
 
-    advanced_search_supported = str(fhir_version).upper() in {"R5", "R6"}
+    # R4 is package-backed (projections, compartments, typed chains verified by
+    # the search matrix); the former "provisional R4" gate no longer applies.
+    advanced_search_supported = str(fhir_version).upper() in {"R4", "R5", "R6"}
     if not advanced_search_supported:
         patient_compartment_resources = []
     search_features = [
@@ -1703,6 +1731,7 @@ def fhir_capabilities(
         "contract_version": SEARCH_CONTRACT_VERSION,
         "fhir_version": fhir_version,
         "release_support": release_evidence(fhir_version),
+        "profile_packs": _profile_packs(fhir_version),
         "schema_supported_resource_types": schema_supported,
         "searchable_resource_types": searchable,
         "generatable_resource_types": generatable,
@@ -1773,11 +1802,12 @@ def fhir_capabilities(
             "operational_fields_opt_in": True,
         },
         "compartments": {
-            "Patient": {
-                "supported": advanced_search_supported,
-                "searchable_resource_types": patient_compartment_resources,
+            compartment_type: {
+                "supported": bool(advanced_search_supported and members),
+                "searchable_resource_types": members,
                 "maximum_rows_per_resource_type": DEFAULT_MAX_RESULT_COUNT,
             }
+            for compartment_type, members in compartment_resources.items()
         },
         "migration": {
             "run_history": True,
@@ -1854,6 +1884,7 @@ def fhir_capabilities(
             catalog["parameters_error"] = {"code": exc.code, "message": exc.message}
 
     return catalog
+
 
 
 def fhir_support_matrix(
@@ -1958,3 +1989,39 @@ def fhir_support_matrix(
         "rows": rows,
         "markdown": "\n".join(markdown_lines) + "\n",
     }
+
+
+def _profile_packs(fhir_version: Any) -> list[dict[str, Any]]:
+    """Profile packs available for the active release (generation + search)."""
+    if str(fhir_version or "").strip().upper() != "R4":
+        return []
+    return [
+        {
+            "id": "us_core",
+            "label": "US Core",
+            "version": "9.0.0",
+            "ig": "hl7.fhir.us.core",
+            "fhir_release": "R4",
+            "generation": {"payload": {"profile_pack": "us_core"}, "modes": ["resource_set", "cohort"]},
+            "search": {"config_dir": "r4-us-core", "parameters": ["_profile"]},
+            "stamps": ["meta.profile", "us-core-race", "us-core-ethnicity", "us-core-birthsex"],
+            # R4 activations always layer the US Core search configs; generation
+            # stamps profiles only when a request sets profile_pack.
+            "active": {"search": True, "generation": "per-request"},
+        }
+    ]
+
+
+
+def _compartment_link_configured(converter: Any, compartment_type: str, resource_type: str) -> bool:
+    """True when a compartment search for this member can be compiled: the resource
+    config precomputes the compartment or defines at least one linking parameter."""
+    try:
+        config = converter.config_loader.get_config(resource_type) or {}
+        if compartment_type in ((config.get("compartments") or {}).get("precomputed") or []):
+            return True
+        params = config.get("search_parameters") or {}
+        links = converter.compartment_resolver.loader.get_linking_parameters(compartment_type, resource_type)
+        return any(link in params for link in links or [])
+    except Exception:
+        return False

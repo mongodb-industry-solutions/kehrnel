@@ -51,7 +51,50 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  receiver:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "receiver reference (compartment link)"
+    fields:
+      - field: "_search.receiverId"
+        referenceType: id
+      - field: "receiver.reference"
+        referenceType: full
+
+  supplier:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "supplier reference (compartment link)"
+    fields:
+      - field: "_search.supplierId"
+        referenceType: id
+      - field: "supplier.reference"
+        referenceType: full
+
+
 denormalization:
+  receiver:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: receiver
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: receiver[*].reference
+        target_field: receiverId
+        datatype: array[string]
+        extractType: id
+
+  supplier:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: supplier
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: supplier.reference
+        target_field: supplierId
+        datatype: string
+        extractType: id
+
   type:
     source: type
     target: _search

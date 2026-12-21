@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from importlib.machinery import PathFinder
 from pathlib import Path
@@ -85,7 +86,9 @@ def is_discoverable_manifest(manifest_path: str | Path, strategy_root: str | Pat
 
     path = Path(manifest_path)
     try:
-        relative = path.resolve().relative_to(Path(strategy_root).resolve())
+        # Preserve symlinks here so the no-follow loader can reject and report
+        # them. Resolving first silently hides an external manifest target.
+        relative = Path(os.path.abspath(path)).relative_to(Path(os.path.abspath(strategy_root)))
     except ValueError:
         return False
     if path.name != "manifest.json":

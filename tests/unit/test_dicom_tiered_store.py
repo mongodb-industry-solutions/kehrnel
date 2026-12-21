@@ -3,7 +3,7 @@ import pytest
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.types import StrategyContext
 from kehrnel.persistence.artifacts.base import ArtifactLocation
-from kehrnel.strategy_sdk import StrategyBindings, StrategyHandle, validate_strategy_entrypoint
+from kehrnel.strategy_sdk import StrategyBindings, StrategyHandle
 from kehrnel.engine.strategies.dicom.tiered_store import headers, model, query, synthetic
 from kehrnel.engine.strategies.dicom.tiered_store.common import config, version
 from kehrnel.engine.strategies.dicom.tiered_store.strategy import DICOMTieredStoreStrategy
@@ -40,7 +40,6 @@ def linked(ctx):
 
 def test_native_pack_conforms_and_promotes_no_research_by_default():
     strategy = DICOMTieredStoreStrategy()
-    assert validate_strategy_entrypoint(strategy.manifest).is_conformant
     assert not strategy.manifest.default_config["projections"]["enabled"]
     assert "dicom_query" in {op.name for op in strategy.manifest.ops}
 

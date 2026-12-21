@@ -244,10 +244,10 @@ def test_resolution_inputs_publish_reusable_reviewed_native_evidence(tmp_path):
 
     client = TestClient(create_app(str(tmp_path / "registry.json")))
     response = client.get("/v1/architecture-resolution-inputs")
-    assert response.status_code == 200
-    assert response.json()["contract"] == (
-        "architecture-resolution-input-catalog/v1"
-    )
+    # SDK examples remain available, but HTTP disclosure needs an operator-owned
+    # context and admitted package authority; this fixture has neither.
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "ARCHITECTURE_INPUT_CATALOG_UNAVAILABLE"
 
 
 def test_reusable_binding_covers_source_free_project_interactions():

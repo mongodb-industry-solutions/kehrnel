@@ -39,6 +39,26 @@ cd src/kehrnel/engine/domains/fhir/libs/fhir-data-generation && pytest
 cd src/kehrnel/engine/domains/fhir/libs/fhir-search-to-mql && pytest
 ```
 
+## FHIR releases and US Core
+
+| Release | fhir-gen schema | fhir-mql configs | Notes |
+|---------|-----------------|------------------|-------|
+| R4 (4.0.1) | `fhir_gen/schema/fhir.schema.v4.json` | `configs/r4/` + `configs/r4-us-core/` | `profile_pack: "us_core"` (US Core v9.0.0) is R4-only |
+| R5 (default) | `fhir.schema.v5.json` | `configs/r5/` | |
+| R6 (ballot) | `fhir.schema.v6.json` | `configs/r5/` | |
+
+In Kehrnel, set `schema_version: "R4"` on the `fhir.resource_store` strategy config (or on the
+`synthetic_generate_batch` payload) and optionally `profile_pack: "us_core"`. When no explicit
+`search.config_dir` is configured, R4 automatically loads both `configs/r4` and
+`configs/r4-us-core` for denormalization, import and search.
+
+Enrichers are written against the R5 datatype model; `fhir_gen/schema/release_adapter.py`
+adapts their output to R4 (CodeableReference → CodeableConcept/Reference, Coding vs
+CodeableConcept, cardinality, R5→R4 status codes) before the schema conformance guard runs.
+
+CLI references: [fhir-data-generation/R4_CLI_Commands.md](fhir-data-generation/R4_CLI_Commands.md),
+[fhir-search-to-mql/R4_CLI_Commands.md](fhir-search-to-mql/R4_CLI_Commands.md).
+
 ## Kehrnel strategy integration
 
 `fhir.resource_store` imports these packages only through `src/kehrnel/engine/strategies/fhir/resource_store/scripts/` (bridge, generation, denormalize, query). Do not import `fhir_gen` from unrelated kehrnel modules.
@@ -56,6 +76,13 @@ If you still maintain standalone repos at `code_repositories/fhir-data-generatio
 ```
 
 Review diffs before committing—`src/kehrnel/engine/domains/fhir/libs/` is the source of truth for Kehrnel CI and Docker builds.
+
+> **Warning:** the sync scripts replace the vendored directories wholesale. The vendored copies
+> carry Kehrnel-only changes that do not exist upstream (per-generator schema registries, the
+> schema conformance guard and `release_adapter.py`, `temporal.py` date projections, fail-closed
+> search conversion, and their tests). A wholesale sync silently reverts them. Prefer a three-way
+> merge per file (`git merge-file <vendored> <upstream-base> <upstream-new>`) and run both library
+> suites plus `tests/contract/resource_store` afterwards.
 
 ## Docker
 

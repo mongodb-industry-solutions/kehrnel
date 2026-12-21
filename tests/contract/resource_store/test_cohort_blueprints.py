@@ -39,11 +39,12 @@ def test_cohort_catalog_discloses_versioned_curated_assets():
     result = fhir_cohort_catalog(_ctx(), {})
 
     assert result["contract_version"] == BLUEPRINT_CONTRACT_VERSION
-    assert result["asset_count"] == 3
+    assert result["asset_count"] == 4
     assert {asset["id"] for asset in result["assets"]} == {
         "cardiometabolic-monitoring",
         "oncology-care-pathway",
         "payer-claims-journey",
+        "heart-failure-evaluation",
     }
     assert all(asset["maturity"] == "curated-demo" for asset in result["assets"])
 
@@ -105,14 +106,13 @@ def test_cohort_plan_applies_population_distribution_and_rule_overrides():
     assert result["clinical_rules"][-1]["fraction"] == 1.0
 
 
-def test_cohort_plan_rejects_r4_until_generator_support_exists():
-    with pytest.raises(KehrnelError) as exc:
-        fhir_cohort_plan(
-            _ctx(release="R4"),
-            {"blueprint_id": "cardiometabolic-monitoring"},
-        )
-
-    assert exc.value.code == "FHIR_COHORT_RELEASE_UNSUPPORTED"
+def test_cohort_plan_supports_r4_now_that_the_generator_covers_it():
+    # R4 generation conformance is covered by test_r4_us_core_cohorts.py.
+    plan = fhir_cohort_plan(
+        _ctx(release="R4"),
+        {"blueprint_id": "cardiometabolic-monitoring"},
+    )
+    assert plan["release"] == "R4"
 
 
 def test_inline_blueprint_must_satisfy_the_public_contract():
@@ -227,6 +227,6 @@ async def test_strategy_dispatches_cohort_catalog_and_plan():
         {"blueprint_id": "payer-claims-journey", "patients": 3, "seed": 44},
     )
 
-    assert catalog["asset_count"] == 3
+    assert catalog["asset_count"] == 4
     assert plan["planned"]["Patient"] == 3
     assert plan["planned"]["Coverage"] == 3

@@ -10,21 +10,25 @@ MAX_PAGE_LIMIT = 100
 
 
 def _positive_int(value: Any, *, label: str) -> int:
+    if isinstance(value, bool) or not (isinstance(value, int) or isinstance(value, str) and re.fullmatch(r"[0-9]+", value)):
+        raise ValueError(f"{label} must be a positive integer")
     try:
         parsed = int(value)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{label} must be a positive integer") from exc
-    if parsed <= 0:
+    if not 0 < parsed < 2**63:
         raise ValueError(f"{label} must be a positive integer")
     return parsed
 
 
 def _non_negative_int(value: Any, *, label: str) -> int:
+    if isinstance(value, bool) or not (isinstance(value, int) or isinstance(value, str) and re.fullmatch(r"[0-9]+", value)):
+        raise ValueError(f"{label} must be a non-negative integer")
     try:
         parsed = int(value)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{label} must be a non-negative integer") from exc
-    if parsed < 0:
+    if not 0 <= parsed < 2**63:
         raise ValueError(f"{label} must be a non-negative integer")
     return parsed
 

@@ -157,7 +157,13 @@ def require_runtime_package(request, env_id, domain, action):
     if env_id not in authority.environments or (authority.delegated and env_id != authority.runtime_id):
         raise KehrnelError("FORBIDDEN", 403, "Runtime environment is outside the granted authority")
     registry = request.app.state.strategy_runtime.registry
-    activation = registry.get_activation(env_id, domain)
+    # Match dispatch selection before checking the package's authority.
+    # A default activation must never authorize a different selected variant.
+    from kehrnel.engine.core.request_scope import current
+    slot = str(domain or "").strip().lower()
+    if slot and ":" not in slot:
+        slot = current().slot_for(slot)
+    activation = registry.get_activation(env_id, slot or None)
     if not activation:
         raise KehrnelError("PREPARATION_REQUIRED", 409, "An explicit strategy activation is required")
     manifest = require_package(request, activation.strategy_id, action)

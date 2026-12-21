@@ -648,6 +648,11 @@ def enrich_VisionPrescription(
         r["encounter"] = store.get_reference("Encounter", rng)
     r["dateWritten"] = t.p.gen_date(min_year=2023, max_year=2024)
     r["lensSpecification"] = [{
+        "product": t.gen_CodeableConcept(
+            system="http://terminology.hl7.org/CodeSystem/ex-visionprescriptionproduct",
+            code="lens",
+            display="Lens",
+        ),
         "eye": pick_code("eye_laterality", rng, "right"),
         "sphere": rng.uniform(-6.0, 6.0),
     }]
@@ -665,6 +670,12 @@ def enrich_NutritionIntake(
         r["subject"] = store.get_reference("Patient", rng)
     r["occurrenceDateTime"] = t.p.gen_dateTime(min_year=2023, max_year=2024)
     r["code"] = concept_from_section("nutrition_foods", rng, t)
+    r["consumedItem"] = [{
+        "type": concept_from_section("nutrition_foods", rng, t),
+        "nutritionProduct": codeable_reference_from_section(
+            "nutrition_foods", rng, t
+        ),
+    }]
     if store.has("Practitioner"):
         r["informationSource"] = store.get_reference("Practitioner", rng)
     return r

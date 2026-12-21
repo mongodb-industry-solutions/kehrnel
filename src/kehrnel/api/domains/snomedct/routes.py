@@ -6,13 +6,9 @@ import os
 from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Request
+from kehrnel.api.core import request_context
 
-from kehrnel.api.bridge.app.core.database import (
-    _default_env_id,
-    _extract_env_id,
-    _get_activation,
-    _is_env_access_allowed,
-)
+from kehrnel.api.bridge.app.core.database import _get_activation
 from kehrnel.api.core.admin.routes import _error_response, _json_safe, _require_admin_access
 from kehrnel.api.domains.snomedct.models import (
     SnomedRF2PrepareRequest,
@@ -54,16 +50,11 @@ DEFAULT_STRATEGY_ID = os.getenv("KEHRNEL_SNOMEDCT_STRATEGY_ID", "snomedct.mongod
 
 
 def _auth_enabled() -> bool:
-    return os.getenv("KEHRNEL_AUTH_ENABLED", "false").lower() in ("1", "true", "yes")
+    return request_context.auth_enabled()
 
 
 def resolve_active_env_id(request: Request) -> str:
-    env_id = _extract_env_id(request) or _default_env_id()
-    if not env_id:
-        raise HTTPException(status_code=400, detail="Missing active environment. Provide x-active-env (or env_id query param).")
-    if _auth_enabled() and not _is_env_access_allowed(request, env_id):
-        raise HTTPException(status_code=403, detail=f"Access to env_id={env_id} is not permitted for this API key.")
-    return env_id
+    return request_context.resolve_env_id(request)
 
 
 def _require_snomed_activation(request: Request, env_id: str):
@@ -84,7 +75,7 @@ def _query_payload(mode: str, payload: dict[str, Any]) -> dict[str, Any]:
     return {"domain": SNOMEDCT_DOMAIN, "query": {"mode": mode, **payload}}
 
 
-def _operation_payload(op: str, payload: dict[str, Any]) -> dict[str, Any]:
+def _op_payload(op: str, payload: dict[str, Any]) -> dict[str, Any]:
     """Keep direct domain routes safe in a multi-domain environment."""
 
     return {"domain": SNOMEDCT_DOMAIN, "op": op, "payload": payload}
@@ -395,7 +386,7 @@ async def hybrid_search_snomed(request: Request, payload: SnomedHybridSearchRequ
     try:
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_hybrid_search", payload.model_dump(exclude_none=True)))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_hybrid_search", payload.model_dump(exclude_none=True)))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -461,7 +452,7 @@ async def children_snomed_concept(request: Request, concept_id: str, payload: Sn
         runtime, _ = _require_snomed_activation(request, env_id)
         body = payload.model_dump(exclude_none=True) if payload else {}
         body["concept_id"] = concept_id
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_concept_children", body))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_concept_children", body))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -478,7 +469,7 @@ async def descendants_snomed_concept(request: Request, concept_id: str, payload:
         runtime, _ = _require_snomed_activation(request, env_id)
         body = payload.model_dump(exclude_none=True) if payload else {}
         body["concept_id"] = concept_id
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_concept_descendants", body))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_concept_descendants", body))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -495,7 +486,7 @@ async def ancestors_snomed_concept(request: Request, concept_id: str, payload: S
         runtime, _ = _require_snomed_activation(request, env_id)
         body = payload.model_dump(exclude_none=True) if payload else {}
         body["concept_id"] = concept_id
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_concept_ancestors", body))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_concept_ancestors", body))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -526,7 +517,7 @@ async def parse_snomed_ecl(request: Request, payload: SnomedEclRequest = Body(..
     try:
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_parse_ecl", payload.model_dump(exclude_none=True)))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_parse_ecl", payload.model_dump(exclude_none=True)))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -541,7 +532,7 @@ async def compile_snomed_ecl(request: Request, payload: SnomedEclRequest = Body(
     try:
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_compile_ecl", payload.model_dump(exclude_none=True)))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_compile_ecl", payload.model_dump(exclude_none=True)))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -556,7 +547,7 @@ async def expand_snomed_value_set(request: Request, payload: SnomedValueSetExpan
     try:
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_expand_value_set", payload.model_dump(exclude_none=True)))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_expand_value_set", payload.model_dump(exclude_none=True)))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -571,7 +562,7 @@ async def relationship_search_snomed(request: Request, payload: SnomedRelationsh
     try:
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_relationship_search", payload.model_dump(exclude_none=True)))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_relationship_search", payload.model_dump(exclude_none=True)))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -586,7 +577,7 @@ async def semantic_facets_snomed(request: Request, payload: SnomedSemanticFacets
     try:
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_semantic_facets", payload.model_dump(exclude_none=True) if payload else {}))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_semantic_facets", payload.model_dump(exclude_none=True) if payload else {}))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -601,7 +592,7 @@ async def ground_snomed_mentions(request: Request, payload: SnomedGroundRequest 
     try:
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_ground_note", payload.model_dump(exclude_none=True)))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_ground_note", payload.model_dump(exclude_none=True)))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -780,7 +771,7 @@ async def snomed_readiness(request: Request, release_id: str | None = None):
         env_id = resolve_active_env_id(request)
         runtime, _ = _require_snomed_activation(request, env_id)
         payload = {"release_id": release_id} if release_id else {}
-        result = await runtime.dispatch(env_id, "op", _operation_payload("snomed_readiness", payload))
+        result = await runtime.dispatch(env_id, "op", _op_payload("snomed_readiness", payload))
         return _json_safe(result)
     except HTTPException:
         raise
@@ -788,3 +779,7 @@ async def snomed_readiness(request: Request, release_id: str | None = None):
         return _error_response(exc)
     except Exception as exc:
         return _error_response(exc)
+
+
+# Compatibility for callers of the original payload helper.
+_operation_payload = _op_payload

@@ -304,6 +304,17 @@ class FileActivationRegistry(ActivationRegistry):
             bindings_ref=environment.bindings_ref if environment.bindings_ref is not None else getattr(existing, "bindings_ref", None),
             created_at=environment.created_at or getattr(existing, "created_at", None) or now,
             updated_at=environment.updated_at or now,
+            domain=environment.domain if environment.domain is not None else getattr(existing, "domain", None),
+            supporting_domains=list(
+                environment.supporting_domains
+                if environment.supporting_domains
+                else getattr(existing, "supporting_domains", None) or []
+            ),
+            domains=list(
+                environment.domains
+                if environment.domains is not None
+                else getattr(existing, "domains", None) or []
+            ),
         )
         self.environments[env_id] = record
         self._save()

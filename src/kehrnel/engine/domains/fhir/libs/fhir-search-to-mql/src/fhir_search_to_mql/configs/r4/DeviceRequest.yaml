@@ -59,7 +59,71 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  device:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "device reference (compartment link)"
+    fields:
+      - field: "_search.deviceId"
+        referenceType: id
+      - field: "codeReference.reference"
+        referenceType: full
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "performer reference (compartment link)"
+    fields:
+      - field: "_search.performerId"
+        referenceType: id
+      - field: "performer.reference.reference"
+        referenceType: full
+
+  requester:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "requester reference (compartment link)"
+    fields:
+      - field: "_search.requesterId"
+        referenceType: id
+      - field: "requester.reference"
+        referenceType: full
+
+
 denormalization:
+  device:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: codeReference
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: codeReference.reference
+        target_field: deviceId
+        datatype: string
+        extractType: id
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: performer
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: performer.reference.reference
+        target_field: performerId
+        datatype: string
+        extractType: id
+
+  requester:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: requester
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: requester.reference
+        target_field: requesterId
+        datatype: string
+        extractType: id
+
   subject:
     source: subject
     target: _search

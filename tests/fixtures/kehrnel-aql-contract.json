@@ -1,0 +1,663 @@
+{
+  "specification": "AQL 1.1.0",
+  "profile": "kehrnel-rps-dual/aql-1.1-2026-12",
+  "cases": [
+    {
+      "id": "literal_types",
+      "aql": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE c/name/value='007' AND c/name/value='$literal' AND c/name/value MATCHES {'false', '007', '$literal'} LIMIT 2",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "dataMatchPath",
+                "path": "c/uid/value"
+              },
+              "alias": "uid"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          }
+        },
+        "where": {
+          "operator": "AND",
+          "conditions": {
+            "0": {
+              "path": "c/name/value",
+              "operator": "=",
+              "value": "007"
+            },
+            "1": {
+              "operator": "AND",
+              "conditions": {
+                "0": {
+                  "path": "c/name/value",
+                  "operator": "=",
+                  "value": "$literal",
+                  "valueIsLiteral": true
+                },
+                "1": {
+                  "path": "c/name/value",
+                  "operator": "MATCHES",
+                  "value": {
+                    "0": "false",
+                    "1": "007",
+                    "2": "$literal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "orderBy": {},
+        "limit": 2,
+        "offset": null
+      }
+    },
+    {
+      "id": "containment_language",
+      "aql": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2 and language/code_string='en'] LIMIT 2",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "dataMatchPath",
+                "path": "c/uid/value"
+              },
+              "alias": "uid"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "operator": "AND",
+              "conditions": {
+                "0": {
+                  "path": "archetype_node_id",
+                  "operator": "=",
+                  "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+                },
+                "1": {
+                  "path": "language/code_string",
+                  "operator": "=",
+                  "value": "en"
+                }
+              }
+            }
+          }
+        },
+        "where": {},
+        "orderBy": {},
+        "limit": 2,
+        "offset": null
+      }
+    },
+    {
+      "id": "functions_parameters",
+      "aql": "SELECT $label AS label, ROUND(ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude),$precision) AS temperature FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE NOT ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)<$minimum LIMIT 50",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "parameter",
+                "name": "label"
+              },
+              "alias": "label"
+            },
+            "1": {
+              "value": {
+                "type": "functionCall",
+                "path": "ROUND(ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude),$precision)",
+                "function": {
+                  "name": "ROUND",
+                  "args": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude),$precision",
+                  "arguments": [
+                    {
+                      "type": "functionCall",
+                      "path": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)",
+                      "function": {
+                        "name": "ABS",
+                        "args": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+                        "arguments": [
+                          {
+                            "type": "dataMatchPath",
+                            "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "parameter",
+                      "name": "precision"
+                    }
+                  ]
+                }
+              },
+              "alias": "temperature"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          }
+        },
+        "where": {
+          "operator": "NOT",
+          "conditions": {
+            "0": {
+              "path": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)",
+              "operator": "<",
+              "value": "$minimum",
+              "expression": {
+                "type": "functionCall",
+                "path": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)",
+                "function": {
+                  "name": "ABS",
+                  "args": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+                  "arguments": [
+                    {
+                      "type": "dataMatchPath",
+                      "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "orderBy": {},
+        "limit": 50,
+        "offset": null
+      }
+    },
+    {
+      "id": "named",
+      "aql": "SELECT s/name/value AS symptom FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION s[openEHR-EHR-OBSERVATION.symptom_sign_screening.v0, 'Husten'] LIMIT 10",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "dataMatchPath",
+                "path": "s/name/value"
+              },
+              "alias": "symptom"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "s",
+            "predicate": {
+              "operator": "AND",
+              "conditions": {
+                "0": {
+                  "path": "archetype_node_id",
+                  "operator": "=",
+                  "value": "openEHR-EHR-OBSERVATION.symptom_sign_screening.v0"
+                },
+                "1": {
+                  "path": "name/value",
+                  "operator": "=",
+                  "value": "Husten"
+                }
+              }
+            }
+          }
+        },
+        "where": {},
+        "orderBy": {},
+        "limit": 10,
+        "offset": null
+      }
+    },
+    {
+      "id": "quoted",
+      "aql": "SELECT 'JOIN ( [ FROM $literal' AS label FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE c/name/value=\"WHERE OR\" LIMIT 2",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "literal",
+                "path": "'JOIN ( [ FROM $literal'",
+                "value": "JOIN ( [ FROM $literal"
+              },
+              "alias": "label"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          }
+        },
+        "where": {
+          "path": "c/name/value",
+          "operator": "=",
+          "value": "WHERE OR"
+        },
+        "orderBy": {},
+        "limit": 2,
+        "offset": null
+      }
+    },
+    {
+      "id": "count",
+      "aql": "SELECT COUNT(DISTINCT e/ehr_id/value) AS patients FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>38",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "aggregateFunctionCall",
+                "path": "COUNT(DISTINCT e/ehr_id/value)",
+                "function": {
+                  "name": "COUNT",
+                  "args": "DISTINCT e/ehr_id/value"
+                }
+              },
+              "alias": "patients"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          }
+        },
+        "where": {
+          "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+          "operator": ">",
+          "value": 38
+        },
+        "orderBy": {},
+        "limit": null,
+        "offset": null
+      }
+    },
+    {
+      "id": "nested_unknown",
+      "aql": "SELECT ROUND(ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude),2) AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] LIMIT 2",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "functionCall",
+                "path": "ROUND(ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude),2)",
+                "function": {
+                  "name": "ROUND",
+                  "args": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude),2",
+                  "arguments": [
+                    {
+                      "type": "functionCall",
+                      "path": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude)",
+                      "function": {
+                        "name": "ABS",
+                        "args": "t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude",
+                        "arguments": [
+                          {
+                            "type": "dataMatchPath",
+                            "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "literal",
+                      "path": "2",
+                      "value": 2
+                    }
+                  ]
+                }
+              },
+              "alias": "value"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          }
+        },
+        "where": {},
+        "orderBy": {},
+        "limit": 2,
+        "offset": null
+      }
+    },
+    {
+      "id": "right_unknown",
+      "aql": "SELECT t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)>ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude) LIMIT 2",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "dataMatchPath",
+                "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude"
+              },
+              "alias": "value"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          }
+        },
+        "where": {
+          "path": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)",
+          "operator": ">",
+          "value": {
+            "type": "functionCall",
+            "path": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude)",
+            "function": {
+              "name": "ABS",
+              "args": "t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude",
+              "arguments": [
+                {
+                  "type": "dataMatchPath",
+                  "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude"
+                }
+              ]
+            }
+          },
+          "expression": {
+            "type": "functionCall",
+            "path": "ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)",
+            "function": {
+              "name": "ABS",
+              "args": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+              "arguments": [
+                {
+                  "type": "dataMatchPath",
+                  "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude"
+                }
+              ]
+            }
+          }
+        },
+        "orderBy": {},
+        "limit": 2,
+        "offset": null
+      }
+    },
+    {
+      "id": "negated",
+      "aql": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] NOT CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] LIMIT 2",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "dataMatchPath",
+                "path": "c/uid/value"
+              },
+              "alias": "uid"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          },
+          "containsNegated": true
+        },
+        "where": {},
+        "orderBy": {},
+        "limit": 2,
+        "offset": null
+      }
+    },
+    {
+      "id": "boolean_group",
+      "aql": "SELECT t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE (t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>37 AND t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude<39) OR (t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>40 AND t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude<42) LIMIT 2",
+      "ast": {
+        "select": {
+          "distinct": false,
+          "columns": {
+            "0": {
+              "value": {
+                "type": "dataMatchPath",
+                "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude"
+              },
+              "alias": "value"
+            }
+          }
+        },
+        "from": {
+          "rmType": "EHR",
+          "alias": "e",
+          "predicate": null
+        },
+        "contains": {
+          "rmType": "COMPOSITION",
+          "alias": "c",
+          "predicate": {
+            "path": "archetype_node_id",
+            "operator": "=",
+            "value": "openEHR-EHR-COMPOSITION.report.v1"
+          },
+          "contains": {
+            "rmType": "OBSERVATION",
+            "alias": "t",
+            "predicate": {
+              "path": "archetype_node_id",
+              "operator": "=",
+              "value": "openEHR-EHR-OBSERVATION.body_temperature.v2"
+            }
+          }
+        },
+        "where": {
+          "operator": "OR",
+          "conditions": {
+            "0": {
+              "operator": "AND",
+              "conditions": {
+                "0": {
+                  "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+                  "operator": ">",
+                  "value": 37
+                },
+                "1": {
+                  "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+                  "operator": "<",
+                  "value": 39
+                }
+              }
+            },
+            "1": {
+              "operator": "AND",
+              "conditions": {
+                "0": {
+                  "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+                  "operator": ">",
+                  "value": 40
+                },
+                "1": {
+                  "path": "t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude",
+                  "operator": "<",
+                  "value": 42
+                }
+              }
+            }
+          }
+        },
+        "orderBy": {},
+        "limit": 2,
+        "offset": null
+      }
+    }
+  ]
+}

@@ -149,6 +149,7 @@ def test_catalog_separates_concrete_sources_from_target_strategies():
     portfolio = load_strategy_portfolio()
 
     assert set(by_id) == {
+        "exchange.openehr-json.rps-dual-design",
         "exchange.fhir-r4-json",
         "exchange.openehr-json",
         "exchange.cdisc-dataset-json",
@@ -645,8 +646,11 @@ def test_source_catalog_and_compiler_are_versioned_api_contracts(tmp_path):
     assert len(categories_response.json()["categories"]) == 31
     catalog_response = client.get("/v1/source-profiles")
 
-    assert catalog_response.status_code == 200
-    catalog = catalog_response.json()
+    # This fixture has no admitted package authority. The public boundary stays
+    # closed; the pure catalog remains available to the legacy compiler client.
+    assert catalog_response.status_code == 503
+    assert catalog_response.json()["error"]["code"] == "SOURCE_PROFILE_CATALOG_UNAVAILABLE"
+    catalog = load_source_profile_catalog().to_wire()
     assert catalog["contract"] == "source-profile-catalog/v1"
 
     open_ehr = next(

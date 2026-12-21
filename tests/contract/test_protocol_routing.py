@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kehrnel.api.app import create_app
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 @pytest.fixture
@@ -56,6 +57,8 @@ def test_multi_domain_routing(client):
     assert res_act.status_code == 200
     acts = res_act.json().get("activations", {})
     assert "openehr" in acts or "openehr" in "".join(acts.keys()).lower()
+    mark_fixture_store_ready(client.app.state.strategy_runtime, "envY", "openehr")
+    mark_fixture_store_ready(client.app.state.strategy_runtime, "envY", "fhir")
     res_o = client.post(
         "/v1/environments/envY/compile_query",
         json={"domain": "openEHR", "query": {"scope": "patient", "predicates": [], "select": [{"path": "ehr_id", "alias": "ehr_id"}]}},

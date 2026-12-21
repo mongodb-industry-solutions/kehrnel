@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException, Request
+from kehrnel.api.core import request_context
 
-from kehrnel.api.bridge.app.core.database import _default_env_id, _extract_env_id, _is_env_access_allowed
 from kehrnel.api.core.admin.routes import _error_response, _json_safe, _require_admin_access
 from kehrnel.api.terminology.models import (
     TerminologyBatchValidateRequest,
@@ -24,11 +24,7 @@ router = APIRouter(prefix="/api/terminology", tags=["Terminology"])
 
 
 def _context(request: Request) -> tuple[Any, str]:
-    env_id = _extract_env_id(request) or _default_env_id()
-    if not env_id:
-        raise HTTPException(status_code=400, detail="Missing active environment. Provide x-active-env (or env_id query param).")
-    if not _is_env_access_allowed(request, env_id):
-        raise HTTPException(status_code=403, detail=f"Access to env_id={env_id} is not permitted for this API key.")
+    env_id = request_context.resolve_env_id(request)
     runtime = getattr(request.app.state, "strategy_runtime", None)
     if runtime is None:
         raise KehrnelError(code="RUNTIME_UNAVAILABLE", status=503, message="Strategy runtime is unavailable.")

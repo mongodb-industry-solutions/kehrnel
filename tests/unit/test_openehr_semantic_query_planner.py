@@ -269,28 +269,25 @@ async def test_generated_aql_compiles_with_the_existing_rps_dual_strategy(catalo
         semantic_plan.execution_request.to_strategy_payload(),
     )
 
-    assert mongo_plan.engine == "text_search_dual"
+    assert mongo_plan.engine == "mongo_pipeline"
     assert mongo_plan.plan["scope"] == "cross_patient"
     assert mongo_plan.plan["pipeline"]
-    assert "$search" in mongo_plan.plan["pipeline"][0]
-    assert mongo_plan.plan["pipeline"][0]["$search"]["sort"] == {
-        "comp_id": 1
-    }
-    assert mongo_plan.plan["pipeline"][-1] == {
-        "$limit": semantic_plan.execution_limit
-    }
-    assert mongo_plan.explain["stage0"] == "$search"
+    assert "$match" in mongo_plan.plan["pipeline"][0]
+    assert mongo_plan.explain["builder"]["search_policy"] == "exact"
+    assert not any("$search" in stage for stage in mongo_plan.plan["pipeline"])
+    assert [stage["$limit"] for stage in mongo_plan.plan["pipeline"] if "$limit" in stage] == [semantic_plan.execution_limit]
+    assert mongo_plan.explain["stage0"] == "$match"
     assert mongo_plan.explain["pagination"]["pageSize"] == (
         semantic_plan.execution_limit
     )
     assert mongo_plan.explain["builder"]["chosen"] == (
-        "search_pipeline_builder"
+        "pipeline_builder"
     )
     assert mongo_plan.explain["builder"]["compiler_engine"] == (
-        "search_pipeline_builder"
+        "pipeline_builder"
     )
     assert mongo_plan.explain["builder"]["execution_engine"] == (
-        "text_search_dual"
+        "mongo_pipeline"
     )
     ast = mongo_plan.explain["ast"]
     assert ast["contains"]["contains"]["predicate"]["value"] == (
@@ -307,8 +304,9 @@ async def test_generated_aql_compiles_with_the_existing_rps_dual_strategy(catalo
     ]
     assert exact_matches
     exact_text = repr(exact_matches)
-    assert "$$anchor.pi" in exact_text
-    assert "$$candidate1.pi" in exact_text
+    assert "$$node.pi" in exact_text
+    assert "$__fanout_instances.a0" in exact_text
+    assert {"$unwind": "$__fanout_nodes"} in mongo_plan.plan["pipeline"]
 
 
 def test_planner_requires_correlation_group_for_repeated_archetype(catalog):

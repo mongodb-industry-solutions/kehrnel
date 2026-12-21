@@ -198,9 +198,11 @@ def test_resolution_is_deterministic_and_delivery_changes_plan_identity():
 def test_http_discovery_compilation_and_package_guard_match_sdk(tmp_path):
     client = TestClient(create_app(str(tmp_path / "registry.json")))
     response = client.get("/v1/architecture-resolution-inputs")
-    assert response.status_code == 200
-    assert any(item["strategyRef"]["id"] == "dicom.tiered_store"
-               for item in response.json()["semanticExecutionBindings"])
+    # Packaged SDK examples do not imply permission to disclose operator inputs.
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "ARCHITECTURE_INPUT_CATALOG_UNAVAILABLE"
+    assert any(item.strategy_ref.id == "dicom.tiered_store"
+               for item in load_architecture_resolution_inputs().semantic_execution_bindings)
     request = _request()
     expected = compile_architecture_resolution(request)
     response = client.post("/v1/architecture-resolutions/compile", json=request.to_wire())

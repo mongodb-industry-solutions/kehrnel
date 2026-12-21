@@ -71,7 +71,71 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  authenticator:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "authenticator reference (compartment link)"
+    fields:
+      - field: "_search.authenticatorId"
+        referenceType: id
+      - field: "authenticator.reference"
+        referenceType: full
+
+  author:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "author reference (compartment link)"
+    fields:
+      - field: "_search.authorId"
+        referenceType: id
+      - field: "author.reference"
+        referenceType: full
+
+  context:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "context reference (compartment link)"
+    fields:
+      - field: "_search.contextId"
+        referenceType: id
+      - field: "context.reference"
+        referenceType: full
+
+
 denormalization:
+  authenticator:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: authenticator
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: authenticator.reference
+        target_field: authenticatorId
+        datatype: string
+        extractType: id
+
+  author:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: author
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: author[*].reference
+        target_field: authorId
+        datatype: array[string]
+        extractType: id
+
+  context:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: context
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: context.reference
+        target_field: contextId
+        datatype: string
+        extractType: id
+
   type:
     source: type
     target: _search

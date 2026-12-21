@@ -1,32 +1,61 @@
 from __future__ import annotations
-
 import base64
-import copy
+
 import hashlib
-import inspect
-import json
-import os
-import random
+
 import re
-import tempfile
-import uuid
-from copy import deepcopy
+
 from datetime import datetime, timezone
-from pathlib import Path
-from typing import Any, Dict
 
 from bson import json_util
-from fastapi import HTTPException
 
 from kehrnel.api.bridge.app.core.config_models import (
     CompositionCollectionNames,
     FieldMappingConfig,
 )
+
 from kehrnel.api.domains.openehr.composition.models import CompositionCreate
+
 from kehrnel.api.domains.openehr.composition.service import (
     add_composition,
     update_composition,
 )
+
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
+
+from kehrnel.engine.strategies.openehr.rps_dual.index_definition_builder import (
+    build_search_index_definition_from_mappings,
+    flatten_search_index_field_types,
+)
+
+from kehrnel.engine.strategies.openehr.rps_dual.id_encoding import (
+    atlas_search_type_for_id_encoding,
+    normalize_id_encoding,
+)
+
+from kehrnel.engine.strategies.openehr.rps_dual.projection_readiness import (
+    atlas_index_readiness,
+    build_semantic_projection_manifest,
+)
+
+
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
+
+import copy
+import inspect
+import json
+import os
+import random
+import tempfile
+import uuid
+from copy import deepcopy
+from pathlib import Path
+from typing import Any, Dict
+from xml.etree import ElementTree as ET
+
+from bson import BSON
+from fastapi import HTTPException
+from kehrnel.api.domains.openehr.composition.serialization import canonicalize
 from kehrnel.engine.core.plugin import StrategyPlugin
 from kehrnel.engine.core.types import ApplyPlan, ApplyResult, TransformResult, QueryPlan, QueryResult, StrategyContext
 from kehrnel.engine.core.manifest import StrategyManifest
@@ -36,15 +65,11 @@ from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.synthetic_model_catalog import resolve_links, resolve_model_specs
 from kehrnel.engine.domains.openehr.templates.generator import kehrnelGenerator
 from kehrnel.engine.domains.openehr.templates.parser import TemplateParser
+from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec, SimplifiedFormatError
 from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
-from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener, derive_composition_id
 from kehrnel.engine.strategies.openehr.rps_dual.index_definition_builder import (
     build_search_index_definition_from_mappings,
-    flatten_search_index_field_types,
-)
-from kehrnel.engine.strategies.openehr.rps_dual.id_encoding import (
-    atlas_search_type_for_id_encoding,
-    normalize_id_encoding,
 )
 from kehrnel.engine.strategies.openehr.rps_dual.query.executor import execute as execute_query_plan
 from kehrnel.engine.strategies.openehr.rps_dual.query.executor import (
@@ -70,10 +95,6 @@ from kehrnel.engine.strategies.openehr.rps_dual.query.compiler import (
     build_runtime_strategy,
 )
 from kehrnel.engine.strategies.openehr.rps_dual.query.pagination import render_effective_aql
-from kehrnel.engine.strategies.openehr.rps_dual.projection_readiness import (
-    atlas_index_readiness,
-    build_semantic_projection_manifest,
-)
 
 
 def load_json(path: Path) -> Dict[str, Any]:
@@ -112,306 +133,10 @@ _INGEST_CONTROL_KEYS = {
     "strategy",
     "strategy_id",
     "strategy_protocol",
+    "format",
+    "templateId",
+    "source_metadata",
 }
-
-_SEARCH_REBUILD_CURSOR_VERSION = 1
-_SEARCH_REBUILD_MAX_BATCH_SIZE = 1000
-_SEARCH_REBUILD_STATE_COLLECTION = "_kehrnel_projection_state"
-_SEARCH_PROJECTION_CONSISTENCY_MODEL = (
-    "governed-writer-mutation-fence/v1"
-)
-_SEARCH_PROJECTION_ALGORITHM_VERSION = "rps-dual-projector/v2"
-
-
-def _is_sha256_digest(value: str) -> bool:
-    return (
-        len(value) == 71
-        and value.startswith("sha256:")
-        and all(character in "0123456789abcdef" for character in value[7:])
-    )
-
-
-def _search_rebuild_projection_revision(descriptor: Dict[str, Any]) -> str:
-    canonical = json.dumps(
-        descriptor,
-        sort_keys=True,
-        separators=(",", ":"),
-        ensure_ascii=False,
-        default=str,
-    )
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-
-
-def _mapping_template_provenance(mappings_content: Any) -> Dict[str, Dict[str, str]]:
-    """Extract optional OPT/catalog provenance without changing mapping semantics."""
-    if isinstance(mappings_content, list):
-        templates = mappings_content
-        inherited: Dict[str, Any] = {}
-    elif isinstance(mappings_content, dict):
-        templates = mappings_content.get("templates")
-        if not isinstance(templates, list) and (
-            isinstance(mappings_content.get("analyticsTemplate"), dict)
-            or isinstance(mappings_content.get("fields"), list)
-        ):
-            templates = [mappings_content]
-        inherited = (
-            mappings_content.get("provenance")
-            if isinstance(mappings_content.get("provenance"), dict)
-            else {}
-        )
-        inherited = {**inherited, **mappings_content}
-    else:
-        return {}
-    if not isinstance(templates, list):
-        return {}
-
-    result: Dict[str, Dict[str, str]] = {}
-    for raw_template in templates:
-        if not isinstance(raw_template, dict):
-            continue
-        analytics = raw_template.get("analyticsTemplate")
-        candidate = analytics if isinstance(analytics, dict) else raw_template
-        template_id = str(
-            candidate.get("templateId")
-            or candidate.get("template_id")
-            or candidate.get("id")
-            or raw_template.get("templateId")
-            or raw_template.get("template_id")
-            or ""
-        ).strip()
-        if not template_id:
-            continue
-        local = (
-            candidate.get("provenance")
-            if isinstance(candidate.get("provenance"), dict)
-            else {}
-        )
-        source_digest = (
-            local.get("templateSourceDigest")
-            or local.get("sourceDigest")
-            or candidate.get("templateSourceDigest")
-            or candidate.get("sourceDigest")
-            or inherited.get("templateSourceDigest")
-            or inherited.get("sourceDigest")
-        )
-        catalog_digest = (
-            local.get("catalogDigest")
-            or candidate.get("catalogDigest")
-            or inherited.get("catalogDigest")
-        )
-        provenance: Dict[str, str] = {}
-        if isinstance(source_digest, str) and source_digest.strip():
-            provenance["templateSourceDigest"] = source_digest.strip()
-        if isinstance(catalog_digest, str) and catalog_digest.strip():
-            provenance["catalogDigest"] = catalog_digest.strip()
-        if provenance:
-            result[template_id] = provenance
-    return result
-
-
-def _normalize_projection_template_scope(raw_template_ids: Any) -> list[str] | None:
-    """Normalize an optional logical scope within the shared search projection.
-
-    ``None`` retains the historical all-mapped-templates rebuild.  A non-empty
-    list creates a template-scoped readiness receipt without changing the
-    strategy, collection, or Atlas Search index used by RPS Dual.
-    """
-
-    if raw_template_ids is None:
-        return None
-    if not isinstance(raw_template_ids, list) or not raw_template_ids:
-        raise KehrnelError(
-            code="SEARCH_REBUILD_SCOPE_INVALID",
-            status=400,
-            message="template_ids must be a non-empty array when provided.",
-        )
-    if len(raw_template_ids) > 128:
-        raise KehrnelError(
-            code="SEARCH_REBUILD_SCOPE_INVALID",
-            status=400,
-            message="template_ids may contain at most 128 template identifiers.",
-        )
-    normalized: list[str] = []
-    for raw_template_id in raw_template_ids:
-        if not isinstance(raw_template_id, str):
-            raise KehrnelError(
-                code="SEARCH_REBUILD_SCOPE_INVALID",
-                status=400,
-                message="Every template_ids entry must be a string.",
-            )
-        template_id = raw_template_id.strip()
-        if not template_id or len(template_id) > 512:
-            raise KehrnelError(
-                code="SEARCH_REBUILD_SCOPE_INVALID",
-                status=400,
-                message="Every template_ids entry must contain 1 to 512 characters.",
-            )
-        normalized.append(template_id)
-    return sorted(set(normalized))
-
-
-def _projection_scope_key(template_ids: list[str] | None) -> str:
-    if template_ids is None:
-        return "all"
-    digest = hashlib.sha256(
-        json.dumps(template_ids, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
-    return f"templates:{digest}"
-
-
-def _projection_scope_document(template_ids: list[str] | None) -> Dict[str, Any]:
-    if template_ids is None:
-        return {"kind": "all-mapped-templates"}
-    return {"kind": "templates", "templateIds": list(template_ids)}
-
-
-def _projection_state_id(
-    environment_id: str,
-    target_collection: str,
-    template_ids: list[str] | None = None,
-) -> str:
-    base = f"openehr.rps_dual:{environment_id}:{target_collection}"
-    scope_key = _projection_scope_key(template_ids)
-    return base if scope_key == "all" else f"{base}:scope:{scope_key}"
-
-
-def _mapped_template_filter(
-    template_field: str,
-    template_ids: list[str],
-    *,
-    negate: bool = False,
-) -> Dict[str, Any]:
-    """Build the MongoDB predicate matching the flattener's version fallback.
-
-    ``CompositionFlattener`` accepts an exact template id or another ``.v*``
-    version in the same template family.  Reconciliation must use precisely the
-    same population or it could certify a source document that the projector
-    considers governed while silently excluding it from the coverage proof.
-    """
-
-    families = sorted(
-        {
-            template_id.rsplit(".v", 1)[0]
-            for template_id in template_ids
-            if ".v" in template_id
-        }
-    )
-    clauses: list[Dict[str, Any]] = [
-        {template_field: {"$in": sorted(set(template_ids))}}
-    ]
-    clauses.extend(
-        {
-            template_field: {
-                "$regex": rf"^{re.escape(family)}(?:\.v[^.]*)?$"
-            }
-        }
-        for family in families
-    )
-    return {"$nor" if negate else "$or": clauses}
-
-
-def _matched_count(result: Any) -> int | None:
-    value = getattr(result, "matched_count", None)
-    if value is None and isinstance(result, dict):
-        value = result.get("matched_count", result.get("matchedCount"))
-    try:
-        return int(value) if value is not None else None
-    except (TypeError, ValueError):
-        return None
-
-
-def _encode_search_rebuild_cursor(
-    source_id: Any,
-    *,
-    source_collection: str,
-    target_collection: str,
-    projection_revision: str,
-    scope_key: str = "all",
-) -> str:
-    payload = {
-        "version": _SEARCH_REBUILD_CURSOR_VERSION,
-        "sourceCollection": source_collection,
-        "targetCollection": target_collection,
-        "projectionRevision": projection_revision,
-        "scopeKey": scope_key,
-        "afterId": source_id,
-    }
-    serialized = json_util.dumps(
-        payload,
-        json_options=json_util.CANONICAL_JSON_OPTIONS,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return base64.urlsafe_b64encode(serialized).decode("ascii").rstrip("=")
-
-
-def _decode_search_rebuild_cursor(
-    token: Any,
-    *,
-    source_collection: str,
-    target_collection: str,
-    projection_revision: str,
-    scope_key: str = "all",
-) -> Any:
-    if not isinstance(token, str) or not token or len(token) > 8192:
-        raise KehrnelError(
-            code="SEARCH_REBUILD_CURSOR_INVALID",
-            status=400,
-            message="The slim-search rebuild cursor is invalid.",
-        )
-    try:
-        padding = "=" * (-len(token) % 4)
-        decoded = base64.b64decode(
-            (token + padding).encode("ascii"),
-            altchars=b"-_",
-            validate=True,
-        )
-        cursor = json_util.loads(decoded.decode("utf-8"))
-    except Exception as exc:
-        raise KehrnelError(
-            code="SEARCH_REBUILD_CURSOR_INVALID",
-            status=400,
-            message="The slim-search rebuild cursor is malformed or unsupported.",
-        ) from exc
-
-    if not isinstance(cursor, dict) or cursor.get("version") != _SEARCH_REBUILD_CURSOR_VERSION:
-        raise KehrnelError(
-            code="SEARCH_REBUILD_CURSOR_INVALID",
-            status=400,
-            message="The slim-search rebuild cursor version is unsupported.",
-        )
-    expected = {
-        "sourceCollection": source_collection,
-        "targetCollection": target_collection,
-        "projectionRevision": projection_revision,
-        "scopeKey": scope_key,
-    }
-    mismatches = {
-        key: {
-            "expected": value,
-            "actual": cursor.get(key, "all") if key == "scopeKey" else cursor.get(key),
-        }
-        for key, value in expected.items()
-        if (cursor.get(key, "all") if key == "scopeKey" else cursor.get(key))
-        != value
-    }
-    if mismatches:
-        raise KehrnelError(
-            code="SEARCH_REBUILD_CURSOR_MISMATCH",
-            status=409,
-            message=(
-                "The slim-search rebuild cursor belongs to a different collection or "
-                "projection revision. Restart the rebuild without a cursor."
-            ),
-            details={"mismatches": mismatches},
-        )
-    if "afterId" not in cursor or cursor["afterId"] is None:
-        raise KehrnelError(
-            code="SEARCH_REBUILD_CURSOR_INVALID",
-            status=400,
-            message="The slim-search rebuild cursor does not contain a source identifier.",
-        )
-    return cursor["afterId"]
 
 
 def _normalize_bootstrap_mode(value: Any, *, default: str) -> str:
@@ -432,9 +157,30 @@ def _dictionary_bootstrap_modes(strategy_cfg: RPSDualConfig, payload: Dict[str, 
 
 def _bind_query_params(node: Any, params: Dict[str, Any], missing: set[str]) -> Any:
     if isinstance(node, dict):
+        if node.get("type") == "parameter":
+            name = node["name"]
+            if name not in params:
+                missing.add(name)
+                return node
+            from datetime import datetime
+            import math
+            value = params[name]
+            if value is not None and not isinstance(value, (str, int, float, bool, datetime)):
+                raise ValueError(f"Expression parameter '{name}' must be a scalar")
+            if isinstance(value, float) and not math.isfinite(value) or isinstance(value, int) and not -(2**63) <= value < 2**63:
+                raise ValueError(f"Expression parameter '{name}' exceeds supported BSON range")
+            return {"type": "literal", "value": value}
         bound = {}
         for key, value in node.items():
-            if key == "value" and isinstance(value, str) and value.startswith("$"):
+            if key in {"limit", "offset"} and isinstance(value, dict) and value.get("type") == "parameter":
+                name = value["name"]
+                if name not in params:
+                    missing.add(name)
+                    bound[key] = value
+                else:
+                    bound[key] = params[name]
+                continue
+            if key == "value" and isinstance(value, str) and value.startswith("$") and not node.get("valueIsLiteral") and node.get("type") != "literal":
                 name = value[1:]
                 if name in params:
                     bound[key] = params[name]
@@ -538,9 +284,27 @@ def _load_ingest_documents_from_path(file_path: str) -> list[Dict[str, Any]]:
     return documents
 
 
+_SEARCH_REBUILD_CURSOR_VERSION = 1
+
+
+_SEARCH_REBUILD_MAX_BATCH_SIZE = 1000
+
+
+_SEARCH_REBUILD_STATE_COLLECTION = "_kehrnel_projection_state"
+
+
+_SEARCH_PROJECTION_CONSISTENCY_MODEL = (
+    "governed-writer-mutation-fence/v1"
+)
+
+
+_SEARCH_PROJECTION_ALGORITHM_VERSION = "rps-dual-projector/v2"
+
+
 class RPSDualStrategy(StrategyPlugin):
     def __init__(self, manifest: StrategyManifest = MANIFEST):
         self.manifest = manifest
+        self.strategy_base_dir = Path(__file__).parent
         self.schema = load_json(SCHEMA_PATH)
         self.defaults = load_json(DEFAULTS_PATH)
         # Load bulk config schemas
@@ -551,10 +315,15 @@ class RPSDualStrategy(StrategyPlugin):
         self.manifest.default_config = self.defaults
         self.normalized_config: RPSDualConfig | None = None
         self.normalized_bulk_config: BulkConfig | None = None
-        self._query_compile_caches: Dict[str, Dict[str, Any]] = {}
+        self._query_compile_caches: Dict[Any, Dict[str, Any]] = {}
 
-    def _compile_cache_for_context(self, ctx: StrategyContext) -> Dict[str, Any]:
-        env_id = getattr(ctx, "environment_id", None) or "default"
+    def _compile_cache_for_context(self, ctx: StrategyContext, revision: str | None = None) -> Dict[str, Any]:
+        import asyncio
+        # Resolvers hold MongoDB adapters: isolate event loops and rotated clients.
+        storage = (ctx.adapters or {}).get("storage")
+        db = getattr(storage, "db", None)
+        env_id = (asyncio.get_running_loop(), id(db) if db is not None else id(storage),
+                  revision or getattr(ctx, "environment_id", None) or "default")
         cache = self._query_compile_caches.get(env_id)
         if isinstance(cache, dict):
             return cache
@@ -565,6 +334,15 @@ class RPSDualStrategy(StrategyPlugin):
         cache = {}
         self._query_compile_caches[env_id] = cache
         return cache
+
+    def _strategy_root_dir(self) -> Path:
+        base_dir = getattr(self, "strategy_base_dir", None)
+        if isinstance(base_dir, Path):
+            return base_dir
+        if isinstance(base_dir, str) and base_dir.strip():
+            return Path(base_dir)
+        return Path(__file__).parent
+
 
     async def validate_config(self, ctx: StrategyContext | Dict[str, Any]) -> None:
         raw_config = ctx.config if isinstance(ctx, StrategyContext) else ctx
@@ -606,21 +384,15 @@ class RPSDualStrategy(StrategyPlugin):
     async def _resolve_mappings_content(self, ctx: StrategyContext, strategy_cfg: RPSDualConfig) -> Dict[str, Any]:
         mappings_content = (ctx.meta or {}).get("mappings") if ctx and ctx.meta else None
         mappings_ref = strategy_cfg.transform.mappings
-        if mappings_content is None:
-            mappings_ref = (
-                mappings_ref
-                or "file://ingest/config/flattener_mappings_f.jsonc"
-            )
+        if mappings_content is None and mappings_ref is not None:
             db = getattr((ctx.adapters or {}).get("storage"), "db", None)
-            mappings_content = await resolve_uri_async(mappings_ref, db, Path(__file__).parent)
+            mappings_content = await resolve_uri_async(mappings_ref, db, self._strategy_root_dir())
+        if mappings_content is None:
+            return {"templates": []}
         if not isinstance(mappings_content, (dict, list)):
-            raise KehrnelError(
-                code="MAPPINGS_INVALID",
-                status=400,
-                message="The active RPS Dual mapping source must resolve to an object or array.",
-                details={"mappingRef": mappings_ref},
-            )
+            raise KehrnelError(code="MAPPINGS_INVALID", status=400, message="The active RPS Dual mapping source must resolve to an object or array.", details={"mappingRef": mappings_ref})
         return mappings_content
+
 
     def _default_search_index_definition(self, strategy_cfg: RPSDualConfig) -> Dict[str, Any]:
         return {
@@ -659,6 +431,7 @@ class RPSDualStrategy(StrategyPlugin):
                 },
             },
         }
+
 
     async def _resolve_search_index_definition(self, ctx: StrategyContext, strategy_cfg: RPSDualConfig) -> Dict[str, Any]:
         search_cfg = strategy_cfg.collections.search
@@ -699,1241 +472,12 @@ class RPSDualStrategy(StrategyPlugin):
         definition = None
         if search_cfg.atlasIndex and search_cfg.atlasIndex.definition:
             try:
-                definition = await resolve_uri_async(search_cfg.atlasIndex.definition, db, Path(__file__).parent)
+                definition = await resolve_uri_async(search_cfg.atlasIndex.definition, db, self._strategy_root_dir())
             except Exception:
                 definition = None
         if isinstance(definition, dict) and definition.get("mappings"):
             return definition
         return self._default_search_index_definition(strategy_cfg)
-
-    async def _build_active_search_projection(
-        self,
-        ctx: StrategyContext,
-        strategy_cfg: RPSDualConfig,
-    ) -> Dict[str, Any]:
-        """Resolve the one canonical projection contract used by rebuild and preflight.
-
-        The returned descriptor is deliberately derived from the active mapping
-        rules and the index generated from those rules.  It never treats an Atlas
-        Search index definition as if it were a transformation mapping.
-        """
-        mappings_content = await self._resolve_mappings_content(ctx, strategy_cfg)
-        projection_meta = dict(ctx.meta or {})
-        projection_meta["mappings"] = mappings_content
-        bulk_config = dict(projection_meta.get("bulk_config") or {})
-        # Rebuilding existing encoded documents must never allocate new
-        # dictionary codes while compiling the projection rules.
-        bulk_config["role"] = "secondary"
-        projection_meta["bulk_config"] = bulk_config
-        projection_ctx = StrategyContext(
-            environment_id=ctx.environment_id,
-            config=ctx.config,
-            bindings=ctx.bindings,
-            adapters=ctx.adapters,
-            manifest=ctx.manifest,
-            trace_id=ctx.trace_id,
-            logger=ctx.logger,
-            meta=projection_meta,
-        )
-        flattener = await self._build_flattener_for_context(projection_ctx)
-
-        active_templates = {
-            template_id: deepcopy(fields)
-            for template_id, fields in sorted(flattener.template_fields.items())
-            if isinstance(fields, list) and fields
-        }
-        invalid_templates = []
-        for template_id, fields in active_templates.items():
-            compiled_rules = flattener._compiled_rules_for_template(template_id)
-            if len(compiled_rules) != len(fields):
-                invalid_templates.append(
-                    {
-                        "templateId": template_id,
-                        "fieldCount": len(fields),
-                        "compiledRuleCount": len(compiled_rules),
-                    }
-                )
-        if not active_templates or invalid_templates:
-            raise KehrnelError(
-                code="SEARCH_REBUILD_CONFIG_INVALID",
-                status=400,
-                message="The active projection mapping is empty or cannot be compiled completely.",
-                details={
-                    "templateCount": len(active_templates),
-                    "invalidTemplates": invalid_templates,
-                },
-            )
-
-        template_provenance = {
-            **flattener.template_provenance,
-            **_mapping_template_provenance(mappings_content),
-        }
-        active_mapping_templates = []
-        for template_id, fields in active_templates.items():
-            entry: Dict[str, Any] = {
-                "templateId": template_id,
-                "fields": fields,
-            }
-            if template_id in template_provenance:
-                entry["provenance"] = template_provenance[template_id]
-            active_mapping_templates.append(entry)
-        active_mappings = {"templates": active_mapping_templates}
-        index_build = await build_search_index_definition_from_mappings(
-            strategy_cfg,
-            active_mappings,
-            db=getattr((ctx.adapters or {}).get("storage"), "db", None),
-            shortcuts={"keys": flattener.shortcut_keys},
-        )
-        index_definition = index_build.get("definition")
-        index_metadata = index_build.get("metadata") or {}
-        if not isinstance(index_definition, dict) or int(
-            index_metadata.get("data_field_count") or 0
-        ) < 1:
-            raise KehrnelError(
-                code="SEARCH_REBUILD_CONFIG_INVALID",
-                status=400,
-                message="The active projection mapping produced no searchable fields.",
-                details={"warnings": index_build.get("warnings", [])},
-            )
-
-        mapping_digest = _search_rebuild_projection_revision(active_mappings)
-        index_definition_digest = _search_rebuild_projection_revision(index_definition)
-        template_paths = {
-            template_id: sorted(
-                {
-                    str(field.get("path"))
-                    for field in fields
-                    if isinstance(field, dict) and field.get("path")
-                }
-            )
-            for template_id, fields in active_templates.items()
-        }
-        projection_descriptor = {
-            "contract": "openehr.rps-dual.search-projection/v1",
-            "projectionAlgorithmVersion": _SEARCH_PROJECTION_ALGORITHM_VERSION,
-            "mappings": active_mappings,
-            "mappingDigest": mapping_digest,
-            "indexDefinition": index_definition,
-            "indexDefinitionDigest": index_definition_digest,
-            "pathSeparator": strategy_cfg.paths.separator,
-            "compositionEncodingProfile": (
-                strategy_cfg.collections.compositions.encodingProfile
-            ),
-            "searchEncodingProfile": strategy_cfg.collections.search.encodingProfile,
-            "fields": strategy_cfg.fields.model_dump(mode="json"),
-            "ids": strategy_cfg.ids.model_dump(mode="json"),
-            "shortcuts": {
-                "keys": flattener.shortcut_keys,
-                "values": flattener.shortcut_vals,
-            },
-            "codes": flattener.code_book,
-        }
-        return {
-            "mappingsContent": mappings_content,
-            "activeMappings": active_mappings,
-            "mappingDigest": mapping_digest,
-            "indexDefinition": index_definition,
-            "indexDefinitionDigest": index_definition_digest,
-            "indexMetadata": index_metadata,
-            "projectionDescriptor": projection_descriptor,
-            "projectionRevision": _search_rebuild_projection_revision(
-                projection_descriptor
-            ),
-            "templatePaths": template_paths,
-            "templateProvenance": template_provenance,
-            "flattener": flattener,
-            "warnings": list(index_build.get("warnings") or []),
-        }
-
-    async def _invalidate_projection_readiness(
-        self,
-        ctx: StrategyContext,
-        strategy_cfg: RPSDualConfig,
-        *,
-        reason: str,
-    ) -> Dict[str, Any] | None:
-        """Atomically fence governed base writes before they can become visible.
-
-        RPS Dual writes its base and search collections separately.  Until that
-        pair is made transactional, a prior readiness receipt must be invalidated
-        *before* the base mutation: otherwise a failed process or sidecar write
-        can leave semantic queries observing an incomplete projection.  The
-        monotonically increasing sequence is also the compare-and-set fence used
-        by terminal rebuild publication.
-
-        Direct/external writes that bypass this strategy are outside the proven
-        consistency model.  Such integrations must invalidate this receipt (or
-        quiesce their writers) before a rebuild may be certified.
-        """
-
-        search_cfg = strategy_cfg.collections.search
-        if not search_cfg.enabled or not search_cfg.name:
-            return None
-        storage = (ctx.adapters or {}).get("storage")
-        update_one = getattr(storage, "update_one", None)
-        update_many = getattr(storage, "update_many", None)
-        find_one = getattr(storage, "find_one", None)
-        if (
-            not callable(update_one)
-            or not callable(update_many)
-            or not callable(find_one)
-        ):
-            raise KehrnelError(
-                code="SEARCH_PROJECTION_FENCE_UNAVAILABLE",
-                status=503,
-                message=(
-                    "Governed RPS Dual writes require atomic global and scoped "
-                    "projection-readiness invalidation before mutating the base "
-                    "collection."
-                ),
-            )
-
-        state_id = _projection_state_id(ctx.environment_id, search_cfg.name)
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        await update_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {"_id": state_id},
-            {
-                "$setOnInsert": {
-                    "createdAt": now,
-                },
-                "$set": {
-                    "contract": "openehr.rps-dual.search-projection-readiness/v1",
-                    "environmentId": ctx.environment_id,
-                    "strategyId": "openehr.rps_dual",
-                    "sourceCollection": strategy_cfg.collections.compositions.name,
-                    "targetCollection": search_cfg.name,
-                    "projection.state": "stale",
-                    "projection.complete": False,
-                    "projection.completedAt": None,
-                    "reconciliation.safe": False,
-                    "reconciliation.complete": False,
-                    "invalidation": {
-                        "reason": reason,
-                        "invalidatedAt": now,
-                    },
-                    "consistency.model": _SEARCH_PROJECTION_CONSISTENCY_MODEL,
-                    "consistency.governedWritersOnly": True,
-                    "consistency.externalWriterPolicy": (
-                        "external writers must invalidate this receipt before mutation"
-                    ),
-                },
-                "$inc": {
-                    "mutationSequence": 1,
-                    "activeMutations": 1,
-                },
-            },
-            upsert=True,
-        )
-        # Template-scoped rebuilds use the same physical projection.  Invalidate
-        # every scoped receipt before the base write becomes visible; incrementing
-        # its sequence also prevents a concurrent scoped rebuild from publishing
-        # a stale checkpoint with compare-and-set.
-        await update_many(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {
-                "environmentId": ctx.environment_id,
-                "strategyId": "openehr.rps_dual",
-                "sourceCollection": strategy_cfg.collections.compositions.name,
-                "targetCollection": search_cfg.name,
-                "scope.kind": "templates",
-            },
-            {
-                "$set": {
-                    "projection.state": "stale",
-                    "projection.complete": False,
-                    "projection.completedAt": None,
-                    "reconciliation.safe": False,
-                    "reconciliation.complete": False,
-                    "invalidation": {
-                        "reason": reason,
-                        "invalidatedAt": now,
-                    },
-                },
-                "$inc": {"mutationSequence": 1},
-            },
-            upsert=False,
-        )
-        state = await find_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {"_id": state_id},
-        )
-        sequence = (
-            state.get("mutationSequence") if isinstance(state, dict) else None
-        )
-        active_mutations = (
-            state.get("activeMutations") if isinstance(state, dict) else None
-        )
-        if (
-            not isinstance(sequence, int)
-            or sequence < 1
-            or not isinstance(active_mutations, int)
-            or active_mutations < 1
-        ):
-            raise KehrnelError(
-                code="SEARCH_PROJECTION_FENCE_FAILED",
-                status=503,
-                message="The projection mutation fence could not be verified.",
-            )
-        return {
-            "stateId": state_id,
-            "mutationSequence": sequence,
-            "invalidatedAt": now,
-            "reason": reason,
-        }
-
-    async def _complete_projection_mutation(
-        self,
-        ctx: StrategyContext,
-        strategy_cfg: RPSDualConfig,
-        *,
-        reason: str,
-    ) -> None:
-        """Close a governed-writer fence while keeping readiness stale."""
-
-        search_cfg = strategy_cfg.collections.search
-        if not search_cfg.enabled or not search_cfg.name:
-            return
-        storage = (ctx.adapters or {}).get("storage")
-        update_one = getattr(storage, "update_one", None)
-        find_one = getattr(storage, "find_one", None)
-        if not callable(update_one) or not callable(find_one):
-            raise KehrnelError(
-                code="SEARCH_PROJECTION_FENCE_UNAVAILABLE",
-                status=503,
-                message="The projection mutation fence cannot be completed.",
-            )
-        state_id = _projection_state_id(ctx.environment_id, search_cfg.name)
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        result = await update_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {"_id": state_id, "activeMutations": {"$gt": 0}},
-            {
-                "$set": {
-                    "projection.state": "stale",
-                    "projection.complete": False,
-                    "reconciliation.safe": False,
-                    "invalidation.completedAt": now,
-                    "invalidation.reason": reason,
-                },
-                "$inc": {
-                    "mutationSequence": 1,
-                    "activeMutations": -1,
-                },
-            },
-            upsert=False,
-        )
-        if _matched_count(result) == 0:
-            raise KehrnelError(
-                code="SEARCH_PROJECTION_FENCE_FAILED",
-                status=503,
-                message="No active projection mutation fence could be completed.",
-            )
-        state = await find_one(_SEARCH_REBUILD_STATE_COLLECTION, {"_id": state_id})
-        if (
-            not isinstance(state, dict)
-            or not isinstance(state.get("activeMutations"), int)
-            or state["activeMutations"] < 0
-        ):
-            raise KehrnelError(
-                code="SEARCH_PROJECTION_FENCE_FAILED",
-                status=503,
-                message="The projection mutation fence could not be completed safely.",
-            )
-
-    async def _ensure_projection_mutation_fence(
-        self,
-        ctx: StrategyContext,
-        strategy_cfg: RPSDualConfig,
-        *,
-        template_ids: list[str] | None = None,
-    ) -> tuple[str, int]:
-        """Create/read the atomic fence used by a rebuild without invalidating it."""
-
-        storage = (ctx.adapters or {}).get("storage")
-        update_one = getattr(storage, "update_one", None)
-        find_one = getattr(storage, "find_one", None)
-        if not callable(update_one) or not callable(find_one):
-            raise KehrnelError(
-                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
-                status=503,
-                message=(
-                    "The storage adapter must support atomic update_one and find_one "
-                    "for projection reconciliation."
-                ),
-            )
-        search_name = strategy_cfg.collections.search.name
-        state_id = _projection_state_id(
-            ctx.environment_id,
-            search_name,
-            template_ids,
-        )
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        await update_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {"_id": state_id},
-            {
-                "$setOnInsert": {
-                    "contract": "openehr.rps-dual.search-projection-readiness/v1",
-                    "environmentId": ctx.environment_id,
-                    "strategyId": "openehr.rps_dual",
-                    "sourceCollection": strategy_cfg.collections.compositions.name,
-                    "targetCollection": search_name,
-                    "scope": _projection_scope_document(template_ids),
-                    "mutationSequence": 0,
-                    "activeMutations": 0,
-                    "createdAt": now,
-                }
-            },
-            upsert=True,
-        )
-        state = await find_one(_SEARCH_REBUILD_STATE_COLLECTION, {"_id": state_id})
-        if not isinstance(state, dict):
-            raise KehrnelError(
-                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
-                status=503,
-                message="The projection mutation fence could not be initialized.",
-            )
-        sequence = state.get("mutationSequence")
-        if not isinstance(sequence, int) or sequence < 0:
-            # Upgrade a legacy receipt without overwriting a concurrent ingest.
-            await update_one(
-                _SEARCH_REBUILD_STATE_COLLECTION,
-                {
-                    "_id": state_id,
-                    "mutationSequence": {"$exists": False},
-                },
-                {"$set": {"mutationSequence": 0}},
-                upsert=False,
-            )
-            state = await find_one(
-                _SEARCH_REBUILD_STATE_COLLECTION,
-                {"_id": state_id},
-            )
-            sequence = (
-                state.get("mutationSequence") if isinstance(state, dict) else None
-            )
-        active_mutations = state.get("activeMutations")
-        if active_mutations is None:
-            await update_one(
-                _SEARCH_REBUILD_STATE_COLLECTION,
-                {
-                    "_id": state_id,
-                    "activeMutations": {"$exists": False},
-                },
-                {"$set": {"activeMutations": 0}},
-                upsert=False,
-            )
-            state = await find_one(
-                _SEARCH_REBUILD_STATE_COLLECTION,
-                {"_id": state_id},
-            )
-            active_mutations = (
-                state.get("activeMutations") if isinstance(state, dict) else None
-            )
-        if not isinstance(sequence, int) or sequence < 0:
-            raise KehrnelError(
-                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
-                status=503,
-                message="The projection mutation fence has an invalid sequence.",
-            )
-        if not isinstance(active_mutations, int) or active_mutations != 0:
-            raise KehrnelError(
-                code="SEARCH_REBUILD_MUTATION_IN_PROGRESS",
-                status=409,
-                message=(
-                    "A governed base mutation is still active (or a prior writer "
-                    "did not close its fence). Reconcile that writer before rebuilding."
-                ),
-                details={"activeMutations": active_mutations},
-            )
-        return state_id, sequence
-
-    async def _publish_projection_state(
-        self,
-        storage: Any,
-        *,
-        state_id: str,
-        mutation_sequence: int,
-        rebuild_owner: str,
-        state_document: Dict[str, Any],
-    ) -> None:
-        """Publish a checkpoint iff no governed base mutation crossed the scan."""
-
-        result = await storage.replace_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {
-                "_id": state_id,
-                "mutationSequence": mutation_sequence,
-                "activeMutations": 0,
-                "rebuildLease.active": True,
-                "rebuildLease.owner": rebuild_owner,
-            },
-            state_document,
-            upsert=False,
-        )
-        matched = _matched_count(result)
-        if matched == 0:
-            raise KehrnelError(
-                code="SEARCH_REBUILD_CONCURRENT_MUTATION",
-                status=409,
-                message=(
-                    "A governed base mutation crossed the projection rebuild. "
-                    "The stale receipt was preserved; restart the rebuild."
-                ),
-            )
-        # Some test/custom adapters do not expose matched_count.  Verify the
-        # exact published run marker rather than inferring success.
-        observed = await storage.find_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {"_id": state_id},
-        )
-        if (
-            not isinstance(observed, dict)
-            or observed.get("mutationSequence") != mutation_sequence
-            or observed.get("rebuildRunId") != state_document.get("rebuildRunId")
-        ):
-            raise KehrnelError(
-                code="SEARCH_REBUILD_CONCURRENT_MUTATION",
-                status=409,
-                message=(
-                    "The projection rebuild checkpoint lost its mutation fence. "
-                    "The projection remains unready."
-                ),
-            )
-
-    async def _claim_projection_rebuild(
-        self,
-        storage: Any,
-        *,
-        state_id: str,
-        mutation_sequence: int,
-        rebuild_run_id: str,
-        previous_state: Dict[str, Any],
-        projection_summary: Dict[str, Any],
-    ) -> tuple[str, int]:
-        """Atomically publish ``building`` and acquire the single rebuild lease."""
-
-        update_one = getattr(storage, "update_one", None)
-        if not callable(update_one):
-            raise KehrnelError(
-                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
-                status=503,
-                message="The rebuild lease requires atomic update_one support.",
-            )
-        owner = str(uuid.uuid4())
-        claimed_mutation_sequence = mutation_sequence + 1
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        claim_filter: Dict[str, Any] = {
-            "_id": state_id,
-            "mutationSequence": mutation_sequence,
-            "activeMutations": 0,
-            "$or": [
-                {"rebuildLease.active": {"$exists": False}},
-                {"rebuildLease.active": False},
-            ],
-        }
-        prior_run = previous_state.get("rebuildRunId")
-        if isinstance(prior_run, str) and prior_run:
-            claim_filter["rebuildRunId"] = prior_run
-        else:
-            claim_filter["rebuildRunId"] = {"$exists": False}
-        prior_checkpoint = previous_state.get("checkpoint")
-        if isinstance(prior_checkpoint, dict) and isinstance(
-            prior_checkpoint.get("updatedAt"), str
-        ):
-            claim_filter["checkpoint.updatedAt"] = prior_checkpoint["updatedAt"]
-        else:
-            claim_filter["checkpoint"] = {"$exists": False}
-
-        result = await update_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            claim_filter,
-            {
-                "$set": {
-                    "rebuildRunId": rebuild_run_id,
-                    "rebuildLease": {
-                        "active": True,
-                        "owner": owner,
-                        "acquiredAt": now,
-                    },
-                    "projection": {
-                        **projection_summary,
-                        "state": "building",
-                        "complete": False,
-                        "completedAt": None,
-                    },
-                    "reconciliation": {
-                        "complete": False,
-                        "safe": False,
-                        "sourceToTargetCoverage": "pending",
-                        "targetToSourceCoverage": "pending",
-                        "mappedEmptyCount": 0,
-                    },
-                    "consistency": {
-                        "model": _SEARCH_PROJECTION_CONSISTENCY_MODEL,
-                        "mutationSequence": claimed_mutation_sequence,
-                        "activeMutations": 0,
-                        "governedWritersOnly": True,
-                        "publication": "compare-and-set",
-                    },
-                },
-                "$inc": {"mutationSequence": 1},
-            },
-            upsert=False,
-        )
-        if _matched_count(result) == 0:
-            raise KehrnelError(
-                code="SEARCH_REBUILD_ALREADY_RUNNING",
-                status=409,
-                message=(
-                    "Another rebuild or governed write changed the projection state. "
-                    "Reload its checkpoint before retrying."
-                ),
-            )
-        observed = await storage.find_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {"_id": state_id},
-        )
-        lease = observed.get("rebuildLease") if isinstance(observed, dict) else None
-        if (
-            not isinstance(lease, dict)
-            or lease.get("active") is not True
-            or lease.get("owner") != owner
-            or observed.get("mutationSequence") != claimed_mutation_sequence
-        ):
-            raise KehrnelError(
-                code="SEARCH_REBUILD_ALREADY_RUNNING",
-                status=409,
-                message="The projection rebuild lease could not be acquired.",
-            )
-        return owner, claimed_mutation_sequence
-
-    async def _abandon_projection_rebuild(
-        self,
-        storage: Any,
-        *,
-        state_id: str,
-        rebuild_owner: str,
-        reason: str,
-    ) -> None:
-        """Release this invocation's lease while preserving a non-ready state."""
-
-        update_one = getattr(storage, "update_one", None)
-        if not callable(update_one):
-            return
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        await update_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {
-                "_id": state_id,
-                "rebuildLease.active": True,
-                "rebuildLease.owner": rebuild_owner,
-            },
-            {
-                "$set": {
-                    "rebuildLease.active": False,
-                    "rebuildLease.releasedAt": now,
-                    "rebuildLease.releaseReason": reason,
-                    "projection.state": "stale",
-                    "projection.complete": False,
-                    "reconciliation.safe": False,
-                    "reconciliation.complete": False,
-                }
-            },
-            upsert=False,
-        )
-
-    async def _semantic_projection_preflight(
-        self,
-        ctx: StrategyContext,
-        strategy_cfg: RPSDualConfig,
-        payload: Dict[str, Any],
-    ) -> Dict[str, Any]:
-        """Prove that one semantic plan can safely query the live projection."""
-
-        if payload.get("contract") != "openehr-semantic-projection-preflight/v1":
-            raise KehrnelError(
-                code="OPENEHR_SEMANTIC_PROJECTION_PREFLIGHT_INVALID",
-                status=400,
-                message="A supported semantic projection preflight contract is required.",
-            )
-        template_id = str(payload.get("templateId") or "").strip()
-        template_source_digest = str(
-            payload.get("templateSourceDigest") or ""
-        ).strip()
-        catalog_digest = str(payload.get("catalogDigest") or "").strip()
-        plan_digest = str(payload.get("planDigest") or "").strip()
-        raw_required_paths = payload.get("requiredPaths")
-        if (
-            not template_id
-            or len(template_id) > 512
-            or not _is_sha256_digest(template_source_digest)
-            or not _is_sha256_digest(catalog_digest)
-            or not _is_sha256_digest(plan_digest)
-            or not isinstance(raw_required_paths, list)
-            or not raw_required_paths
-            or len(raw_required_paths) > 256
-            or any(
-                not isinstance(path, str)
-                or not path.startswith("/")
-                or len(path) > 4096
-                for path in raw_required_paths
-            )
-        ):
-            raise KehrnelError(
-                code="OPENEHR_SEMANTIC_PROJECTION_PREFLIGHT_INVALID",
-                status=400,
-                message="The semantic projection preflight request is invalid.",
-            )
-        required_paths = sorted(set(raw_required_paths))
-
-        storage = (ctx.adapters or {}).get("storage")
-        atlas = (ctx.adapters or {}).get("atlas_search") or (
-            ctx.adapters or {}
-        ).get("text_search")
-        search_cfg = strategy_cfg.collections.search
-        atlas_cfg = search_cfg.atlasIndex
-        if (
-            not storage
-            or not callable(getattr(storage, "find_one", None))
-            or not search_cfg.enabled
-            or not search_cfg.name
-            or atlas_cfg is None
-            or not atlas_cfg.name
-        ):
-            raise KehrnelError(
-                code="OPENEHR_SEMANTIC_PROJECTION_NOT_READY",
-                status=409,
-                message="The semantic projection storage or Atlas Search index is not configured.",
-            )
-
-        projection = await self._build_active_search_projection(ctx, strategy_cfg)
-        available_paths = projection["templatePaths"].get(template_id, [])
-        template_provenance = (
-            projection.get("templateProvenance", {}).get(template_id)
-            if isinstance(projection.get("templateProvenance"), dict)
-            else None
-        )
-        template_provenance = (
-            template_provenance if isinstance(template_provenance, dict) else {}
-        )
-        manifest = build_semantic_projection_manifest(
-            environment_id=ctx.environment_id,
-            template_id=template_id,
-            template_source_digest=template_source_digest,
-            catalog_digest=catalog_digest,
-            plan_digest=plan_digest,
-            mapping_content=projection["activeMappings"],
-            projection_revision=projection["projectionRevision"],
-            required_paths=required_paths,
-            available_paths=available_paths,
-            atlas_index_name=atlas_cfg.name,
-            atlas_index_definition=projection["indexDefinition"],
-        )
-
-        scoped_template_ids = [template_id]
-        state_id = _projection_state_id(
-            ctx.environment_id,
-            search_cfg.name,
-            scoped_template_ids,
-        )
-        state_document = await storage.find_one(
-            _SEARCH_REBUILD_STATE_COLLECTION,
-            {"_id": state_id},
-        )
-        # A historical/global rebuild remains a valid fallback.  Once a
-        # template-scoped receipt exists it is authoritative for that template,
-        # including when stale, so a previous global receipt cannot mask it.
-        if not state_document:
-            state_id = _projection_state_id(ctx.environment_id, search_cfg.name)
-            state_document = await storage.find_one(
-                _SEARCH_REBUILD_STATE_COLLECTION,
-                {"_id": state_id},
-            )
-        persisted_projection = (
-            state_document.get("projection")
-            if isinstance(state_document, dict)
-            and isinstance(state_document.get("projection"), dict)
-            else {}
-        )
-        checkpoint = (
-            state_document.get("checkpoint")
-            if isinstance(state_document, dict)
-            and isinstance(state_document.get("checkpoint"), dict)
-            else None
-        )
-        reconciliation = (
-            state_document.get("reconciliation")
-            if isinstance(state_document, dict)
-            and isinstance(state_document.get("reconciliation"), dict)
-            else {}
-        )
-        consistency = (
-            state_document.get("consistency")
-            if isinstance(state_document, dict)
-            and isinstance(state_document.get("consistency"), dict)
-            else {}
-        )
-        rebuild_lease = (
-            state_document.get("rebuildLease")
-            if isinstance(state_document, dict)
-            and isinstance(state_document.get("rebuildLease"), dict)
-            else {}
-        )
-        persisted_scope = (
-            state_document.get("scope")
-            if isinstance(state_document, dict)
-            and isinstance(state_document.get("scope"), dict)
-            else None
-        )
-        scope_matches = bool(
-            # Legacy/global receipts predate the explicit scope field.
-            persisted_scope is None
-            or persisted_scope.get("kind") == "all-mapped-templates"
-            or (
-                persisted_scope.get("kind") == "templates"
-                and template_id in (persisted_scope.get("templateIds") or [])
-            )
-        )
-
-        state_shape_matches = bool(
-            isinstance(state_document, dict)
-            and state_document.get("contract")
-            == "openehr.rps-dual.search-projection-readiness/v1"
-            and state_document.get("environmentId") == ctx.environment_id
-            and state_document.get("strategyId") == "openehr.rps_dual"
-            and state_document.get("sourceCollection")
-            == strategy_cfg.collections.compositions.name
-            and state_document.get("targetCollection") == search_cfg.name
-            and scope_matches
-        )
-        revision_matches = bool(
-            state_shape_matches
-            and persisted_projection.get("projectionAlgorithmVersion")
-            == _SEARCH_PROJECTION_ALGORITHM_VERSION
-            and persisted_projection.get("revision")
-            == projection["projectionRevision"]
-            and persisted_projection.get("mappingDigest")
-            == projection["mappingDigest"]
-            and persisted_projection.get("indexDefinitionDigest")
-            == projection["indexDefinitionDigest"]
-        )
-        integrity_proven = bool(
-            reconciliation.get("complete") is True
-            and reconciliation.get("safe") is True
-            and reconciliation.get("sourceToTargetCoverage") == "verified"
-            and reconciliation.get("targetToSourceCoverage") == "verified"
-            and reconciliation.get("mappedEmptyCount") == 0
-            and consistency.get("model") == _SEARCH_PROJECTION_CONSISTENCY_MODEL
-            and consistency.get("governedWritersOnly") is True
-            and consistency.get("activeMutations") == 0
-            and rebuild_lease.get("active") is False
-            and isinstance(state_document.get("mutationSequence"), int)
-            and state_document.get("activeMutations") == 0
-            and isinstance(checkpoint, dict)
-            and checkpoint.get("mutationSequence")
-            == state_document.get("mutationSequence")
-            and consistency.get("mutationSequence")
-            == state_document.get("mutationSequence")
-        )
-        rebuild_complete = bool(
-            revision_matches
-            and persisted_projection.get("complete") is True
-            and persisted_projection.get("state") == "ready"
-            and integrity_proven
-        )
-        if not state_document:
-            rebuild_state = "missing"
-        elif not revision_matches:
-            rebuild_state = "stale"
-        else:
-            persisted_state = str(persisted_projection.get("state") or "")
-            rebuild_state = (
-                persisted_state
-                if persisted_state in {"ready", "building", "index_pending"}
-                else "stale"
-            )
-
-        atlas_state = "adapter_unavailable"
-        atlas_verified = False
-        list_indexes = getattr(atlas, "list_search_indexes", None)
-        if callable(list_indexes):
-            try:
-                indexes = await list_indexes(search_cfg.name)
-            except Exception:
-                atlas_state = "configured_unverified"
-            else:
-                if isinstance(indexes, list):
-                    atlas_state, atlas_verified = atlas_index_readiness(
-                        indexes,
-                        index_name=atlas_cfg.name,
-                        expected_definition_digest=manifest[
-                            "atlasIndexDefinitionDigest"
-                        ],
-                    )
-                else:
-                    atlas_state = "configured_unverified"
-
-        reasons: list[str] = []
-        if not template_provenance:
-            reasons.append("projection_provenance_missing")
-        else:
-            if (
-                template_provenance.get("templateSourceDigest")
-                != template_source_digest
-            ):
-                reasons.append("projection_template_source_digest_mismatch")
-            if template_provenance.get("catalogDigest") != catalog_digest:
-                reasons.append("projection_catalog_digest_mismatch")
-        if manifest["missingPaths"]:
-            reasons.append("required_projection_paths_missing")
-        if rebuild_lease.get("active") is True:
-            reasons.append("projection_rebuild_in_progress")
-        if rebuild_state == "missing":
-            reasons.append("projection_rebuild_receipt_missing")
-        elif rebuild_state == "stale":
-            reasons.append("projection_rebuild_receipt_stale")
-        elif not rebuild_complete:
-            reasons.append("projection_rebuild_incomplete")
-        if state_document and not integrity_proven:
-            reasons.append("projection_integrity_unproven")
-        if not atlas_verified:
-            reasons.append("atlas_search_index_not_verified_ready")
-
-        return {
-            "contract": "openehr-semantic-projection-readiness/v1",
-            "ready": not reasons,
-            "manifest": manifest,
-            "rebuildState": rebuild_state,
-            "rebuildComplete": rebuild_complete,
-            "rebuildInProgress": rebuild_lease.get("active") is True,
-            "rebuildWatermark": deepcopy(checkpoint),
-            "projectionScope": deepcopy(persisted_scope),
-            "reconciliation": deepcopy(reconciliation),
-            "consistency": deepcopy(consistency),
-            "atlasIndexState": atlas_state,
-            "atlasIndexLiveVerified": atlas_verified,
-            "reasons": sorted(set(reasons)),
-        }
-
-    async def _operational_probe(
-        self,
-        ctx: StrategyContext,
-        strategy_cfg: RPSDualConfig,
-        payload: Dict[str, Any] | None = None,
-    ) -> Dict[str, Any]:
-        """Observe the active physical contract without reading clinical payloads."""
-
-        check_ids = (
-            "runtime_connectivity",
-            "required_collections",
-            "storage_schema",
-            "managed_indexes",
-            "derived_projection",
-            "data_freshness",
-            "reconciliation_integrity",
-        )
-        storage = (ctx.adapters or {}).get("storage")
-        database = getattr(storage, "db", None)
-        if storage is None or database is None:
-            detail = "The active openEHR strategy has no observable MongoDB adapter."
-            return {
-                "state": "unavailable",
-                "schemaState": "unavailable",
-                "indexState": "unavailable",
-                "checks": [
-                    {"checkId": check_id, "state": "unavailable", "detail": detail}
-                    for check_id in check_ids
-                ],
-            }
-
-        async def resolve(value):
-            return await value if inspect.isawaitable(value) else value
-
-        try:
-            await resolve(database.command("ping"))
-        except Exception:
-            detail = "The active openEHR strategy could not reach its MongoDB target."
-            return {
-                "state": "unavailable",
-                "schemaState": "unavailable",
-                "indexState": "unavailable",
-                "checks": [
-                    {"checkId": check_id, "state": "unavailable", "detail": detail}
-                    for check_id in check_ids
-                ],
-            }
-
-        plan = await self.plan(ctx)
-        artifacts = self._normalize_artifacts(plan)
-        required_collections = set(artifacts.get("collections") or [])
-        try:
-            collection_names = set(await resolve(database.list_collection_names()))
-            collections_present = required_collections <= collection_names
-            collections_state = "passed" if collections_present else "failed"
-        except Exception:
-            collections_present = False
-            collections_state = "unavailable"
-
-        # RPS Dual deliberately supports multiple physical encodings. The schema
-        # check therefore validates the activated, normalized contract rather than
-        # pretending that every clinical document has one JSON Schema.
-        schema_coherent = bool(
-            strategy_cfg.collections.compositions.name
-            and (
-                not strategy_cfg.collections.search.enabled
-                or (
-                    strategy_cfg.collections.search.name
-                    and strategy_cfg.collections.search.name
-                    != strategy_cfg.collections.compositions.name
-                )
-            )
-        )
-
-        expected_index_names: dict[str, set[str]] = {}
-        for index in artifacts.get("indexes") or []:
-            name = str(((index.get("options") or {}).get("name") or "")).strip()
-            collection = str(index.get("collection") or "").strip()
-            if name and collection:
-                expected_index_names.setdefault(collection, set()).add(name)
-        btree_indexes_observed = True
-        btree_indexes_match = True
-        try:
-            for collection, expected_names in expected_index_names.items():
-                actual = await resolve(database[collection].index_information())
-                actual_names = set(actual) if isinstance(actual, dict) else set()
-                if not expected_names <= actual_names:
-                    btree_indexes_match = False
-        except Exception:
-            btree_indexes_observed = False
-            btree_indexes_match = False
-
-        projection_state = "passed"
-        projection_detail = "No derived search projection is required by this activation."
-        freshness_target = (payload or {}).get("freshness_target_seconds")
-        observed_freshness = 0 if isinstance(freshness_target, int) else None
-        freshness_state = "passed"
-        freshness_detail = "No derived projection freshness boundary applies to this activation."
-        reconciliation_state = "passed"
-        reconciliation_detail = "No derived representation requires reconciliation."
-        reconciliation_divergence_count: int | None = 0
-        atlas_observed = True
-        atlas_matches = True
-        if strategy_cfg.collections.search.enabled:
-            search_cfg = strategy_cfg.collections.search
-            atlas_cfg = search_cfg.atlasIndex
-            projection_state = "failed"
-            projection_detail = "The active openEHR derived projection is stale or incomplete."
-            freshness_state = "failed"
-            freshness_detail = "The active openEHR projection is not caught up to governed writes."
-            reconciliation_state = "failed"
-            reconciliation_detail = "The active openEHR projection is not fully reconciled."
-            try:
-                expected_projection = await self._build_active_search_projection(
-                    ctx, strategy_cfg
-                )
-                state_document = await storage.find_one(
-                    _SEARCH_REBUILD_STATE_COLLECTION,
-                    {
-                        "_id": _projection_state_id(
-                            ctx.environment_id,
-                            search_cfg.name,
-                        )
-                    },
-                )
-                persisted = (
-                    state_document.get("projection")
-                    if isinstance(state_document, dict)
-                    and isinstance(state_document.get("projection"), dict)
-                    else {}
-                )
-                reconciliation = (
-                    state_document.get("reconciliation")
-                    if isinstance(state_document, dict)
-                    and isinstance(state_document.get("reconciliation"), dict)
-                    else {}
-                )
-                consistency = (
-                    state_document.get("consistency")
-                    if isinstance(state_document, dict)
-                    and isinstance(state_document.get("consistency"), dict)
-                    else {}
-                )
-                checkpoint = (
-                    state_document.get("checkpoint")
-                    if isinstance(state_document, dict)
-                    and isinstance(state_document.get("checkpoint"), dict)
-                    else {}
-                )
-                reconciliation_ready = bool(
-                    reconciliation.get("safe") is True
-                    and reconciliation.get("complete") is True
-                    and reconciliation.get("sourceToTargetCoverage") == "verified"
-                    and reconciliation.get("targetToSourceCoverage") == "verified"
-                    and int(reconciliation.get("mappedEmptyCount") or 0) == 0
-                )
-                projection_ready = bool(
-                    persisted.get("state") == "ready"
-                    and persisted.get("complete") is True
-                    and persisted.get("revision")
-                    == expected_projection["projectionRevision"]
-                    and persisted.get("mappingDigest")
-                    == expected_projection["mappingDigest"]
-                    and persisted.get("indexDefinitionDigest")
-                    == expected_projection["indexDefinitionDigest"]
-                    and reconciliation_ready
-                    and consistency.get("activeMutations") == 0
-                )
-                reconciliation_state = "passed" if reconciliation_ready else "failed"
-                reconciliation_detail = (
-                    "The derived projection has verified source-to-target and target-to-source coverage."
-                    if reconciliation_ready
-                    else "The derived projection has incomplete or divergent reconciliation evidence."
-                )
-                checkpoint_sequence = checkpoint.get("mutationSequence")
-                consistency_sequence = consistency.get("mutationSequence")
-                caught_up = bool(
-                    projection_ready
-                    and isinstance(checkpoint_sequence, int)
-                    and checkpoint_sequence == consistency_sequence
-                    and consistency.get("activeMutations") == 0
-                )
-                freshness_state = "passed" if caught_up else "failed"
-                observed_freshness = 0 if caught_up else None
-                reconciliation_divergence_count = 0 if reconciliation_ready else None
-                freshness_detail = (
-                    "The projection is caught up at mutation sequence "
-                    f"{checkpoint_sequence}; observed governed-write lag is 0 seconds"
-                    + (
-                        f" against a {freshness_target}-second target."
-                        if isinstance(freshness_target, int)
-                        else "; no bounded freshness target was declared."
-                    )
-                    if caught_up
-                    else "The projection checkpoint does not match the active mutation sequence."
-                )
-                if projection_ready:
-                    projection_state = "passed"
-                    projection_detail = (
-                        "The active openEHR derived projection matches its mapping and index revision."
-                    )
-            except Exception:
-                projection_state = "unavailable"
-                projection_detail = (
-                    "The active openEHR projection revision could not be observed."
-                )
-                freshness_state = "unavailable"
-                freshness_detail = "The openEHR projection checkpoint could not be observed."
-                reconciliation_state = "unavailable"
-                reconciliation_detail = "The openEHR reconciliation receipt could not be observed."
-                observed_freshness = None
-                reconciliation_divergence_count = None
-
-            atlas = (ctx.adapters or {}).get("atlas_search") or (
-                ctx.adapters or {}
-            ).get("text_search")
-            list_indexes = getattr(atlas, "list_search_indexes", None)
-            if atlas_cfg is not None and atlas_cfg.name and callable(list_indexes):
-                try:
-                    indexes = await list_indexes(search_cfg.name)
-                    _atlas_state, atlas_matches = atlas_index_readiness(
-                        indexes,
-                        index_name=atlas_cfg.name,
-                        expected_definition_digest=expected_projection[
-                            "indexDefinitionDigest"
-                        ],
-                    )
-                except Exception:
-                    atlas_observed = False
-                    atlas_matches = False
-            else:
-                atlas_observed = False
-                atlas_matches = False
-
-        indexes_observed = btree_indexes_observed and atlas_observed
-        indexes_match = btree_indexes_match and atlas_matches
-        index_state = (
-            "passed"
-            if indexes_observed and indexes_match
-            else "failed"
-            if indexes_observed
-            else "unavailable"
-        )
-        checks = [
-            {
-                "checkId": "runtime_connectivity",
-                "state": "passed",
-                "detail": "The active openEHR strategy reached its configured MongoDB target.",
-            },
-            {
-                "checkId": "required_collections",
-                "state": collections_state,
-                "detail": (
-                    "Every collection required by the active openEHR plan exists."
-                    if collections_state == "passed"
-                    else "One or more collections required by the active openEHR plan are missing or unobservable."
-                ),
-            },
-            {
-                "checkId": "storage_schema",
-                "state": "passed" if schema_coherent else "failed",
-                "detail": (
-                    "The activated openEHR encoding and collection contract is coherent."
-                    if schema_coherent
-                    else "The activated openEHR encoding or collection contract is incoherent."
-                ),
-            },
-            {
-                "checkId": "managed_indexes",
-                "state": index_state,
-                "detail": (
-                    "Every managed B-tree and Atlas Search index matches the active plan."
-                    if index_state == "passed"
-                    else "Managed index evidence is drifted or unavailable."
-                ),
-            },
-            {
-                "checkId": "derived_projection",
-                "state": projection_state,
-                "detail": projection_detail,
-            },
-            {
-                "checkId": "data_freshness",
-                "state": freshness_state,
-                "detail": freshness_detail,
-            },
-            {
-                "checkId": "reconciliation_integrity",
-                "state": reconciliation_state,
-                "detail": reconciliation_detail,
-            },
-        ]
-        all_passed = all(check["state"] == "passed" for check in checks)
-        all_unavailable = all(check["state"] == "unavailable" for check in checks)
-        return {
-            "state": (
-                "healthy" if all_passed else "unavailable" if all_unavailable else "degraded"
-            ),
-            "schemaState": (
-                "in_sync"
-                if collections_state == "passed" and schema_coherent
-                else "drifted"
-                if collections_state == "failed" or not schema_coherent
-                else "unavailable"
-            ),
-            "indexState": {
-                "passed": "in_sync",
-                "failed": "drifted",
-                "unavailable": "unavailable",
-            }[index_state],
-            "freshnessTargetSeconds": (
-                freshness_target if isinstance(freshness_target, int) else None
-            ),
-            "observedFreshnessSeconds": observed_freshness,
-            "reconciliationDivergenceCount": reconciliation_divergence_count,
-            "checks": checks,
-        }
 
 
     @staticmethod
@@ -1997,6 +541,7 @@ class RPSDualStrategy(StrategyPlugin):
         artifacts = self._augment_indexes_from_spec(ctx, artifacts)
         return ApplyPlan(artifacts=artifacts)
 
+
     async def apply(self, ctx: StrategyContext, plan: ApplyPlan) -> ApplyResult:
         storage = (ctx.adapters or {}).get("storage")
         index_admin = (ctx.adapters or {}).get("index_admin")
@@ -2028,6 +573,7 @@ class RPSDualStrategy(StrategyPlugin):
             else:
                 skipped.append({"collection": si.get("collection"), "reason": "atlas_search adapter not available"})
         return ApplyResult(created=created, warnings=warnings, skipped=[s for s in skipped if s])
+
 
     def _deployment_indexes_from_spec(self, ctx: StrategyContext, artifacts: Dict[str, Any]) -> Dict[str, Any]:
         """Merge indexes defined in pack_spec storage indexes into the plan."""
@@ -2301,6 +847,7 @@ class RPSDualStrategy(StrategyPlugin):
                         )
         return artifacts
 
+
     async def _build_flattener_for_context(self, ctx: StrategyContext) -> CompositionFlattener:
         cfg = ctx.config or {}
         adapters = ctx.adapters or {}
@@ -2345,25 +892,50 @@ class RPSDualStrategy(StrategyPlugin):
         stripped = {k: v for k, v in payload.items() if k not in _INGEST_CONTROL_KEYS}
         return stripped or payload
 
+    @staticmethod
+    async def _upsert_documents(storage: Any, collection: str, docs: list[Dict[str, Any]]) -> None:
+        """Persist ingest output idempotently: re-ingesting the same ``_id`` replaces it."""
+        replace_one = getattr(storage, "replace_one", None)
+        if callable(replace_one):
+            for doc in docs:
+                await replace_one(collection, {"_id": doc["_id"]}, doc, upsert=True)
+            return
+        if len(docs) == 1:
+            await storage.insert_one(collection, docs[0])
+            return
+        insert_many = getattr(storage, "insert_many", None)
+        if callable(insert_many):
+            await insert_many(collection, docs)
+            return
+        for doc in docs:
+            await storage.insert_one(collection, doc)
+
     @classmethod
     def _build_raw_ingest_document(cls, payload: Dict[str, Any] | Any) -> Dict[str, Any]:
         comp_obj = cls._payload_to_composition_object(payload)
         if isinstance(payload, dict):
+            source_envelope = {k: v for k, v in payload.items() if k not in _INGEST_CONTROL_KEYS}
+            ehr_id = payload.get("ehr_id") or "ehr-1"
             return {
-                "_id": payload.get("_id") or "comp-1",
-                "ehr_id": payload.get("ehr_id") or "ehr-1",
+                "_id": payload.get("_id") or derive_composition_id(comp_obj, ehr_id),
+                "ehr_id": ehr_id,
                 "composition_version": payload.get("composition_version"),
                 "time_committed": payload.get("time_committed"),
                 "time_created": payload.get("time_created"),
                 "canonicalJSON": comp_obj,
+                "_source_envelope": source_envelope,
+                "_input_format": payload.get("format", "CANONICAL"),
+                "_input_template_id": payload.get("templateId"),
+                "source_metadata": payload.get("source_metadata"),
             }
         return {
-            "_id": "comp-1",
+            "_id": derive_composition_id(comp_obj, "ehr-1"),
             "ehr_id": "ehr-1",
             "composition_version": None,
             "time_committed": None,
             "time_created": None,
             "canonicalJSON": comp_obj,
+            "_source_envelope": None,
         }
 
     @classmethod
@@ -2378,20 +950,46 @@ class RPSDualStrategy(StrategyPlugin):
 
         if file_path:
             loaded = _load_ingest_documents_from_path(str(file_path))
-            return "batch", "file", [cls._build_raw_ingest_document(item) for item in loaded]
+            return "batch", "file", [cls._build_raw_ingest_document({**{k: payload[k] for k in ("format", "templateId") if k in payload}, **item}) for item in loaded]
 
         if documents is not None:
             if not isinstance(documents, list) or not documents:
                 raise ValueError("payload.documents must be a non-empty list of documents")
             if not all(isinstance(item, dict) for item in documents):
                 raise ValueError("Every item in payload.documents must be an object")
-            return "batch", "documents", [cls._build_raw_ingest_document(item) for item in documents]
+            return "batch", "documents", [cls._build_raw_ingest_document({**{k: payload[k] for k in ("format", "templateId") if k in payload}, **item}) for item in documents]
 
         return "single", "payload", [cls._build_raw_ingest_document(payload)]
+
+    async def _normalize_input_documents(self, ctx: StrategyContext, documents: list[dict]) -> None:
+        db = getattr((ctx.adapters or {}).get("storage"), "db", None)
+        for document in documents:
+            source_format = document.pop("_input_format", "CANONICAL")
+            template_id = document.pop("_input_template_id", None)
+            if source_format == "CANONICAL":
+                continue
+            if db is None:
+                raise KehrnelError(
+                    code="OPENEHR_TEMPLATE_STORAGE_UNAVAILABLE", status=503,
+                    message="Simplified Formats require the active environment's registered OPT.",
+                )
+            try:
+                model = await canonicalize(
+                    document["canonicalJSON"], db=db, format=source_format,
+                    template_id=template_id,
+                )
+            except HTTPException as exc:
+                raise KehrnelError(
+                    code="OPENEHR_SIMPLIFIED_INPUT_REJECTED", status=exc.status_code,
+                    message=str(exc.detail),
+                ) from exc
+            document["canonicalJSON"] = model.content
+            document["source_metadata"] = model.source_metadata
 
     async def transform(self, ctx: StrategyContext, payload: Dict[str, Any]) -> TransformResult:
         flattener = await self._build_flattener_for_context(ctx)
         raw_doc = self._build_raw_ingest_document(payload)
+        await self._normalize_input_documents(ctx, [raw_doc])
         base_doc, search_doc = flattener.transform_composition(raw_doc)
 
         return TransformResult(base=base_doc, search=search_doc, meta={})
@@ -2399,10 +997,11 @@ class RPSDualStrategy(StrategyPlugin):
     async def ingest(self, ctx: StrategyContext, payload: Dict[str, Any]) -> Dict[str, Any]:
         flattener = await self._build_flattener_for_context(ctx)
         mode, source, raw_docs = self._expand_ingest_payload(payload)
+        await self._normalize_input_documents(ctx, raw_docs)
 
         transformed: list[TransformResult] = []
         for raw_doc in raw_docs:
-            base_doc, search_doc = flattener.transform_composition(raw_doc)
+            base_doc, search_doc = await prepare_persistence(flattener, raw_doc)
             transformed.append(TransformResult(base=base_doc, search=search_doc, meta={}))
 
         storage = (ctx.adapters or {}).get("storage")
@@ -2417,56 +1016,21 @@ class RPSDualStrategy(StrategyPlugin):
         base_docs = [item.base for item in transformed if item.base]
         search_docs = [item.search for item in transformed if item.search]
 
-        # Base and sidecar writes are not one transaction.  Fence the previously
-        # certified projection before the first governed base write, so a crash
-        # or failed sidecar insert cannot leave semantic execution falsely ready.
-        projection_fenced = bool(
-            storage and comp_name and base_docs and search_enabled and search_name
-        )
+        projection_fenced = bool(storage and comp_name and base_docs and search_enabled and search_name)
         if projection_fenced:
-            await self._invalidate_projection_readiness(
-                ctx,
-                normalize_config(cfg),
-                reason="governed_ingest",
-            )
-
+            await self._invalidate_projection_readiness(ctx, normalize_config(cfg), reason="governed_ingest")
         try:
             if storage and comp_name and base_docs:
-                if len(base_docs) == 1:
-                    await storage.insert_one(comp_name, base_docs[0])
-                else:
-                    insert_many = getattr(storage, "insert_many", None)
-                    if callable(insert_many):
-                        await insert_many(comp_name, base_docs)
-                    else:
-                        for doc in base_docs:
-                            await storage.insert_one(comp_name, doc)
+                await self._upsert_documents(storage, comp_name, base_docs)
                 inserted["base"] = comp_name
                 inserted_counts["base"] = len(base_docs)
             if storage and search_enabled and search_name and search_docs:
-                if len(search_docs) == 1:
-                    await storage.insert_one(search_name, search_docs[0])
-                else:
-                    insert_many = getattr(storage, "insert_many", None)
-                    if callable(insert_many):
-                        await insert_many(search_name, search_docs)
-                    else:
-                        for doc in search_docs:
-                            await storage.insert_one(search_name, doc)
+                await self._upsert_documents(storage, search_name, search_docs)
                 inserted["search"] = search_name
                 inserted_counts["search"] = len(search_docs)
-            flush_codes = getattr(flattener, "flush_codes_to_db", None)
-            if callable(flush_codes):
-                maybe_coro = flush_codes()
-                if inspect.isawaitable(maybe_coro):
-                    await maybe_coro
         finally:
             if projection_fenced:
-                await self._complete_projection_mutation(
-                    ctx,
-                    normalize_config(cfg),
-                    reason="governed_ingest",
-                )
+                await self._complete_projection_mutation(ctx, normalize_config(cfg), reason="governed_ingest")
         if mode == "single":
             tf = transformed[0]
             return {"inserted": inserted, "base": tf.base, "search": tf.search}
@@ -2478,6 +1042,7 @@ class RPSDualStrategy(StrategyPlugin):
             "inserted": inserted,
             "inserted_counts": inserted_counts,
         }
+
 
     async def reverse_transform(self, ctx: StrategyContext, payload: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -2506,15 +1071,128 @@ class RPSDualStrategy(StrategyPlugin):
         base_doc = payload.get("base") if isinstance(payload, dict) else payload
         if not isinstance(base_doc, dict):
             raise ValueError("Payload must include flattened base document under 'base'")
-        return {"composition": unflattener.unflatten(base_doc)}
+        result = {"composition": unflattener.unflatten(base_doc)}
+        if base_doc.get("source_metadata") is not None:
+            result["source_metadata"] = deepcopy(base_doc["source_metadata"])
+        return result
+
+    def _query_scope(self, ctx):
+        from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint, COMPILER_REVISION
+        meta = ctx.meta or {}
+        storage = (ctx.adapters or {}).get("storage")
+        db = getattr(storage, "db", None)
+        return fingerprint({
+            "compiler": COMPILER_REVISION, "mode": "rps_dual",
+            "environment": ctx.environment_id,
+            "activation": meta.get("activation_id"),
+            "config": meta.get("config_hash") or ctx.config,
+            "manifest": meta.get("manifest_digest") or getattr(ctx.manifest, "version", None),
+            "bundles": meta.get("bundle_refs"), "stores": meta.get("store_profiles"),
+            "target": meta.get("data_target_digest") or [ctx.bindings, id(db) if db is not None else id(storage)],
+            "dictionary_epoch": meta.get("query_cache_epoch", 0),
+        })
+
+    async def _query_environment(self, ctx):
+        from dataclasses import replace
+        from kehrnel.engine.domains.openehr.query_cache.cache import artifacts_for, fingerprint
+        artifacts = artifacts_for(self)
+        scope = self._query_scope(ctx)
+        async def load():
+            cfg = normalize_config(ctx.config)
+            # Re-read mutable dictionaries when the metadata TTL expires. This
+            # private snapshot does not mutate the runtime's dictionary cache.
+            fresh = replace(ctx, meta={**(ctx.meta or {}), "dict_cache": {}})
+            shortcuts = await get_shortcuts(fresh)
+            codes = await get_codes(fresh)
+            definition = await self._resolve_search_index_definition(fresh, cfg)
+            revision = fingerprint([scope, shortcuts.get("items"), codes.get("items"), definition])
+            return {"cfg": cfg, "shortcuts": shortcuts, "codes": codes,
+                    "revision": revision, "search_field_types": flatten_search_index_field_types(definition)}
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        try:
+            metadata, status = await artifacts.metadata.get_or_build(scope, load)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        return artifacts, scope, metadata, status
 
     async def compile_query(self, ctx: StrategyContext, domain: str, query: Dict[str, Any]) -> QueryPlan:
+        from time import perf_counter
+        from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint
+        from kehrnel.engine.domains.openehr.aql.aql_to_ast import ParseError
+        started = perf_counter()
+        artifacts, scope, metadata, metadata_status = await self._query_environment(ctx)
+        metadata_ms = (perf_counter() - started) * 1000
+        if not isinstance(query, dict) or not isinstance(query.get("raw_aql"), str):
+            return await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata)
+        raw = query["raw_aql"]
+        try:
+            ast = artifacts.parse(raw, lambda text: AQLToASTParser(text).parse(), "rps_dual")
+        except (ParseError, ValueError, TypeError) as exc:
+            raise KehrnelError(code="INVALID_AQL", status=400, message=str(exc)) from exc
+        compile_ms = 0.0
+        async def compile():
+            nonlocal compile_ms
+            compiling = perf_counter()
+            plan = await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata, parsed_ast=ast)
+            compile_ms = (perf_counter() - compiling) * 1000
+            return plan.plan
+        key = fingerprint([metadata["revision"], query])
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        try:
+            plan, status = await artifacts.plans.get_or_build(key, compile)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        explain = plan.setdefault("explain", {})
+        explain["query_cache"] = {"plan": status, "metadata": metadata_status}
+        explain.setdefault("timings", {}).update({"kehrnel_metadata_ms": round(metadata_ms, 3),
+            "kehrnel_compile_ms": round(compile_ms, 3), "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
+        return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
+
+    async def prepare_query(self, ctx, payload):
+        from kehrnel.engine.domains.openehr.aql.aql_to_ast import ParseError
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        artifacts, scope, metadata, _ = await self._query_environment(ctx)
+        raw = payload.get("aql")
+        types = payload.get("parameterTypes", {})
+        try:
+            ast = artifacts.parse(raw, lambda text: AQLToASTParser(text).parse(), "rps_dual")
+            async def compile(parameters):
+                plan = await self._compile_query_uncached(ctx, "openehr", {"raw_aql": raw, "params": parameters},
+                                                         query_metadata=metadata, parsed_ast=ast)
+                return plan.plan
+            return await artifacts.prepare(scope=scope, revision=metadata["revision"], ast=ast,
+                                           types=types, compile=compile)
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        except (ParseError, ValueError, TypeError) as exc:
+            raise KehrnelError(code="INVALID_AQL", status=400, message="Cannot prepare this AQL query") from exc
+
+    async def compile_prepared_query(self, ctx, payload):
+        from time import perf_counter
+        from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
+        started = perf_counter()
+        artifacts, scope, metadata, status = await self._query_environment(ctx)
+        try:
+            plan, _ = artifacts.bind(payload.get("preparedQueryId"), scope=scope,
+                                     revision=metadata["revision"], parameters=payload.get("parameters", {}))
+        except PreparedQueryError as exc:
+            raise KehrnelError(code=exc.code, status=exc.status, message=str(exc)) from exc
+        explain = plan.setdefault("explain", {})
+        explain["query_cache"] = {"plan": "prepared", "metadata": status}
+        explain.setdefault("timings", {}).update({"kehrnel_compile_ms": 0.0,
+            "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
+        return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
+
+    async def _compile_query_uncached(self, ctx: StrategyContext, domain: str, query: Dict[str, Any], *, query_metadata=None, parsed_ast=None) -> QueryPlan:
+        require_exact_path_correlation = bool(isinstance(query, dict) and (query.get("require_exact_path_correlation") or query.get("requireExactPathCorrelation")))
         debug = False
         query_payload = query
-        cfg_model = normalize_config(ctx.config)
+        if query_metadata is None:
+            _, _, query_metadata, _ = await self._query_environment(ctx)
+        cfg_model = query_metadata["cfg"]
         explain_domain = (getattr(ctx.manifest, "domain", None) or domain or "").lower() or None
-        shortcuts_res = await get_shortcuts(ctx)
-        codes_res = await get_codes(ctx)
+        shortcuts_res = query_metadata["shortcuts"]
+        codes_res = query_metadata["codes"]
         warnings = []
         if shortcuts_res.get("missing"):
             warnings.append({"code": "dict_missing_shortcuts", "message": "Shortcuts dictionary missing", "details": {"source": shortcuts_res.get("source")}})
@@ -2523,14 +1201,7 @@ class RPSDualStrategy(StrategyPlugin):
         runtime_strategy = build_runtime_strategy(cfg_model)
         storage = (ctx.adapters or {}).get("storage") if ctx else None
         motor_db = getattr(storage, "db", None) if storage else None
-        compile_cache = self._compile_cache_for_context(ctx)
-        search_index_definition = await self._resolve_search_index_definition(
-            ctx,
-            cfg_model,
-        )
-        search_field_types = flatten_search_index_field_types(
-            search_index_definition
-        )
+        compile_cache = self._compile_cache_for_context(ctx, query_metadata["revision"])
 
         def _execution_contract(stage_name: str, schema_cfgs: Dict[str, Any]) -> tuple[str, str | None]:
             if stage_name == "$search":
@@ -2539,16 +1210,12 @@ class RPSDualStrategy(StrategyPlugin):
 
         if isinstance(query, dict):
             debug = bool(query.get("debug"))
-            require_exact_path_correlation = bool(
-                query.get("require_exact_path_correlation")
-                or query.get("requireExactPathCorrelation")
-            )
             pagination_options = _extract_query_pagination_options(query)
             raw_aql = query.get("raw_aql")
             if isinstance(raw_aql, str) and raw_aql.strip():
                 params = query.get("params") or query.get("parameters") or {}
                 try:
-                    raw_ast = AQLToASTParser(raw_aql).parse()
+                    raw_ast = deepcopy(parsed_ast) if parsed_ast is not None else AQLToASTParser(raw_aql).parse()
                 except Exception as exc:
                     raise KehrnelError(
                         code="INVALID_AQL",
@@ -2580,12 +1247,12 @@ class RPSDualStrategy(StrategyPlugin):
                     pagination_options=pagination_options,
                     code_items=codes_res.get("items") or {},
                     require_exact_path_correlation=require_exact_path_correlation,
-                    search_field_types=search_field_types,
+                    search_field_types=query_metadata.get("search_field_types"),
                 )
                 pagination_info = builder_info.get("pagination") or {}
                 warnings.extend(pagination_info.get("warnings") or [])
                 scope = builder_info.get("scope") or "patient"
-                if scope == "cross_patient":
+                if stage0 == "$search":
                     post_match = [stage for stage in pipeline[1:] if "$match" in stage]
                     if post_match:
                         warnings.append({"code": "partial_pushdown", "message": "Some predicates evaluated after $search", "details": {"post_match_stages": len(post_match)}})
@@ -2599,6 +1266,8 @@ class RPSDualStrategy(StrategyPlugin):
                 plan_dict["pagination"] = {
                     key: value for key, value in pagination_info.items() if key != "warnings"
                 }
+                if stage0 == "$search":
+                    plan_dict["coverage_ast"] = ast_doc
                 plan_dict["dicts"] = {
                     "codes": {"source": codes_res.get("source"), "missing": codes_res.get("missing", False)},
                     "shortcuts": {"source": shortcuts_res.get("source"), "missing": shortcuts_res.get("missing", False)},
@@ -2632,20 +1301,10 @@ class RPSDualStrategy(StrategyPlugin):
             query_payload = {
                 k: v
                 for k, v in query.items()
-                if k
-                not in {
-                    "debug",
-                    "pageToken",
-                    "searchAfter",
-                    "searchBefore",
-                    "pagination",
-                    "require_exact_path_correlation",
-                    "requireExactPathCorrelation",
-                }
+                if k not in {"debug", "pageToken", "searchAfter", "searchBefore", "pagination", "require_exact_path_correlation", "requireExactPathCorrelation"}
             }
         else:
             pagination_options = {}
-            require_exact_path_correlation = False
 
         ir = AqlQueryIR(**query_payload) if not isinstance(query, AqlQueryIR) else query
         # Build query pipeline using the query compiler
@@ -2658,12 +1317,12 @@ class RPSDualStrategy(StrategyPlugin):
             compile_cache=compile_cache,
             pagination_options=pagination_options,
             code_items=codes_res.get("items") or {},
-            require_exact_path_correlation=require_exact_path_correlation,
-            search_field_types=search_field_types,
+                    require_exact_path_correlation=require_exact_path_correlation,
+                    search_field_types=query_metadata.get("search_field_types"),
         )
         pagination_info = builder_info.get("pagination") or {}
         warnings.extend(pagination_info.get("warnings") or [])
-        if ir.scope == "cross_patient":
+        if stage0 == "$search":
             post_match = [stage for stage in pipeline[1:] if "$match" in stage]
             if post_match:
                 warnings.append({"code": "partial_pushdown", "message": "Some predicates evaluated after $search", "details": {"post_match_stages": len(post_match)}})
@@ -2676,6 +1335,8 @@ class RPSDualStrategy(StrategyPlugin):
         plan_dict["pagination"] = {
             key: value for key, value in pagination_info.items() if key != "warnings"
         }
+        if stage0 == "$search":
+            plan_dict["coverage_ast"] = ast_doc
         plan_dict["dicts"] = {
             "codes": {"source": codes_res.get("source"), "missing": codes_res.get("missing", False)},
             "shortcuts": {"source": shortcuts_res.get("source"), "missing": shortcuts_res.get("missing", False)},
@@ -2702,208 +1363,9 @@ class RPSDualStrategy(StrategyPlugin):
         plan_dict["explain"] = explain
         return QueryPlan(engine=plan_dict["engine"], plan=plan_dict, explain=explain)
 
+
     async def execute_query(self, ctx: StrategyContext, plan: QueryPlan) -> QueryResult:
         return await execute_query_plan(ctx, plan)
-
-    @staticmethod
-    def _native_composition_config(
-        ctx: StrategyContext,
-        strategy_cfg: RPSDualConfig,
-    ) -> CompositionCollectionNames:
-        raw_config = ctx.config if isinstance(ctx.config, dict) else {}
-        raw_collections = raw_config.get("collections")
-        raw_collections = raw_collections if isinstance(raw_collections, dict) else {}
-
-        def collection_name(key: str, fallback: str) -> str:
-            value = raw_collections.get(key)
-            if isinstance(value, dict) and isinstance(value.get("name"), str):
-                return value["name"]
-            return fallback
-
-        binding_db = (ctx.bindings or {}).get("db")
-        binding_db = binding_db if isinstance(binding_db, dict) else {}
-        database = (
-            binding_db.get("database")
-            or raw_config.get("database")
-            or "openehr_cdr"
-        )
-        canonical = (
-            raw_config.get("canonical_collection")
-            or collection_name("canonical", "compositions")
-        )
-        document_fields = strategy_cfg.fields.document
-        node_fields = strategy_cfg.fields.node
-        atlas_index = strategy_cfg.collections.search.atlasIndex
-        return CompositionCollectionNames(
-            database=str(database),
-            compositions=str(canonical),
-            flatten_compositions=strategy_cfg.collections.compositions.name,
-            search_compositions=strategy_cfg.collections.search.name,
-            contributions=collection_name("contributions", "contributions"),
-            ehr=collection_name("ehr", "ehr"),
-            dictionaries=strategy_cfg.collections.codes.name,
-            atlas_index_name=atlas_index.name if atlas_index else None,
-            merge_search_docs=bool(raw_config.get("search_compositions_merge", False)),
-            composition_fields=FieldMappingConfig(
-                nodes=document_fields.cn,
-                data=node_fields.data,
-                path=node_fields.p,
-                ehr_id=document_fields.ehr_id,
-                comp_id=document_fields.comp_id,
-                template_id=document_fields.tid,
-                version=document_fields.v,
-            ),
-            search_fields=FieldMappingConfig(
-                nodes=document_fields.sn,
-                data=node_fields.data,
-                path=node_fields.p,
-                ehr_id=document_fields.ehr_id,
-                comp_id=document_fields.comp_id,
-                template_id=document_fields.tid,
-                score="score",
-            ),
-        )
-
-    async def execute_authoritative_write(
-        self,
-        ctx: StrategyContext,
-        request: Dict[str, Any],
-    ) -> Dict[str, Any]:
-        """Create or correct a native openEHR COMPOSITION.
-
-        This delegates to the same version/contribution transaction used by the
-        openEHR API. It is intentionally not implemented through ``ingest``.
-        """
-
-        behavior = str(request.get("behavior") or "").lower()
-        if behavior not in {"create", "update"}:
-            raise KehrnelError(
-                code="AUTHORITATIVE_WRITE_BEHAVIOR_UNSUPPORTED",
-                status=422,
-                message="RPS Dual supports governed create and update writes only.",
-                details={"behavior": behavior},
-            )
-        payload = request.get("requestPayload")
-        payload = payload if isinstance(payload, dict) else {}
-        ehr_id = payload.get("ehrId")
-        composition_payload = payload.get("composition")
-        idempotency_key = request.get("idempotencyKey")
-        if not isinstance(ehr_id, str) or not ehr_id.strip():
-            raise KehrnelError(
-                code="AUTHORITATIVE_WRITE_EHR_REQUIRED",
-                status=422,
-                message="requestPayload.ehrId is required for an openEHR write.",
-            )
-        if not isinstance(composition_payload, dict):
-            raise KehrnelError(
-                code="AUTHORITATIVE_WRITE_COMPOSITION_REQUIRED",
-                status=422,
-                message="requestPayload.composition must be a canonical openEHR COMPOSITION.",
-            )
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise KehrnelError(
-                code="AUTHORITATIVE_WRITE_IDEMPOTENCY_REQUIRED",
-                status=422,
-                message="An idempotency key is required for authoritative writes.",
-            )
-
-        storage = (ctx.adapters or {}).get("storage")
-        db = getattr(storage, "db", None)
-        if db is None:
-            raise KehrnelError(
-                code="STORAGE_NOT_AVAILABLE",
-                status=503,
-                message="The activated strategy has no MongoDB storage adapter.",
-            )
-
-        try:
-            composition_create = CompositionCreate.model_validate(composition_payload)
-            strategy_cfg = normalize_config(ctx.config or {})
-            config = self._native_composition_config(ctx, strategy_cfg)
-            flattener = await self._build_flattener_for_context(ctx)
-            committer_name = str(
-                payload.get("committerName")
-                or request.get("requesterRef")
-                or "Kehrnel governed runtime"
-            )
-            if behavior == "create":
-                deterministic_id = uuid.uuid5(
-                    uuid.NAMESPACE_URL,
-                    f"kehrnel:{ctx.environment_id}:{idempotency_key.strip()}",
-                )
-                composition_id_encoding = normalize_id_encoding(
-                    strategy_cfg.ids.composition_id
-                )
-                object_id = (
-                    deterministic_id.hex[:24]
-                    if composition_id_encoding == "objectid"
-                    else str(deterministic_id)
-                )
-                composition = await add_composition(
-                    ehr_id=ehr_id.strip(),
-                    composition_create=composition_create,
-                    db=db,
-                    config=config,
-                    flattener=flattener,
-                    merge_search_docs=config.merge_search_docs,
-                    committer_name=committer_name,
-                    composition_object_id=object_id,
-                )
-                change_type = "creation"
-            else:
-                preceding_uid = payload.get("precedingVersionUid")
-                if_match = payload.get("ifMatch")
-                if not isinstance(preceding_uid, str) or not preceding_uid.strip():
-                    raise KehrnelError(
-                        code="AUTHORITATIVE_WRITE_PRECEDING_VERSION_REQUIRED",
-                        status=422,
-                        message="requestPayload.precedingVersionUid is required for correction.",
-                    )
-                if not isinstance(if_match, str) or not if_match.strip():
-                    raise KehrnelError(
-                        code="AUTHORITATIVE_WRITE_IF_MATCH_REQUIRED",
-                        status=422,
-                        message="requestPayload.ifMatch is required for correction.",
-                    )
-                composition = await update_composition(
-                    ehr_id=ehr_id.strip(),
-                    preceding_version_uid=preceding_uid.strip(),
-                    if_match=if_match.strip(),
-                    new_composition_data=composition_create,
-                    db=db,
-                    config=config,
-                    flattener=flattener,
-                    merge_search_docs=config.merge_search_docs,
-                    committer_name=committer_name,
-                    idempotency_key=idempotency_key.strip(),
-                )
-                change_type = "modification"
-        except KehrnelError:
-            raise
-        except HTTPException as exc:
-            raise KehrnelError(
-                code="AUTHORITATIVE_WRITE_REJECTED",
-                status=exc.status_code,
-                message=str(exc.detail),
-            ) from exc
-        except Exception as exc:
-            raise KehrnelError(
-                code="AUTHORITATIVE_WRITE_INVALID",
-                status=422,
-                message=str(exc),
-            ) from exc
-
-        version_uid = composition.uid
-        version = version_uid.rsplit("::", 1)[-1]
-        return {
-            "resourceType": "openEHR COMPOSITION",
-            "ehrId": ehr_id.strip(),
-            "versionUid": version_uid,
-            "version": version,
-            "etag": f'"{version_uid}"',
-            "changeType": change_type,
-            "acknowledgement": "durable_authoritative",
-        }
 
     async def run_op(self, ctx: StrategyContext, op: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         op_lower = op.lower()
@@ -3085,7 +1547,7 @@ class RPSDualStrategy(StrategyPlugin):
                 if not coll or not seed_uri:
                     return 0
                 try:
-                    payload = await resolve_uri_async(seed_uri, motor_db, Path(__file__).parent)
+                    payload = await resolve_uri_async(seed_uri, motor_db, self._strategy_root_dir())
                 except Exception as exc:
                     warnings.append(f"failed to resolve seed {seed_uri}: {exc}")
                     return 0
@@ -3124,7 +1586,7 @@ class RPSDualStrategy(StrategyPlugin):
             motor_db = getattr(storage, "db", None)
             warnings = []
             try:
-                seed_payload = await resolve_uri_async(dict_seed, motor_db, getattr(self, "strategy_base_dir", Path(__file__).parent)) if dict_seed else None
+                seed_payload = await resolve_uri_async(dict_seed, motor_db, self._strategy_root_dir()) if dict_seed else None
             except Exception as exc:
                 return {"ok": False, "warnings": [f"failed to resolve codes seed: {exc}"]}
             if motor_db is None:
@@ -3156,7 +1618,7 @@ class RPSDualStrategy(StrategyPlugin):
                 return {"ok": False, "warnings": ["raw motor db not available; cannot rebuild shortcuts idempotently"]}
             warnings = []
             try:
-                seed_payload = await resolve_uri_async(shortcuts_seed, motor_db, Path(__file__).parent) if shortcuts_seed else None
+                seed_payload = await resolve_uri_async(shortcuts_seed, motor_db, self._strategy_root_dir()) if shortcuts_seed else None
             except Exception as exc:
                 return {"ok": False, "warnings": [f"failed to resolve shortcuts seed: {exc}"]}
             if isinstance(seed_payload, dict) and seed_payload.get("_id"):
@@ -3272,6 +1734,7 @@ class RPSDualStrategy(StrategyPlugin):
                     "persisted": not dry_run,
                 },
             }
+
 
         if op_lower == "recover_search_projection_rebuild":
             if not storage:
@@ -3396,12 +1859,14 @@ class RPSDualStrategy(StrategyPlugin):
                 },
             }
 
+
         if op_lower == "semantic_projection_preflight":
             return await self._semantic_projection_preflight(
                 ctx,
                 strategy_cfg,
                 payload or {},
             )
+
 
         if op_lower == "operational_probe":
             return await self._operational_probe(ctx, strategy_cfg, payload)
@@ -4210,6 +2675,180 @@ class RPSDualStrategy(StrategyPlugin):
                 "warnings": warnings,
             }
 
+        if op_lower == "fetch_native_composition":
+            if not storage:
+                raise KehrnelError(
+                    code="STORAGE_NOT_AVAILABLE",
+                    status=503,
+                    message="storage adapter not available for native composition lookup",
+                )
+
+            comp_coll = strategy_cfg.collections.compositions.name
+            if not comp_coll:
+                raise KehrnelError(
+                    code="COLLECTION_NOT_CONFIGURED",
+                    status=400,
+                    message="compositions collection is not configured",
+                )
+
+            uid = str(payload.get("uid") or payload.get("composition_uid") or "").strip()
+            if not uid:
+                raise KehrnelError(
+                    code="INVALID_INPUT",
+                    status=400,
+                    message="uid is required",
+                )
+
+            uid_candidates = [uid]
+            base_uid = uid.split("::", 1)[0].strip()
+            if base_uid and base_uid not in uid_candidates:
+                uid_candidates.append(base_uid)
+
+            uid_match = []
+            for candidate in uid_candidates:
+                uid_match.extend([
+                    {"version": candidate},
+                    {"uid": candidate},
+                    {"_id": candidate},
+                    {"cn.data.uid.v": candidate},
+                    {"cn.data.uid.value": candidate},
+                ])
+                try:
+                    uid_match.append({"_id": uuid.UUID(candidate)})
+                except Exception:
+                    pass
+
+            query: Dict[str, Any] = {"$or": uid_match}
+
+            ehr_id = payload.get("ehr_id")
+            if ehr_id is not None and str(ehr_id).strip():
+                ehr_candidates = [ehr_id]
+                try:
+                    ehr_candidates.append(uuid.UUID(str(ehr_id)))
+                except Exception:
+                    pass
+                query = {
+                    "$and": [
+                        {"$or": uid_match},
+                        {"$or": [{"ehr_id": candidate} for candidate in ehr_candidates]},
+                    ]
+                }
+
+            doc = await storage.find_one(comp_coll, query)
+            if not isinstance(doc, dict):
+                raise KehrnelError(
+                    code="COMPOSITION_NOT_FOUND",
+                    status=404,
+                    message=f"native composition not found for uid '{uid}'",
+                )
+
+            return {
+                "ok": True,
+                "composition": json.loads(json.dumps(doc, default=str)),
+            }
+
+        if op_lower == "list_native_ehrs":
+            if not storage:
+                raise KehrnelError(
+                    code="STORAGE_NOT_AVAILABLE",
+                    status=503,
+                    message="storage adapter not available for native EHR lookup",
+                )
+
+            comp_coll = strategy_cfg.collections.compositions.name
+            if not comp_coll:
+                raise KehrnelError(
+                    code="COLLECTION_NOT_CONFIGURED",
+                    status=400,
+                    message="compositions collection is not configured",
+                )
+
+            limit = max(1, min(int(payload.get("limit", 1000) or 1000), 5000))
+            records = await storage.aggregate(
+                comp_coll,
+                [
+                    {"$match": {"ehr_id": {"$exists": True, "$ne": None}}},
+                    {
+                        "$group": {
+                            "_id": "$ehr_id",
+                            "time_created": {"$max": "$creation_date"},
+                        }
+                    },
+                    {"$sort": {"time_created": -1, "_id": 1}},
+                    {"$limit": limit},
+                    {"$project": {"_id": 0, "ehr_id": "$_id", "time_created": 1}},
+                ],
+            )
+
+            return {
+                "ok": True,
+                "records": json.loads(json.dumps(records, default=str)),
+            }
+
+        if op_lower == "list_native_compositions":
+            if not storage:
+                raise KehrnelError(
+                    code="STORAGE_NOT_AVAILABLE",
+                    status=503,
+                    message="storage adapter not available for native composition lookup",
+                )
+
+            comp_coll = strategy_cfg.collections.compositions.name
+            if not comp_coll:
+                raise KehrnelError(
+                    code="COLLECTION_NOT_CONFIGURED",
+                    status=400,
+                    message="compositions collection is not configured",
+                )
+
+            ehr_id = payload.get("ehr_id")
+            if ehr_id is None or not str(ehr_id).strip():
+                raise KehrnelError(
+                    code="INVALID_INPUT",
+                    status=400,
+                    message="ehr_id is required",
+                )
+
+            limit = max(1, min(int(payload.get("limit", 500) or 500), 2000))
+            ehr_candidates = [ehr_id]
+            try:
+                ehr_candidates.append(uuid.UUID(str(ehr_id)))
+            except Exception:
+                pass
+
+            records = await storage.aggregate(
+                comp_coll,
+                [
+                    {"$match": {"$or": [{"ehr_id": candidate} for candidate in ehr_candidates]}},
+                    {
+                        "$project": {
+                            "_id": 0,
+                            "uid": {"$ifNull": ["$version", {"$toString": "$_id"}]},
+                            "templateId": {"$ifNull": ["$template", "$template_id"]},
+                            "creation_date": "$creation_date",
+                            "name": {
+                                "$let": {
+                                    "vars": {"root": {"$first": "$cn"}},
+                                    "in": {
+                                        "$ifNull": [
+                                            "$$root.data.n.v",
+                                            {"$ifNull": ["$$root.data.n.value", "$template"]},
+                                        ]
+                                    },
+                                }
+                            },
+                        }
+                    },
+                    {"$sort": {"creation_date": -1, "uid": 1}},
+                    {"$limit": limit},
+                ],
+            )
+
+            return {
+                "ok": True,
+                "records": json.loads(json.dumps(records, default=str)),
+            }
+
         if op_lower == "synthetic_generate_batch":
             if not storage:
                 raise KehrnelError(
@@ -4446,12 +3085,37 @@ class RPSDualStrategy(StrategyPlugin):
                     )
 
                 if sample_docs:
-                    samples_by_template[template_id] = sample_docs
-                    continue
+                    normalized_samples = []
+                    for source_doc in sample_docs:
+                        if not _extract_canonical_composition(source_doc):
+                            continue
+                        normalized = self._build_raw_ingest_document(source_doc)
+                        await self._normalize_input_documents(ctx, [normalized])
+                        normalized_samples.append(normalized)
+                    if normalized_samples:
+                        samples_by_template[template_id] = normalized_samples
+                        continue
 
                 if prefer_models:
                     model_doc = spec.get("catalog") or {}
-                    gen = _build_canonical_generator_from_model(model_doc)
+                    stored_opt = await storage.find_one("templates", {"_id": template_id})
+                    if stored_opt and stored_opt.get("content"):
+                        catalog_opt = (
+                            (((model_doc.get("domainData") or {}).get("source") or {}).get("xml"))
+                            if isinstance(model_doc.get("domainData"), dict)
+                            else None
+                        )
+                        if isinstance(catalog_opt, str) and not _same_opt_content(catalog_opt, stored_opt["content"]):
+                            raise KehrnelError(
+                                code="MODEL_RUNTIME_TEMPLATE_MISMATCH",
+                                status=409,
+                                message=(
+                                    f"Data Model {template_id} uses a different OPT from the runtime template. "
+                                    "Load the matching OPT before model generation."
+                                ),
+                            )
+                        model_doc = {"opt": stored_opt["content"]}
+                    gen = _build_canonical_generator_from_model(model_doc, validate_opt=True)
                     if gen is not None:
                         template_generators[template_id] = gen
                         continue
@@ -4502,14 +3166,18 @@ class RPSDualStrategy(StrategyPlugin):
                     "template_id": template_id,
                     "canonicalJSON": canonical_probe,
                 }
+                if template_id in samples_by_template:
+                    source_metadata = samples_by_template[template_id][0].get("source_metadata")
+                    if source_metadata is not None:
+                        probe_doc["source_metadata"] = copy.deepcopy(source_metadata)
                 probe_base, probe_search = flattener.transform_composition(probe_doc)
                 avg_docs_for_template = max(1, patient_count * ((spec["min"] + spec["max"]) // 2))
                 if store_canonical and canonical_probe:
-                    estimated_canonical_bytes += _json_size_bytes(probe_doc) * avg_docs_for_template
+                    estimated_canonical_bytes += _bson_size_bytes(probe_doc) * avg_docs_for_template
                 if probe_base:
-                    estimated_base_bytes += _json_size_bytes(probe_base) * avg_docs_for_template
+                    estimated_base_bytes += _bson_size_bytes(probe_base) * avg_docs_for_template
                 if search_enabled and probe_search and _has_search_nodes(probe_search):
-                    estimated_search_bytes += _json_size_bytes(probe_search) * avg_docs_for_template
+                    estimated_search_bytes += _bson_size_bytes(probe_search) * avg_docs_for_template
 
             if plan_only:
                 return {
@@ -4544,7 +3212,11 @@ class RPSDualStrategy(StrategyPlugin):
                 if dry_run:
                     return
                 if store_canonical and canonical_collection and canonical_batch and (force or len(canonical_batch) >= write_batch_size):
-                    await storage.insert_many(canonical_collection, canonical_batch)
+                    from kehrnel.engine.domains.openehr.temporal import to_bson
+
+                    await storage.insert_many(
+                        canonical_collection, to_bson(canonical_batch)
+                    )
                     inserted_canonical += len(canonical_batch)
                     canonical_batch.clear()
                 write_base = bool(
@@ -4642,9 +3314,14 @@ class RPSDualStrategy(StrategyPlugin):
                             "template_id": template_id,
                             "canonicalJSON": canonical,
                         }
+                        if template_id in samples_by_template and src_doc.get("source_metadata") is not None:
+                            raw_doc["source_metadata"] = copy.deepcopy(src_doc["source_metadata"])
                         if not dry_run and store_canonical and canonical_collection:
                             canonical_batch.append(raw_doc)
-                        transformed_base, transformed_search = flattener.transform_composition(raw_doc)
+                        if dry_run:
+                            transformed_base, transformed_search = flattener.transform_composition(raw_doc)
+                        else:
+                            transformed_base, transformed_search = await prepare_persistence(flattener, raw_doc)
                         if not dry_run and comp_collection and transformed_base:
                             base_batch.append(transformed_base)
                         if not dry_run and search_enabled and transformed_search and _has_search_nodes(transformed_search):
@@ -4718,6 +3395,8 @@ class RPSDualStrategy(StrategyPlugin):
 
         raise ValueError(f"Strategy op '{op}' not supported")
 
+
+
     def _apply_bundle_to_composition(self, bundle: Dict[str, Any], comp: Dict[str, Any], cfg: RPSDualConfig) -> Dict[str, Any]:
         # Get field names from config
         cn_field = cfg.fields.document.cn
@@ -4770,11 +3449,1462 @@ class RPSDualStrategy(StrategyPlugin):
         store = (ctx.meta or {}).get("bundle_store") if ctx else None
         if store:
             return store.get_bundle(bundle_id)
-        path = Path(__file__).parent / "bundles" / f"{bundle_id}.json"
+        path = self._strategy_root_dir() / "bundles" / f"{bundle_id}.json"
         if path.exists():
             import json as _json
             return _json.loads(path.read_text(encoding="utf-8"))
         raise KehrnelError(code="BUNDLE_NOT_FOUND", status=404, message=f"Bundle not found: {bundle_id}")
+
+
+    async def _abandon_projection_rebuild(
+        self,
+        storage: Any,
+        *,
+        state_id: str,
+        rebuild_owner: str,
+        reason: str,
+    ) -> None:
+        """Release this invocation's lease while preserving a non-ready state."""
+
+        update_one = getattr(storage, "update_one", None)
+        if not callable(update_one):
+            return
+        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        await update_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {
+                "_id": state_id,
+                "rebuildLease.active": True,
+                "rebuildLease.owner": rebuild_owner,
+            },
+            {
+                "$set": {
+                    "rebuildLease.active": False,
+                    "rebuildLease.releasedAt": now,
+                    "rebuildLease.releaseReason": reason,
+                    "projection.state": "stale",
+                    "projection.complete": False,
+                    "reconciliation.safe": False,
+                    "reconciliation.complete": False,
+                }
+            },
+            upsert=False,
+        )
+
+
+    async def _build_active_search_projection(
+        self,
+        ctx: StrategyContext,
+        strategy_cfg: RPSDualConfig,
+    ) -> Dict[str, Any]:
+        """Resolve the one canonical projection contract used by rebuild and preflight.
+
+        The returned descriptor is deliberately derived from the active mapping
+        rules and the index generated from those rules.  It never treats an Atlas
+        Search index definition as if it were a transformation mapping.
+        """
+        mappings_content = await self._resolve_mappings_content(ctx, strategy_cfg)
+        projection_meta = dict(ctx.meta or {})
+        projection_meta["mappings"] = mappings_content
+        bulk_config = dict(projection_meta.get("bulk_config") or {})
+        # Rebuilding existing encoded documents must never allocate new
+        # dictionary codes while compiling the projection rules.
+        bulk_config["role"] = "secondary"
+        projection_meta["bulk_config"] = bulk_config
+        projection_ctx = StrategyContext(
+            environment_id=ctx.environment_id,
+            config=ctx.config,
+            bindings=ctx.bindings,
+            adapters=ctx.adapters,
+            manifest=ctx.manifest,
+            trace_id=ctx.trace_id,
+            logger=ctx.logger,
+            meta=projection_meta,
+        )
+        flattener = await self._build_flattener_for_context(projection_ctx)
+
+        active_templates = {
+            template_id: deepcopy(fields)
+            for template_id, fields in sorted(flattener.template_fields.items())
+            if isinstance(fields, list) and fields
+        }
+        invalid_templates = []
+        for template_id, fields in active_templates.items():
+            compiled_rules = flattener._compiled_rules_for_template(template_id)
+            if len(compiled_rules) != len(fields):
+                invalid_templates.append(
+                    {
+                        "templateId": template_id,
+                        "fieldCount": len(fields),
+                        "compiledRuleCount": len(compiled_rules),
+                    }
+                )
+        if not active_templates or invalid_templates:
+            raise KehrnelError(
+                code="SEARCH_REBUILD_CONFIG_INVALID",
+                status=400,
+                message="The active projection mapping is empty or cannot be compiled completely.",
+                details={
+                    "templateCount": len(active_templates),
+                    "invalidTemplates": invalid_templates,
+                },
+            )
+
+        template_provenance = {
+            **flattener.template_provenance,
+            **_mapping_template_provenance(mappings_content),
+        }
+        active_mapping_templates = []
+        for template_id, fields in active_templates.items():
+            entry: Dict[str, Any] = {
+                "templateId": template_id,
+                "fields": fields,
+            }
+            if template_id in template_provenance:
+                entry["provenance"] = template_provenance[template_id]
+            active_mapping_templates.append(entry)
+        active_mappings = {"templates": active_mapping_templates}
+        index_build = await build_search_index_definition_from_mappings(
+            strategy_cfg,
+            active_mappings,
+            db=getattr((ctx.adapters or {}).get("storage"), "db", None),
+            shortcuts={"keys": flattener.shortcut_keys},
+        )
+        index_definition = index_build.get("definition")
+        index_metadata = index_build.get("metadata") or {}
+        if not isinstance(index_definition, dict) or int(
+            index_metadata.get("data_field_count") or 0
+        ) < 1:
+            raise KehrnelError(
+                code="SEARCH_REBUILD_CONFIG_INVALID",
+                status=400,
+                message="The active projection mapping produced no searchable fields.",
+                details={"warnings": index_build.get("warnings", [])},
+            )
+
+        mapping_digest = _search_rebuild_projection_revision(active_mappings)
+        index_definition_digest = _search_rebuild_projection_revision(index_definition)
+        template_paths = {
+            template_id: sorted(
+                {
+                    str(field.get("path"))
+                    for field in fields
+                    if isinstance(field, dict) and field.get("path")
+                }
+            )
+            for template_id, fields in active_templates.items()
+        }
+        projection_descriptor = {
+            "contract": "openehr.rps-dual.search-projection/v1",
+            "projectionAlgorithmVersion": _SEARCH_PROJECTION_ALGORITHM_VERSION,
+            "mappings": active_mappings,
+            "mappingDigest": mapping_digest,
+            "indexDefinition": index_definition,
+            "indexDefinitionDigest": index_definition_digest,
+            "pathSeparator": strategy_cfg.paths.separator,
+            "compositionEncodingProfile": (
+                strategy_cfg.collections.compositions.encodingProfile
+            ),
+            "searchEncodingProfile": strategy_cfg.collections.search.encodingProfile,
+            "fields": strategy_cfg.fields.model_dump(mode="json"),
+            "ids": strategy_cfg.ids.model_dump(mode="json"),
+            "shortcuts": {
+                "keys": flattener.shortcut_keys,
+                "values": flattener.shortcut_vals,
+            },
+            "codes": flattener.code_book,
+        }
+        return {
+            "mappingsContent": mappings_content,
+            "activeMappings": active_mappings,
+            "mappingDigest": mapping_digest,
+            "indexDefinition": index_definition,
+            "indexDefinitionDigest": index_definition_digest,
+            "indexMetadata": index_metadata,
+            "projectionDescriptor": projection_descriptor,
+            "projectionRevision": _search_rebuild_projection_revision(
+                projection_descriptor
+            ),
+            "templatePaths": template_paths,
+            "templateProvenance": template_provenance,
+            "flattener": flattener,
+            "warnings": list(index_build.get("warnings") or []),
+        }
+
+
+    async def _claim_projection_rebuild(
+        self,
+        storage: Any,
+        *,
+        state_id: str,
+        mutation_sequence: int,
+        rebuild_run_id: str,
+        previous_state: Dict[str, Any],
+        projection_summary: Dict[str, Any],
+    ) -> tuple[str, int]:
+        """Atomically publish ``building`` and acquire the single rebuild lease."""
+
+        update_one = getattr(storage, "update_one", None)
+        if not callable(update_one):
+            raise KehrnelError(
+                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
+                status=503,
+                message="The rebuild lease requires atomic update_one support.",
+            )
+        owner = str(uuid.uuid4())
+        claimed_mutation_sequence = mutation_sequence + 1
+        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        claim_filter: Dict[str, Any] = {
+            "_id": state_id,
+            "mutationSequence": mutation_sequence,
+            "activeMutations": 0,
+            "$or": [
+                {"rebuildLease.active": {"$exists": False}},
+                {"rebuildLease.active": False},
+            ],
+        }
+        prior_run = previous_state.get("rebuildRunId")
+        if isinstance(prior_run, str) and prior_run:
+            claim_filter["rebuildRunId"] = prior_run
+        else:
+            claim_filter["rebuildRunId"] = {"$exists": False}
+        prior_checkpoint = previous_state.get("checkpoint")
+        if isinstance(prior_checkpoint, dict) and isinstance(
+            prior_checkpoint.get("updatedAt"), str
+        ):
+            claim_filter["checkpoint.updatedAt"] = prior_checkpoint["updatedAt"]
+        else:
+            claim_filter["checkpoint"] = {"$exists": False}
+
+        result = await update_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            claim_filter,
+            {
+                "$set": {
+                    "rebuildRunId": rebuild_run_id,
+                    "rebuildLease": {
+                        "active": True,
+                        "owner": owner,
+                        "acquiredAt": now,
+                    },
+                    "projection": {
+                        **projection_summary,
+                        "state": "building",
+                        "complete": False,
+                        "completedAt": None,
+                    },
+                    "reconciliation": {
+                        "complete": False,
+                        "safe": False,
+                        "sourceToTargetCoverage": "pending",
+                        "targetToSourceCoverage": "pending",
+                        "mappedEmptyCount": 0,
+                    },
+                    "consistency": {
+                        "model": _SEARCH_PROJECTION_CONSISTENCY_MODEL,
+                        "mutationSequence": claimed_mutation_sequence,
+                        "activeMutations": 0,
+                        "governedWritersOnly": True,
+                        "publication": "compare-and-set",
+                    },
+                },
+                "$inc": {"mutationSequence": 1},
+            },
+            upsert=False,
+        )
+        if _matched_count(result) == 0:
+            raise KehrnelError(
+                code="SEARCH_REBUILD_ALREADY_RUNNING",
+                status=409,
+                message=(
+                    "Another rebuild or governed write changed the projection state. "
+                    "Reload its checkpoint before retrying."
+                ),
+            )
+        observed = await storage.find_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {"_id": state_id},
+        )
+        lease = observed.get("rebuildLease") if isinstance(observed, dict) else None
+        if (
+            not isinstance(lease, dict)
+            or lease.get("active") is not True
+            or lease.get("owner") != owner
+            or observed.get("mutationSequence") != claimed_mutation_sequence
+        ):
+            raise KehrnelError(
+                code="SEARCH_REBUILD_ALREADY_RUNNING",
+                status=409,
+                message="The projection rebuild lease could not be acquired.",
+            )
+        return owner, claimed_mutation_sequence
+
+
+    async def _complete_projection_mutation(
+        self,
+        ctx: StrategyContext,
+        strategy_cfg: RPSDualConfig,
+        *,
+        reason: str,
+    ) -> None:
+        """Close a governed-writer fence while keeping readiness stale."""
+
+        search_cfg = strategy_cfg.collections.search
+        if not search_cfg.enabled or not search_cfg.name:
+            return
+        storage = (ctx.adapters or {}).get("storage")
+        update_one = getattr(storage, "update_one", None)
+        find_one = getattr(storage, "find_one", None)
+        if not callable(update_one) or not callable(find_one):
+            raise KehrnelError(
+                code="SEARCH_PROJECTION_FENCE_UNAVAILABLE",
+                status=503,
+                message="The projection mutation fence cannot be completed.",
+            )
+        state_id = _projection_state_id(ctx.environment_id, search_cfg.name)
+        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        result = await update_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {"_id": state_id, "activeMutations": {"$gt": 0}},
+            {
+                "$set": {
+                    "projection.state": "stale",
+                    "projection.complete": False,
+                    "reconciliation.safe": False,
+                    "invalidation.completedAt": now,
+                    "invalidation.reason": reason,
+                },
+                "$inc": {
+                    "mutationSequence": 1,
+                    "activeMutations": -1,
+                },
+            },
+            upsert=False,
+        )
+        if _matched_count(result) == 0:
+            raise KehrnelError(
+                code="SEARCH_PROJECTION_FENCE_FAILED",
+                status=503,
+                message="No active projection mutation fence could be completed.",
+            )
+        state = await find_one(_SEARCH_REBUILD_STATE_COLLECTION, {"_id": state_id})
+        if (
+            not isinstance(state, dict)
+            or not isinstance(state.get("activeMutations"), int)
+            or state["activeMutations"] < 0
+        ):
+            raise KehrnelError(
+                code="SEARCH_PROJECTION_FENCE_FAILED",
+                status=503,
+                message="The projection mutation fence could not be completed safely.",
+            )
+
+
+    async def _ensure_projection_mutation_fence(
+        self,
+        ctx: StrategyContext,
+        strategy_cfg: RPSDualConfig,
+        *,
+        template_ids: list[str] | None = None,
+    ) -> tuple[str, int]:
+        """Create/read the atomic fence used by a rebuild without invalidating it."""
+
+        storage = (ctx.adapters or {}).get("storage")
+        update_one = getattr(storage, "update_one", None)
+        find_one = getattr(storage, "find_one", None)
+        if not callable(update_one) or not callable(find_one):
+            raise KehrnelError(
+                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
+                status=503,
+                message=(
+                    "The storage adapter must support atomic update_one and find_one "
+                    "for projection reconciliation."
+                ),
+            )
+        search_name = strategy_cfg.collections.search.name
+        state_id = _projection_state_id(
+            ctx.environment_id,
+            search_name,
+            template_ids,
+        )
+        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        await update_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {"_id": state_id},
+            {
+                "$setOnInsert": {
+                    "contract": "openehr.rps-dual.search-projection-readiness/v1",
+                    "environmentId": ctx.environment_id,
+                    "strategyId": "openehr.rps_dual",
+                    "sourceCollection": strategy_cfg.collections.compositions.name,
+                    "targetCollection": search_name,
+                    "scope": _projection_scope_document(template_ids),
+                    "mutationSequence": 0,
+                    "activeMutations": 0,
+                    "createdAt": now,
+                }
+            },
+            upsert=True,
+        )
+        state = await find_one(_SEARCH_REBUILD_STATE_COLLECTION, {"_id": state_id})
+        if not isinstance(state, dict):
+            raise KehrnelError(
+                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
+                status=503,
+                message="The projection mutation fence could not be initialized.",
+            )
+        sequence = state.get("mutationSequence")
+        if not isinstance(sequence, int) or sequence < 0:
+            # Upgrade a legacy receipt without overwriting a concurrent ingest.
+            await update_one(
+                _SEARCH_REBUILD_STATE_COLLECTION,
+                {
+                    "_id": state_id,
+                    "mutationSequence": {"$exists": False},
+                },
+                {"$set": {"mutationSequence": 0}},
+                upsert=False,
+            )
+            state = await find_one(
+                _SEARCH_REBUILD_STATE_COLLECTION,
+                {"_id": state_id},
+            )
+            sequence = (
+                state.get("mutationSequence") if isinstance(state, dict) else None
+            )
+        active_mutations = state.get("activeMutations")
+        if active_mutations is None:
+            await update_one(
+                _SEARCH_REBUILD_STATE_COLLECTION,
+                {
+                    "_id": state_id,
+                    "activeMutations": {"$exists": False},
+                },
+                {"$set": {"activeMutations": 0}},
+                upsert=False,
+            )
+            state = await find_one(
+                _SEARCH_REBUILD_STATE_COLLECTION,
+                {"_id": state_id},
+            )
+            active_mutations = (
+                state.get("activeMutations") if isinstance(state, dict) else None
+            )
+        if not isinstance(sequence, int) or sequence < 0:
+            raise KehrnelError(
+                code="SEARCH_REBUILD_FENCE_UNAVAILABLE",
+                status=503,
+                message="The projection mutation fence has an invalid sequence.",
+            )
+        if not isinstance(active_mutations, int) or active_mutations != 0:
+            raise KehrnelError(
+                code="SEARCH_REBUILD_MUTATION_IN_PROGRESS",
+                status=409,
+                message=(
+                    "A governed base mutation is still active (or a prior writer "
+                    "did not close its fence). Reconcile that writer before rebuilding."
+                ),
+                details={"activeMutations": active_mutations},
+            )
+        return state_id, sequence
+
+
+    async def _invalidate_projection_readiness(
+        self,
+        ctx: StrategyContext,
+        strategy_cfg: RPSDualConfig,
+        *,
+        reason: str,
+    ) -> Dict[str, Any] | None:
+        """Atomically fence governed base writes before they can become visible.
+
+        RPS Dual writes its base and search collections separately.  Until that
+        pair is made transactional, a prior readiness receipt must be invalidated
+        *before* the base mutation: otherwise a failed process or sidecar write
+        can leave semantic queries observing an incomplete projection.  The
+        monotonically increasing sequence is also the compare-and-set fence used
+        by terminal rebuild publication.
+
+        Direct/external writes that bypass this strategy are outside the proven
+        consistency model.  Such integrations must invalidate this receipt (or
+        quiesce their writers) before a rebuild may be certified.
+        """
+
+        search_cfg = strategy_cfg.collections.search
+        if not search_cfg.enabled or not search_cfg.name:
+            return None
+        storage = (ctx.adapters or {}).get("storage")
+        update_one = getattr(storage, "update_one", None)
+        update_many = getattr(storage, "update_many", None)
+        find_one = getattr(storage, "find_one", None)
+        if (
+            not callable(update_one)
+            or not callable(update_many)
+            or not callable(find_one)
+        ):
+            raise KehrnelError(
+                code="SEARCH_PROJECTION_FENCE_UNAVAILABLE",
+                status=503,
+                message=(
+                    "Governed RPS Dual writes require atomic global and scoped "
+                    "projection-readiness invalidation before mutating the base "
+                    "collection."
+                ),
+            )
+
+        state_id = _projection_state_id(ctx.environment_id, search_cfg.name)
+        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        await update_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {"_id": state_id},
+            {
+                "$setOnInsert": {
+                    "createdAt": now,
+                },
+                "$set": {
+                    "contract": "openehr.rps-dual.search-projection-readiness/v1",
+                    "environmentId": ctx.environment_id,
+                    "strategyId": "openehr.rps_dual",
+                    "sourceCollection": strategy_cfg.collections.compositions.name,
+                    "targetCollection": search_cfg.name,
+                    "projection.state": "stale",
+                    "projection.complete": False,
+                    "projection.completedAt": None,
+                    "reconciliation.safe": False,
+                    "reconciliation.complete": False,
+                    "invalidation": {
+                        "reason": reason,
+                        "invalidatedAt": now,
+                    },
+                    "consistency.model": _SEARCH_PROJECTION_CONSISTENCY_MODEL,
+                    "consistency.governedWritersOnly": True,
+                    "consistency.externalWriterPolicy": (
+                        "external writers must invalidate this receipt before mutation"
+                    ),
+                },
+                "$inc": {
+                    "mutationSequence": 1,
+                    "activeMutations": 1,
+                },
+            },
+            upsert=True,
+        )
+        # Template-scoped rebuilds use the same physical projection.  Invalidate
+        # every scoped receipt before the base write becomes visible; incrementing
+        # its sequence also prevents a concurrent scoped rebuild from publishing
+        # a stale checkpoint with compare-and-set.
+        await update_many(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {
+                "environmentId": ctx.environment_id,
+                "strategyId": "openehr.rps_dual",
+                "sourceCollection": strategy_cfg.collections.compositions.name,
+                "targetCollection": search_cfg.name,
+                "scope.kind": "templates",
+            },
+            {
+                "$set": {
+                    "projection.state": "stale",
+                    "projection.complete": False,
+                    "projection.completedAt": None,
+                    "reconciliation.safe": False,
+                    "reconciliation.complete": False,
+                    "invalidation": {
+                        "reason": reason,
+                        "invalidatedAt": now,
+                    },
+                },
+                "$inc": {"mutationSequence": 1},
+            },
+            upsert=False,
+        )
+        state = await find_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {"_id": state_id},
+        )
+        sequence = (
+            state.get("mutationSequence") if isinstance(state, dict) else None
+        )
+        active_mutations = (
+            state.get("activeMutations") if isinstance(state, dict) else None
+        )
+        if (
+            not isinstance(sequence, int)
+            or sequence < 1
+            or not isinstance(active_mutations, int)
+            or active_mutations < 1
+        ):
+            raise KehrnelError(
+                code="SEARCH_PROJECTION_FENCE_FAILED",
+                status=503,
+                message="The projection mutation fence could not be verified.",
+            )
+        return {
+            "stateId": state_id,
+            "mutationSequence": sequence,
+            "invalidatedAt": now,
+            "reason": reason,
+        }
+
+
+    @staticmethod
+    def _native_composition_config(
+        ctx: StrategyContext,
+        strategy_cfg: RPSDualConfig,
+    ) -> CompositionCollectionNames:
+        raw_config = ctx.config if isinstance(ctx.config, dict) else {}
+        raw_collections = raw_config.get("collections")
+        raw_collections = raw_collections if isinstance(raw_collections, dict) else {}
+
+        def collection_name(key: str, fallback: str) -> str:
+            value = raw_collections.get(key)
+            if isinstance(value, dict) and isinstance(value.get("name"), str):
+                return value["name"]
+            return fallback
+
+        binding_db = (ctx.bindings or {}).get("db")
+        binding_db = binding_db if isinstance(binding_db, dict) else {}
+        database = (
+            binding_db.get("database")
+            or raw_config.get("database")
+            or "openehr_cdr"
+        )
+        canonical = (
+            raw_config.get("canonical_collection")
+            or collection_name("canonical", "compositions")
+        )
+        document_fields = strategy_cfg.fields.document
+        node_fields = strategy_cfg.fields.node
+        atlas_index = strategy_cfg.collections.search.atlasIndex
+        return CompositionCollectionNames(
+            database=str(database),
+            compositions=str(canonical),
+            flatten_compositions=strategy_cfg.collections.compositions.name,
+            search_compositions=strategy_cfg.collections.search.name,
+            contributions=collection_name("contributions", "contributions"),
+            ehr=collection_name("ehr", "ehr"),
+            dictionaries=strategy_cfg.collections.codes.name,
+            atlas_index_name=atlas_index.name if atlas_index else None,
+            merge_search_docs=bool(raw_config.get("search_compositions_merge", False)),
+            composition_fields=FieldMappingConfig(
+                nodes=document_fields.cn,
+                data=node_fields.data,
+                path=node_fields.p,
+                ehr_id=document_fields.ehr_id,
+                comp_id=document_fields.comp_id,
+                template_id=document_fields.tid,
+                version=document_fields.v,
+            ),
+            search_fields=FieldMappingConfig(
+                nodes=document_fields.sn,
+                data=node_fields.data,
+                path=node_fields.p,
+                ehr_id=document_fields.ehr_id,
+                comp_id=document_fields.comp_id,
+                template_id=document_fields.tid,
+                score="score",
+            ),
+        )
+
+
+    async def _operational_probe(
+        self,
+        ctx: StrategyContext,
+        strategy_cfg: RPSDualConfig,
+        payload: Dict[str, Any] | None = None,
+    ) -> Dict[str, Any]:
+        """Observe the active physical contract without reading clinical payloads."""
+
+        check_ids = (
+            "runtime_connectivity",
+            "required_collections",
+            "storage_schema",
+            "managed_indexes",
+            "derived_projection",
+            "data_freshness",
+            "reconciliation_integrity",
+        )
+        storage = (ctx.adapters or {}).get("storage")
+        database = getattr(storage, "db", None)
+        if storage is None or database is None:
+            detail = "The active openEHR strategy has no observable MongoDB adapter."
+            return {
+                "state": "unavailable",
+                "schemaState": "unavailable",
+                "indexState": "unavailable",
+                "checks": [
+                    {"checkId": check_id, "state": "unavailable", "detail": detail}
+                    for check_id in check_ids
+                ],
+            }
+
+        async def resolve(value):
+            return await value if inspect.isawaitable(value) else value
+
+        try:
+            await resolve(database.command("ping"))
+        except Exception:
+            detail = "The active openEHR strategy could not reach its MongoDB target."
+            return {
+                "state": "unavailable",
+                "schemaState": "unavailable",
+                "indexState": "unavailable",
+                "checks": [
+                    {"checkId": check_id, "state": "unavailable", "detail": detail}
+                    for check_id in check_ids
+                ],
+            }
+
+        plan = await self.plan(ctx)
+        artifacts = self._normalize_artifacts(plan)
+        required_collections = set(artifacts.get("collections") or [])
+        try:
+            collection_names = set(await resolve(database.list_collection_names()))
+            collections_present = required_collections <= collection_names
+            collections_state = "passed" if collections_present else "failed"
+        except Exception:
+            collections_present = False
+            collections_state = "unavailable"
+
+        # RPS Dual deliberately supports multiple physical encodings. The schema
+        # check therefore validates the activated, normalized contract rather than
+        # pretending that every clinical document has one JSON Schema.
+        schema_coherent = bool(
+            strategy_cfg.collections.compositions.name
+            and (
+                not strategy_cfg.collections.search.enabled
+                or (
+                    strategy_cfg.collections.search.name
+                    and strategy_cfg.collections.search.name
+                    != strategy_cfg.collections.compositions.name
+                )
+            )
+        )
+
+        expected_index_names: dict[str, set[str]] = {}
+        for index in artifacts.get("indexes") or []:
+            name = str(((index.get("options") or {}).get("name") or "")).strip()
+            collection = str(index.get("collection") or "").strip()
+            if name and collection:
+                expected_index_names.setdefault(collection, set()).add(name)
+        btree_indexes_observed = True
+        btree_indexes_match = True
+        try:
+            for collection, expected_names in expected_index_names.items():
+                actual = await resolve(database[collection].index_information())
+                actual_names = set(actual) if isinstance(actual, dict) else set()
+                if not expected_names <= actual_names:
+                    btree_indexes_match = False
+        except Exception:
+            btree_indexes_observed = False
+            btree_indexes_match = False
+
+        projection_state = "passed"
+        projection_detail = "No derived search projection is required by this activation."
+        freshness_target = (payload or {}).get("freshness_target_seconds")
+        observed_freshness = 0 if isinstance(freshness_target, int) else None
+        freshness_state = "passed"
+        freshness_detail = "No derived projection freshness boundary applies to this activation."
+        reconciliation_state = "passed"
+        reconciliation_detail = "No derived representation requires reconciliation."
+        reconciliation_divergence_count: int | None = 0
+        atlas_observed = True
+        atlas_matches = True
+        if strategy_cfg.collections.search.enabled:
+            search_cfg = strategy_cfg.collections.search
+            atlas_cfg = search_cfg.atlasIndex
+            projection_state = "failed"
+            projection_detail = "The active openEHR derived projection is stale or incomplete."
+            freshness_state = "failed"
+            freshness_detail = "The active openEHR projection is not caught up to governed writes."
+            reconciliation_state = "failed"
+            reconciliation_detail = "The active openEHR projection is not fully reconciled."
+            try:
+                expected_projection = await self._build_active_search_projection(
+                    ctx, strategy_cfg
+                )
+                state_document = await storage.find_one(
+                    _SEARCH_REBUILD_STATE_COLLECTION,
+                    {
+                        "_id": _projection_state_id(
+                            ctx.environment_id,
+                            search_cfg.name,
+                        )
+                    },
+                )
+                persisted = (
+                    state_document.get("projection")
+                    if isinstance(state_document, dict)
+                    and isinstance(state_document.get("projection"), dict)
+                    else {}
+                )
+                reconciliation = (
+                    state_document.get("reconciliation")
+                    if isinstance(state_document, dict)
+                    and isinstance(state_document.get("reconciliation"), dict)
+                    else {}
+                )
+                consistency = (
+                    state_document.get("consistency")
+                    if isinstance(state_document, dict)
+                    and isinstance(state_document.get("consistency"), dict)
+                    else {}
+                )
+                checkpoint = (
+                    state_document.get("checkpoint")
+                    if isinstance(state_document, dict)
+                    and isinstance(state_document.get("checkpoint"), dict)
+                    else {}
+                )
+                reconciliation_ready = bool(
+                    reconciliation.get("safe") is True
+                    and reconciliation.get("complete") is True
+                    and reconciliation.get("sourceToTargetCoverage") == "verified"
+                    and reconciliation.get("targetToSourceCoverage") == "verified"
+                    and int(reconciliation.get("mappedEmptyCount") or 0) == 0
+                )
+                projection_ready = bool(
+                    persisted.get("state") == "ready"
+                    and persisted.get("complete") is True
+                    and persisted.get("revision")
+                    == expected_projection["projectionRevision"]
+                    and persisted.get("mappingDigest")
+                    == expected_projection["mappingDigest"]
+                    and persisted.get("indexDefinitionDigest")
+                    == expected_projection["indexDefinitionDigest"]
+                    and reconciliation_ready
+                    and consistency.get("activeMutations") == 0
+                )
+                reconciliation_state = "passed" if reconciliation_ready else "failed"
+                reconciliation_detail = (
+                    "The derived projection has verified source-to-target and target-to-source coverage."
+                    if reconciliation_ready
+                    else "The derived projection has incomplete or divergent reconciliation evidence."
+                )
+                checkpoint_sequence = checkpoint.get("mutationSequence")
+                consistency_sequence = consistency.get("mutationSequence")
+                caught_up = bool(
+                    projection_ready
+                    and isinstance(checkpoint_sequence, int)
+                    and checkpoint_sequence == consistency_sequence
+                    and consistency.get("activeMutations") == 0
+                )
+                freshness_state = "passed" if caught_up else "failed"
+                observed_freshness = 0 if caught_up else None
+                reconciliation_divergence_count = 0 if reconciliation_ready else None
+                freshness_detail = (
+                    "The projection is caught up at mutation sequence "
+                    f"{checkpoint_sequence}; observed governed-write lag is 0 seconds"
+                    + (
+                        f" against a {freshness_target}-second target."
+                        if isinstance(freshness_target, int)
+                        else "; no bounded freshness target was declared."
+                    )
+                    if caught_up
+                    else "The projection checkpoint does not match the active mutation sequence."
+                )
+                if projection_ready:
+                    projection_state = "passed"
+                    projection_detail = (
+                        "The active openEHR derived projection matches its mapping and index revision."
+                    )
+            except Exception:
+                projection_state = "unavailable"
+                projection_detail = (
+                    "The active openEHR projection revision could not be observed."
+                )
+                freshness_state = "unavailable"
+                freshness_detail = "The openEHR projection checkpoint could not be observed."
+                reconciliation_state = "unavailable"
+                reconciliation_detail = "The openEHR reconciliation receipt could not be observed."
+                observed_freshness = None
+                reconciliation_divergence_count = None
+
+            atlas = (ctx.adapters or {}).get("atlas_search") or (
+                ctx.adapters or {}
+            ).get("text_search")
+            list_indexes = getattr(atlas, "list_search_indexes", None)
+            if atlas_cfg is not None and atlas_cfg.name and callable(list_indexes):
+                try:
+                    indexes = await list_indexes(search_cfg.name)
+                    _atlas_state, atlas_matches = atlas_index_readiness(
+                        indexes,
+                        index_name=atlas_cfg.name,
+                        expected_definition_digest=expected_projection[
+                            "indexDefinitionDigest"
+                        ],
+                    )
+                except Exception:
+                    atlas_observed = False
+                    atlas_matches = False
+            else:
+                atlas_observed = False
+                atlas_matches = False
+
+        indexes_observed = btree_indexes_observed and atlas_observed
+        indexes_match = btree_indexes_match and atlas_matches
+        index_state = (
+            "passed"
+            if indexes_observed and indexes_match
+            else "failed"
+            if indexes_observed
+            else "unavailable"
+        )
+        checks = [
+            {
+                "checkId": "runtime_connectivity",
+                "state": "passed",
+                "detail": "The active openEHR strategy reached its configured MongoDB target.",
+            },
+            {
+                "checkId": "required_collections",
+                "state": collections_state,
+                "detail": (
+                    "Every collection required by the active openEHR plan exists."
+                    if collections_state == "passed"
+                    else "One or more collections required by the active openEHR plan are missing or unobservable."
+                ),
+            },
+            {
+                "checkId": "storage_schema",
+                "state": "passed" if schema_coherent else "failed",
+                "detail": (
+                    "The activated openEHR encoding and collection contract is coherent."
+                    if schema_coherent
+                    else "The activated openEHR encoding or collection contract is incoherent."
+                ),
+            },
+            {
+                "checkId": "managed_indexes",
+                "state": index_state,
+                "detail": (
+                    "Every managed B-tree and Atlas Search index matches the active plan."
+                    if index_state == "passed"
+                    else "Managed index evidence is drifted or unavailable."
+                ),
+            },
+            {
+                "checkId": "derived_projection",
+                "state": projection_state,
+                "detail": projection_detail,
+            },
+            {
+                "checkId": "data_freshness",
+                "state": freshness_state,
+                "detail": freshness_detail,
+            },
+            {
+                "checkId": "reconciliation_integrity",
+                "state": reconciliation_state,
+                "detail": reconciliation_detail,
+            },
+        ]
+        all_passed = all(check["state"] == "passed" for check in checks)
+        all_unavailable = all(check["state"] == "unavailable" for check in checks)
+        return {
+            "state": (
+                "healthy" if all_passed else "unavailable" if all_unavailable else "degraded"
+            ),
+            "schemaState": (
+                "in_sync"
+                if collections_state == "passed" and schema_coherent
+                else "drifted"
+                if collections_state == "failed" or not schema_coherent
+                else "unavailable"
+            ),
+            "indexState": {
+                "passed": "in_sync",
+                "failed": "drifted",
+                "unavailable": "unavailable",
+            }[index_state],
+            "freshnessTargetSeconds": (
+                freshness_target if isinstance(freshness_target, int) else None
+            ),
+            "observedFreshnessSeconds": observed_freshness,
+            "reconciliationDivergenceCount": reconciliation_divergence_count,
+            "checks": checks,
+        }
+
+
+    async def _publish_projection_state(
+        self,
+        storage: Any,
+        *,
+        state_id: str,
+        mutation_sequence: int,
+        rebuild_owner: str,
+        state_document: Dict[str, Any],
+    ) -> None:
+        """Publish a checkpoint iff no governed base mutation crossed the scan."""
+
+        result = await storage.replace_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {
+                "_id": state_id,
+                "mutationSequence": mutation_sequence,
+                "activeMutations": 0,
+                "rebuildLease.active": True,
+                "rebuildLease.owner": rebuild_owner,
+            },
+            state_document,
+            upsert=False,
+        )
+        matched = _matched_count(result)
+        if matched == 0:
+            raise KehrnelError(
+                code="SEARCH_REBUILD_CONCURRENT_MUTATION",
+                status=409,
+                message=(
+                    "A governed base mutation crossed the projection rebuild. "
+                    "The stale receipt was preserved; restart the rebuild."
+                ),
+            )
+        # Some test/custom adapters do not expose matched_count.  Verify the
+        # exact published run marker rather than inferring success.
+        observed = await storage.find_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {"_id": state_id},
+        )
+        if (
+            not isinstance(observed, dict)
+            or observed.get("mutationSequence") != mutation_sequence
+            or observed.get("rebuildRunId") != state_document.get("rebuildRunId")
+        ):
+            raise KehrnelError(
+                code="SEARCH_REBUILD_CONCURRENT_MUTATION",
+                status=409,
+                message=(
+                    "The projection rebuild checkpoint lost its mutation fence. "
+                    "The projection remains unready."
+                ),
+            )
+
+
+    async def _semantic_projection_preflight(
+        self,
+        ctx: StrategyContext,
+        strategy_cfg: RPSDualConfig,
+        payload: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Prove that one semantic plan can safely query the live projection."""
+
+        if payload.get("contract") != "openehr-semantic-projection-preflight/v1":
+            raise KehrnelError(
+                code="OPENEHR_SEMANTIC_PROJECTION_PREFLIGHT_INVALID",
+                status=400,
+                message="A supported semantic projection preflight contract is required.",
+            )
+        template_id = str(payload.get("templateId") or "").strip()
+        template_source_digest = str(
+            payload.get("templateSourceDigest") or ""
+        ).strip()
+        catalog_digest = str(payload.get("catalogDigest") or "").strip()
+        plan_digest = str(payload.get("planDigest") or "").strip()
+        raw_required_paths = payload.get("requiredPaths")
+        if (
+            not template_id
+            or len(template_id) > 512
+            or not _is_sha256_digest(template_source_digest)
+            or not _is_sha256_digest(catalog_digest)
+            or not _is_sha256_digest(plan_digest)
+            or not isinstance(raw_required_paths, list)
+            or not raw_required_paths
+            or len(raw_required_paths) > 256
+            or any(
+                not isinstance(path, str)
+                or not path.startswith("/")
+                or len(path) > 4096
+                for path in raw_required_paths
+            )
+        ):
+            raise KehrnelError(
+                code="OPENEHR_SEMANTIC_PROJECTION_PREFLIGHT_INVALID",
+                status=400,
+                message="The semantic projection preflight request is invalid.",
+            )
+        required_paths = sorted(set(raw_required_paths))
+
+        storage = (ctx.adapters or {}).get("storage")
+        atlas = (ctx.adapters or {}).get("atlas_search") or (
+            ctx.adapters or {}
+        ).get("text_search")
+        search_cfg = strategy_cfg.collections.search
+        atlas_cfg = search_cfg.atlasIndex
+        if (
+            not storage
+            or not callable(getattr(storage, "find_one", None))
+            or not search_cfg.enabled
+            or not search_cfg.name
+            or atlas_cfg is None
+            or not atlas_cfg.name
+        ):
+            raise KehrnelError(
+                code="OPENEHR_SEMANTIC_PROJECTION_NOT_READY",
+                status=409,
+                message="The semantic projection storage or Atlas Search index is not configured.",
+            )
+
+        projection = await self._build_active_search_projection(ctx, strategy_cfg)
+        available_paths = projection["templatePaths"].get(template_id, [])
+        template_provenance = (
+            projection.get("templateProvenance", {}).get(template_id)
+            if isinstance(projection.get("templateProvenance"), dict)
+            else None
+        )
+        template_provenance = (
+            template_provenance if isinstance(template_provenance, dict) else {}
+        )
+        manifest = build_semantic_projection_manifest(
+            environment_id=ctx.environment_id,
+            template_id=template_id,
+            template_source_digest=template_source_digest,
+            catalog_digest=catalog_digest,
+            plan_digest=plan_digest,
+            mapping_content=projection["activeMappings"],
+            projection_revision=projection["projectionRevision"],
+            required_paths=required_paths,
+            available_paths=available_paths,
+            atlas_index_name=atlas_cfg.name,
+            atlas_index_definition=projection["indexDefinition"],
+        )
+
+        scoped_template_ids = [template_id]
+        state_id = _projection_state_id(
+            ctx.environment_id,
+            search_cfg.name,
+            scoped_template_ids,
+        )
+        state_document = await storage.find_one(
+            _SEARCH_REBUILD_STATE_COLLECTION,
+            {"_id": state_id},
+        )
+        # A historical/global rebuild remains a valid fallback.  Once a
+        # template-scoped receipt exists it is authoritative for that template,
+        # including when stale, so a previous global receipt cannot mask it.
+        if not state_document:
+            state_id = _projection_state_id(ctx.environment_id, search_cfg.name)
+            state_document = await storage.find_one(
+                _SEARCH_REBUILD_STATE_COLLECTION,
+                {"_id": state_id},
+            )
+        persisted_projection = (
+            state_document.get("projection")
+            if isinstance(state_document, dict)
+            and isinstance(state_document.get("projection"), dict)
+            else {}
+        )
+        checkpoint = (
+            state_document.get("checkpoint")
+            if isinstance(state_document, dict)
+            and isinstance(state_document.get("checkpoint"), dict)
+            else None
+        )
+        reconciliation = (
+            state_document.get("reconciliation")
+            if isinstance(state_document, dict)
+            and isinstance(state_document.get("reconciliation"), dict)
+            else {}
+        )
+        consistency = (
+            state_document.get("consistency")
+            if isinstance(state_document, dict)
+            and isinstance(state_document.get("consistency"), dict)
+            else {}
+        )
+        rebuild_lease = (
+            state_document.get("rebuildLease")
+            if isinstance(state_document, dict)
+            and isinstance(state_document.get("rebuildLease"), dict)
+            else {}
+        )
+        persisted_scope = (
+            state_document.get("scope")
+            if isinstance(state_document, dict)
+            and isinstance(state_document.get("scope"), dict)
+            else None
+        )
+        scope_matches = bool(
+            # Legacy/global receipts predate the explicit scope field.
+            persisted_scope is None
+            or persisted_scope.get("kind") == "all-mapped-templates"
+            or (
+                persisted_scope.get("kind") == "templates"
+                and template_id in (persisted_scope.get("templateIds") or [])
+            )
+        )
+
+        state_shape_matches = bool(
+            isinstance(state_document, dict)
+            and state_document.get("contract")
+            == "openehr.rps-dual.search-projection-readiness/v1"
+            and state_document.get("environmentId") == ctx.environment_id
+            and state_document.get("strategyId") == "openehr.rps_dual"
+            and state_document.get("sourceCollection")
+            == strategy_cfg.collections.compositions.name
+            and state_document.get("targetCollection") == search_cfg.name
+            and scope_matches
+        )
+        revision_matches = bool(
+            state_shape_matches
+            and persisted_projection.get("projectionAlgorithmVersion")
+            == _SEARCH_PROJECTION_ALGORITHM_VERSION
+            and persisted_projection.get("revision")
+            == projection["projectionRevision"]
+            and persisted_projection.get("mappingDigest")
+            == projection["mappingDigest"]
+            and persisted_projection.get("indexDefinitionDigest")
+            == projection["indexDefinitionDigest"]
+        )
+        integrity_proven = bool(
+            reconciliation.get("complete") is True
+            and reconciliation.get("safe") is True
+            and reconciliation.get("sourceToTargetCoverage") == "verified"
+            and reconciliation.get("targetToSourceCoverage") == "verified"
+            and reconciliation.get("mappedEmptyCount") == 0
+            and consistency.get("model") == _SEARCH_PROJECTION_CONSISTENCY_MODEL
+            and consistency.get("governedWritersOnly") is True
+            and consistency.get("activeMutations") == 0
+            and rebuild_lease.get("active") is False
+            and isinstance(state_document.get("mutationSequence"), int)
+            and state_document.get("activeMutations") == 0
+            and isinstance(checkpoint, dict)
+            and checkpoint.get("mutationSequence")
+            == state_document.get("mutationSequence")
+            and consistency.get("mutationSequence")
+            == state_document.get("mutationSequence")
+        )
+        rebuild_complete = bool(
+            revision_matches
+            and persisted_projection.get("complete") is True
+            and persisted_projection.get("state") == "ready"
+            and integrity_proven
+        )
+        if not state_document:
+            rebuild_state = "missing"
+        elif not revision_matches:
+            rebuild_state = "stale"
+        else:
+            persisted_state = str(persisted_projection.get("state") or "")
+            rebuild_state = (
+                persisted_state
+                if persisted_state in {"ready", "building", "index_pending"}
+                else "stale"
+            )
+
+        atlas_state = "adapter_unavailable"
+        atlas_verified = False
+        list_indexes = getattr(atlas, "list_search_indexes", None)
+        if callable(list_indexes):
+            try:
+                indexes = await list_indexes(search_cfg.name)
+            except Exception:
+                atlas_state = "configured_unverified"
+            else:
+                if isinstance(indexes, list):
+                    atlas_state, atlas_verified = atlas_index_readiness(
+                        indexes,
+                        index_name=atlas_cfg.name,
+                        expected_definition_digest=manifest[
+                            "atlasIndexDefinitionDigest"
+                        ],
+                    )
+                else:
+                    atlas_state = "configured_unverified"
+
+        reasons: list[str] = []
+        if not template_provenance:
+            reasons.append("projection_provenance_missing")
+        else:
+            if (
+                template_provenance.get("templateSourceDigest")
+                != template_source_digest
+            ):
+                reasons.append("projection_template_source_digest_mismatch")
+            if template_provenance.get("catalogDigest") != catalog_digest:
+                reasons.append("projection_catalog_digest_mismatch")
+        if manifest["missingPaths"]:
+            reasons.append("required_projection_paths_missing")
+        if rebuild_lease.get("active") is True:
+            reasons.append("projection_rebuild_in_progress")
+        if rebuild_state == "missing":
+            reasons.append("projection_rebuild_receipt_missing")
+        elif rebuild_state == "stale":
+            reasons.append("projection_rebuild_receipt_stale")
+        elif not rebuild_complete:
+            reasons.append("projection_rebuild_incomplete")
+        if state_document and not integrity_proven:
+            reasons.append("projection_integrity_unproven")
+        if not atlas_verified:
+            reasons.append("atlas_search_index_not_verified_ready")
+
+        return {
+            "contract": "openehr-semantic-projection-readiness/v1",
+            "ready": not reasons,
+            "manifest": manifest,
+            "rebuildState": rebuild_state,
+            "rebuildComplete": rebuild_complete,
+            "rebuildInProgress": rebuild_lease.get("active") is True,
+            "rebuildWatermark": deepcopy(checkpoint),
+            "projectionScope": deepcopy(persisted_scope),
+            "reconciliation": deepcopy(reconciliation),
+            "consistency": deepcopy(consistency),
+            "atlasIndexState": atlas_state,
+            "atlasIndexLiveVerified": atlas_verified,
+            "reasons": sorted(set(reasons)),
+        }
+
+
+    async def execute_authoritative_write(
+        self,
+        ctx: StrategyContext,
+        request: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Create or correct a native openEHR COMPOSITION.
+
+        This delegates to the same version/contribution transaction used by the
+        openEHR API. It is intentionally not implemented through ``ingest``.
+        """
+
+        behavior = str(request.get("behavior") or "").lower()
+        if behavior not in {"create", "update"}:
+            raise KehrnelError(
+                code="AUTHORITATIVE_WRITE_BEHAVIOR_UNSUPPORTED",
+                status=422,
+                message="RPS Dual supports governed create and update writes only.",
+                details={"behavior": behavior},
+            )
+        payload = request.get("requestPayload")
+        payload = payload if isinstance(payload, dict) else {}
+        ehr_id = payload.get("ehrId")
+        composition_payload = payload.get("composition")
+        idempotency_key = request.get("idempotencyKey")
+        if not isinstance(ehr_id, str) or not ehr_id.strip():
+            raise KehrnelError(
+                code="AUTHORITATIVE_WRITE_EHR_REQUIRED",
+                status=422,
+                message="requestPayload.ehrId is required for an openEHR write.",
+            )
+        if not isinstance(composition_payload, dict):
+            raise KehrnelError(
+                code="AUTHORITATIVE_WRITE_COMPOSITION_REQUIRED",
+                status=422,
+                message="requestPayload.composition must be a canonical openEHR COMPOSITION.",
+            )
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
+            raise KehrnelError(
+                code="AUTHORITATIVE_WRITE_IDEMPOTENCY_REQUIRED",
+                status=422,
+                message="An idempotency key is required for authoritative writes.",
+            )
+
+        storage = (ctx.adapters or {}).get("storage")
+        db = getattr(storage, "db", None)
+        if db is None:
+            raise KehrnelError(
+                code="STORAGE_NOT_AVAILABLE",
+                status=503,
+                message="The activated strategy has no MongoDB storage adapter.",
+            )
+
+        try:
+            composition_create = CompositionCreate.model_validate(composition_payload)
+            strategy_cfg = normalize_config(ctx.config or {})
+            config = self._native_composition_config(ctx, strategy_cfg)
+            flattener = await self._build_flattener_for_context(ctx)
+            committer_name = str(
+                payload.get("committerName")
+                or request.get("requesterRef")
+                or "Kehrnel governed runtime"
+            )
+            if behavior == "create":
+                deterministic_id = uuid.uuid5(
+                    uuid.NAMESPACE_URL,
+                    f"kehrnel:{ctx.environment_id}:{idempotency_key.strip()}",
+                )
+                composition_id_encoding = normalize_id_encoding(
+                    strategy_cfg.ids.composition_id
+                )
+                object_id = (
+                    deterministic_id.hex[:24]
+                    if composition_id_encoding == "objectid"
+                    else str(deterministic_id)
+                )
+                composition = await add_composition(
+                    ehr_id=ehr_id.strip(),
+                    composition_create=composition_create,
+                    db=db,
+                    config=config,
+                    flattener=flattener,
+                    merge_search_docs=config.merge_search_docs,
+                    committer_name=committer_name,
+                    composition_object_id=object_id,
+                )
+                change_type = "creation"
+            else:
+                preceding_uid = payload.get("precedingVersionUid")
+                if_match = payload.get("ifMatch")
+                if not isinstance(preceding_uid, str) or not preceding_uid.strip():
+                    raise KehrnelError(
+                        code="AUTHORITATIVE_WRITE_PRECEDING_VERSION_REQUIRED",
+                        status=422,
+                        message="requestPayload.precedingVersionUid is required for correction.",
+                    )
+                if not isinstance(if_match, str) or not if_match.strip():
+                    raise KehrnelError(
+                        code="AUTHORITATIVE_WRITE_IF_MATCH_REQUIRED",
+                        status=422,
+                        message="requestPayload.ifMatch is required for correction.",
+                    )
+                composition = await update_composition(
+                    ehr_id=ehr_id.strip(),
+                    preceding_version_uid=preceding_uid.strip(),
+                    if_match=if_match.strip(),
+                    new_composition_data=composition_create,
+                    db=db,
+                    config=config,
+                    flattener=flattener,
+                    merge_search_docs=config.merge_search_docs,
+                    committer_name=committer_name,
+                    idempotency_key=idempotency_key.strip(),
+                )
+                change_type = "modification"
+        except KehrnelError:
+            raise
+        except HTTPException as exc:
+            raise KehrnelError(
+                code="AUTHORITATIVE_WRITE_REJECTED",
+                status=exc.status_code,
+                message=str(exc.detail),
+            ) from exc
+        except Exception as exc:
+            raise KehrnelError(
+                code="AUTHORITATIVE_WRITE_INVALID",
+                status=422,
+                message=str(exc),
+            ) from exc
+
+        version_uid = composition.uid
+        version = version_uid.rsplit("::", 1)[-1]
+        return {
+            "resourceType": "openEHR COMPOSITION",
+            "ehrId": ehr_id.strip(),
+            "versionUid": version_uid,
+            "version": version,
+            "etag": f'"{version_uid}"',
+            "changeType": change_type,
+            "acknowledgement": "durable_authoritative",
+        }
+
+
+
+
+
+
+
+
+
+
+
 
 
 def _pluck(data: Dict[str, Any], path: str) -> Any:
@@ -4805,18 +4935,22 @@ async def _aggregate_from_database(
 
 
 def _extract_canonical_composition(doc: Dict[str, Any]) -> Dict[str, Any] | None:
+    from kehrnel.engine.domains.openehr.temporal import from_bson
+
     if not isinstance(doc, dict):
         return None
     if isinstance(doc.get("canonicalJSON"), dict):
-        return copy.deepcopy(doc["canonicalJSON"])
+        return from_bson(doc["canonicalJSON"])
     if isinstance(doc.get("composition"), dict):
-        return copy.deepcopy(doc["composition"])
+        return from_bson(doc["composition"])
+    if isinstance(doc.get("data"), dict) and doc["data"].get("_type") == "COMPOSITION":
+        return from_bson(doc["data"])
     if doc.get("_type") == "COMPOSITION":
-        return copy.deepcopy(doc)
+        return from_bson(doc)
     return None
 
 
-def _build_canonical_generator_from_model(model_doc: Dict[str, Any]):
+def _build_canonical_generator_from_model(model_doc: Dict[str, Any], *, validate_opt: bool = False):
     if not isinstance(model_doc, dict):
         return None
     xml_payload = (
@@ -4838,18 +4972,65 @@ def _build_canonical_generator_from_model(model_doc: Dict[str, Any]):
     except Exception:
         pass
     gen = kehrnelGenerator(parser)
+    codec = None
+    if validate_opt:
+        try:
+            codec = SimplifiedCompositionCodec.from_opt(xml_payload)
+        except (SimplifiedFormatError, ValueError) as exc:
+            raise KehrnelError(
+                code="GENERATION_TEMPLATE_INVALID",
+                status=422,
+                message=f"Cannot compile the OPT for synthetic generation: {exc}",
+            ) from exc
 
     def _create():
-        return gen.generate_random()
+        composition = gen.generate_random()
+        if codec is None:
+            return composition
+        # The legacy generator includes empty ELEMENT placeholders. Its own
+        # broad pruning also drops valid quantities, so remove only missing
+        # values and leave every populated datatype to exact OPT validation.
+        composition = _prune_empty_generation_elements(composition)
+        try:
+            codec.encode(composition, format="STRUCTURED")
+        except SimplifiedFormatError as exc:
+            raise KehrnelError(
+                code="GENERATED_COMPOSITION_OPT_CHECK_FAILED",
+                status=422,
+                message=f"Generated composition for {gen.template_id} cannot be serialized against its OPT: {exc}",
+            ) from exc
+        return composition
 
     return _create
 
 
-def _json_size_bytes(obj: Dict[str, Any]) -> int:
+def _prune_empty_generation_elements(node: Any) -> Any:
+    if isinstance(node, list):
+        return [pruned for value in node if (pruned := _prune_empty_generation_elements(value)) is not None]
+    if isinstance(node, dict):
+        if node.get("_type") == "ELEMENT" and (
+            "value" not in node or node["value"] is None or node["value"] == {} or node["value"] == []
+        ):
+            return None
+        return {key: _prune_empty_generation_elements(value) for key, value in node.items()}
+    return node
+
+
+def _bson_size_bytes(obj: Dict[str, Any]) -> int:
+    # Generation writes BSON, and RPS nodes contain native datetime values.
+    # JSON encoding fails for those values and used to silently report 0 bytes
+    # for otherwise valid projection plans.
+    return len(BSON.encode(obj))
+
+
+def _same_opt_content(catalog_xml: str, runtime_xml: str) -> bool:
+    """Ignore XML formatting while detecting a different OPT definition."""
+    if catalog_xml == runtime_xml:
+        return True
     try:
-        return len(json.dumps(obj, ensure_ascii=False).encode("utf-8"))
-    except Exception:
-        return 0
+        return ET.canonicalize(catalog_xml, strip_text=True) == ET.canonicalize(runtime_xml, strip_text=True)
+    except (TypeError, ET.ParseError):
+        return False
 
 
 async def _emit_progress(cb: Any, *, progress: int | None = None, phase: str | None = None, stats: Dict[str, Any] | None = None) -> None:
@@ -4867,3 +5048,313 @@ def _is_canceled(cb: Any) -> bool:
         return bool(cb())
     except Exception:
         return False
+
+
+def _decode_search_rebuild_cursor(
+    token: Any,
+    *,
+    source_collection: str,
+    target_collection: str,
+    projection_revision: str,
+    scope_key: str = "all",
+) -> Any:
+    if not isinstance(token, str) or not token or len(token) > 8192:
+        raise KehrnelError(
+            code="SEARCH_REBUILD_CURSOR_INVALID",
+            status=400,
+            message="The slim-search rebuild cursor is invalid.",
+        )
+    try:
+        padding = "=" * (-len(token) % 4)
+        decoded = base64.b64decode(
+            (token + padding).encode("ascii"),
+            altchars=b"-_",
+            validate=True,
+        )
+        cursor = json_util.loads(decoded.decode("utf-8"))
+    except Exception as exc:
+        raise KehrnelError(
+            code="SEARCH_REBUILD_CURSOR_INVALID",
+            status=400,
+            message="The slim-search rebuild cursor is malformed or unsupported.",
+        ) from exc
+
+    if not isinstance(cursor, dict) or cursor.get("version") != _SEARCH_REBUILD_CURSOR_VERSION:
+        raise KehrnelError(
+            code="SEARCH_REBUILD_CURSOR_INVALID",
+            status=400,
+            message="The slim-search rebuild cursor version is unsupported.",
+        )
+    expected = {
+        "sourceCollection": source_collection,
+        "targetCollection": target_collection,
+        "projectionRevision": projection_revision,
+        "scopeKey": scope_key,
+    }
+    mismatches = {
+        key: {
+            "expected": value,
+            "actual": cursor.get(key, "all") if key == "scopeKey" else cursor.get(key),
+        }
+        for key, value in expected.items()
+        if (cursor.get(key, "all") if key == "scopeKey" else cursor.get(key))
+        != value
+    }
+    if mismatches:
+        raise KehrnelError(
+            code="SEARCH_REBUILD_CURSOR_MISMATCH",
+            status=409,
+            message=(
+                "The slim-search rebuild cursor belongs to a different collection or "
+                "projection revision. Restart the rebuild without a cursor."
+            ),
+            details={"mismatches": mismatches},
+        )
+    if "afterId" not in cursor or cursor["afterId"] is None:
+        raise KehrnelError(
+            code="SEARCH_REBUILD_CURSOR_INVALID",
+            status=400,
+            message="The slim-search rebuild cursor does not contain a source identifier.",
+        )
+    return cursor["afterId"]
+
+
+
+def _encode_search_rebuild_cursor(
+    source_id: Any,
+    *,
+    source_collection: str,
+    target_collection: str,
+    projection_revision: str,
+    scope_key: str = "all",
+) -> str:
+    payload = {
+        "version": _SEARCH_REBUILD_CURSOR_VERSION,
+        "sourceCollection": source_collection,
+        "targetCollection": target_collection,
+        "projectionRevision": projection_revision,
+        "scopeKey": scope_key,
+        "afterId": source_id,
+    }
+    serialized = json_util.dumps(
+        payload,
+        json_options=json_util.CANONICAL_JSON_OPTIONS,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return base64.urlsafe_b64encode(serialized).decode("ascii").rstrip("=")
+
+
+
+def _is_sha256_digest(value: str) -> bool:
+    return (
+        len(value) == 71
+        and value.startswith("sha256:")
+        and all(character in "0123456789abcdef" for character in value[7:])
+    )
+
+
+
+def _json_size_bytes(obj: Dict[str, Any]) -> int:
+    try:
+        return len(json.dumps(obj, ensure_ascii=False).encode("utf-8"))
+    except Exception:
+        return 0
+
+
+
+def _mapped_template_filter(
+    template_field: str,
+    template_ids: list[str],
+    *,
+    negate: bool = False,
+) -> Dict[str, Any]:
+    """Build the MongoDB predicate matching the flattener's version fallback.
+
+    ``CompositionFlattener`` accepts an exact template id or another ``.v*``
+    version in the same template family.  Reconciliation must use precisely the
+    same population or it could certify a source document that the projector
+    considers governed while silently excluding it from the coverage proof.
+    """
+
+    families = sorted(
+        {
+            template_id.rsplit(".v", 1)[0]
+            for template_id in template_ids
+            if ".v" in template_id
+        }
+    )
+    clauses: list[Dict[str, Any]] = [
+        {template_field: {"$in": sorted(set(template_ids))}}
+    ]
+    clauses.extend(
+        {
+            template_field: {
+                "$regex": rf"^{re.escape(family)}(?:\.v[^.]*)?$"
+            }
+        }
+        for family in families
+    )
+    return {"$nor" if negate else "$or": clauses}
+
+
+
+def _mapping_template_provenance(mappings_content: Any) -> Dict[str, Dict[str, str]]:
+    """Extract optional OPT/catalog provenance without changing mapping semantics."""
+    if isinstance(mappings_content, list):
+        templates = mappings_content
+        inherited: Dict[str, Any] = {}
+    elif isinstance(mappings_content, dict):
+        templates = mappings_content.get("templates")
+        if not isinstance(templates, list) and (
+            isinstance(mappings_content.get("analyticsTemplate"), dict)
+            or isinstance(mappings_content.get("fields"), list)
+        ):
+            templates = [mappings_content]
+        inherited = (
+            mappings_content.get("provenance")
+            if isinstance(mappings_content.get("provenance"), dict)
+            else {}
+        )
+        inherited = {**inherited, **mappings_content}
+    else:
+        return {}
+    if not isinstance(templates, list):
+        return {}
+
+    result: Dict[str, Dict[str, str]] = {}
+    for raw_template in templates:
+        if not isinstance(raw_template, dict):
+            continue
+        analytics = raw_template.get("analyticsTemplate")
+        candidate = analytics if isinstance(analytics, dict) else raw_template
+        template_id = str(
+            candidate.get("templateId")
+            or candidate.get("template_id")
+            or candidate.get("id")
+            or raw_template.get("templateId")
+            or raw_template.get("template_id")
+            or ""
+        ).strip()
+        if not template_id:
+            continue
+        local = (
+            candidate.get("provenance")
+            if isinstance(candidate.get("provenance"), dict)
+            else {}
+        )
+        source_digest = (
+            local.get("templateSourceDigest")
+            or local.get("sourceDigest")
+            or candidate.get("templateSourceDigest")
+            or candidate.get("sourceDigest")
+            or inherited.get("templateSourceDigest")
+            or inherited.get("sourceDigest")
+        )
+        catalog_digest = (
+            local.get("catalogDigest")
+            or candidate.get("catalogDigest")
+            or inherited.get("catalogDigest")
+        )
+        provenance: Dict[str, str] = {}
+        if isinstance(source_digest, str) and source_digest.strip():
+            provenance["templateSourceDigest"] = source_digest.strip()
+        if isinstance(catalog_digest, str) and catalog_digest.strip():
+            provenance["catalogDigest"] = catalog_digest.strip()
+        if provenance:
+            result[template_id] = provenance
+    return result
+
+
+
+def _matched_count(result: Any) -> int | None:
+    value = getattr(result, "matched_count", None)
+    if value is None and isinstance(result, dict):
+        value = result.get("matched_count", result.get("matchedCount"))
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+
+def _normalize_projection_template_scope(raw_template_ids: Any) -> list[str] | None:
+    """Normalize an optional logical scope within the shared search projection.
+
+    ``None`` retains the historical all-mapped-templates rebuild.  A non-empty
+    list creates a template-scoped readiness receipt without changing the
+    strategy, collection, or Atlas Search index used by RPS Dual.
+    """
+
+    if raw_template_ids is None:
+        return None
+    if not isinstance(raw_template_ids, list) or not raw_template_ids:
+        raise KehrnelError(
+            code="SEARCH_REBUILD_SCOPE_INVALID",
+            status=400,
+            message="template_ids must be a non-empty array when provided.",
+        )
+    if len(raw_template_ids) > 128:
+        raise KehrnelError(
+            code="SEARCH_REBUILD_SCOPE_INVALID",
+            status=400,
+            message="template_ids may contain at most 128 template identifiers.",
+        )
+    normalized: list[str] = []
+    for raw_template_id in raw_template_ids:
+        if not isinstance(raw_template_id, str):
+            raise KehrnelError(
+                code="SEARCH_REBUILD_SCOPE_INVALID",
+                status=400,
+                message="Every template_ids entry must be a string.",
+            )
+        template_id = raw_template_id.strip()
+        if not template_id or len(template_id) > 512:
+            raise KehrnelError(
+                code="SEARCH_REBUILD_SCOPE_INVALID",
+                status=400,
+                message="Every template_ids entry must contain 1 to 512 characters.",
+            )
+        normalized.append(template_id)
+    return sorted(set(normalized))
+
+
+
+def _projection_scope_document(template_ids: list[str] | None) -> Dict[str, Any]:
+    if template_ids is None:
+        return {"kind": "all-mapped-templates"}
+    return {"kind": "templates", "templateIds": list(template_ids)}
+
+
+
+def _projection_scope_key(template_ids: list[str] | None) -> str:
+    if template_ids is None:
+        return "all"
+    digest = hashlib.sha256(
+        json.dumps(template_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return f"templates:{digest}"
+
+
+
+def _projection_state_id(
+    environment_id: str,
+    target_collection: str,
+    template_ids: list[str] | None = None,
+) -> str:
+    base = f"openehr.rps_dual:{environment_id}:{target_collection}"
+    scope_key = _projection_scope_key(template_ids)
+    return base if scope_key == "all" else f"{base}:scope:{scope_key}"
+
+
+
+def _search_rebuild_projection_revision(descriptor: Dict[str, Any]) -> str:
+    canonical = json.dumps(
+        descriptor,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        default=str,
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+

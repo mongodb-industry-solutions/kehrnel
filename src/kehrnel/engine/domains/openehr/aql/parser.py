@@ -49,22 +49,18 @@ class AQLParser:
             
             # Validate the AST structure
             if not validate_ast_structure(ast):
-                logger.warning("Hand-written parser generated AST failed validation, using sample")
-                return self._get_fallback_ast()
+                raise ParseError("AQL produced an invalid query structure")
             
             logger.info("Successfully parsed AQL query using hand-written parser")
             return ast
             
         except ParseError as e:
             logger.error(f"AQL parsing failed: {e.message}")
-            # Return a fallback AST for testing purposes
-            logger.warning("Using fallback AST due to parsing failure")
-            return self._get_fallback_ast()
+            raise
         
         except Exception as e:
             logger.error(f"Unexpected error during AQL parsing: {str(e)}")
-            logger.warning("Using fallback AST due to unexpected error")
-            return self._get_fallback_ast()
+            raise ParseError(str(e)) from e
     
     def parse_with_method(self, method: str = "auto") -> Dict[str, Any]:
         """

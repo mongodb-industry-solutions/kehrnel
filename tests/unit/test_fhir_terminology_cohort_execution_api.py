@@ -92,6 +92,8 @@ class _Gateway:
 
 
 class _Registry:
+    slot = "fhir"
+
     def __init__(self, strategy_id: str = "fhir.resource_store"):
         self.activation = SimpleNamespace(
             strategy_id=strategy_id,
@@ -105,7 +107,7 @@ class _Registry:
 
     def get_activation(self, environment_id: str, domain: str):
         assert environment_id == "tenant-a"
-        assert domain == "fhir"
+        assert domain == self.slot
         return self.activation
 
 
@@ -140,9 +142,9 @@ class _Runtime:
     ):
         self.calls.append((environment_id, operation, deepcopy(payload)))
         if operation == "op":
-            assert payload["domain"] == "fhir"
+            assert payload["domain"] == self.registry.slot
             assert payload["op"] == "fhir_stats"
-            assert payload["payload"] == {"resource_types": ["Condition"]}
+            assert payload["payload"] == {"resource_types": ["Condition"], "pinned": True}
             receipt = {
                 "contract": "fhir-resource-store-projection-readiness/v1",
                 "state": "ready",
@@ -799,10 +801,12 @@ async def test_execution_evidence_digests_compiled_bson_date_filters():
     assert response.execution_evidence.compiled_filter_digest.startswith("sha256:")
 
 
-def test_fhir_terminology_cohort_http_contract(tmp_path, monkeypatch):
+@pytest.mark.parametrize("activation_slot", ["fhir", "fhir:r4"])
+def test_fhir_terminology_cohort_http_contract(tmp_path, monkeypatch, activation_slot):
     monkeypatch.setenv("KEHRNEL_AUTH_ENABLED", "false")
     monkeypatch.setenv("KEHRNEL_DEFAULT_ENV_ID", "tenant-a")
     runtime = _Runtime()
+    runtime.registry.slot = activation_slot
     gateway = _Gateway()
     monkeypatch.setattr(
         fhir_routes,
@@ -817,8 +821,9 @@ def test_fhir_terminology_cohort_http_contract(tmp_path, monkeypatch):
     app = create_app(str(tmp_path / "registry.json"))
 
     response = TestClient(app).post(
-        "/api/domains/fhir/semantic/terminology-query-executions",
+        "/api/domains/fhir/semantic/terminology-query-executions/pinned",
         json=_request(),
+        headers={"x-kehrnel-strategy": activation_slot},
     )
 
     assert response.status_code == 200, response.text
@@ -853,7 +858,7 @@ def test_fhir_terminology_cohort_endpoint_requires_api_authentication(
     app = create_app(str(tmp_path / "registry.json"))
 
     response = TestClient(app).post(
-        "/api/domains/fhir/semantic/terminology-query-executions",
+        "/api/domains/fhir/semantic/terminology-query-executions/pinned",
         json=_request(),
     )
 
@@ -865,13 +870,13 @@ def test_fhir_terminology_cohort_endpoint_requires_api_authentication(
 def test_fhir_semantic_cohort_route_reuses_environment_authorization(monkeypatch):
     monkeypatch.setenv("KEHRNEL_AUTH_ENABLED", "true")
     monkeypatch.setenv("KEHRNEL_DEFAULT_ENV_ID", "tenant-a")
-    monkeypatch.setattr(fhir_routes, "_is_env_access_allowed", lambda *_args: False)
+    monkeypatch.setattr(fhir_routes.request_context, "env_access_allowed", lambda *_args: False)
     request = Request(
         {
             "type": "http",
             "method": "POST",
-            "path": "/api/domains/fhir/semantic/terminology-query-executions",
-            "headers": [],
+            "path": "/api/domains/fhir/semantic/terminology-query-executions/pinned",
+            "headers": [(b"x-kehrnel-env", b"tenant-a")],
             "query_string": b"",
             "server": ("testserver", 80),
             "client": ("127.0.0.1", 1),

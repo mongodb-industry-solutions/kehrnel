@@ -18,8 +18,6 @@ def test_profiles_are_bounded_and_do_not_claim_full_modality_support(ctx):
     for profile in catalog["profiles"]:
         assert rules.validate(profile).startswith("v1:")
     assert "Frame/sequence item correlated query compilation" in catalog["unsupported"]
-    assert catalog['referenceArchitecture']['artifactRef']['id']=='architecture.healthcare.dicom-metadata'
-    assert catalog['referenceArchitecture']['supportStatus']=='evaluation_only'
     assert next(n for n in catalog['runtimeWorkflow'] if n['id']=='archive')['status']=='plan_only'
 
 

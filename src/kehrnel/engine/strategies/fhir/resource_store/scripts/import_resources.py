@@ -25,7 +25,6 @@ from kehrnel.engine.strategies.fhir.resource_store.scripts.document_contract imp
     stamp_projection_metadata,
 )
 from kehrnel.engine.strategies.fhir.resource_store.scripts.storage_adapter import (
-    FHIRVersionConflictError,
     MongoFHIRStorageAdapter,
 )
 from kehrnel.engine.strategies.fhir.resource_store.scripts.validation import (
@@ -149,9 +148,17 @@ def parse_import_payload(
                 message="Bundle.entry must be an array",
             )
         resources = []
+        # References to another entry's fullUrl (e.g. urn:uuid:…) are resolved to that
+        # entry's ResourceType/id, so stored references and compartments are canonical.
+        full_urls = {
+            str(entry["fullUrl"]): f"{entry['resource'].get('resourceType')}/{entry['resource'].get('id')}"
+            for entry in entries
+            if isinstance(entry, dict) and entry.get("fullUrl") and isinstance(entry.get("resource"), dict)
+            and entry["resource"].get("resourceType") and entry["resource"].get("id")
+        }
         for index, entry in enumerate(entries):
             if isinstance(entry, dict) and isinstance(entry.get("resource"), dict):
-                resources.append(entry["resource"])
+                resources.append(_resolve_bundle_references(entry["resource"], full_urls) if full_urls else entry["resource"])
             else:
                 parse_findings.append(
                     {
@@ -174,6 +181,19 @@ def parse_import_payload(
     if payload.get("resource") is not None:
         return [payload.get("resource")], "resource", parse_findings
     return [payload], "resource", parse_findings
+
+
+
+def _resolve_bundle_references(node: Any, full_urls: dict[str, str]) -> Any:
+    """Copy of ``node`` with ``reference`` values that name a Bundle fullUrl rewritten."""
+    if isinstance(node, dict):
+        return {
+            key: (full_urls.get(value, value) if key == "reference" and isinstance(value, str) else _resolve_bundle_references(value, full_urls))
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_resolve_bundle_references(item, full_urls) for item in node]
+    return node
 
 
 def _build_denormalizer(cfg: dict[str, Any]):
@@ -210,9 +230,13 @@ async def fhir_import_resources(
     progress_cb: ProgressCallback | None = None,
     should_cancel: CancelCallback | None = None,
     provenance: dict[str, Any] | None = None,
-    expected_versions: dict[tuple[str, str], str] | None = None,
+    enforce_request_limit: bool = True,
 ) -> dict[str, Any]:
-    """Validate, project, and idempotently persist a bounded migration batch."""
+    """Validate, project, and idempotently persist a bounded migration batch.
+
+    ``import.max_resources_per_request`` bounds client requests; internal batches
+    (synthetic generation) pass ``enforce_request_limit=False``.
+    """
     effective_provenance = {
         "source": "import",
         "operation": "fhir_import_resources",
@@ -231,9 +255,9 @@ async def fhir_import_resources(
     release = str(
         payload.get("schema_version") or cfg.get("schema_version") or "R5"
     ).strip().upper()
-    requested_level = payload.get("validation_level") or (
-        "structure" if release == "R4" else "base"
-    )
+    # R4, R5 and R6 are all schema-backed, so imports are schema-validated ("base") by
+    # default on every release; "structure" must be requested explicitly.
+    requested_level = payload.get("validation_level") or "base"
     try:
         level = validate_level(str(requested_level), release)
     except ValueError as exc:
@@ -251,7 +275,7 @@ async def fhir_import_resources(
     resources, source_format, findings = parse_import_payload(payload)
     import_cfg = cfg.get("import") if isinstance(cfg.get("import"), dict) else {}
     max_resources = int(import_cfg.get("max_resources_per_request") or 10_000)
-    if len(resources) > max_resources:
+    if enforce_request_limit and len(resources) > max_resources:
         raise KehrnelError(
             code="FHIR_IMPORT_TOO_LARGE",
             status=413,
@@ -510,20 +534,9 @@ async def fhir_import_resources(
             "persisting",
             {"valid": len(projected), "database": database},
         )
-        persist_kwargs: dict[str, Any] = {"mode": mode}
-        if expected_versions is not None:
-            persist_kwargs["expected_versions"] = expected_versions
         write_result = await asyncio.to_thread(
-            adapter.persist_many,
-            projected,
-            **persist_kwargs,
+            adapter.persist_many, projected, mode=mode
         )
-    except FHIRVersionConflictError as exc:
-        raise KehrnelError(
-            code="FHIR_VERSION_CONFLICT",
-            status=409,
-            message="The FHIR resource changed after the write was reviewed.",
-        ) from exc
     except Exception as exc:
         if exc.__class__.__name__ in {"BulkWriteError", "DuplicateKeyError"}:
             raise KehrnelError(

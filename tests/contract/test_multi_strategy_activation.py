@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kehrnel.api.app import create_app
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 @pytest.fixture
@@ -36,6 +37,8 @@ def test_activation_is_env_scoped(app_client):
     assert res_b.status_code == 200
 
     # compile in envA uses openehr.rps_dual
+    mark_fixture_store_ready(app.state.strategy_runtime, "envA", "openehr")
+    mark_fixture_store_ready(app.state.strategy_runtime, "envB", "fhir")
     res_compile_a = client.post(
         "/v1/environments/envA/compile_query",
         json={"domain": "openEHR", "query": {"scope": "patient", "predicates": [], "select": [{"path": "ehr_id", "alias": "ehr_id"}]}},

@@ -53,15 +53,15 @@ def test_date_search_targets_interval_projection():
     }
 
 
-def _interval_overlaps(
+def _interval_contains(
     query: dict, stored_start: datetime, stored_end: datetime
 ) -> bool:
-    """Evaluate a compiled ``$elemMatch`` overlap against one stored interval."""
+    """Evaluate FHIR equality: the search range contains the target interval."""
 
     condition = query["$elemMatch"]
     return (
-        stored_start < condition["start"]["$lt"]
-        and stored_end > condition["end"]["$gt"]
+        stored_start >= condition["start"]["$gte"]
+        and stored_end <= condition["end"]["$lte"]
     )
 
 
@@ -80,7 +80,7 @@ def test_last_updated_equality_matches_inside_precision_window(
     query = FHIRSearchConverter().convert("Patient", f"_lastUpdated={query_value}")
     start, end = parse_fhir_temporal_range(stored_value)
 
-    assert _interval_overlaps(
+    assert _interval_contains(
         query["_search._dates._lastUpdated"], start, end
     )
 
@@ -91,7 +91,7 @@ def test_last_updated_equality_rejects_value_outside_precision_window():
     )
     start, end = parse_fhir_temporal_range("2024-01-01T10:31:00.500Z")
 
-    assert not _interval_overlaps(
+    assert not _interval_contains(
         query["_search._dates._lastUpdated"], start, end
     )
 
@@ -100,7 +100,7 @@ def test_date_equality_matches_value_inside_day_precision_window():
     query = FHIRSearchConverter().convert("Patient", "birthdate=1990-05-01")
     start, end = parse_fhir_temporal_range("1990-05-01T14:00:00Z")
 
-    assert _interval_overlaps(query["_search._dates.birthdate"], start, end)
+    assert _interval_contains(query["_search._dates.birthdate"], start, end)
 
 
 def test_last_updated_query_matches_denormalized_projection():
@@ -115,7 +115,7 @@ def test_last_updated_query_matches_denormalized_projection():
     )
     interval = stored["_search"]["_dates"]["_lastUpdated"][0]
 
-    assert _interval_overlaps(
+    assert _interval_contains(
         query["_search._dates._lastUpdated"], interval["start"], interval["end"]
     )
 

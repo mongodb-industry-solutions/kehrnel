@@ -19,7 +19,7 @@ def test_unknown_strategy_returns_not_found(tmp_path):
     res = client.get("/v1/strategies/unknown")
     assert res.status_code == 404
     body = res.json()
-    assert body.get("error", {}).get("code") == "NOT_FOUND"
+    assert body.get("error", {}).get("code") == "STRATEGY_NOT_FOUND"
 
 
 def test_internal_error_returns_500(tmp_path, monkeypatch):

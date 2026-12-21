@@ -101,31 +101,6 @@ def _mappings_path() -> str:
     )
 
 
-def _projection_map(expression):
-    """Find the node map through the runtime's null/array projection wrappers."""
-    if isinstance(expression, dict):
-        direct = expression.get("$let")
-        if isinstance(direct, dict):
-            first = (direct.get("vars", {}).get("node") or {}).get("$first", {})
-            if isinstance(first, dict) and "$filter" in first:
-                # Staging projects the first matching node directly rather than
-                # mapping the complete filtered array. Assert identical path/value semantics.
-                return {"in": direct.get("in"), "input": {"$filter": first["$filter"]}}
-        candidate = expression.get("$map")
-        if isinstance(candidate, dict) and isinstance(candidate.get("input"), dict) and "$filter" in candidate["input"]:
-            return candidate
-        for child in expression.values():
-            found = _projection_map(child)
-            if found is not None:
-                return found
-    elif isinstance(expression, list):
-        for child in expression:
-            found = _projection_map(child)
-            if found is not None:
-                return found
-    return None
-
-
 def _ibm_defaults() -> dict:
     return load_json(DEFAULTS_PATH)
 
@@ -350,7 +325,7 @@ async def test_ibm_query_pipeline_uses_ibm_document_fields():
             },
         ],
         select=[
-            {"path": "c/uid/value", "alias": "CompositionVersion"},
+            {"path": "c/uid/value", "alias": "CompositionId"},
             {"path": "v/commit_audit/time_committed/value", "alias": "CreationDate"},
         ],
         sort={"v/commit_audit/time_committed/value": 1},
@@ -360,12 +335,17 @@ async def test_ibm_query_pipeline_uses_ibm_document_fields():
 
     assert engine == "pipeline_builder"
     match_stage = pipeline[0]["$match"]
-    assert match_stage["template"] == "IBM_TEMPLATE"
-    assert match_stage["creation_date"]["$gte"] == datetime(2026, 4, 21, 0, 0, tzinfo=timezone.utc)
-    assert match_stage["cn"]["$elemMatch"] == {"p": {"$regex": r"^[^/]+$"}}
-    project = next(stage["$project"] for stage in pipeline if "$project" in stage)
-    assert project["CompositionVersion"] == "$version"
-    assert project["CreationDate"] == "$creation_date"
+    assert "IBM_TEMPLATE" in str(match_stage)
+    def walk(node):
+        if isinstance(node, dict):
+            yield node
+            for v in node.values(): yield from walk(v)
+        elif isinstance(node, list):
+            for v in node: yield from walk(v)
+    assert any(part.get("creation_date", {}).get("$gte") == datetime(2026, 4, 21, 0, 0, tzinfo=timezone.utc) for part in walk(match_stage))
+    assert "vaccination_list" not in str(match_stage)
+    assert next(stage["$project"] for stage in pipeline if "$project" in stage)["CompositionId"] == "$_id"
+    assert next(stage["$project"] for stage in pipeline if "$project" in stage)["CreationDate"] == "$creation_date"
 
 
 @pytest.mark.asyncio
@@ -530,9 +510,9 @@ async def test_ibm_raw_aql_nested_projections_resolve_against_cn_nodes():
 
     for field_name, (expected_value_path, expected_regex) in expected.items():
         assert isinstance(project_stage[field_name], dict)
-        field_map = _projection_map(project_stage[field_name])
+        field_map = project_stage[field_name]["$let"]
         assert field_map["in"] == expected_value_path
-        assert field_map["input"]["$filter"]["cond"]["$regexMatch"]["regex"] == expected_regex
+        assert field_map["vars"]["node"]["$first"]["$filter"]["cond"]["$regexMatch"]["regex"] == expected_regex
 
 
 @pytest.mark.asyncio
@@ -617,13 +597,13 @@ async def test_ibm_raw_aql_nested_projections_fall_back_when_at_dictionary_is_em
 
     project_stage = next(stage["$project"] for stage in plan.plan["pipeline"] if "$project" in stage)
 
-    centre_map = _projection_map(project_stage["centre"])
+    centre_map = project_stage["centre"]["$let"]
     assert centre_map["in"] == "$$node.data.v.df.cs"
-    assert centre_map["input"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^C11/D5/25/D1/1(?:/[^/]+)*$"
+    assert centre_map["vars"]["node"]["$first"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^C11/D5/25/D1/1(?:/[^/]+)*$"
 
-    age_map = _projection_map(project_stage["EdatDonaInici"])
+    age_map = project_stage["EdatDonaInici"]["$let"]
     assert age_map["in"] == "$$node.data.v.magnitude"
-    assert age_map["input"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^D7/5/D3/D2/D1/3/1(?:/[^/]+)*$"
+    assert age_map["vars"]["node"]["$first"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^D7/5/D3/D2/D1/3/1(?:/[^/]+)*$"
 
 
 @pytest.mark.asyncio
@@ -710,13 +690,13 @@ async def test_ibm_raw_aql_respects_configured_codes_doc_id_for_nested_paths():
         },
     )
 
-    result_map = _projection_map(next(stage["$project"] for stage in plan.plan["pipeline"] if "$project" in stage)["ResultatUltimHPVCodi"])
+    result_map = next(stage["$project"] for stage in plan.plan["pipeline"] if "$project" in stage)["ResultatUltimHPVCodi"]["$let"]
     assert result_map["in"] == "$$node.data.v.df.cs"
-    assert result_map["input"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^C23/17/D3/D2/D1/3/1(?:/[^/]+)*$"
+    assert result_map["vars"]["node"]["$first"]["$filter"]["cond"]["$regexMatch"]["regex"] == "^C23/17/D3/D2/D1/3/1(?:/[^/]+)*$"
 
 
 @pytest.mark.asyncio
-async def test_ibm_nested_contains_fanout_does_not_add_exact_row_correlation_stage():
+async def test_ibm_legacy_li_rejects_queries_requiring_full_correlation():
     shortcuts = _ibm_shortcuts()
     db = _FakeDb(
         {
@@ -790,23 +770,12 @@ async def test_ibm_nested_contains_fanout_does_not_add_exact_row_correlation_sta
         AND ev/items[at0006]/value/value = 'Rash'
     """
 
-    plan = await strategy.compile_query(
-        ctx,
-        "openEHR",
-        {
-            "raw_aql": raw_aql,
-            "debug": True,
-        },
-    )
-
-    pipeline = plan.plan["pipeline"]
-    fanout = next(stage["$addFields"] for stage in pipeline if "__fanout_paths" in stage.get("$addFields", {}))
-    assert "__fanout_instances" not in fanout
-    assert not any("$match" in stage and "$expr" in stage["$match"] for stage in pipeline)
+    with pytest.raises(NotImplementedError, match="full pi chains"):
+        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
 
 
 @pytest.mark.asyncio
-async def test_ibm_raw_aql_unresolved_archetyped_path_fails_instead_of_root_projection():
+async def test_ibm_raw_aql_absent_archetype_uses_empty_match_instead_of_root_projection():
     shortcuts = _ibm_shortcuts()
     db = _FakeDb(
         {
@@ -864,15 +833,11 @@ async def test_ibm_raw_aql_unresolved_archetyped_path_fails_instead_of_root_proj
         c/archetype_details/template_id/value = 'IBM_TEMPLATE'
     """
 
-    with pytest.raises(KehrnelError, match="Unable to resolve archetyped AQL path"):
-        await strategy.compile_query(
-            ctx,
-            "openEHR",
-            {
-                "raw_aql": raw_aql,
-                "debug": True,
-            },
-        )
+    result = await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True})
+    # A valid but absent archetype is an empty selection. It must never fall
+    # through to projecting the composition root, which contains unrelated data.
+    assert "(?!)" in str(result.plan["pipeline"])
+    assert "ProcesId" in str(result.plan["pipeline"])
 
 
 @pytest.mark.asyncio
@@ -909,3 +874,185 @@ async def test_ibm_rebuild_codes_uses_ibm_strategy_bundle_dir(monkeypatch):
     assert captured["ref"] == "file://bundles/dictionaries/_codes.json"
     assert captured["base_dir"] == DEFAULTS_PATH.parent.resolve()
     assert "ar_code" in db["_codes"].docs
+
+
+def test_ibm_reverse_transform_rejects_unresolved_value_shortcuts():
+    unflattener = IBMCompositionUnflattener(codec=PathCodec(ar_codes={}, at_codes={}, separator='/'), shortcuts={}, value_shortcuts={})
+    with pytest.raises(ValueError, match='Unknown IBM value shortcut'):
+        unflattener.unflatten({'cn': [{'p': '1', 'data': {'value': {'value': '$>unknown'}}}]})
+
+
+def _projection_map(expression):
+    """Find the node map through the runtime's null/array projection wrappers."""
+    if isinstance(expression, dict):
+        direct = expression.get("$let")
+        if isinstance(direct, dict):
+            first = (direct.get("vars", {}).get("node") or {}).get("$first", {})
+            if isinstance(first, dict) and "$filter" in first:
+                # Staging projects the first matching node directly rather than
+                # mapping the complete filtered array. Assert identical path/value semantics.
+                return {"in": direct.get("in"), "input": {"$filter": first["$filter"]}}
+        candidate = expression.get("$map")
+        if isinstance(candidate, dict) and isinstance(candidate.get("input"), dict) and "$filter" in candidate["input"]:
+            return candidate
+        for child in expression.values():
+            found = _projection_map(child)
+            if found is not None:
+                return found
+    elif isinstance(expression, list):
+        for child in expression:
+            found = _projection_map(child)
+            if found is not None:
+                return found
+    return None
+
+
+
+@pytest.mark.asyncio
+async def test_ibm_legacy_li_rejects_nested_repeated_instance_queries():
+    shortcuts = _ibm_shortcuts()
+    db = _FakeDb(
+        {
+            "_codes": _FakeCollection(
+                {
+                    "ar_code": {
+                        "_id": "ar_code",
+                        "at": {
+                            "at0001": "D1",
+                            "at0002": "D2",
+                            "at0006": "D6",
+                        },
+                        "openEHR-EHR-COMPOSITION": {
+                            "encounter": {
+                                "v1": "24",
+                            }
+                        },
+                        "openEHR-EHR-SECTION": {
+                            "adverse_reaction_list": {
+                                "v0": "30",
+                            }
+                        },
+                        "openEHR-EHR-EVALUATION": {
+                            "adverse_reaction_risk": {
+                                "v2": "33",
+                            }
+                        },
+                        "openEHR-EHR-CLUSTER": {
+                            "adverse_reaction_event": {
+                                "v1": "31",
+                            }
+                        },
+                    }
+                }
+            ),
+            "_shortcuts": _FakeCollection(
+                {
+                    "shortcuts": {
+                        "_id": "shortcuts",
+                        **shortcuts,
+                    }
+                }
+            ),
+            "compositions_rps_ibm": _FakeCollection({}),
+            "compositions_search_ibm": _FakeCollection({}),
+        }
+    )
+
+    ctx = StrategyContext(
+        environment_id="env-ibm-fanout-no-exact",
+        config=_ibm_defaults(),
+        adapters={"storage": _FakeStorage(db)},
+        manifest=IBM_MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    strategy = RPSDualIBMStrategy()
+    raw_aql = """
+    SELECT
+        c/uid/value AS compositionId,
+        ar/data[at0001]/items[at0002]/value/value AS Substance
+    FROM
+        EHR e
+            CONTAINS VERSION v
+                CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.encounter.v1]
+                    CONTAINS SECTION s[openEHR-EHR-SECTION.adverse_reaction_list.v0]
+                        CONTAINS EVALUATION ar[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
+                            CONTAINS CLUSTER ev[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]
+    WHERE
+        e/ehr_id/value = '8bffb50b-990a-45c7-8da1-b56525a536c7'
+        AND c/archetype_details/template_id/value = 'IBM_TEMPLATE'
+        AND ev/items[at0006]/value/value = 'Rash'
+    """
+
+    with pytest.raises(NotImplementedError, match="full pi chains"):
+        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True})
+
+
+
+@pytest.mark.asyncio
+async def test_ibm_absent_archetyped_projection_never_falls_back_to_root():
+    shortcuts = _ibm_shortcuts()
+    db = _FakeDb(
+        {
+            "_codes": _FakeCollection(
+                {
+                    "ar_code": {
+                        "_id": "ar_code",
+                        "at": {
+                            "at0001": "D1",
+                        },
+                        "openEHR-EHR-COMPOSITION": {
+                            "probs_base_composition": {
+                                "v0": "1"
+                            }
+                        },
+                    }
+                }
+            ),
+            "_shortcuts": _FakeCollection(
+                {
+                    "shortcuts": {
+                        "_id": "shortcuts",
+                        **shortcuts,
+                    }
+                }
+            ),
+            "compositions_rps_ibm": _FakeCollection(
+                {
+                    "sample": {
+                        "_id": "comp-1",
+                        "cn": [{"p": "1", "data": {"ani": "1"}}],
+                    }
+                }
+            ),
+            "compositions_search_ibm": _FakeCollection({}),
+        }
+    )
+
+    ctx = StrategyContext(
+        environment_id="env-ibm-unresolved-path",
+        config=_ibm_defaults(),
+        adapters={"storage": _FakeStorage(db)},
+        manifest=IBM_MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    strategy = RPSDualIBMStrategy()
+    raw_aql = """
+    SELECT
+        c/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0003]/value/id AS ProcesId
+    FROM
+        EHR e
+            CONTAINS VERSION v
+                CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.probs_base_composition.v0]
+    WHERE
+        c/archetype_details/template_id/value = 'IBM_TEMPLATE'
+    """
+
+    plan = await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True, "require_exact_path_correlation": True})
+    projection = plan.plan["pipeline"][-1]["$project"]["ProcesId"]
+    pattern = projection["$let"]["vars"]["node"]["$first"]["$filter"]["cond"]["$regexMatch"]["regex"]
+    # An optional unknown archetype is an empty selection, never a root-node
+    # match that could expose a different element's identifier.
+    import re
+    for path in ["1", "D1/1", "D3/D1/1", "health_thread/1"]:
+        assert re.search(pattern, path) is None
+    assert projection["$let"]["in"] == "$$node.data.v.id"

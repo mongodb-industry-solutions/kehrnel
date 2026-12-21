@@ -1,5 +1,4 @@
 import asyncio
-from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -9,6 +8,7 @@ from kehrnel.api.app import create_app, _load_manifests
 from kehrnel.engine.core.runtime import StrategyRuntime
 from kehrnel.strategy_sdk import StrategyBindings
 from tests.helpers.fixture_storage import FixtureStorage
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 def _pick_rps_manifest(runtime: StrategyRuntime):
@@ -19,8 +19,7 @@ def _pick_rps_manifest(runtime: StrategyRuntime):
 
 
 def _activate_with_fixture(runtime: StrategyRuntime, manifest, fixture_dir: Path, env_id: str = "env-contract"):
-    cfg = deepcopy(manifest.default_config or {})
-    cfg.setdefault("database", "kehrnel_contract_test")
+    cfg = manifest.default_config or {}
     bindings = StrategyBindings(extras={"db": {"provider": "none"}})
 
     async def _act():
@@ -28,11 +27,9 @@ def _activate_with_fixture(runtime: StrategyRuntime, manifest, fixture_dir: Path
         await runtime.activate(env_id, manifest.id, manifest.version, cfg, bindings, allow_plaintext_bindings=True, domain=domain)
 
     asyncio.run(_act())
-    fixture_storage = FixtureStorage(fixture_dir)
-    runtime._build_adapters = lambda _env_id, _bindings: {
-        "storage": fixture_storage,
-        "index_admin": fixture_storage,
-    }
+    mark_fixture_store_ready(runtime, env_id, manifest.domain)
+    storage = FixtureStorage(fixture_dir)
+    runtime._build_adapters = lambda _env_id, _bindings: {"storage": storage}
     runtime._env_cache.setdefault(env_id, {})["dict_cache"] = {}
     return env_id
 
@@ -59,7 +56,8 @@ def test_compile_query_contract(tmp_path: Path):
             "query": {
                 "scope": "patient",
                 "predicates": [{"path": "ehr_id", "op": "eq", "value": "p1"}],
-                "select": [{"path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string", "alias": "Centro", "agg": "first"}],
+                # clinical aliases need a CONTAINS tree to bind; a flat query IR must use alias-free paths
+                "select": [{"path": "ehr_id", "alias": "ehr_id"}],
                 "projection": None,
                 "limit": None,
                 "sort": None,

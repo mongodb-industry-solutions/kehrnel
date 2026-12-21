@@ -31,6 +31,12 @@ class _FakeCollection:
         self.updated_many = []
         self.deleted = []
 
+    async def find_one(self, query, session=None):
+        return {
+            "_id": {"value": query["_id.value"]},
+            "ehr_status": {"is_modifiable": True},
+        }
+
     async def insert_one(self, document, session=None):
         self.inserted.append(deepcopy(document))
         return _FakeInsertResult(document.get("_id"))
@@ -331,7 +337,11 @@ async def test_bulk_delete_updates_ehr_once_and_deletes_flattened_documents():
 
 
 @pytest.mark.asyncio
-async def test_single_delete_invalidates_matching_projection_receipts():
+async def test_single_delete_invalidates_matching_projection_receipts(monkeypatch):
+    from unittest.mock import AsyncMock
+    from kehrnel.api.domains.openehr.composition import repository
+    latest = AsyncMock(return_value={"versions": [{"uid": {"value": "comp-1::server::1"}, "_type": "ORIGINAL_VERSION"}]})
+    monkeypatch.setattr(repository, "latest_contribution", latest)
     db = _FakeDb()
     config = _config()
 
@@ -345,4 +355,6 @@ async def test_single_delete_invalidates_matching_projection_receipts():
 
     assert db["compositions_rps"].deleted == [{"_id": "comp-1::server::1"}]
     assert db["compositions_search"].deleted == [{"_id": "comp-1::server::1"}]
+    latest.assert_awaited_once()
+    assert latest.await_args.kwargs["session"] is db["_kehrnel_projection_state"].updated_many[0]["session"]
     _assert_projection_invalidation(db, reason="legacy_http_composition_delete")

@@ -20,6 +20,8 @@ from rich.json import JSON as RichJSON
 from rich.panel import Panel
 from rich.table import Table
 
+# Load .env.local (then .env as fallback) so env vars like MONGODB_URI are
+# available to CLI commands without requiring `source .env.local` in the shell.
 def _load_local_environment() -> None:
     """Load developer dotenv files unless the process requests isolation."""
 
@@ -36,9 +38,9 @@ def _load_local_environment() -> None:
             load_dotenv(dotenv_path, override=False)
 
 
-# Preserve local CLI convenience while allowing tests and CI to be hermetic.
 _load_local_environment()
 
+from kehrnel.cli.dicom import dicom_app
 from kehrnel.cli.state import load_cli_state, save_cli_state, mask_api_key
 
 LOCAL_GUIDE_URL = os.getenv("KEHRNEL_GUIDE_URL", "http://localhost:8080/guide")
@@ -195,6 +197,7 @@ app.add_typer(resource_app, name="resource")
 app.add_typer(ops_app, name="op")
 app.add_typer(terminology_app, name="terminology")
 app.add_typer(fhir_app, name="fhir")
+app.add_typer(dicom_app, name="dicom")
 
 
 @app.callback(invoke_without_command=True)
@@ -3565,6 +3568,15 @@ def common_validate_pack(ctx: typer.Context):
 )
 def common_map_skeleton(ctx: typer.Context):
     _run_module("kehrnel.cli.map_skeleton", ctx.args)
+
+
+@common_app.command(
+    "convert-openehr",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+)
+def common_convert_openehr(ctx: typer.Context):
+    """Convert canonical, FLAT, or STRUCTURED compositions with an exact OPT."""
+    _run_module("kehrnel.engine.domains.openehr.simplified", ctx.args)
 
 
 @app.command("version")

@@ -1,0 +1,296 @@
+[
+  {
+    "name": "patient_demographics",
+    "title": "Patient demographics",
+    "resource": "Patient",
+    "select": [
+      {
+        "column": [
+          {
+            "name": "id",
+            "path": "id"
+          },
+          {
+            "name": "gender",
+            "path": "gender"
+          },
+          {
+            "name": "birth_date",
+            "path": "birthDate",
+            "type": "date"
+          },
+          {
+            "name": "family",
+            "path": "name.family.first()"
+          },
+          {
+            "name": "given",
+            "path": "name.given.first()"
+          },
+          {
+            "name": "city",
+            "path": "address.city.first()"
+          },
+          {
+            "name": "state",
+            "path": "address.state.first()"
+          },
+          {
+            "name": "deceased",
+            "path": "deceasedBoolean | deceasedDateTime.exists()",
+            "type": "boolean"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "observation_values",
+    "title": "Observation values (vitals and labs)",
+    "resource": "Observation",
+    "select": [
+      {
+        "column": [
+          {
+            "name": "id",
+            "path": "id"
+          },
+          {
+            "name": "patient",
+            "path": "subject.getReferenceKey(Patient)"
+          },
+          {
+            "name": "encounter",
+            "path": "encounter.getReferenceKey(Encounter)"
+          },
+          {
+            "name": "status",
+            "path": "status"
+          },
+          {
+            "name": "category",
+            "path": "category.coding.code.first()"
+          },
+          {
+            "name": "code",
+            "path": "code.coding.code.first()"
+          },
+          {
+            "name": "code_system",
+            "path": "code.coding.system.first()"
+          },
+          {
+            "name": "display",
+            "path": "code.coding.display.first() | code.text"
+          },
+          {
+            "name": "value",
+            "path": "valueQuantity.value",
+            "type": "decimal"
+          },
+          {
+            "name": "unit",
+            "path": "valueQuantity.unit | valueQuantity.code"
+          },
+          {
+            "name": "value_code",
+            "path": "valueCodeableConcept.coding.code.first()"
+          },
+          {
+            "name": "effective",
+            "path": "effectiveDateTime | effectivePeriod.start | issued",
+            "type": "dateTime"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "observation_components",
+    "title": "Observation components (e.g. blood pressure)",
+    "resource": "Observation",
+    "where": [
+      {
+        "path": "component.exists()"
+      }
+    ],
+    "select": [
+      {
+        "column": [
+          {
+            "name": "id",
+            "path": "id"
+          },
+          {
+            "name": "patient",
+            "path": "subject.getReferenceKey(Patient)"
+          },
+          {
+            "name": "panel_code",
+            "path": "code.coding.code.first()"
+          },
+          {
+            "name": "effective",
+            "path": "effectiveDateTime | effectivePeriod.start",
+            "type": "dateTime"
+          }
+        ]
+      },
+      {
+        "forEach": "component",
+        "column": [
+          {
+            "name": "component_code",
+            "path": "code.coding.code.first()"
+          },
+          {
+            "name": "component_display",
+            "path": "code.coding.display.first() | code.text"
+          },
+          {
+            "name": "value",
+            "path": "valueQuantity.value",
+            "type": "decimal"
+          },
+          {
+            "name": "unit",
+            "path": "valueQuantity.unit | valueQuantity.code"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "condition_problems",
+    "title": "Conditions (problem list)",
+    "resource": "Condition",
+    "select": [
+      {
+        "column": [
+          {
+            "name": "id",
+            "path": "id"
+          },
+          {
+            "name": "patient",
+            "path": "subject.getReferenceKey(Patient)"
+          },
+          {
+            "name": "code",
+            "path": "code.coding.code.first()"
+          },
+          {
+            "name": "code_system",
+            "path": "code.coding.system.first()"
+          },
+          {
+            "name": "display",
+            "path": "code.coding.display.first() | code.text"
+          },
+          {
+            "name": "clinical_status",
+            "path": "clinicalStatus.coding.code.first()"
+          },
+          {
+            "name": "verification_status",
+            "path": "verificationStatus.coding.code.first()"
+          },
+          {
+            "name": "onset",
+            "path": "onsetDateTime | onsetPeriod.start",
+            "type": "dateTime"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "encounters",
+    "title": "Encounters",
+    "resource": "Encounter",
+    "select": [
+      {
+        "column": [
+          {
+            "name": "id",
+            "path": "id"
+          },
+          {
+            "name": "patient",
+            "path": "subject.getReferenceKey(Patient)"
+          },
+          {
+            "name": "status",
+            "path": "status"
+          },
+          {
+            "name": "class",
+            "path": "class.coding.code.first() | class.code"
+          },
+          {
+            "name": "type",
+            "path": "type.coding.code.first()"
+          },
+          {
+            "name": "start",
+            "path": "actualPeriod.start | period.start",
+            "type": "dateTime"
+          },
+          {
+            "name": "end",
+            "path": "actualPeriod.end | period.end",
+            "type": "dateTime"
+          },
+          {
+            "name": "service_provider",
+            "path": "serviceProvider.getReferenceKey(Organization)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "medication_requests",
+    "title": "Medication requests",
+    "resource": "MedicationRequest",
+    "select": [
+      {
+        "column": [
+          {
+            "name": "id",
+            "path": "id"
+          },
+          {
+            "name": "patient",
+            "path": "subject.getReferenceKey(Patient)"
+          },
+          {
+            "name": "status",
+            "path": "status"
+          },
+          {
+            "name": "intent",
+            "path": "intent"
+          },
+          {
+            "name": "medication_code",
+            "path": "medication.concept.coding.code.first() | medicationCodeableConcept.coding.code.first()"
+          },
+          {
+            "name": "medication_reference",
+            "path": "medicationReference.getReferenceKey(Medication) | medication.reference.getReferenceKey(Medication)"
+          },
+          {
+            "name": "medication_display",
+            "path": "medication.concept.coding.display.first() | medicationCodeableConcept.coding.display.first() | medication.concept.text | medicationCodeableConcept.text"
+          },
+          {
+            "name": "authored_on",
+            "path": "authoredOn",
+            "type": "dateTime"
+          }
+        ]
+      }
+    ]
+  }
+]

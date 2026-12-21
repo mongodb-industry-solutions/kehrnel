@@ -52,7 +52,8 @@ The current default activation baseline is:
       "atlasIndex": {
         "name": "search_nodes_index",
         "definition": "file://bundles/searchIndex/searchIndex.json"
-      }
+      },
+      "queryPolicy": "exact"
     },
     "codes": {
       "name": "_codes",
@@ -65,7 +66,7 @@ The current default activation baseline is:
   },
   "ids": {
     "ehr_id": "string",
-    "composition_id": "string"
+    "composition_id": "objectid"
   },
   "paths": {
     "separator": ":"
@@ -148,11 +149,7 @@ The main supported override areas are:
 
 Current consistency boundary:
 
-- The query-safe `paths.separator` values accepted by strategy activation are
-  `.`, `/`, and `:`. The default is `:`; `.` remains supported for older data,
-  and IBM exact-model environments commonly use `/`. The JSON schema currently
-  also lists `|` and `~`, but runtime validation rejects them because the query
-  compiler does not guarantee safe round-tripping for those values.
+- `paths.separator` defaults to `:`; preserve the existing encoding for existing collections.
 - `collections.compositions.encodingProfile` and
   `collections.search.encodingProfile` are restricted to
   `profile.codedpath` or `profile.search_shortcuts`.
@@ -162,11 +159,6 @@ Current consistency boundary:
 - top-level `ehr_id` and `comp_id` predicates are coerced according to
   `ids.ehr_id` and `ids.composition_id`, so the query layer matches the ingest
   layer for string, `objectid`, and UUID-backed storage.
-- `composition_id` defaults to `string` because an openEHR OBJECT_VERSION_ID can
-  contain a creating-system identifier and version (`uuid::system::version`).
-  Selecting `objectid` or `uuidbin` is an explicit physical-model choice; ingest
-  rejects incompatible values instead of storing a different BSON type from the
-  one declared by the Atlas Search index.
 
 ## Congruence Rules
 
@@ -212,58 +204,6 @@ With mappings:
 
 Recommended rule: treat the Atlas Search definition as derived from
 `transform.mappings`, not as a hand-maintained artifact.
-
-Healthcare Data Lab's per-template **Analytics** selection is the authoring
-surface for this mapping. Selecting a small set of fields does not create a new
-strategy or another search collection. Kehrnel compiles all active selections
-into the shared `compositions_search` model and its shared Atlas Search index.
-The selected fields should be the smallest set required by the intended
-cross-patient queries.
-
-Projection materialization can be certified for one or more templates without
-requiring every unrelated template in the tenant to be rebuilt at the same
-time:
-
-```json
-{
-  "batch_size": 100,
-  "template_ids": ["sample_laboratory_v0.4"]
-}
-```
-
-This is a logical rebuild scope within `openehr.rps_dual`. It still writes to
-the configured shared search collection and uses the shared index definition.
-Coverage, mapped-empty checks, orphan checks, checkpoints, and readiness are
-evaluated for the requested templates. Sidecars for other templates remain in
-place and do not block the scoped receipt. A governed canonical write
-invalidates both the global receipt and every affected shared-projection scope
-before the write becomes visible.
-
-Healthcare Data Lab's per-template **Analytics** selection is the authoring
-surface for this mapping. Selecting a small set of fields does not create a new
-strategy or another search collection. Kehrnel compiles all active selections
-into the shared `compositions_search` model and its shared Atlas Search index.
-The selected fields should be the smallest set required by the intended
-cross-patient queries.
-
-Projection materialization can be certified for one or more templates without
-requiring every unrelated template in the tenant to be rebuilt at the same
-time:
-
-```json
-{
-  "batch_size": 100,
-  "template_ids": ["sample_laboratory_v0.4"]
-}
-```
-
-This is a logical rebuild scope within `openehr.rps_dual`. It still writes to
-the configured shared search collection and uses the shared index definition.
-Coverage, mapped-empty checks, orphan checks, checkpoints, and readiness are
-evaluated for the requested templates. Sidecars for other templates remain in
-place and do not block the scoped receipt. A governed canonical write
-invalidates both the global receipt and every affected shared-projection scope
-before the write becomes visible.
 
 The packaged `bundles/searchIndex/searchIndex.json` file is still useful as a
 seed or snapshot, but it should reflect the same mappings-driven workflow rather
@@ -382,3 +322,58 @@ Change the stored field labels:
 Start with defaults, verify that baseline, then introduce one variant at a time.
 That makes it much easier to see whether a change affects ingest, search-side
 projection, query compilation, or planned indexes.
+
+## Model generation and Analytics selections
+
+Model-based generation uses the registered OPT and checks generated compositions
+with that OPT's STRUCTURED serializer before projecting each record. If the Data
+Model catalog and the runtime contain different OPT content for the same template
+ID, generation reports `MODEL_RUNTIME_TEMPLATE_MISMATCH`. Align the definitions
+before retrying; changing a template ID alone does not reconcile its content.
+This serialization check complements, rather than replaces, clinical and RM
+validation. Factory RPS records are not native versioned EHR resources; use the
+openEHR composition API when testing version, contribution and EHR lifecycle
+behavior.
+
+The model catalog used by Factory and the mappings used by search projections
+are configured independently. When workspace models and clinical data are in
+separate databases, a catalog mapping needs an explicit workspace database:
+
+```json
+{
+  "transform": {
+    "mappings": {
+      "source": "catalog",
+      "database_name": "workspace_models",
+      "catalog_collection": "user-data-models",
+      "domain": "openehr"
+    }
+  }
+}
+```
+
+The database must be accessible through the activation's connection. Without
+`database_name`, the catalog is read from the selected data store. Supplying
+`model_source` to a generation request does not change that mapping location.
+For a reproducible configuration release, use inline
+`{"templates": [{"templateId": "Example", "fields": [...]}]}` mappings to pin
+selected paths; a catalog reference continues to read mutable catalog content.
+
+Search projections contain only selected paths whose values exist in the source
+composition. A field selected beneath a named section must use the name from the
+matching OPT, including when several sections reuse the same archetype. Review
+these selections after an OPT change. An empty search projection does not imply
+that the canonical or RPS composition was lost.
+
+Before promoting a release, compare its path encoding and dictionary settings
+with the store's current pinned release. Factory defaults may have changed since
+that release was created. Preserve the existing encoding unless you are performing
+the migration described below. Complete data store setup, wait for its Search index
+to be ready, generate a small batch, and verify both RPS documents and expected
+search nodes. Replay the saved AQLs against that same store and release. New
+selections apply to subsequent projections; existing records need a separately
+scoped projection refresh.
+
+## Changing stored path encoding
+
+Use the [reverse-path migration procedure](./path-migration.md) before changing an existing environment's delimiter or dictionary. It covers shadow collections, compact AT conventions, Search indexes, validation and rollback.

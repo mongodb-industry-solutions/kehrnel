@@ -38,7 +38,10 @@ class CanonicalCompositionPayload(RootModel[Dict[str, Any]]):
         if not isinstance(canonical_json, dict):
             raise ValueError("'canonicalJSON' must be a dictionary.")
             
-        if canonical_json.get("_type") != "COMPOSITION":
+        source_format = v.get("format", "CANONICAL")
+        if source_format not in {"CANONICAL", "STRUCTURED", "FLAT"}:
+            raise ValueError("format must be CANONICAL, STRUCTURED, or FLAT")
+        if source_format == "CANONICAL" and canonical_json.get("_type") != "COMPOSITION":
             raise ValueError("The 'canonicalJSON' object must have _type: 'COMPOSITION'")
             
         return v

@@ -335,11 +335,17 @@ from .semantic_execution import (
     SemanticMode,
     semantic_execution_plan_content_digest,
 )
-from .schema_registry import (
-    compute_contract_digest,
-    contract_schemas,
-    published_contract_digest,
-)
+def __getattr__(name):
+    # Pure contract consumers must not load the complete schema registry.
+    if name in {"compute_contract_digest", "contract_schemas", "published_contract_digest"}:
+        from . import schema_registry
+
+        value = getattr(schema_registry, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 from .strategy_portfolio import (
     StrategyDeliveryTrack,
     StrategyPortfolio,

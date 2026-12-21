@@ -1,12 +1,13 @@
 # fhir-gen
 
-**FHIR R5/R6 synthetic healthcare data generator** — schema-driven, interlinked, terminology-aware synthetic FHIR resources with optional MongoDB persistence and a full CLI.
+**FHIR R4/R5/R6 synthetic healthcare data generator** (with an R4-only **US Core v9.0.0** profile pack) — schema-driven, interlinked, terminology-aware synthetic FHIR resources with optional MongoDB persistence and a full CLI.
 
 Designed to pair with **[fhir-search-to-mql](../fhir-search-to-mql/)** for its release-specific searchable resource set: generate interlinked data here, then denormalize and run FHIR search queries there.
 
 | Capability | Details |
 |------------|---------|
-| **Schema coverage** | **158** R5 and **127** R6 resource types from their bundled JSON schemas |
+| **Schema coverage** | R4 (`fhir.schema.v4.json`), **158** R5 and **127** R6 resource types from their bundled JSON schemas |
+| **Profile packs** | `us_core` (US Core v9.0.0, R4 only): `meta.profile` stamping + race/ethnicity/birthsex/genderIdentity extensions — see [R4_CLI_Commands.md](R4_CLI_Commands.md) |
 | **MQL-aligned enrichers** | Shared enrichers with release-aware field shapes; persistence remains limited to the active search/projection capability set |
 | **Terminology** | `healthcare_codes.yaml` (**146** sections); `pick_code` / `codeable_from_section` helpers |
 | **Scenarios** | Named Patient/Practitioner/Person lifecycle + schema `poly_*` choice coverage (~49 types) |
@@ -424,6 +425,7 @@ Implementation is guided by the Cursor skill `.cursor/skills/fhir-data-generatio
 - [E2E_COMBINED.md](E2E_COMBINED.md) — `run_cli_e2e.py` (gen → mql on one DB per scenario)
 - [E2E_COMMANDS.md](E2E_COMMANDS.md) — pytest E2E for this repo
 - [CLI_COMMANDS.md](CLI_COMMANDS.md) — generate commands and scenario catalog
+- [R4_CLI_Commands.md](R4_CLI_Commands.md) — R4 and R4 + US Core generation
 
 ---
 

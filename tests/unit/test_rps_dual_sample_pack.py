@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 
 from kehrnel.engine.core.types import StrategyContext
+from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint
+from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
 from kehrnel.engine.domains.openehr.templates import (
     OptSemanticCatalogCompiler,
     TemplateParser,
@@ -141,6 +143,39 @@ def _eval_mongo_expr(expr, document: dict, variables: dict | None = None):
         }
 
     operator, payload = next(iter(expr.items()))
+
+    if operator == "$switch":
+        for branch in payload["branches"]:
+            if _eval_mongo_expr(branch["case"], document, variables):
+                return _eval_mongo_expr(branch["then"], document, variables)
+        return _eval_mongo_expr(payload.get("default"), document, variables)
+    if operator == "$replaceAll":
+        value = _eval_mongo_expr(payload["input"], document, variables)
+        return value.replace(_eval_mongo_expr(payload["find"], document, variables),
+                             _eval_mongo_expr(payload["replacement"], document, variables))
+    if operator == "$first":
+        values = _eval_mongo_expr(payload, document, variables)
+        return values[0] if values else _MISSING
+    if operator == "$literal":
+        return payload
+    if operator == "$isNumber":
+        value = _eval_mongo_expr(payload, document, variables)
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if operator == "$in":
+        value, choices = [_eval_mongo_expr(item, document, variables) for item in payload]
+        return value in choices
+    if operator == "$not":
+        return not _eval_mongo_expr(payload[0], document, variables)
+    if operator == "$convert":
+        value = _eval_mongo_expr(payload["input"], document, variables)
+        if value is None or value is _MISSING:
+            return payload.get("onNull")
+        try:
+            if payload["to"] == "date":
+                return value if isinstance(value, datetime) else datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except (ValueError, TypeError):
+            return payload.get("onError")
+        raise AssertionError(f"Unsupported conversion: {payload['to']}")
 
     if operator == "$let":
         scoped = dict(variables)
@@ -300,6 +335,32 @@ def _sample_runtime_config() -> dict:
     return config
 
 
+
+def _admit_indexed_sample(db, config, query):
+    config["collections"]["search"].update(queryPolicy="indexed", coverageGeneration="sample-snapshot")
+    definition = _load_json(BUNDLED_SEARCH_INDEX_PATH)
+    paths = set()
+    def collect(node):
+        if isinstance(node, dict):
+            if isinstance(node.get("path"), str):
+                paths.add(node["path"].split("/", 1)[-1])
+            for value in node.values():
+                collect(value)
+        elif isinstance(node, list):
+            for value in node:
+                collect(value)
+    collect(AQLToASTParser(query).parse().get("where"))
+    db["_rps_search_coverage"] = _FakeCollection({"sample-snapshot": {
+        "_id": "sample-snapshot", "state": "ready", "immutable": True,
+        "complete_inventory": True, "config_digest": fingerprint(normalize_config(config).model_dump()),
+        "index_digest": fingerprint(definition), "paths": sorted(paths),
+    }})
+    class IndexCursor:
+        async def to_list(self, length=None):
+            return [{"queryable": True, "status": "READY", "latestDefinition": definition}]
+    db[config["collections"]["search"]["name"]].list_search_indexes = lambda name: IndexCursor()
+
+
 def _bundled_codes_doc() -> dict:
     payload = _load_json(BUNDLED_CODES_PATH)
     if isinstance(payload, list):
@@ -409,7 +470,8 @@ async def test_packaged_sample_envelopes_produce_search_sidecar_docs():
 
 
 @pytest.mark.asyncio
-async def test_default_activation_loads_packaged_semantic_projection_mappings():
+@pytest.mark.parametrize("explicit_mappings", [False, True])
+async def test_semantic_projection_mappings_require_explicit_activation(explicit_mappings):
     envelope = json.loads(
         HEART_FAILURE_ENVELOPES_PATH.read_text(encoding="utf-8").splitlines()[0]
     )
@@ -423,9 +485,8 @@ async def test_default_activation_loads_packaged_semantic_projection_mappings():
     )
     ctx = StrategyContext(
         environment_id="env-default-mappings",
-        # An activation with no transform override must resolve the packaged
-        # mapping file rather than disabling semantic projections.
-        config={},
+        # Default activation must not silently select demo analytics paths.
+        config=_sample_runtime_config() if explicit_mappings else {},
         adapters={"storage": _FakeStorage(db)},
         manifest=MANIFEST.model_copy(deep=True),
         meta={},
@@ -433,6 +494,10 @@ async def test_default_activation_loads_packaged_semantic_projection_mappings():
 
     result = await RPSDualStrategy().transform(ctx, envelope)
 
+    if not explicit_mappings:
+        assert result.base["cn"]
+        assert result.search is None
+        return
     assert result.search is not None
     semantic_nodes = result.search["sn"]
     assert any(node.get("data", {}).get("ani") is not None for node in semantic_nodes)
@@ -547,7 +612,7 @@ async def test_heart_failure_demo_sidecars_enforce_terminology_date_and_evaluati
         if line.strip()
     ]
     correlation_fixture = _load_json(HEART_FAILURE_CORRELATION_FIXTURE_PATH)
-    cutoff = datetime.fromisoformat(SINCE.replace("Z", "+00:00")).replace(tzinfo=None)
+    cutoff = datetime.fromisoformat(SINCE.replace("Z", "+00:00"))
 
     def nested(node: dict, *path: str):
         current = node
@@ -585,7 +650,7 @@ async def test_heart_failure_demo_sidecars_enforce_terminology_date_and_evaluati
             )
             recognised_in_period = any(
                 isinstance(nested(node, "data", "v", "v"), datetime)
-                and nested(node, "data", "v", "v") >= cutoff
+                and nested(node, "data", "v", "v").replace(tzinfo=timezone.utc) >= cutoff
                 for node in correlated
             )
             if coded_in_snomed and recognised_in_period:
@@ -705,6 +770,7 @@ async def test_heart_failure_compiled_search_operators_match_bundled_index_types
         encoding="utf-8"
     )
 
+    _admit_indexed_sample(db, ctx.config, query)
     plan = await RPSDualStrategy().compile_query(
         ctx,
         "openEHR",
@@ -792,14 +858,23 @@ async def test_compiled_heart_failure_exact_correlation_runs_against_demo_fixtur
     ]
     envelopes.append(_load_json(HEART_FAILURE_CORRELATION_FIXTURE_PATH))
 
+    def exact_matches(document):
+        # Exact default plans fan out repeated entries before correlating their
+        # leaf values. Evaluate those emitted stages, not the unexpanded input.
+        rows = [document]
+        for stage in plan.plan["pipeline"]:
+            if "$addFields" in stage:
+                rows = [{**row, **{key: _eval_mongo_expr(expr, row)
+                         for key, expr in stage["$addFields"].items()}} for row in rows]
+            elif "$unwind" in stage:
+                key = stage["$unwind"].lstrip("$")
+                rows = [{**row, key: value} for row in rows for value in row[key]]
+            elif "$expr" in stage.get("$match", {}):
+                return any(_eval_mongo_expr(stage["$match"]["$expr"], row) for row in rows)
+        raise AssertionError("Exact correlation stage is missing")
+
     observed = {
-        envelope["demo_case"]: all(
-            _eval_mongo_expr(
-                expression,
-                db["compositions_search"].docs[envelope["_id"]],
-            )
-            for expression in exact_expressions
-        )
+        envelope["demo_case"]: exact_matches(db["compositions_rps"].docs[envelope["_id"]])
         for envelope in envelopes
     }
     expected = {
@@ -834,7 +909,7 @@ async def test_packaged_sample_aql_queries_compile_against_packaged_dataset():
     expectations = {
         "patient_laboratory_by_ehr.aql": {"stage0": "$match", "scope": "patient"},
         "cross_patient_laboratory_by_performing_centre.aql": {
-            "stage0": "$search",
+            "stage0": "$match",
             "scope": "cross_patient",
         },
         "cross_patient_immunization_by_template.aql": {
@@ -842,11 +917,11 @@ async def test_packaged_sample_aql_queries_compile_against_packaged_dataset():
             "scope": "cross_patient",
         },
         "cross_patient_immunization_by_publishing_centre.aql": {
-            "stage0": "$search",
+            "stage0": "$match",
             "scope": "cross_patient",
         },
         "cross_patient_heart_failure_since_2025.aql": {
-            "stage0": "$search",
+            "stage0": "$match",
             "scope": "cross_patient",
         },
     }
@@ -879,10 +954,8 @@ async def test_packaged_sample_aql_queries_compile_against_packaged_dataset():
         if query_path.name == "cross_patient_heart_failure_since_2025.aql":
             assert plan.explain["builder"]["exact_path_correlation_required"] is True
             assert any("$expr" in stage.get("$match", {}) for stage in pipeline[1:])
-            assert pipeline[-2] == {
-                "$sort": {"clinicalStartTime": -1, "compositionUid": 1}
-            }
-            assert pipeline[-1] == {"$limit": 50}
+            assert {"$sort": {"clinicalStartTime": -1, "compositionUid": 1}} in pipeline
+            assert {"$limit": 50} in pipeline
         compiled += 1
 
     assert compiled == len(expectations)

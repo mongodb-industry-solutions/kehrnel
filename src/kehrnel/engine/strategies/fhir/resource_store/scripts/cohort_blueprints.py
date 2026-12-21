@@ -37,6 +37,7 @@ _SUPPORTED_RULES = frozenset(
         "cardiometabolic-condition-v1",
         "oncology-pathway-v1",
         "financial-chain-v1",
+        "heart-failure-evaluation-v1",
     }
 )
 _SHARED_SAFE_RESOURCE_TYPES = frozenset(
@@ -226,8 +227,8 @@ def _validate_blueprint(blueprint: Any) -> None:
     if not isinstance(genders, dict) or not genders or sum(float(v) for v in genders.values()) <= 0:
         raise _invalid("A cohort blueprint requires a positive gender distribution", blueprint_id=blueprint_id)
     releases = blueprint.get("fhir_releases")
-    if not isinstance(releases, list) or not releases or any(release not in {"R5", "R6"} for release in releases):
-        raise _invalid("Cohort blueprints currently support R5 and R6", blueprint_id=blueprint_id)
+    if not isinstance(releases, list) or not releases or any(release not in {"R4", "R5", "R6"} for release in releases):
+        raise _invalid("Cohort blueprints support R4, R5 and R6", blueprint_id=blueprint_id)
     rules = blueprint.get("clinical_rules")
     if not isinstance(rules, list):
         raise _invalid("clinical_rules must be an array", blueprint_id=blueprint_id)
@@ -717,6 +718,34 @@ def _apply_financial_rule(resources: list[dict[str, Any]]) -> dict[str, int]:
     return dict(evidence)
 
 
+def _apply_heart_failure_evaluation_rule(resources: list[dict[str, Any]], patient_index: int) -> dict[str, int]:
+    """Ten-case synthetic evaluation cycle: nine matches in seven subjects."""
+    conditions = [item for item in resources if item.get("resourceType") == "Condition"]
+    patient = next(item for item in resources if item.get("resourceType") == "Patient")
+    if len(conditions) != 2:
+        raise _invalid("Heart-failure evaluation requires exactly two Conditions per patient")
+    case = patient_index % 10
+    matches = 0
+    for index, condition in enumerate(conditions):
+        matching = (index == 0 and case < 7) or (index == 1 and case < 2)
+        older = index == 0 and case in {7, 8}
+        wrong_system = index == 0 and case == 9
+        code = "195111005" if matching and index == 1 else "84114007" if matching or older or wrong_system else "38341003"
+        system = "https://example.org/synthetic-codes" if wrong_system else "http://snomed.info/sct"
+        for key in list(condition):
+            if key.startswith("onset") or key.startswith("abatement"):
+                condition.pop(key)
+        condition["code"] = {"coding": [{"system": system, "code": code}]}
+        condition["subject"] = _reference(patient)
+        condition["clinicalStatus"] = _coding("http://terminology.hl7.org/CodeSystem/condition-clinical", "active", "Active")
+        condition["verificationStatus"] = _coding("http://terminology.hl7.org/CodeSystem/condition-ver-status", "confirmed", "Confirmed")
+        condition["onsetDateTime"] = "2024-06-01T12:00:00Z" if older else "2025-06-01T12:00:00Z"
+        condition["recordedDate"] = "2025-06-02T12:00:00Z"
+        matches += int(matching)
+    return {"heart_failure_evaluation_matching_conditions": matches,
+            "heart_failure_evaluation_matching_patients": int(matches > 0)}
+
+
 def apply_patient_rules(
     resources: list[dict[str, Any]],
     blueprint: dict[str, Any],
@@ -749,6 +778,8 @@ def apply_patient_rules(
         evidence.update(_apply_oncology_rule(resources))
     if "financial-chain-v1" in rules:
         evidence.update(_apply_financial_rule(resources))
+    if "heart-failure-evaluation-v1" in rules:
+        evidence.update(_apply_heart_failure_evaluation_rule(resources, patient_index))
     return {"age": age, "gender": gender, "measurements": dict(evidence)}
 
 

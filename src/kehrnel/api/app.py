@@ -123,8 +123,6 @@ def _is_public_path(path: str) -> bool:
             or any(pattern.fullmatch(path) for pattern in PUBLIC_PATH_PATTERNS))
 
 
-# The FHIR router is mounted both at the root and behind /v1.
-FHIR_ROUTE_PREFIXES = ("/api/domains/fhir", "/v1/api/domains/fhir")
 
 
 
@@ -335,7 +333,8 @@ def _strategy_paths() -> list[Path]:
     paths = [Path(__file__).resolve().parents[1] / "engine" / "strategies"]
     extra = os.getenv("KEHRNEL_STRATEGY_PATHS")
     if extra:
-        for sep in (":", ","):
+        # os.pathsep (";" on Windows, ":" elsewhere) so drive letters such as D:\ survive.
+        for sep in (os.pathsep, ","):
             if sep in extra:
                 extra_paths = [p for p in extra.split(sep) if p]
                 break
@@ -455,18 +454,28 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     from kehrnel.api.internal.routes import router as internal_runtime_router
     from kehrnel.api.domains.openehr.routes import router as openehr_domain_router
     from kehrnel.api.domains.snomedct.routes import router as snomedct_domain_router
+    from kehrnel.api.domains.dicom.routes import router as dicom_domain_router
+    from kehrnel.api.strategies.dicom.tiered_store.routes import router as dicom_tiered_store_router
+    from kehrnel.api.strategies.openehr.rps_dual_ibm.routes import router as openehr_rps_dual_ibm_router
     from kehrnel.api.terminology.routes import router as terminology_router
     from kehrnel.api.strategies.openehr.rps_dual.routes import router as openehr_rps_dual_router
 
     # Disable built-in docs handlers so we can control the HTML (favicon, titles, etc.)
     # and keep behavior consistent for all generated docs pages.
+    from fastapi import Depends
+    from kehrnel.api.core.request_context import bind_request_scope
+
     app = FastAPI(
         title="Kehrnel Runtime",
         version="0.0.0",
+        root_path=os.getenv("KEHRNEL_ROOT_PATH", ""),
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
         swagger_ui_parameters={"favicon_url": "/favicon.ico"},
+        # Every request carries its slot (x-kehrnel-strategy) and data store
+        # (x-kehrnel-data-store) to the strategy runtime.
+        dependencies=[Depends(bind_request_scope)],
     )
 
     # ========================================================================
@@ -515,8 +524,23 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     bundle_store = BundleStore(bundle_dir)
     _seed_default_bundles(bundle_store)
     bindings_resolver = load_bindings_resolver_from_env()
+    # Registry backend: "mongodb" persists environments / activations / history in
+    # MongoDB (KEHRNEL_REGISTRY_MONGODB_URI, KEHRNEL_REGISTRY_DATABASE); the JSON
+    # file at reg_path is imported once when the MongoDB registry is empty.
+    backend = (os.getenv("KEHRNEL_REGISTRY_BACKEND") or "file").strip().lower()
+    registry_uri = os.getenv("KEHRNEL_REGISTRY_MONGODB_URI") or os.getenv("CORE_MONGODB_URL") or ""
+    if backend == "mongodb" and registry_uri and not registry_path:
+        from kehrnel.persistence.registry_mongo import MongoActivationRegistry
+
+        registry = MongoActivationRegistry(
+            registry_uri,
+            os.getenv("KEHRNEL_REGISTRY_DATABASE") or "kehrnel_registry",
+            import_from=Path(reg_path),
+        )
+    else:
+        registry = FileActivationRegistry(Path(reg_path))
     runtime = StrategyRuntime(
-        FileActivationRegistry(Path(reg_path)),
+        registry,
         bundle_store=bundle_store,
         bindings_resolver=bindings_resolver,
     )
@@ -709,13 +733,25 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         schema = _filtered_openapi(request)
         paths = schema.get("paths", {}) or {}
         strategy_paths = {path: spec for path, spec in paths.items() if path.startswith(prefix)}
+        description = f"Strategy-specific API documentation for {full_strategy_id}."
+        if not strategy_paths:
+            # Strategies such as fhir.resource_store serve their REST API through the
+            # domain routes (/api/domains/<domain>/...: search, read, import,
+            # terminology operations). Document those instead of returning nothing.
+            domain_prefix = f"/api/domains/{domain_norm}/"
+            strategy_paths = {path: spec for path, spec in paths.items() if path.startswith(domain_prefix)}
+            description = (
+                f"{full_strategy_id} is served through the {domain_norm} domain API "
+                f"({domain_prefix}...). Select an activation variant with the "
+                "X-Kehrnel-Variant header."
+            )
         if not strategy_paths:
             raise HTTPException(status_code=404, detail=f"No API paths found for strategy: {full_strategy_id}")
         schema["paths"] = strategy_paths
         schema["info"] = {
             **(schema.get("info") or {}),
             "title": f"Kehrnel Strategy API - {full_strategy_id}",
-            "description": f"Strategy-specific API documentation for {full_strategy_id}.",
+            "description": description,
         }
         return _prune_components(schema)
 
@@ -856,7 +892,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
 
     @app.exception_handler(KehrnelError)
     async def policy_error(request: Request, exc: KehrnelError):
-        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": str(exc), "details": exc.details}})
+        return await global_exception_handler(request, exc)
 
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):
@@ -879,6 +915,12 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         # Defense-in-depth: avoid leaking credentials / filesystem internals in exception messages.
         message = redact_sensitive(message) or message
         return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, "details": details}})
+    from kehrnel.api.domains.openehr.rest import build_rest_router
+    from kehrnel.api.domains.openehr.identity import system_id
+    system_id()  # Validate creating-system identity before accepting writes.
+    app.include_router(build_rest_router())
+    from kehrnel.api.mcp.routes import router as mcp_router
+    app.include_router(mcp_router)
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
         # FHIR endpoints must return OperationOutcome (application/fhir+json), even
@@ -909,8 +951,11 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         fhir_domain_router,
         openehr_domain_router,
         snomedct_domain_router,
+        dicom_domain_router,
         terminology_router,
         openehr_rps_dual_router,
+        openehr_rps_dual_ibm_router,
+        dicom_tiered_store_router,
     ]
 
     # Backward/forward compatibility:

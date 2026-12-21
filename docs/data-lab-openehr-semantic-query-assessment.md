@@ -377,7 +377,7 @@ Kehrnel now exposes the deterministic portion through:
 - `POST /api/domains/openehr/semantics/templates/{templateId}/query-plans`
 - `POST /api/domains/openehr/semantics/templates/{templateId}/terminology-query-plans`
 - `POST /api/domains/openehr/semantics/templates/{templateId}/terminology-query-executions`
-- `POST /api/domains/fhir/semantic/terminology-query-executions`
+- `POST /api/domains/fhir/semantic/terminology-query-executions/pinned`
 - equivalent `/v1/...` routes
 
 The openEHR endpoints reuse stored ADL 1.4 templates, return camelCase contracts,

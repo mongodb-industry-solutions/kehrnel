@@ -16,6 +16,7 @@ from kehrnel.engine.strategies.fhir.resource_store._paths import FHIR_GEN_ROOT
 from kehrnel.engine.strategies.fhir.resource_store.scripts import bridge
 from kehrnel.engine.strategies.fhir.resource_store.scripts import cohort_blueprints
 from kehrnel.engine.strategies.fhir.resource_store.scripts import import_resources
+from kehrnel.engine.strategies.fhir.resource_store.scripts import synthetic_sources
 from kehrnel.engine.strategies.fhir.resource_store.scripts import watermark
 
 ProgressCallback = Callable[..., Any]
@@ -312,6 +313,84 @@ async def _generate_cohort_documents(
     )
 
 
+async def _generate_documents(
+    *,
+    source_mode: bool,
+    source_resources: list[dict[str, Any]],
+    source_patient_count: Any,
+    cohort_plan: dict[str, Any] | None,
+    cohort_blueprint: dict[str, Any] | None,
+    resolved_schema_path: Path,
+    requested: dict[str, int],
+    seed: Any,
+    scenarios: list[tuple[str, str]],
+    variants: bool,
+    variant_resources: Any,
+    progress_cb: ProgressCallback | None,
+    should_cancel: CancelCallback | None,
+    use_enrichers: bool = True,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], dict[str, Any] | None]:
+    """Produce canonical resources for one of the three generation modes."""
+    if source_mode:
+        if scenarios or variants:
+            raise KehrnelError(
+                code="INVALID_INPUT",
+                status=400,
+                message="Source cloning cannot be combined with variants or explicit scenarios",
+            )
+        all_docs, source_evidence = synthetic_sources.generate_from_source(
+            source_resources,
+            source_patient_count,
+            seed=seed if isinstance(seed, int) and not isinstance(seed, bool) else None,
+        )
+        _check_canceled(should_cancel)
+        conformance = {
+            "passed": True,
+            "resources_checked": len(all_docs),
+            "removals_by_path": {},
+            "policy": "source resources are validated at the persistence boundary",
+        }
+        return all_docs, [], conformance, source_evidence
+
+    if cohort_plan and cohort_blueprint:
+        if scenarios or variants:
+            raise KehrnelError(
+                code="FHIR_COHORT_BLUEPRINT_INVALID",
+                status=400,
+                message="Cohort generation cannot be combined with variants or explicit scenarios",
+            )
+        all_docs, patient_evidence, conformance = await _generate_cohort_documents(
+            cohort_plan,
+            cohort_blueprint,
+            schema_path=resolved_schema_path,
+            progress_cb=progress_cb,
+            should_cancel=should_cancel,
+        )
+        return all_docs, patient_evidence, conformance, None
+
+    ResourceGenerator, _, _, SchemaRegistry, _, _ = _import_fhir_gen()
+    SchemaRegistry.reload(resolved_schema_path)
+    generator = ResourceGenerator(seed=seed)
+    # Strategy config generation.use_enrichers: clinical enrichers on (default) or off.
+    generator.enrich_default = bool(use_enrichers)
+    generator.generate_many(list(requested.keys()), counts=requested)
+    _check_canceled(should_cancel)
+    for resource_type, scenario_id in scenarios:
+        generator.generate_scenario(resource_type, scenario_id, register=True)
+        _check_canceled(should_cancel)
+    if variants:
+        target_types = (
+            [str(rt) for rt in variant_resources]
+            if isinstance(variant_resources, list) and variant_resources
+            else list(requested.keys())
+        )
+        for resource_type in target_types:
+            generator.generate_variants(resource_type)
+            _check_canceled(should_cancel)
+    all_docs = generator.store.all_resources()
+    return all_docs, [], _build_conformance_report(generator, SchemaRegistry.get()), None
+
+
 async def synthetic_generate_batch(
     ctx: StrategyContext,
     payload: dict[str, Any],
@@ -328,6 +407,13 @@ async def synthetic_generate_batch(
     effective_payload = bridge.resolve_generation_payload(cfg, payload)
     cohort_plan: dict[str, Any] | None = None
     cohort_blueprint: dict[str, Any] | None = None
+    source_mode = str(effective_payload.get("generation_mode") or "").strip().lower() == "from_source"
+    if source_mode and _is_cohort_request(effective_payload):
+        raise KehrnelError(
+            code="INVALID_INPUT",
+            status=400,
+            message="generation_mode='from_source' cannot be combined with a cohort",
+        )
     if _is_cohort_request(effective_payload):
         cohort_plan = cohort_blueprints.compile_cohort_plan(ctx, effective_payload)
         cohort_blueprint, _ = cohort_blueprints.resolve_cohort_blueprint(
@@ -356,7 +442,26 @@ async def synthetic_generate_batch(
     )
     supported_generation_types = set(schema_registry.all_resources())
     omitted_recipe_resource_types: list[str] = []
-    if cohort_plan:
+    source_resources: list[dict[str, Any]] = []
+    source_record: dict[str, Any] | None = None
+    source_patient_count = 0
+    if source_mode:
+        source_resources, source_record = await synthetic_sources.load_source_resources(
+            ctx, effective_payload.get("source_id")
+        )
+        source_patient_count = effective_payload.get("patient_count")
+        summary = synthetic_sources.summarize_source(source_resources)
+        patients = max(1, int(summary["patients"] or 0))
+        scale = (
+            source_patient_count / patients
+            if isinstance(source_patient_count, int) and not isinstance(source_patient_count, bool)
+            else 1
+        )
+        requested = {
+            resource_type: max(1, round(count * scale)) if resource_type != "Patient" else int(source_patient_count or 0)
+            for resource_type, count in summary["by_resource_type"].items()
+        }
+    elif cohort_plan:
         requested = bridge.parse_resources_payload(
             {"resources": cohort_plan["planned"]},
             known_resource_types=supported_generation_types,
@@ -453,71 +558,54 @@ async def synthetic_generate_batch(
     _check_canceled(should_cancel)
 
     patient_evidence: list[dict[str, Any]] = []
+    source_evidence: dict[str, Any] | None = None
     generation_conformance: dict[str, Any]
-    if cohort_plan and cohort_blueprint:
-        if scenarios or variants:
-            raise KehrnelError(
-                code="FHIR_COHORT_BLUEPRINT_INVALID",
-                status=400,
-                message="Cohort generation cannot be combined with variants or explicit scenarios",
-            )
-        all_docs, patient_evidence, generation_conformance = await _generate_cohort_documents(
-            cohort_plan,
-            cohort_blueprint,
-            schema_path=resolved_schema_path,
+    # profile_pack (e.g. "us_core") stamps US Core profiles/extensions on every
+    # fhir-gen resource, for cohorts as well as resource batches. It requires R4.
+    profile_pack = effective_payload.get("profile_pack")
+    if profile_pack and schema_version != "R4":
+        raise KehrnelError(
+            code="FHIR_PROFILE_PACK_VERSION_MISMATCH",
+            status=400,
+            message=(
+                f"profile_pack='{profile_pack}' requires schema_version='R4', "
+                f"got schema_version='{schema_version}'"
+            ),
+            details={"profile_pack": profile_pack, "schema_version": schema_version},
+        )
+    if profile_pack and source_mode:
+        raise KehrnelError(
+            code="INVALID_INPUT",
+            status=400,
+            message="profile_pack applies to model-driven generation, not to source cloning",
+        )
+    with _fhir_gen_cwd_guard():
+        from fhir_gen.config import settings as _fhir_gen_settings
+    _prev_profile_pack = _fhir_gen_settings.profile_pack
+    _fhir_gen_settings.profile_pack = (
+        str(profile_pack).replace("-", "_") if profile_pack else None
+    )
+    try:
+        all_docs, patient_evidence, generation_conformance, source_evidence = await _generate_documents(
+            source_mode=source_mode,
+            source_resources=source_resources,
+            source_patient_count=source_patient_count,
+            cohort_plan=cohort_plan,
+            cohort_blueprint=cohort_blueprint,
+            resolved_schema_path=resolved_schema_path,
+            requested=requested,
+            seed=seed,
+            scenarios=scenarios,
+            variants=variants,
+            variant_resources=variant_resources,
             progress_cb=progress_cb,
             should_cancel=should_cancel,
+            use_enrichers=generation_cfg.get("use_enrichers", True) is not False,
         )
-    else:
-        ResourceGenerator, _, _, SchemaRegistry, _, _ = _import_fhir_gen()
-        SchemaRegistry.reload(resolved_schema_path)
-
-        # Wire profile_pack (e.g. "us_core") into the fhir-gen settings singleton
-        # so ResourceGenerator.generate() applies profile stamps to each resource.
-        # profile_pack requires schema_version==R4; the normalize step above already
-        # validated the version, so we only need to guard against non-R4 here.
-        profile_pack = effective_payload.get("profile_pack")
-        if profile_pack and schema_version != "R4":
-            raise KehrnelError(
-                code="FHIR_PROFILE_PACK_VERSION_MISMATCH",
-                status=400,
-                message=(
-                    f"profile_pack='{profile_pack}' requires schema_version='R4', "
-                    f"got schema_version='{schema_version}'"
-                ),
-                details={"profile_pack": profile_pack, "schema_version": schema_version},
-            )
-
-        with _fhir_gen_cwd_guard():
-            from fhir_gen.config import settings as _fhir_gen_settings
-        _prev_profile_pack = _fhir_gen_settings.profile_pack
-        _fhir_gen_settings.profile_pack = (
-            profile_pack.replace("-", "_") if profile_pack else None
-        )
-        try:
-            generator = ResourceGenerator(seed=seed)
-
-            generator.generate_many(list(requested.keys()), counts=requested)
-            _check_canceled(should_cancel)
-
-            for resource_type, scenario_id in scenarios:
-                generator.generate_scenario(resource_type, scenario_id, register=True)
-                _check_canceled(should_cancel)
-
-            if variants:
-                target_types = (
-                    [str(rt) for rt in variant_resources]
-                    if isinstance(variant_resources, list) and variant_resources
-                    else list(requested.keys())
-                )
-                for resource_type in target_types:
-                    generator.generate_variants(resource_type)
-                    _check_canceled(should_cancel)
-
-            all_docs = generator.store.all_resources()
-            generation_conformance = _build_conformance_report(generator, SchemaRegistry.get())
-        finally:
-            _fhir_gen_settings.profile_pack = _prev_profile_pack
+    finally:
+        _fhir_gen_settings.profile_pack = _prev_profile_pack
+    if source_mode:
+        requested = _count_resources_by_type(all_docs)
     all_counts = _count_resources_by_type(all_docs)
     generated = {rt: all_counts.get(rt, 0) for rt in requested}
     dependencies_auto_generated = {
@@ -571,6 +659,7 @@ async def synthetic_generate_batch(
             },
             progress_cb=progress_cb,
             should_cancel=should_cancel,
+            enforce_request_limit=False,
             provenance={
                 "source": "synthetic",
                 "operation": "synthetic_generate_batch",
@@ -583,6 +672,7 @@ async def synthetic_generate_batch(
                 "cohort_plan_digest": (
                     cohort_plan["plan_digest"] if cohort_plan else None
                 ),
+                "source_set_id": (source_record or {}).get("source_id"),
             },
         )
         if not persistence_report.get("committed"):
@@ -623,6 +713,27 @@ async def synthetic_generate_batch(
         "generation_conformance": generation_conformance,
         "omitted_recipe_resource_types": omitted_recipe_resource_types,
     }
+
+    if source_mode:
+        result["generation_mode"] = "from_source"
+        result["source_set"] = source_record
+        result["source_generation"] = source_evidence
+        if dry_run and all_docs:
+            # A source-driven preview proves the clones would pass the same
+            # validation the persistence path enforces, without writing.
+            dry_report = await import_resources.fhir_import_resources(
+                ctx,
+                {
+                    "resources": all_docs,
+                    "schema_version": schema_version,
+                    "validation_level": "base",
+                    "mode": "upsert",
+                    "dry_run": True,
+                },
+                should_cancel=should_cancel,
+                enforce_request_limit=False,
+            )
+            result["validation"] = dry_report.get("validation")
 
     if cohort_plan:
         result["cohort_plan"] = cohort_plan

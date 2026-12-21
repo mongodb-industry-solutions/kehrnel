@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+from collections import OrderedDict
 import logging
 import os
 import json
@@ -8,13 +10,14 @@ from pathlib import Path
 
 import certifi
 from fastapi import HTTPException, Request
+from kehrnel.api.core import request_context
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from pymongo.errors import ConnectionFailure
 
+from kehrnel.api.bridge.app.core.scoped_database import ScopedOpenEhrDatabase
 from kehrnel.api.bridge.app.core.config import settings
 from kehrnel.api.bridge.app.core.config_manager import initialize_config_manager, close_config_manager
 from kehrnel.engine.core.bindings_resolver import resolve_bindings as resolve_bindings_ref
-from kehrnel.engine.core.data_target import resolved_data_target_digest
 from kehrnel.engine.strategies.openehr.rps_dual.config import (
     build_coding_opts,
     build_flattener_config,
@@ -23,6 +26,8 @@ from kehrnel.engine.strategies.openehr.rps_dual.config import (
 from kehrnel.engine.strategies.openehr.rps_dual.config_resolver import resolve_uri_async
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.unflattener import CompositionUnflattener
+from kehrnel.engine.core.errors import KehrnelError
+from kehrnel.engine.core.data_stores import select as select_data_store
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -39,7 +44,6 @@ _DEFAULT_FLAT_COMPOSITIONS_COLL_NAME = settings.FLAT_COMPOSITIONS_COLL_NAME
 _DEFAULT_SEARCH_COMPOSITIONS_COLL_NAME = settings.SEARCH_COMPOSITIONS_COLL_NAME
 _DEFAULT_EHR_COLL_NAME = settings.EHR_COLL_NAME
 _DEFAULT_EHR_CONTRIBUTIONS_COLL = settings.EHR_CONTRIBUTIONS_COLL
-_DEFAULT_DATABASE_NAME = settings.MONGODB_DB
 _DEFAULT_CODES_COLLECTION = settings.search_config.codes_collection
 _DEFAULT_SHORTCUTS_COLLECTION = settings.search_config.shortcuts_collection
 _DEFAULT_SEARCH_INDEX_NAME = settings.search_config.search_index_name
@@ -92,7 +96,7 @@ def _dictionary_readiness_signature(context: dict, strategy_cfg, modes: dict[str
         context.get("domain") or "openehr",
         getattr(activation, "activation_id", None),
         getattr(activation, "config_hash", None),
-        context.get("data_target_digest"),
+        context.get("store_release"),
         context.get("database_name"),
         strategy_cfg.collections.codes.name,
         strategy_cfg.collections.shortcuts.name,
@@ -132,77 +136,19 @@ def _invalidate_dictionary_ready_cache(request: Request, signature: tuple | None
     cache.pop(signature, None)
 
 def _extract_env_id(request: Request) -> Optional[str]:
-    env_id = (
-        request.headers.get("x-active-env")
-        or request.headers.get("x-env-id")
-        or request.headers.get("x-environment-id")
-        or request.query_params.get("env_id")
-        or request.query_params.get("environment")
-        or request.path_params.get("env_id")
-    )
-    return (env_id or "").strip() or None
+    return request_context.extract_env_id(request)
 
 
 def _default_env_id() -> Optional[str]:
-    return (
-        os.getenv("KEHRNEL_DEFAULT_ENV_ID")
-        or os.getenv("DEFAULT_ENV_ID")
-        or os.getenv("ENV_ID")
-        or None
-    )
+    return request_context.default_env_id()
 
 
 def _parse_api_key_env_scopes() -> dict[str, object]:
-    """
-    Parse KEHRNEL_API_KEY_ENV_SCOPES JSON mapping:
-      {"api-key-1": ["env-a","env-b"], "api-key-2": "*"}
-    """
-    raw = (os.getenv("KEHRNEL_API_KEY_ENV_SCOPES") or "").strip()
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-    except Exception:
-        logger.warning("Invalid KEHRNEL_API_KEY_ENV_SCOPES JSON; ignoring")
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return request_context.parse_api_key_env_scopes()
 
 
 def _is_env_access_allowed(request: Request, env_id: str) -> bool:
-    auth_enabled = (os.getenv("KEHRNEL_AUTH_ENABLED", "true") or "").strip().lower() in ("1", "true", "yes")
-    if not auth_enabled:
-        return True
-
-    scopes = _parse_api_key_env_scopes()
-    api_key = (request.headers.get("x-api-key") or "").strip()
-    if scopes:
-        if not api_key:
-            return False
-        matched_scope = None
-        for key, scope in scopes.items():
-            if secrets.compare_digest(api_key, str(key)):
-                matched_scope = scope
-                break
-        if matched_scope is None:
-            return False
-        if matched_scope == "*":
-            return True
-        if isinstance(matched_scope, list):
-            return env_id in {str(v).strip() for v in matched_scope if str(v).strip()}
-        return False
-
-    # Fallback safety: if no per-key scope configured, constrain to default env when set.
-    default_env = _default_env_id()
-    if default_env:
-        return env_id == default_env
-
-    # Fail closed when no explicit scope policy is configured.
-    logger.warning(
-        "Environment authz scope is not configured (KEHRNEL_API_KEY_ENV_SCOPES/KEHRNEL_DEFAULT_ENV_ID). "
-        "Denying env_id=%s by default.",
-        env_id,
-    )
-    return False
+    return request_context.env_access_allowed(request, env_id)
 
 
 def _get_client_for_uri(uri: str) -> AsyncIOMotorClient:
@@ -224,11 +170,18 @@ def _get_activation(request: Request, env_id: str, domain: str):
             detail="Strategy runtime is not available.",
         )
 
-    # Domain routes must never inherit the environment's sole activation from
-    # another domain.  The registry's domain-less fallback is convenient for
-    # CLI utilities, but would let an openEHR request bind (for example) a FHIR
-    # database and then apply openEHR default collection names inside it.
+    try:
+        runtime.ensure_environment_enabled(env_id)
+    except KehrnelError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    if ":" not in str(domain or ""):
+        # x-kehrnel-strategy (or the legacy x-kehrnel-variant) names the slot.
+        domain = request_context.current_scope().slot_for(domain)
     activation = runtime.registry.get_activation(env_id, domain)
+    # Only the default slot may fall back to a sole activation; an explicitly
+    # requested variant ("fhir:r4-us-core") must never resolve to another one.
+    if activation is None and ":" not in str(domain or ""):
+        activation = runtime.registry.get_activation(env_id)
     if activation is None:
         raise HTTPException(
             status_code=404,
@@ -243,8 +196,9 @@ def _is_rps_dual_activation(activation) -> bool:
     return domain == "openehr" and strategy_id in {"openehr.rps_dual", "openehr.rps_dual_ibm"}
 
 
-def _dictionary_bootstrap_payload(activation) -> dict[str, str]:
-    cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
+def _dictionary_bootstrap_payload(activation, config: dict | None = None) -> dict[str, str]:
+    stored_config = getattr(activation, "config", None)
+    cfg = config if isinstance(config, dict) else (stored_config if isinstance(stored_config, dict) else {})
     transform_cfg = cfg.get("transform") if isinstance(cfg, dict) else {}
     transform_cfg = transform_cfg if isinstance(transform_cfg, dict) else {}
     bootstrap_cfg = ((cfg.get("bootstrap") or {}).get("dictionariesOnActivate") if isinstance(cfg, dict) else {}) or {}
@@ -287,16 +241,15 @@ async def _needs_dictionary_bootstrap(target_db: AsyncIOMotorDatabase, strategy_
     return False
 
 
-def _sync_legacy_openehr_settings(activation, database_name: str | None = None) -> dict[str, str | bool | None]:
-    """Resolve the legacy HTTP collection contract without mutating globals.
-
-    The historical implementation copied an activation into the process-wide
-    ``settings`` object.  That made two concurrent tenant requests race over
-    database, collection, and Atlas Search configuration.  Keep the function
-    name for compatibility with callers/tests, but make it a pure resolver;
-    the returned values belong to the request context.
-    """
-    cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
+def _sync_legacy_openehr_settings(
+    activation,
+    database_name: str | None = None,
+    *,
+    update_global: bool = True,
+    config: dict | None = None,
+) -> dict[str, str | bool | None]:
+    stored_config = getattr(activation, "config", None)
+    cfg = config if isinstance(config, dict) else (stored_config if isinstance(stored_config, dict) else {})
     collections = cfg.get("collections") if isinstance(cfg, dict) else {}
     collections = collections if isinstance(collections, dict) else {}
 
@@ -324,6 +277,22 @@ def _sync_legacy_openehr_settings(activation, database_name: str | None = None) 
     ehr_collection = ehr_cfg.get("name") or _DEFAULT_EHR_COLL_NAME
     contributions_collection = contrib_cfg.get("name") or _DEFAULT_EHR_CONTRIBUTIONS_COLL
 
+    if update_global:
+        settings.COMPOSITIONS_COLL_NAME = canonical_collection
+        settings.FLAT_COMPOSITIONS_COLL_NAME = flat_collection
+        settings.SEARCH_COMPOSITIONS_COLL_NAME = search_collection
+        settings.EHR_COLL_NAME = ehr_collection
+        settings.EHR_CONTRIBUTIONS_COLL = contributions_collection
+        if database_name:
+            settings.MONGODB_DB = database_name
+
+        settings.search_config.flatten_collection = flat_collection or _DEFAULT_FLATTEN_COLLECTION
+        settings.search_config.search_collection = search_collection or _DEFAULT_SEARCH_COLLECTION
+        settings.search_config.codes_collection = codes_collection or _DEFAULT_CODES_COLLECTION
+        settings.search_config.shortcuts_collection = shortcuts_collection or _DEFAULT_SHORTCUTS_COLLECTION
+        settings.search_config.search_index_name = search_index_name or _DEFAULT_SEARCH_INDEX_NAME
+        settings.search_config.search_compositions_merge = _DEFAULT_SEARCH_COMPOSITIONS_MERGE
+
     return {
         "canonical_collection": canonical_collection,
         "flat_collection": flat_collection,
@@ -334,8 +303,7 @@ def _sync_legacy_openehr_settings(activation, database_name: str | None = None) 
         "search_enabled": search_enabled,
         "ehr_collection": ehr_collection,
         "contributions_collection": contributions_collection,
-        "search_compositions_merge": _DEFAULT_SEARCH_COMPOSITIONS_MERGE,
-        "database_name": database_name or _DEFAULT_DATABASE_NAME,
+        "database_name": database_name or settings.MONGODB_DB,
     }
 
 
@@ -346,37 +314,39 @@ async def _ensure_legacy_openehr_ingestion_runtime(
     target_db: AsyncIOMotorDatabase,
     database_name: str,
     synced: dict[str, str | bool | None],
-    context: dict | None = None,
+    config: dict | None = None,
+    store_release: str | None = None,
 ) -> None:
     if not _is_rps_dual_activation(activation):
         return
 
-    context = context or getattr(request.state, "_openehr_context", None)
-    if context is None:
-        raise HTTPException(
-            status_code=500,
-            detail="Request-scoped openEHR context is not initialized.",
-        )
-
-    runtime_state = context.get("legacy_openehr_runtime") or {}
     signature = {
         "env_id": getattr(activation, "env_id", None),
         "activation_id": getattr(activation, "activation_id", None),
         "config_hash": getattr(activation, "config_hash", None),
+        "store_release": store_release,
         "database_name": database_name,
         "canonical_collection": synced.get("canonical_collection"),
         "flat_collection": synced.get("flat_collection"),
         "search_collection": synced.get("search_collection"),
     }
-
-    if (
-        context.get("flattener") is not None
-        and context.get("unflattener") is not None
-        and runtime_state == signature
-    ):
+    # Hold the resolved runtime on the request. A different environment may warm
+    # the application cache while this request awaits dictionary/database IO.
+    signature["client_identity"] = id(getattr(target_db, "client", target_db))
+    cache_key = json.dumps(signature, sort_keys=True, default=str)
+    cache = getattr(request.app.state, "openehr_ingestion_cache", None)
+    if cache is None:
+        cache = OrderedDict()
+        request.app.state.openehr_ingestion_cache = cache
+    if cache_key in cache:
+        state = cache.pop(cache_key)
+        cache[cache_key] = state
+        request.state.openehr_ingestion = state
         return
+    state = SimpleNamespace()
 
-    strategy_cfg = normalize_config(activation.config or {})
+    effective_config = config if isinstance(config, dict) else (activation.config or {})
+    strategy_cfg = normalize_config(effective_config)
     mappings_content = None
     mappings_ref = strategy_cfg.transform.mappings
     if mappings_ref:
@@ -393,11 +363,12 @@ async def _ensure_legacy_openehr_ingestion_runtime(
         coding_opts=coding_opts,
     )
 
-    context["flattener"] = flattener
-    context["unflattener"] = CompositionUnflattener.from_flattener(flattener)
-    context["target_db"] = target_db
-    context["source_db"] = target_db
-    context["ingest_config"] = {
+    state.flattener = flattener
+    state.unflattener = CompositionUnflattener.from_flattener(flattener)
+    state.db = target_db
+    state.target_db = target_db
+    state.source_db = target_db
+    state.config = {
         "apply_shortcuts": strategy_cfg.transform.apply_shortcuts,
         "source": {
             "canonical_compositions_collection": synced.get("canonical_collection"),
@@ -410,19 +381,23 @@ async def _ensure_legacy_openehr_ingestion_runtime(
             "shortcuts_collection": synced.get("shortcuts_collection") or strategy_cfg.collections.shortcuts.name,
             "rebuilt_collection": synced.get("flat_collection"),
             "database_name": database_name,
-            "search_compositions_merge": bool(synced.get("search_compositions_merge", False)),
+            "search_compositions_merge": _DEFAULT_SEARCH_COMPOSITIONS_MERGE,
         },
     }
-    context["mappings_path"] = str(_DEFAULT_MAPPINGS_PATH)
-    context["mappings_content"] = mappings_content
-    context["ingest_options"] = {
-        "store_canonical": bool((activation.config or {}).get("store_canonical", False)),
+    state.mappings_path = str(_DEFAULT_MAPPINGS_PATH)
+    state.ingest_options = {
+        "store_canonical": bool(effective_config.get("store_canonical", False)),
         "canonical_collection": synced.get("canonical_collection"),
         "search_enabled": bool(synced.get("search_enabled", True)),
         "atlas_index_name": synced.get("search_index_name"),
     }
-    context["strategy_raw"] = activation.config or {}
-    context["legacy_openehr_runtime"] = signature
+    state.strategy_raw = effective_config
+    state.legacy_openehr_runtime = signature
+
+    request.state.openehr_ingestion = state
+    cache[cache_key] = state
+    while len(cache) > 16:
+        cache.popitem(last=False)
 
     logger.info(
         "Initialized legacy openEHR ingestion runtime for env_id=%s activation_id=%s",
@@ -444,8 +419,9 @@ async def ensure_active_openehr_dictionaries(
     if activation is None or not _is_rps_dual_activation(activation):
         return False
 
-    strategy_cfg = normalize_config(activation.config or {})
-    bootstrap_payload = _dictionary_bootstrap_payload(activation)
+    effective_config = context.get("config") or activation.config or {}
+    strategy_cfg = normalize_config(effective_config)
+    bootstrap_payload = _dictionary_bootstrap_payload(activation, effective_config)
     if all(mode == "none" for mode in bootstrap_payload.values()):
         return False
     readiness_signature = _dictionary_readiness_signature(context, strategy_cfg, bootstrap_payload)
@@ -470,7 +446,12 @@ async def ensure_active_openehr_dictionaries(
         result = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": domain, "op": "ensure_dictionaries", "payload": bootstrap_payload},
+            {
+                "domain": domain,
+                "data_store": (context.get("store") or {}).get("id"),
+                "op": "ensure_dictionaries",
+                "payload": bootstrap_payload,
+            },
         )
     except Exception as exc:
         raise HTTPException(
@@ -499,9 +480,9 @@ async def ensure_active_openehr_dictionaries(
     _mark_dictionary_ready_cached(request, readiness_signature)
 
     # Force the request-scoped flattener/unflattener to reload freshly bootstrapped dictionaries.
-    context["flattener"] = None
-    context["unflattener"] = None
-    context["legacy_openehr_runtime"] = {}
+    # Cached codecs may have loaded the previously absent dictionaries.
+    request.app.state.openehr_ingestion_cache = OrderedDict()
+    request.state.openehr_ingestion = None
 
     if context.get("ingestion_ready"):
         await _ensure_legacy_openehr_ingestion_runtime(
@@ -510,7 +491,6 @@ async def ensure_active_openehr_dictionaries(
             target_db=target_db,
             database_name=context["database_name"],
             synced=context["synced"],
-            context=context,
         )
         context["ingestion_ready"] = True
 
@@ -532,7 +512,8 @@ async def resolve_active_openehr_context(
                 target_db=cached["db"],
                 database_name=cached["database_name"],
                 synced=cached["synced"],
-                context=cached,
+                config=cached.get("config"),
+                store_release=cached.get("store_release"),
             )
             cached["ingestion_ready"] = True
         return cached
@@ -570,12 +551,15 @@ async def resolve_active_openehr_context(
             op=f"http:{request.method.lower()}:{request.url.path}",
             context={"activation_config": activation.config or {}},
         )
+        db_cfg = (resolved or {}).get("db") if isinstance(resolved, dict) else None
     elif getattr(activation, "bindings", None):
         logger.debug("Using plaintext bindings for env_id=%s (no bindings_ref).", env_id)
-        resolved = dict(activation.bindings)
+        db_cfg = activation.bindings.get("db") if isinstance(activation.bindings, dict) else None
+        resolved = {"db": db_cfg} if isinstance(db_cfg, dict) else None
     elif getattr(activation, "bindings_meta", None):
         logger.debug("Using bindings_meta for env_id=%s (no bindings_ref).", env_id)
-        resolved = dict(activation.bindings_meta)
+        db_cfg = activation.bindings_meta.get("db") if isinstance(activation.bindings_meta, dict) else None
+        resolved = {"db": db_cfg} if isinstance(db_cfg, dict) else None
     else:
         raise HTTPException(
             status_code=409,
@@ -584,31 +568,33 @@ async def resolve_active_openehr_context(
                 "Re-activate environment with bindings_ref or --allow-plaintext-bindings."
             ),
         )
-    manifest = runtime.registry.get_manifest(activation.strategy_id)
-    if manifest is None:
-        raise HTTPException(
-            status_code=503,
-            detail="The active strategy manifest is not available.",
-        )
-    try:
-        # Keep the legacy openEHR HTTP services on the exact same reviewed
-        # strategy database as StrategyRuntime.dispatch.  In particular, a
-        # database embedded in a secret URI must never redirect OPT loading.
-        resolved = runtime._bind_strategy_database(
-            manifest,
-            activation.config,
-            resolved,
-        )
-    except Exception as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="The active strategy database binding is invalid.",
-        ) from exc
-
-    db_cfg = (resolved or {}).get("db") if isinstance(resolved, dict) else None
     provider = (db_cfg or {}).get("provider")
     uri = (db_cfg or {}).get("uri")
-    database_name = (db_cfg or {}).get("database")
+    # The strategy-owned database (mandatory at activation) wins over the connection's
+    # default database, which is the environment's working or platform database.
+    activation_cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
+    strategy_database = activation_cfg.get("database")
+    # The request's data store (x-kehrnel-data-store, else the only one) holds
+    # the records and their dictionaries.
+    manifest = runtime.registry.get_manifest(activation.strategy_id)
+    try:
+        store = select_data_store(
+            runtime._activation_data_stores(env_id, activation, manifest),
+            request_context.current_scope().data_store_for(activation.domain),
+        )
+        if store:
+            effective_config, _ = await runtime._store_config(
+                env_id, activation, manifest, store
+            )
+        else:
+            effective_config = activation_cfg
+    except KehrnelError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    if store:
+        strategy_database = store["database"]
+    database_name = (
+        strategy_database.strip() if isinstance(strategy_database, str) and strategy_database.strip() else None
+    ) or (db_cfg or {}).get("database")
     if provider != "mongodb" or not uri or not database_name:
         raise HTTPException(
             status_code=502,
@@ -617,29 +603,24 @@ async def resolve_active_openehr_context(
 
     client = _get_client_for_uri(str(uri))
     target_db = client[str(database_name)]
-    data_target_digest = resolved_data_target_digest(resolved)
-    if data_target_digest is None:
-        raise HTTPException(
-            status_code=502,
-            detail="The resolved MongoDB target could not be identified safely.",
-        )
-    synced = _sync_legacy_openehr_settings(activation, str(database_name))
+    synced = _sync_legacy_openehr_settings(
+        activation, str(database_name), update_global=False, config=effective_config
+    )
 
     context = {
         "domain": domain,
         "env_id": env_id,
         "runtime": runtime,
         "activation": activation,
+        "config": effective_config,
+        "store": store,
+        "store_release": store.get("release") if store else None,
         "bindings": resolved,
         "database_name": str(database_name),
-        "data_target_digest": data_target_digest,
         "db": target_db,
         "synced": synced,
         "ingestion_ready": False,
     }
-    # Publish the context to this request before optional runtime construction.
-    # Nothing below is written to app.state or the process-global settings.
-    request.state._openehr_context = context
 
     if ensure_ingestion:
         await _ensure_legacy_openehr_ingestion_runtime(
@@ -648,10 +629,12 @@ async def resolve_active_openehr_context(
             target_db=target_db,
             database_name=str(database_name),
             synced=synced,
-            context=context,
+            config=effective_config,
+            store_release=context["store_release"],
         )
         context["ingestion_ready"] = True
 
+    request.state._openehr_context = context
     return context
 
 
@@ -660,7 +643,7 @@ async def _resolve_customer_db_from_activation(
     domain: str = "openehr",
 ) -> AsyncIOMotorDatabase:
     context = await resolve_active_openehr_context(request, domain=domain, ensure_ingestion=False)
-    return context["db"]
+    return ScopedOpenEhrDatabase(context["db"], context["synced"])
 
 
 async def get_mongodb_ehr_db(request: Request = None) -> AsyncIOMotorDatabase:
@@ -695,7 +678,7 @@ async def connect_to_mongo(tls_allow_invalid_certificates: bool = False):
         # It sends an ismaster command which let us know if the connections was established correctly
         await db.client.admin.command('ismaster')
         logger.info("Successfully connected to MongoDB!")
-
+        
         # Initialize configuration manager if dynamic config is enabled
         if settings.USE_DYNAMIC_CONFIG:
             logger.info("Initializing configuration manager...")
@@ -708,7 +691,7 @@ async def connect_to_mongo(tls_allow_invalid_certificates: bool = False):
             logger.info("Configuration manager initialized successfully")
         else:
             logger.info("Dynamic configuration disabled, using static configuration")
-
+            
     except ConnectionFailure as e:
         logger.critical(f"Fatal error: Could not connect to MongoDB. Application will shut down. Error: {e}")
 
@@ -724,7 +707,7 @@ async def close_mongo_connection():
             pass
         finally:
             db.clients_by_uri.pop(uri, None)
-
+    
     # Close configuration manager
     if settings.USE_DYNAMIC_CONFIG:
         await close_config_manager()

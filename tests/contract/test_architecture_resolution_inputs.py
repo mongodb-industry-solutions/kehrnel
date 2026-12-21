@@ -192,7 +192,9 @@ async def test_http_unknown_target_empty_binding_no_side_effect(tmp_path, monkey
         assert model.target_capability_profiles[0].capabilities[0].availability.value == 'unknown'
         assert model.semantic_execution_bindings == []
         assert 'owner' not in response.text and 'evidence' not in response.text and 'packageDigest' not in response.text
-        assert (await client.post('/v1/architecture-resolutions/compile', json={})).status_code == 404
+        # The reconciled runtime also mounts the compiler. An invalid request
+        # is rejected before any activation or execution.
+        assert (await client.post('/v1/architecture-resolutions/compile', json={})).status_code == 422
     assert app.state.strategy_runtime.registry.path.read_bytes() == before
     assert not app.state.strategy_runtime.registry.activations
 

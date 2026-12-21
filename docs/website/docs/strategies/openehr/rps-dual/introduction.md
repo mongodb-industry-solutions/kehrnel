@@ -35,25 +35,18 @@ Traditional approaches face trade-offs:
 
 ### The Solution
 
-RPS Dual can materialize two related collections. The search sidecar is derived
-from configured mappings, so deployments must monitor its coverage rather than
-assuming it contains every base composition:
+RPS Dual maintains a complete composition store and an optional mapped Search projection:
 
 | Collection | Purpose | Index Type |
 |------------|---------|------------|
-| `compositions_rps` | Full canonical storage | B-tree (EHR ID) |
+| `compositions_rps` | Complete encoded composition nodes | B-tree (EHR ID) |
 | `compositions_search` | Slim search projection | Atlas Search |
 
-The query engine automatically routes to the optimal collection based on query scope.
+Patient and cohort queries use the complete base store by default (`queryPolicy: "exact"`). Indexed Search is an opt-in candidate stage for verified immutable snapshots; results are hydrated and evaluated exactly before paging.
 
 ## Performance
 
-Historical internal benchmark sample at billion-document scale:
-
-| Query Type | Median | P90 |
-|------------|--------|-----|
-| Patient-scoped | 5ms | 19ms |
-| Cross-patient | 13ms | 380ms |
+Measure the current release with representative data and query shapes in staging. Historical latency samples do not establish performance for the expanded AQL semantics or a deployed workload.
 
 These numbers describe that benchmark only; they are not a product SLA. Re-run
 the benchmark with the target data distribution, projections, sidecar coverage,
@@ -68,10 +61,10 @@ Archetype paths are reversed and numerically encoded:
 ```
 Original: content[0]/data/events[0]/data/items[at0004]
 Reversed: items[at0004]/data/events[0]/data/content[0]
-Encoded:  -4.13.12.11.15
+Encoded:  -4:13:12:11:15 (illustrative dictionary codes)
 ```
 
-This enables prefix matching for AQL path queries.
+This leaf-first ancestry key enables boundary-aware prefix matching. Full `pi` ancestry distinguishes repeated sibling occurrences.
 
 ### AT-Code Compression
 
@@ -95,7 +88,7 @@ openEHR-EHR-COMPOSITION.encounter.v1 → 15
 ### Dual-Index Strategy
 
 - **B-tree indexes**: For patient-scoped queries with exact EHR ID matching
-- **Atlas Search**: For cross-patient queries with path wildcards
+- **Atlas Search**: Optional candidate retrieval with verified complete snapshot coverage
 
 ## Architecture
 
@@ -167,7 +160,8 @@ understands:
       "atlasIndex": {
         "name": "search_nodes_index",
         "definition": "file://bundles/searchIndex/searchIndex.json"
-      }
+      },
+      "queryPolicy": "exact"
     },
     "codes": {
       "name": "_codes",
@@ -180,7 +174,7 @@ understands:
   },
   "ids": {
     "ehr_id": "string",
-    "composition_id": "string"
+    "composition_id": "objectid"
   },
   "paths": {
     "separator": ":"
@@ -209,8 +203,13 @@ understands:
       "search": {}
     },
     "coding": {
-      "arcodes": { "strategy": "sequential" },
-      "atcodes": { "strategy": "negative_int", "store_original": false }
+      "arcodes": {
+        "strategy": "sequential"
+      },
+      "atcodes": {
+        "strategy": "negative_int",
+        "store_original": false
+      }
     }
   },
   "bootstrap": {
@@ -224,7 +223,7 @@ understands:
 
 Current supported config surface:
 
-- query-safe path separators are `.`, `/`, and `:`; the default is `:`
+- path separator defaults to `:`; preserve the configured separator for existing data
 - supported encoding profiles are `profile.codedpath` and
   `profile.search_shortcuts`
 - the search-side document carries `_id`, `ehr_id`, `comp_id`, `tid`,
@@ -244,15 +243,13 @@ and config reference live in:
 
 - Clinical Data Repositories requiring both patient care and research queries
 - High-volume systems with millions of compositions
-- Applications that benefit from indexed patient and cohort query paths
-- Systems whose required AQL features are covered by the documented
-  [support matrix](./query-translation.md)
+- Applications whose query requirements fit the [tested AQL support matrix](/docs/strategies/openehr/rps-dual/aql-support)
 
 ### When Not to Use
 
 - Simple document storage without query requirements
 - Non-openEHR data models
-- Applications where eventual consistency is unacceptable
+- Applications requiring features outside the documented support matrix without additional implementation and validation
 
 ## Next Steps
 
@@ -260,4 +257,3 @@ and config reference live in:
 - [Data Model](/docs/strategies/openehr/rps-dual/data-model) - Detailed document structure
 - [Query Translation](/docs/strategies/openehr/rps-dual/query-translation) - AQL to MQL compilation
 - [Configuration](/docs/strategies/openehr/rps-dual/configuration) - Full configuration reference
-

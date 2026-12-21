@@ -96,19 +96,63 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  part-of:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "part-of reference (compartment link)"
+    fields:
+      - field: "_search.partOfId"
+        referenceType: id
+      - field: "partOf.reference"
+        referenceType: full
+
+  practitioner:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "practitioner reference (compartment link)"
+    fields:
+      - field: "_search.practitionerId"
+        referenceType: id
+      - field: "participant.individual.reference"
+        referenceType: full
+
+
 denormalization:
+  part-of:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: partOf
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: partOf.reference
+        target_field: partOfId
+        datatype: string
+        extractType: id
+
+  practitioner:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: participant
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: participant[*].individual.reference
+        target_field: practitionerId
+        datatype: array[string]
+        extractType: id
+
   # R4: Encounter.class is a single Coding (not array of CodeableConcept)
   class:
     source: class
     target: _search
     extractor: CodingExtractor
     field_mappings:
+      # CodingExtractor always projects lists (it also accepts Coding[]).
       - source_path: class.code
         target_field: classCode
-        datatype: string
+        datatype: array[string]
       - source_path: class
         target_field: classSystemCode
-        datatype: string
+        datatype: array[string]
 
   type:
     source: type

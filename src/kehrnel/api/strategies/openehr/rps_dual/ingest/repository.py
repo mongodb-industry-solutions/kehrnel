@@ -1,3 +1,4 @@
+from kehrnel.engine.domains.openehr.temporal import to_bson
 # src/kehrnel/api/compatibility/v1/ingest/repository.py
 
 from datetime import datetime, timezone
@@ -119,12 +120,12 @@ class IngestionRepository:
         new_id = ObjectId()
         base_doc["_id"] = new_id
 
-        has_search_data = self.search_compositions_coll and search_doc and search_doc.get("sn")
-        if has_search_data and self.search_compositions_coll:
+        has_search_data = self.search_compositions_coll is not None and search_doc and search_doc.get("sn")
+        if has_search_data and self.search_compositions_coll is not None:
             search_doc["_id"] = new_id
 
         canonical_doc = None
-        if self.store_canonical and self.canonical_coll and raw_canonical_doc:
+        if self.store_canonical and self.canonical_coll is not None and raw_canonical_doc:
             canonical_doc = dict(raw_canonical_doc)
             canonical_doc["_id"] = new_id
 
@@ -140,7 +141,7 @@ class IngestionRepository:
 
                     # 3. Optionally store canonical
                     if canonical_doc:
-                        await self.canonical_coll.insert_one(canonical_doc, session=session)
+                        await self.canonical_coll.insert_one(to_bson(canonical_doc), session=session)
 
                     await _invalidate_matching_projection_readiness(
                         self.target_db,

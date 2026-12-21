@@ -59,7 +59,71 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "encounter reference (compartment link)"
+    fields:
+      - field: "_search.encounterId"
+        referenceType: id
+      - field: "context.reference"
+        referenceType: full
+
+  enterer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "enterer reference (compartment link)"
+    fields:
+      - field: "_search.entererId"
+        referenceType: id
+      - field: "enterer.reference"
+        referenceType: full
+
+  performer-actor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "performer-actor reference (compartment link)"
+    fields:
+      - field: "_search.performerActorId"
+        referenceType: id
+      - field: "performer.actor.reference"
+        referenceType: full
+
+
 denormalization:
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: context
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: context.reference
+        target_field: encounterId
+        datatype: string
+        extractType: id
+
+  enterer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: enterer
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: enterer.reference
+        target_field: entererId
+        datatype: string
+        extractType: id
+
+  performer-actor:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: performer
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: performer[*].actor.reference
+        target_field: performerActorId
+        datatype: array[string]
+        extractType: id
+
   code:
     source: code
     target: _search

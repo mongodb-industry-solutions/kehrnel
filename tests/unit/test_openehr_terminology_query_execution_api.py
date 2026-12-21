@@ -940,7 +940,33 @@ def test_execution_http_contract_serializes_default_object_ids(tmp_path):
     stored = _stored_opt()
     composition_id = ObjectId("66f8c790f37b6c0a97f98532")
 
+    from kehrnel.engine.strategies.openehr.rps_dual.config import normalize_config
+    from kehrnel.engine.domains.openehr.query_cache.cache import fingerprint
+    indexed_config = {"collections": {"search": {"queryPolicy": "indexed", "coverageGeneration": "fixture-ready", "atlasIndex": {"name": "search_nodes_index"}}}}
+    index_definition = {"mappings": {"dynamic": False}}
+
+    class IndexCursor:
+        async def to_list(self, length=None):
+            return [{"queryable": True, "status": "READY", "latestDefinition": index_definition}]
+
     class ObjectIdStorage:
+        @property
+        def db(self):
+            return self
+
+        def __getitem__(self, collection):
+            return self
+
+        async def find_one(self, query):
+            assert query == {"_id": "fixture-ready"}
+            return {"state": "ready", "immutable": True, "complete_inventory": True,
+                    "config_digest": fingerprint(normalize_config(indexed_config).model_dump()),
+                    "index_digest": fingerprint(index_definition), "paths": []}
+
+        def list_search_indexes(self, name):
+            assert name == "search_nodes_index"
+            return IndexCursor()
+
         async def aggregate(self, collection, pipeline):
             return [{"ehr_id": "ehr-1", "composition_uid": composition_id}]
 
@@ -952,7 +978,7 @@ def test_execution_http_contract_serializes_default_object_ids(tmp_path):
             result = await execute_rps_query(
                 StrategyContext(
                     environment_id=environment_id,
-                    config={},
+                    config=indexed_config,
                     adapters={"storage": ObjectIdStorage()},
                 ),
                 QueryPlan(
@@ -960,13 +986,7 @@ def test_execution_http_contract_serializes_default_object_ids(tmp_path):
                     plan={
                         "collection": "compositions_search",
                         "pipeline": [
-                            {
-                                "$search": {
-                                    "index": "search_nodes_index",
-                                    "compound": {"filter": []},
-                                    "sort": {"comp_id": 1},
-                                }
-                            },
+                            {"$search": {"index": "search_nodes_index", "compound": {"filter": []}, "sort": {"comp_id": 1}}},
                             {"$limit": 51},
                         ],
                         "explain": {

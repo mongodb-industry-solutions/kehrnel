@@ -180,6 +180,9 @@ async def test_statement_version_bump_requires_fresh_acceptance(tmp_path):
     bumped = manifest.model_copy(deep=True)
     bumped.activation.conditions[0].statement_version = 2
     bumped.activation.conditions[0].statement = "Updated statement."
+    # A new installation is loaded after clearing startup manifest caches;
+    # registering the same immutable installed identity is otherwise idempotent.
+    runtime.registry.clear_manifests()
     runtime.register_manifest(bumped)
 
     with pytest.raises(KehrnelError) as exc:

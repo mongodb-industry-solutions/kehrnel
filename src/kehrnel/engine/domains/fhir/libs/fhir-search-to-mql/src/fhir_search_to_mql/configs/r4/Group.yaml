@@ -31,7 +31,50 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  managing-entity:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "managing-entity reference (compartment link)"
+    fields:
+      - field: "_search.managingEntityId"
+        referenceType: id
+      - field: "managingEntity.reference"
+        referenceType: full
+
+  member:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "member reference (compartment link)"
+    fields:
+      - field: "_search.memberId"
+        referenceType: id
+      - field: "member.entity.reference"
+        referenceType: full
+
+
 denormalization:
+  managing-entity:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: managingEntity
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: managingEntity.reference
+        target_field: managingEntityId
+        datatype: string
+        extractType: id
+
+  member:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: member
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: member[*].entity.reference
+        target_field: memberId
+        datatype: array[string]
+        extractType: id
+
   code:
     source: code
     target: _search

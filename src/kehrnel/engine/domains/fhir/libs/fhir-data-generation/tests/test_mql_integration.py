@@ -12,8 +12,15 @@ import pytest
 
 from fhir_gen import ResourceGenerator
 from fhir_gen.resolvers.dependency import CORE_DEPENDENCIES, MQL_SHIPPED_RESOURCES, resolve_order
+from fhir_gen.schema.registry import SchemaRegistry
 
 pytestmark = pytest.mark.integration
+
+
+def _active_mql_resources() -> list[str]:
+    """MQL-shipped types defined by the active (default R5) schema."""
+    known = set(SchemaRegistry.get().all_resources())
+    return [r for r in MQL_SHIPPED_RESOURCES if r in known]
 
 SEED_INTEGRATION = 99
 
@@ -25,9 +32,9 @@ def gen() -> ResourceGenerator:
 
 class TestMqlBatchGeneration:
     def test_generate_many_all_mql_resources(self, gen: ResourceGenerator) -> None:
-        resources = set(MQL_SHIPPED_RESOURCES) & set(gen.schema_registry.all_resources())
-        results = gen.generate_many(sorted(resources), counts={r: 1 for r in resources})
-        assert set(results.keys()) == resources
+        types = _active_mql_resources()
+        results = gen.generate_many(types, counts={r: 1 for r in types})
+        assert set(results.keys()) == set(types)
         for rtype, docs in results.items():
             assert len(docs) == 1, rtype
             assert docs[0]["resourceType"] == rtype
@@ -111,9 +118,9 @@ class TestMqlDependencyChains:
 
 class TestMqlStoreIntegrity:
     def test_store_counts_after_full_mql_batch(self, gen: ResourceGenerator) -> None:
-        resources = set(MQL_SHIPPED_RESOURCES) & set(gen.schema_registry.all_resources())
-        gen.generate_many(sorted(resources), counts={r: 1 for r in resources})
-        for rtype in resources:
+        types = _active_mql_resources()
+        gen.generate_many(types, counts={r: 1 for r in types})
+        for rtype in types:
             assert gen.store.count(rtype) >= 1, f"store missing {rtype}"
 
     def test_find_by_reference_roundtrip(self, gen: ResourceGenerator) -> None:

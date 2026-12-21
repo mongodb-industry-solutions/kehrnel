@@ -57,7 +57,71 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  device:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "device reference (compartment link)"
+    fields:
+      - field: "_search.deviceId"
+        referenceType: id
+      - field: "device.reference.reference"
+        referenceType: full
+
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "encounter reference (compartment link)"
+    fields:
+      - field: "_search.encounterId"
+        referenceType: id
+      - field: "context.reference"
+        referenceType: full
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "performer reference (compartment link)"
+    fields:
+      - field: "_search.performerId"
+        referenceType: id
+      - field: "performer.actor.reference.reference"
+        referenceType: full
+
+
 denormalization:
+  device:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: device
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: device[*].reference.reference
+        target_field: deviceId
+        datatype: array[string]
+        extractType: id
+
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: context
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: context.reference
+        target_field: encounterId
+        datatype: string
+        extractType: id
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: performer
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: performer[*].actor.reference.reference
+        target_field: performerId
+        datatype: array[string]
+        extractType: id
+
   category:
     source: category
     target: _search

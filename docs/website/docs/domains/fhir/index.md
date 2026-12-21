@@ -38,7 +38,8 @@ The domain router is mounted at `/api/domains/fhir` (and under `/v1`). Its surfa
 - **Import and migration**: `import`, `migration/runs` and its chunk, cancel, and reference-integrity sub-routes
 - **Implementation guides**: `implementation-guides/stage`
 - **Synthetic cohorts**: `synthetic/cohorts`, `synthetic/cohorts/plan`, `synthetic/cohorts/preview`
-- **Semantic retrieval**: `semantic/preview`, `semantic/materialize`, `semantic/search`, and `semantic/terminology-query-executions` (resolves a pinned SNOMED CT expansion through the terminology gateway and runs a bounded `Condition` search)
+- **Governed cohorts**: `semantic/terminology-query-executions` expands ECL through the linked SNOMED workspace and runs a bounded per-code union.
+- **Semantic retrieval**: `semantic/preview`, `semantic/materialize`, `semantic/search`, and `semantic/terminology-query-executions/pinned` (resolves a pinned SNOMED CT expansion through the terminology gateway and runs a bounded `Condition` search)
 - **Terminology operations** (GET and POST): `CodeSystem/$lookup`, `CodeSystem/$validate-code`, `CodeSystem/$subsumes`, `ValueSet/$validate-code`, `ValueSet/$expand`, `ConceptMap/$translate`
 
 ### Strategy

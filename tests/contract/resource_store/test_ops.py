@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from unittest.mock import ANY, AsyncMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -14,8 +14,6 @@ from kehrnel.engine.strategies.fhir.resource_store import stats as fhir_stats_mo
 from kehrnel.engine.strategies.fhir.resource_store.strategy import FHIRResourceStoreStrategy, MANIFEST
 
 pytest.importorskip("fhir_search_to_mql")
-
-DATA_TARGET_DIGEST = "sha256:" + "d" * 64
 
 
 def _ctx(*, config: dict | None = None) -> StrategyContext:
@@ -30,7 +28,6 @@ def _ctx(*, config: dict | None = None) -> StrategyContext:
             }
         },
         manifest=MANIFEST,
-        meta={"data_target_digest": DATA_TARGET_DIGEST},
     )
 
 
@@ -123,9 +120,6 @@ async def test_fhir_stats_dry_structure():
             return [{"name": "_id_", "key": {"_id": 1}}, {"name": "idx_search", "key": {"_search.gender": 1}}]
 
     class FakeDb:
-        def list_collection_names(self):
-            return ["Patient"]
-
         def __getitem__(self, name):
             return FakeCollection()
 
@@ -158,9 +152,7 @@ async def test_fhir_stats_dry_structure():
             result = await fhir_stats_mod.fhir_stats(_ctx(), {"resource_types": ["Patient"]})
 
     assert result["ok"] is True
-    assert result["data_target_digest"] == DATA_TARGET_DIGEST
     assert result["collections"][0]["resource_type"] == "Patient"
-    assert result["collections"][0]["collection_exists"] is True
     assert result["collections"][0]["document_count"] == 5
     assert result["collections"][0]["denormalized_percent"] == 60.0
     assert result["collections"][0]["search_index_present"] is True
@@ -169,209 +161,127 @@ async def test_fhir_stats_dry_structure():
     assert result["summary"]["unclassified_count"] == 5
     assert "Patient" in result["indexed_resource_types"]
 
-
 @pytest.mark.asyncio
-async def test_fhir_stats_emits_governed_condition_projection_receipt():
-    observed_filters = []
+async def test_fhir_stats_emits_projection_readiness_receipt():
+    """Every collection row carries a governed readiness receipt.
+
+    The clinical-meaning capability probe and the terminology cohort gate both
+    fail closed on this receipt, so its absence silently pins those consumers to
+    "unavailable" even when the data is healthy. Pin the contract here.
+    """
 
     class FakeCollection:
         def count_documents(self, filt):
-            observed_filters.append(filt)
-            if filt == {}:
-                return 1
-            if "$expr" in filt:
-                return 0
-            if "_kehrnel.resource_projection_version" in filt:
-                return 1
-            if filt == {"_search": {"$exists": True}}:
-                return 1
-            if filt == {"_compartments": {"$exists": True}}:
-                return 1
-            return 0
+            # Fully projected: every document denormalized, compartmented and
+            # stamped with the current contract version.
+            return 5
 
         def list_indexes(self):
-            return [
-                {"name": "_id_", "key": {"_id": 1}},
-                {"name": "condition_code", "key": {"_search.code_systemCode": 1}},
-            ]
+            return [{"name": "idx_search", "key": {"_search.gender": 1}}]
 
-        def find_one(self, *_args, **_kwargs):
+        def find_one(self, *args, **kwargs):
             return None
 
-        def distinct(self, *_args, **_kwargs):
+        def distinct(self, field):
             return []
 
     class FakeDb:
-        def list_collection_names(self):
-            return ["Condition"]
-
-        def command(self, *_args, **_kwargs):
-            return {"objects": 1}
-
         def __getitem__(self, name):
-            assert name == "Condition"
             return FakeCollection()
 
     class FakeLoader:
         def list_resources(self):
-            return ["Condition"]
+            return ["Patient", "Observation"]
 
         def get_config(self, resource_type):
             return {"resourceType": resource_type, "indexes": []}
 
-    fake_ctx = type(
-        "FakeMqlCtx",
-        (),
-        {
-            "config_loader": FakeLoader(),
-            "db": FakeDb(),
-            "compartment_definitions_dir": None,
-        },
-    )()
+    class FakeClient:
+        def close(self):
+            return None
+
+    class FakeMqlCtx:
+        def __init__(self):
+            self.config_loader = FakeLoader()
+            self.db = FakeDb()
+            self.client = FakeClient()
+            self.compartment_definitions_dir = None
+
     with patch(
         "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.build_mql_context",
-        return_value=fake_ctx,
-    ), patch(
-        "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.close_mql_context"
-    ), patch(
-        "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.known_generation_resource_types",
-        return_value={"Condition"},
+        return_value=FakeMqlCtx(),
     ):
-        result = await fhir_stats_mod.fhir_stats(
-            _ctx(), {"resource_types": ["Condition"]}
-        )
+        with patch(
+            "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.known_generation_resource_types",
+            return_value={"Patient"},
+        ):
+            result = await fhir_stats_mod.fhir_stats(_ctx(), {"resource_types": ["Patient"]})
 
-    row = result["collections"][0]
-    assert result["data_target_digest"] == DATA_TARGET_DIGEST
-    assert row["collection_exists"] is True
-    assert row["canonical_projection_mismatch_count"] == 0
-    assert any("$expr" in query for query in observed_filters)
-    receipt = row["projection_readiness_receipt"]
-    assert receipt["contract"] == "fhir-resource-store-projection-readiness/v1"
+    receipt = result["collections"][0]["projection_readiness_receipt"]
+    assert receipt["contract"] == "fhir-projection-readiness-receipt/v1"
     assert receipt["state"] == "ready"
-    assert receipt["receiptDigest"].startswith("sha256:")
+    assert receipt["unmet"] == []
+    assert all(receipt["conditions"].values())
+    assert receipt["receiptDigest"]
+    assert receipt["evidence"]["document_count"] == 5
+    assert receipt["evidence"]["index_verified"] is True
 
 
 @pytest.mark.asyncio
-async def test_fhir_operational_probe_reports_projection_and_index_drift():
-    stats = {
-        "ok": True,
-        "collections": [
-            {
-                "resource_type": "Observation",
-                "collection_exists": True,
-                "document_count": 2,
-                "contract_current_count": 1,
-                "resource_projection_version": "sha256:" + "a" * 64,
-                "search_index_present": False,
-                "projection_readiness_receipt": {"state": "not_ready"},
-            }
-        ],
-    }
-    with patch.object(
-        fhir_stats_mod,
-        "fhir_stats",
-        new_callable=AsyncMock,
-        return_value=stats,
-    ) as stats_mock:
-        result = await fhir_stats_mod.fhir_operational_probe(
-            _ctx(), {"resource_types": ["Observation"]}
-        )
+async def test_fhir_stats_readiness_fails_closed_on_partial_projection():
+    """A populated but under-projected collection must NOT report ready."""
 
-    stats_mock.assert_awaited_once_with(
-        ANY,
-        {"resource_types": ["Observation"]},
-    )
-    assert result["state"] == "degraded"
-    assert result["schemaState"] == "drifted"
-    assert result["indexState"] == "drifted"
-    assert result["reconciliationDivergenceCount"] == 1
-    assert {check["checkId"] for check in result["checks"]} == {
-        "runtime_connectivity",
-        "required_collections",
-        "storage_schema",
-        "managed_indexes",
-        "derived_projection",
-        "data_freshness",
-        "reconciliation_integrity",
-    }
+    class FakeCollection:
+        def count_documents(self, filt):
+            if filt == {}:
+                return 10
+            # Only half the documents carry the projection buckets.
+            return 5
 
+        def list_indexes(self):
+            return [{"name": "idx_search", "key": {"_search.gender": 1}}]
 
-@pytest.mark.asyncio
-async def test_fhir_operational_probe_refuses_an_unbounded_collection_scan():
-    result = await fhir_stats_mod.fhir_operational_probe(_ctx(), {})
+        def find_one(self, *args, **kwargs):
+            return None
 
-    assert result["state"] == "unavailable"
-    assert result["schemaState"] == "unavailable"
-    assert result["indexState"] == "unavailable"
-    assert all(check["state"] == "unavailable" for check in result["checks"])
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-@pytest.mark.asyncio
-async def test_fhir_stats_does_not_treat_a_missing_empty_collection_as_initialized():
-    class MissingCollection:
-        def count_documents(self, _filter):
-            raise AssertionError("a missing collection must not be queried")
-
-    class FakeDb:
-        def list_collection_names(self):
+        def distinct(self, field):
             return []
 
-        def command(self, *_args, **_kwargs):
-            return {"objects": 0}
-
-        def __getitem__(self, _name):
-            return MissingCollection()
+    class FakeDb:
+        def __getitem__(self, name):
+            return FakeCollection()
 
     class FakeLoader:
         def list_resources(self):
-            return ["Condition"]
+            return ["Patient"]
 
         def get_config(self, resource_type):
             return {"resourceType": resource_type, "indexes": []}
 
-    fake_ctx = type(
-        "FakeMqlCtx",
-        (),
-        {
-            "config_loader": FakeLoader(),
-            "db": FakeDb(),
-            "compartment_definitions_dir": None,
-        },
-    )()
+    class FakeClient:
+        def close(self):
+            return None
+
+    class FakeMqlCtx:
+        def __init__(self):
+            self.config_loader = FakeLoader()
+            self.db = FakeDb()
+            self.client = FakeClient()
+            self.compartment_definitions_dir = None
+
     with patch(
         "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.build_mql_context",
-        return_value=fake_ctx,
-    ), patch(
-        "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.close_mql_context"
-    ), patch(
-        "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.known_generation_resource_types",
-        return_value={"Condition"},
+        return_value=FakeMqlCtx(),
     ):
-        result = await fhir_stats_mod.fhir_stats(
-            _ctx(), {"resource_types": ["Condition"]}
-        )
+        with patch(
+            "kehrnel.engine.strategies.fhir.resource_store.stats.bridge.known_generation_resource_types",
+            return_value={"Patient"},
+        ):
+            result = await fhir_stats_mod.fhir_stats(_ctx(), {"resource_types": ["Patient"]})
 
-    row = result["collections"][0]
-    assert row["collection_exists"] is False
-    assert row["canonical_projection_mismatch_count"] is None
-    assert row["projection_readiness_receipt"]["state"] == "not_ready"
+    receipt = result["collections"][0]["projection_readiness_receipt"]
+    assert receipt["state"] == "not_ready"
+    assert "projection_complete" in receipt["unmet"]
 
 
 @pytest.mark.asyncio

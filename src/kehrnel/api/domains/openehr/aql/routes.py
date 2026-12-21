@@ -1,3 +1,4 @@
+from kehrnel.api.bridge.app.core.scoped_database import collection_name
 # src/kehrnel/api/compatibility/v1/aql/routes.py
 
 from starlette.responses import JSONResponse
@@ -6,8 +7,6 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import List, Dict, Any
 
 from kehrnel.api.bridge.app.core.database import get_mongodb_ehr_db
-from kehrnel.api.bridge.app.core.config_models import CompositionCollectionNames
-from kehrnel.api.domains.openehr.composition.dependencies import get_composition_config
 from kehrnel.api.domains.openehr.aql.service import (
     create_or_update_stored_query,
     retrieve_stored_query,
@@ -25,34 +24,52 @@ router = APIRouter(
     tags=["AQL"]
 )
 
+@router.post("/aql/prepare", summary="Prepare a typed AQL query (Kehrnel extension)")
+async def prepare_query_endpoint(request: Request, payload: Dict[str, Any] = Body(...),
+    aql_feature_mode: str | None = Header(default=None, alias="X-AQL-Feature-Mode"),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)):
+    from .service import prepare_aql_query
+    return await prepare_aql_query(request, db, payload, aql_feature_mode)
+
+
+@router.post("/prepared/{query_id}/execute", summary="Execute a prepared AQL query (Kehrnel extension)")
+async def execute_prepared_endpoint(query_id: str, request: Request, response: Response,
+    payload: Dict[str, Any] = Body(...), db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)):
+    from .service import execute_prepared_aql_query, query_timing_headers
+    result = await execute_prepared_aql_query(request, db, query_id, payload)
+    response.headers.update(query_timing_headers(request))
+    return result
+
+
 @router.post(
     "/aql",
     summary="Execute AQL Query",
-    description="Executes an AQL query provided in the request body and returns the results. Uses dual-query strategy: $match for EHR-specific queries, $search for cross-EHR queries.",
+    description="Executes an AQL query provided in the request body and returns the results. Uses the complete base store by default; indexed Search requires verified snapshot coverage.",
     response_model=QueryResponse,
     responses=aql_query_responses
 )
 async def execute_query(
     request: Request,
+    response: Response,
     aql: str = Body(..., media_type="text/plain", description="The AQL query string."),
-    ehr_id: str = Query(None, description="Optional EHR ID. If provided, uses $match strategy on flatten_compositions. If not provided, uses $search strategy on search collection."),
-    force_search: bool = Query(False, description="Force the use of search strategy for testing purposes."),
+    ehr_id: str = Query(None, description="Optional EHR ID to narrow the complete-store query."),
+    force_search: bool = Query(False, description="Request indexed Search; coverage admission still applies."),
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
     Accepts an AQL query as plain text, executes it, and returns the result set.
-
+    
     Query Strategy:
-    - With ehr_id: Uses $match on flatten_compositions (targeted, efficient)
-    - Without ehr_id: Uses $search on search collection (cross-EHR, indexed)
-    - force_search=true: Forces $search strategy regardless of ehr_id
+    - Patient and cohort queries use the complete base store by default.
+    - Indexed Search requires verified complete snapshot coverage.
+    - force_search=true does not bypass coverage admission.
     """
-    return await process_aql_query(
+    result = await process_aql_query(
         aql_query=aql,
         request_url=request.url,
         db=db,
@@ -61,6 +78,9 @@ async def execute_query(
         feature_mode=aql_feature_mode,
         force_search=force_search,
     )
+    from .service import query_timing_headers
+    response.headers.update(query_timing_headers(request))
+    return result
 
 
 @router.post(
@@ -100,17 +120,17 @@ async def parse_aql_to_ast_endpoint(
     """
     try:
         from kehrnel.engine.domains.openehr.aql.parser import AQLParser
-
+        
         parser = AQLParser(aql)
         ast = parser.parse()
-
+        
         return {
             "success": True,
             "message": "AQL parsed successfully",
             "original_query": aql,
             "ast": ast
         }
-
+        
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -121,7 +141,7 @@ async def parse_aql_to_ast_endpoint(
 @router.post(
     "/ast",
     summary="Execute AQL AST Query (Testing)",
-    description="Executes an AQL query from AST structure (for testing LET clauses and other features)."
+    description="Executes a supported AQL AST under the active strategy and feature policy."
 )
 async def execute_ast_query(
     request: Request,
@@ -130,7 +150,7 @@ async def execute_ast_query(
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
@@ -139,7 +159,7 @@ async def execute_ast_query(
     This endpoint is primarily for testing
     """
     try:
-
+        
         response = await process_aql_ast_query(
             ast_query=ast_data,
             request_url=request.url,
@@ -149,7 +169,7 @@ async def execute_ast_query(
             feature_mode=aql_feature_mode,
         )
         return response
-
+        
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -194,7 +214,7 @@ async def debug_aql_to_mql_query(
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
@@ -209,14 +229,14 @@ async def debug_aql_to_mql_query(
     try:
         from kehrnel.engine.domains.openehr.aql.parser import AQLParser
         from .service import build_aql_pipeline
-
+        
         parser = AQLParser(aql)
         ast_data = parser.parse()
 
         # aql = Original query
         # ast_data = Parsed query
         # mql_pipeline = MongoDB Aggregation Pipeline
-
+        
         mql_pipeline = await build_aql_pipeline(
             ast_data,
             db,
@@ -224,14 +244,14 @@ async def debug_aql_to_mql_query(
             request=request,
             feature_mode=aql_feature_mode,
         )
-
+    
         return AQLtoMQLDebugResponse(
             success=True,
             aql_query=aql,
             ast=ast_data,
             mql_pipeline=mql_pipeline
         )
-
+        
     except Exception as e:
         error_response_body = AQLtoMQLDebugErrorResponse(
             message=f"Failed to process AQL: {str(e)}",
@@ -256,7 +276,7 @@ async def debug_ast_query(
     aql_feature_mode: str | None = Header(
         default=None,
         alias="X-AQL-Feature-Mode",
-        description="Optional AQL feature mode. Use 'extended' to enable Mongo-only features such as EXISTS/NOT EXISTS.",
+        description="Optional AQL feature mode. Use 'extended' to admit EXISTS/NOT EXISTS, NOT CONTAINS and path comparisons under Kehrnel compatibility policy.",
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
@@ -266,7 +286,7 @@ async def debug_ast_query(
     try:
         # Import here to avoid circular imports
         from .service import build_aql_pipeline
-
+        
         pipeline = await build_aql_pipeline(
             ast_data,
             db,
@@ -274,13 +294,13 @@ async def debug_ast_query(
             request=request,
             feature_mode=aql_feature_mode,
         )
-
+        
         return {
             "query": ast_data,
             "pipeline": pipeline,
             "pipeline_count": len(pipeline)
         }
-
+        
     except Exception as e:
         return {
             "query": ast_data,
@@ -364,67 +384,59 @@ async def delete_stored_query(
 
 @router.get(
     "/strategy/info",
-    summary="Get Query Strategy Information",
-    description="Returns information about the dual-query strategy configuration and decision logic."
+    summary="Get Legacy Query Strategy Diagnostics",
+    description="Reports global bridge settings, not the active environment's runtime strategy or Search coverage."
 )
 async def get_strategy_info(
-    request: Request,
     ehr_id: str = Query(None, description="Test EHR ID to see which strategy would be used"),
     force_search: bool = Query(False, description="Test force search parameter"),
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
 ):
     """
     Returns detailed information about the dual-query strategy and configuration.
     """
-    from kehrnel.engine.strategies.openehr.rps_dual.query.transformers import AQLtoMQLTransformer
-    from kehrnel.engine.strategies.openehr.rps_dual.config import build_schema_config, normalize_config
-    from kehrnel.api.bridge.app.core.database import resolve_active_openehr_context
-
-    context = await resolve_active_openehr_context(request, ensure_ingestion=False)
-    strategy_cfg = normalize_config(getattr(context.get("activation"), "config", {}) or {})
-    schemas = build_schema_config(strategy_cfg)
-
+    from kehrnel.api.bridge.app.core.config import settings
+    from kehrnel.api.domains.openehr.aql.transformers.aql_transformer import AQLtoMQLTransformer
+    
     # Create a minimal AST for testing strategy decision
     test_ast = {
         "select": {"columns": {}},
         "contains": {"rmType": "COMPOSITION", "alias": "c"}
     }
-
+    
     transformer = AQLtoMQLTransformer(
-        test_ast,
+        test_ast, 
         ehr_id=ehr_id,
-        schema_config=schemas["composition"],
-        search_schema_config=schemas["search"],
-        db=db,
-        search_index_name=config.atlas_index_name or "search_compositions_index",
+        search_index_name=collection_name(db, 'search_index_name', settings.search_config.search_index_name)
     )
-
+    
     would_use_search = transformer.should_use_search_strategy(ehr_id, force_search)
-
+    
     # Get collection counts for diagnostics
     try:
-        flatten_count = await db[config.flatten_compositions].estimated_document_count()
-        search_count = await db[config.search_compositions].estimated_document_count()
+        flatten_count = await db[collection_name(db, 'flat_collection', settings.search_config.flatten_collection)].estimated_document_count()
+        search_count = await db[collection_name(db, 'search_collection', settings.search_config.search_collection)].estimated_document_count()
     except Exception as e:
         flatten_count = f"Error: {e}"
         search_count = f"Error: {e}"
-
+    
     return {
+        "scope": "legacy-global-bridge",
+        "environment_strategy_authoritative": False,
         "strategy_config": {
-            "dual_strategy_enabled": strategy_cfg.collections.search.enabled,
-            "search_collection": config.search_compositions,
-            "flatten_collection": config.flatten_compositions,
-            "search_index_name": config.atlas_index_name,
-            "search_compositions_merge": config.merge_search_docs,
-            "force_search_strategy": force_search,
+            "dual_strategy_enabled": settings.search_config.enable_dual_strategy,
+            "search_collection": collection_name(db, 'search_collection', settings.search_config.search_collection),
+            "flatten_collection": collection_name(db, 'flat_collection', settings.search_config.flatten_collection),
+            "search_index_name": collection_name(db, 'search_index_name', settings.search_config.search_index_name),
+            "search_compositions_merge": settings.search_config.search_compositions_merge,
+            "force_search_strategy": settings.search_config.force_search_strategy
         },
         "decision_logic": {
             "test_ehr_id": ehr_id,
             "test_force_search": force_search,
             "would_use_search_strategy": would_use_search,
             "strategy_reasoning": (
-                "Search strategy (Atlas Search on search collection)" if would_use_search
+                "Search strategy (Atlas Search on search collection)" if would_use_search 
                 else "Match strategy (Standard aggregation on flatten collection)"
             )
         },
@@ -433,7 +445,7 @@ async def get_strategy_info(
             "search_collection_count": search_count
         },
         "strategy_benefits": {
-            "match_strategy": "Highly efficient for single EHR queries, uses indexed $match operations",
-            "search_strategy": "Optimized for cross-EHR queries, leverages Atlas Search full-text indexing"
+            "match_strategy": "Aggregation on the base collection; inspect the active runtime plan for actual stages",
+            "search_strategy": "Search candidate retrieval; the runtime also checks coverage and exact hydrated rows"
         }
     }

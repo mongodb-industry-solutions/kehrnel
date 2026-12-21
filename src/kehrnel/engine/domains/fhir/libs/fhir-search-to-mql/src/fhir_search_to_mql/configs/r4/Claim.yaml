@@ -51,7 +51,113 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  care-team:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "care-team reference (compartment link)"
+    fields:
+      - field: "_search.careTeamId"
+        referenceType: id
+      - field: "careTeam.provider.reference"
+        referenceType: full
+
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "encounter reference (compartment link)"
+    fields:
+      - field: "_search.encounterId"
+        referenceType: id
+      - field: "item.encounter.reference"
+        referenceType: full
+
+  enterer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "enterer reference (compartment link)"
+    fields:
+      - field: "_search.entererId"
+        referenceType: id
+      - field: "enterer.reference"
+        referenceType: full
+
+  payee:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "payee reference (compartment link)"
+    fields:
+      - field: "_search.payeeId"
+        referenceType: id
+      - field: "payee.party.reference"
+        referenceType: full
+
+  provider:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "provider reference (compartment link)"
+    fields:
+      - field: "_search.providerId"
+        referenceType: id
+      - field: "provider.reference"
+        referenceType: full
+
+
 denormalization:
+  care-team:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: careTeam
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: careTeam[*].provider.reference
+        target_field: careTeamId
+        datatype: array[string]
+        extractType: id
+
+  encounter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: item
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: item[*].encounter[*].reference
+        target_field: encounterId
+        datatype: array[string]
+        extractType: id
+
+  enterer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: enterer
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: enterer.reference
+        target_field: entererId
+        datatype: string
+        extractType: id
+
+  payee:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: payee
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: payee.party.reference
+        target_field: payeeId
+        datatype: string
+        extractType: id
+
+  provider:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: provider
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: provider.reference
+        target_field: providerId
+        datatype: string
+        extractType: id
+
   type:
     source: type
     target: _search

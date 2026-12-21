@@ -15,16 +15,16 @@ from kehrnel.persistence import PersistenceStrategy, get_default_strategy
 class AQLtoMQLTransformer:
     """
     Transforms an AQL Abstract Syntax Tree (AST) into a MongoDB Aggregation Pipeline.
-
+    
     This transformer is designed for a specific "semi-flattened" openEHR schema where
     a composition document contains a 'cn' array, and each element in 'cn' has:
     - 'p': A string representing the hierarchical path of the node.
     - 'data': The actual openEHR Reference Model object for that node.
-
+    
     This class now orchestrates the transformation using specialized components:
     - ASTValidator: Validates AST structure
     - ContextMapper: Maps variable aliases to archetype IDs
-    - PathResolver: Handles AQL path translation
+    - PathResolver: Handles AQL path translation 
     - PipelineBuilder: Constructs MongoDB aggregation stages
     """
 
@@ -53,15 +53,15 @@ class AQLtoMQLTransformer:
         self.compatibility_match = compatibility_match
         self.require_exact_path_correlation = bool(require_exact_path_correlation)
         self.search_field_types = search_field_types or {}
-
+        
         # Schema field configuration (Point 3 preparation)
         self.schema_config = schema_config or self._build_schema_config_from_strategy(self.strategy)
         self.search_schema_config = search_schema_config or self._build_search_schema_config_from_strategy(self.strategy)
-
+        
         # LET variable storage
         self.let_variables: Dict[str, Any] = {}
         self.projection_cache_summary: Optional[Dict[str, Any]] = None
-
+        
         # Initialize components
         self._initialize_components()
 
@@ -99,20 +99,35 @@ class AQLtoMQLTransformer:
 
     def _initialize_components(self):
         """Initialize all transformer components with proper dependencies."""
+        from ..semantics import validate_semantics
+        from ..contains_predicates import normalize_contains_predicates
+        from ..compiler import extract_ehr_id_from_ast
+        from ..contains_clause import find_deepest_referenced_alias
+        self.ast = normalize_contains_predicates(self.ast)
+        validate_semantics(self.ast)
+        inferred_id = extract_ehr_id_from_ast(self.ast)
+        if self.ehr_id is not None and inferred_id is not None and self.ehr_id != inferred_id:
+            raise ValueError("The supplied EHR identifier conflicts with the query")
+        if self.ehr_id is None:
+            self.ehr_id = inferred_id
         # 1. Validate AST structure
         ASTValidator.validate_ast(self.ast)
-
+        
         # 2. Detect key aliases
         self.ehr_alias, self.composition_alias = ASTValidator.detect_key_aliases(self.ast)
+        if self.schema_config.get("path_instance_mode") == "scalar" and find_deepest_referenced_alias(
+            self.ast, self.ast.get("contains"), composition_alias=self.composition_alias,
+        ):
+            raise NotImplementedError("Exact repeated-instance queries require full pi chains in a new collection")
         self.version_alias = ASTValidator.detect_version_alias(self.ast)
-
+        
         # 3. Build context map
         self.context_mapper = ContextMapper()
         self.context_map = self.context_mapper.build_context_map(self.ast)
-
+        
         # 4. Process LET variables
         self._process_let_variables()
-
+        
         # 5. Initialize archetype resolver if database is available
         if self.archetype_resolver is None and self.db is not None:
             self.archetype_resolver = ArchetypeResolver(
@@ -123,13 +138,14 @@ class AQLtoMQLTransformer:
                 composition_collection=self.schema_config.get("collection"),
                 separator=self.schema_config.get("separator"),
                 atcode_strategy=self.schema_config.get("atcode_strategy"),
+                compact_prefix_convention=self.schema_config.get("compact_prefix_convention", "legacy"),
             )
-
+        
         # 6. Initialize format resolver with archetype resolver
         self.path_resolver = FormatResolver(
-            self.context_map,
-            self.ehr_alias,
-            self.composition_alias,
+            self.context_map, 
+            self.ehr_alias, 
+            self.composition_alias, 
             self.schema_config,
             self.archetype_resolver,
             shortcut_map=self.shortcut_map,
@@ -144,7 +160,7 @@ class AQLtoMQLTransformer:
             shortcut_map=self.shortcut_map,
             version_alias=self.version_alias,
         )
-
+        
         # 7. Initialize pipeline builders (both standard and search)
         self.pipeline_builder = PipelineBuilder(
             self.ehr_alias,
@@ -156,7 +172,7 @@ class AQLtoMQLTransformer:
             version_alias=self.version_alias,
             compatibility_match=self.compatibility_match,
         )
-
+        
         # 8. Initialize search pipeline builder
         self.search_pipeline_builder = SearchPipelineBuilder(
             self.ehr_alias,
@@ -167,9 +183,9 @@ class AQLtoMQLTransformer:
             self.let_variables,
             strategy=self.strategy,
             search_index_name=self.search_index_name,
-            version_alias=self.version_alias,
             require_exact_path_correlation=self.require_exact_path_correlation,
             search_field_types=self.search_field_types,
+            version_alias=self.version_alias,
         )
 
     def _process_let_variables(self):
@@ -180,15 +196,15 @@ class AQLtoMQLTransformer:
         let_clause = self.ast.get("let")
         if not let_clause:
             return
-
+        
         variables = let_clause.get("variables", {})
         for var_id, var_def in variables.items():
             var_name = var_def.get("name")
             var_expression = var_def.get("expression")
-
+            
             if not var_name or not var_expression:
                 continue
-
+                
             # Store the variable definition for later resolution
             self.let_variables[var_name] = var_expression
 
@@ -197,32 +213,36 @@ class AQLtoMQLTransformer:
         Constructs the full MongoDB aggregation pipeline from the AST.
         Uses standard pipeline builder (for flatten_compositions collection).
         """
+        await self.search_pipeline_builder.validate_exact_semantic_paths(self.ast)
         pipeline = []
 
         # 1. Build the $match stage from WHERE and CONTAINS clauses
         match_stage = await self.pipeline_builder.build_match_stage(self.ast, self.ehr_id)
-        if match_stage:
-            pipeline.append(match_stage)
+        # An unconstrained composition query still uses the flattened collection.
+        # Keep the standard pipeline's $match-first contract with a no-op filter.
+        pipeline.append(match_stage if match_stage is not None else {"$match": {}})
 
         # 2. Build the $addFields stage for LET variables (before projection)
         let_stage = self.pipeline_builder.build_let_stage()
         if let_stage:
             pipeline.append(let_stage)
 
-        # 2.5. Aggregate-only SELECT clauses should run before any row fanout.
-        # Fanout is useful for row projections, but it duplicates values for aggregate
-        # result sets where each matched source value must be counted exactly once.
-        aggregate_stages = await self.pipeline_builder.build_aggregate_stages(self.ast)
-        if aggregate_stages:
-            pipeline.extend(aggregate_stages)
-            return pipeline
         has_mixed_aggregate_projection = self.pipeline_builder.has_mixed_aggregate_projection(self.ast)
-
-        # 3. Prepare row fanout and row-level filters. We only apply the page cap
-        # before fanout when no row-level post-filter is needed; otherwise the
-        # cap must stay after that filter to avoid dropping valid rows.
         fanout_stages = await self.pipeline_builder.build_row_fanout_stages(self.ast)
         row_exact_match = await self.pipeline_builder.build_row_exact_match_stage(self.ast)
+        aggregate_stages = await self.pipeline_builder.build_aggregate_stages(self.ast)
+        if aggregate_stages:
+            # A facet emits a result even when its input is empty: AQL COUNT is
+            # zero and other aggregates are null in that case.
+            aggregates = self.pipeline_builder._parse_aggregate_columns(self.ast)
+            empty = {a['alias']: 0 if a['function_name'] == 'COUNT' else None for a in aggregates}
+            rows = [*fanout_stages, *([row_exact_match] if row_exact_match else []), *aggregate_stages]
+            pipeline.extend([
+                {"$facet": {"__aggregate_result": rows}},
+                {"$replaceWith": {"$ifNull": [{"$first": "$__aggregate_result"}, {"$literal": empty}]}},
+            ])
+            pipeline.extend(self._pagination_stages())
+            return pipeline
 
         # 5. Cache repeated node filters only when the expected scan savings justify it.
         projection_cache_plan = await self.pipeline_builder.build_projection_cache_plan(self.ast)
@@ -308,20 +328,24 @@ class AQLtoMQLTransformer:
         if projection_cache_stage:
             pipeline.append(projection_cache_stage)
 
-        if project_stage:
-            pipeline.append(project_stage)
-
         if has_mixed_aggregate_projection:
-            mixed_aggregate_stages = self.pipeline_builder.build_mixed_aggregate_stages(
+            mixed_aggregate_stages = await self.pipeline_builder.build_mixed_aggregate_stages(
                 self.ast,
                 projected_fields,
+                project_stage,
             )
+            if project_stage:
+                pipeline.append(project_stage)
             if mixed_aggregate_stages:
                 pipeline.extend(mixed_aggregate_stages)
             if sort_stage:
                 pipeline.append(sort_stage)
             pipeline.extend(self._pagination_stages())
+            pipeline.extend(self.pipeline_builder.original_temporal_result_stages())
             return pipeline
+
+        if project_stage:
+            pipeline.append(project_stage)
 
         if distinct_stages:
             pipeline.extend(distinct_stages)
@@ -331,6 +355,8 @@ class AQLtoMQLTransformer:
                 pipeline.append(sort_stage)
             pipeline.extend(self._pagination_stages())
 
+        pipeline.extend(self.pipeline_builder.original_temporal_result_stages())
+        
         return pipeline
 
     async def build_search_pipeline(self) -> List[Dict[str, Any]]:
@@ -338,23 +364,36 @@ class AQLtoMQLTransformer:
         Constructs the full MongoDB aggregation pipeline starting with $search.
         Uses search pipeline builder (for search collection).
         """
-        return await self.search_pipeline_builder.build_search_pipeline(self.ast)
+        search = self.search_pipeline_builder
+        if search._has_search_page_token(self.ast):
+            raise NotImplementedError("Search tokens cannot page expanded AQL rows; use LIMIT/OFFSET.")
+        candidate = await search.build_search_stage(self.ast)
+        if not candidate:
+            raise NotImplementedError("No complete Search candidate predicate is available.")
+        return [candidate,
+            {"$lookup": {"from": search.full_compositions_collection,
+                         "localField": "_id", "foreignField": self.schema_config.get("comp_id", "comp_id"),
+                         "as": "__source"}},
+            {"$unwind": "$__source"}, {"$replaceWith": "$__source"},
+            *(await self.build_pipeline()),
+        ]
+
 
     def should_use_search_strategy(self, ehr_id: Optional[str] = None, force_search: bool = False) -> bool:
         """
         Determines whether to use search strategy based on query characteristics.
-
+        
         Args:
             ehr_id: EHR ID if provided in request
             force_search: Force search strategy for testing
-
+            
         Returns:
             True if search strategy should be used, False for standard match strategy
         """
         # Force search strategy if requested (for testing)
         if force_search:
             return True
-
+            
         # Use search strategy when no specific EHR ID is provided
         # unless the query shape is simple enough to stay on the flattened collection.
         if ehr_id is not None:
@@ -367,15 +406,15 @@ class AQLtoMQLTransformer:
         )
 
     # --- Public utility methods for backward compatibility ---
-
+    
     def get_context_map(self) -> Dict[str, Dict]:
         """Returns the context map for external access."""
         return self.context_map
-
+    
     def get_aliases(self) -> tuple[str, str]:
         """Returns the detected EHR and composition aliases."""
         return self.ehr_alias, self.composition_alias
-
+    
     def get_let_variables(self) -> Dict[str, Any]:
         """Returns the processed LET variables."""
         return self.let_variables

@@ -427,18 +427,18 @@
           },
           "modalities": {
             "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
+            "minItems": 1,
+            "maxItems": 9,
             "items": {
               "enum": [
-                "MG",
                 "CT",
                 "MR",
+                "PT",
+                "MG",
                 "US",
-                "OT",
                 "CR",
                 "DX",
-                "PT",
+                "OT",
                 "SR"
               ]
             }
@@ -3225,6 +3225,227 @@
           }
         },
         "additionalProperties": false
+      }
+    },
+    {
+      "name": "dicomweb_search",
+      "kind": "query",
+      "summary": "QIDO-RS backing read: scoped study, series or instance records for the DICOMweb domain API",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level"
+        ],
+        "properties": {
+          "level": {
+            "enum": [
+              "studies",
+              "series",
+              "instances"
+            ]
+          },
+          "criteria": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "studyUid": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
+              },
+              "seriesUid": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
+              },
+              "sopUid": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
+              },
+              "sopClassUid": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+                      "maxLength": 64
+                    },
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true
+                  }
+                ]
+              },
+              "patientId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "modality": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16
+              },
+              "dateFrom": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "dateTo": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "studyDescription": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "seriesDescription": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "instanceNumber": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              }
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "includeHeaders": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "dicomweb_metadata",
+      "kind": "query",
+      "summary": "WADO-RS metadata backing read: retained DICOM JSON headers for a study, series or instance",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studyUid"
+        ],
+        "properties": {
+          "studyUid": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+            "maxLength": 64
+          },
+          "seriesUid": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+            "maxLength": 64
+          },
+          "sopUid": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+            "maxLength": 64
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "dicomweb_binaries",
+      "kind": "query",
+      "summary": "WADO-RS object backing read: original DICOM objects when the catalog retains them",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "studyUid"
+        ],
+        "properties": {
+          "studyUid": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+            "maxLength": 64
+          },
+          "seriesUid": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+            "maxLength": 64
+          },
+          "sopUid": {
+            "type": "string",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)+$",
+            "maxLength": 64
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
       }
     }
   ],

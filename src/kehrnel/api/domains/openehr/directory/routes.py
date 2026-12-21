@@ -25,7 +25,10 @@ from kehrnel.api.bridge.app.core.database import get_mongodb_ehr_db
 from kehrnel.api.bridge.app.core.config_models import CompositionCollectionNames
 from kehrnel.api.domains.openehr.composition.dependencies import get_composition_config
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     tags = ["Directory"]
 )
 

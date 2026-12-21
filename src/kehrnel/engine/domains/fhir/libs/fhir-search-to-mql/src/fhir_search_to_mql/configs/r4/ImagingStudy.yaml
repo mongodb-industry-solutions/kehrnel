@@ -53,7 +53,50 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  interpreter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "interpreter reference (compartment link)"
+    fields:
+      - field: "_search.interpreterId"
+        referenceType: id
+      - field: "interpreter.reference"
+        referenceType: full
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "performer reference (compartment link)"
+    fields:
+      - field: "_search.performerId"
+        referenceType: id
+      - field: "series.performer.actor.reference"
+        referenceType: full
+
+
 denormalization:
+  interpreter:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: interpreter
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: interpreter[*].reference
+        target_field: interpreterId
+        datatype: array[string]
+        extractType: id
+
+  performer:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: series
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: series[*].performer[*].actor.reference
+        target_field: performerId
+        datatype: array[string]
+        extractType: id
+
   subject:
     source: subject
     target: _search

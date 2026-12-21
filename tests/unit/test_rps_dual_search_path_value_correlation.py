@@ -76,7 +76,7 @@ def _embedded_must(clause: dict) -> list[dict]:
 
 @pytest.mark.asyncio
 async def test_direct_code_and_date_predicates_bind_path_and_value_in_each_search_node():
-    stage = await _builder().build_search_stage(
+    stage = await _builder(search_field_types={"sn.data.v.df.cs": ["token"], "sn.data.v": ["date"]}).build_search_stage(
         {
             "where": {
                 "operator": "AND",
@@ -155,34 +155,31 @@ async def test_direct_terminology_equals_uses_exact_operator_for_token_mapping()
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("operator", "value", "expected_pattern"),
-    [
-        (
-            "MATCHES",
-            {"0": "heart failure", "1": "cardiac failure"},
-            "(heart\\ failure)|(cardiac\\ failure)",
-        ),
-        ("LIKE", "heart*", "^heart.*$"),
-    ],
-)
-async def test_non_token_pattern_predicates_keep_regex_behavior(
-    operator: str,
-    value,
-    expected_pattern: str,
-):
-    query = await _builder()._handle_direct_condition_search(
-        {
-            "path": "problem/description",
-            "operator": operator,
-            "value": value,
-        }
-    )
+@pytest.mark.parametrize("operator,value", [
+    ("MATCHES", {"0": "heart failure", "1": "cardiac failure"}),
+    ("LIKE", "heart*"),
+])
+async def test_analyzed_text_patterns_are_exact_residuals_not_search_exclusions(operator, value):
+    query = await _builder()._handle_direct_condition_search({
+        "path": "problem/description", "operator": operator, "value": value,
+    })
+    assert query is None
 
-    assert _embedded_must(query) == [
-        {"regex": {"path": "sn.p", "query": "problem-description-path"}},
-        {"regex": {"path": "sn.data.v.text", "query": expected_pattern}},
-    ]
+
+@pytest.mark.asyncio
+async def test_untyped_date_and_negated_predicates_remain_exact_residuals():
+    builder = _builder()
+    for condition in [
+        {"path": "problem/onset", "operator": ">=", "value": "2025-01-01T00:00:00Z"},
+        {"path": "problem/code", "operator": "!=", "value": "84114007"},
+        {"path": "problem/code", "operator": "NOT EXISTS", "value": None},
+    ]:
+        assert await builder._handle_direct_condition_search(condition) is None
+    condition = {"operator": "OR", "conditions": {
+        "0": {"path": "problem/code", "operator": "=", "value": "84114007"},
+        "1": {"path": "problem/description", "operator": "LIKE", "value": "heart*"},
+    }}
+    assert await builder._handle_logical_conditions_search(condition) is None
 
 
 @pytest.mark.asyncio

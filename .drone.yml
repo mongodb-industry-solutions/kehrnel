@@ -21,6 +21,8 @@ steps:
         - git-${DRONE_COMMIT_SHA:0:7}
         - latest
       dockerfile: Dockerfile.backend
+      build_args:
+        - KEHRNEL_BUILD_SHA=${DRONE_COMMIT_SHA}
       access_key:
         from_secret: ecr_access_key
       secret_key:
@@ -78,6 +80,8 @@ steps:
         - git-${DRONE_COMMIT_SHA:0:7}
         - latest
       dockerfile: Dockerfile.backend
+      build_args:
+        - KEHRNEL_BUILD_SHA=${DRONE_COMMIT_SHA}
       access_key:
         from_secret: ecr_access_key
       secret_key:

@@ -51,7 +51,29 @@ search_parameters:
       - field: "meta.lastUpdated"
         type: date
 
+  prescriber:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    type: reference
+    description: "prescriber reference (compartment link)"
+    fields:
+      - field: "_search.prescriberId"
+        referenceType: id
+      - field: "prescriber.reference"
+        referenceType: full
+
+
 denormalization:
+  prescriber:
+    # Added by scripts/add_compartment_link_params.py (compartment linking parameter)
+    source: prescriber
+    target: _search
+    extractor: ReferenceExtractor
+    field_mappings:
+      - source_path: prescriber.reference
+        target_field: prescriberId
+        datatype: string
+        extractType: id
+
   patient:
     source: patient
     target: _search

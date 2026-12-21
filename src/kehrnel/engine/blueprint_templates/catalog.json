@@ -7,7 +7,7 @@
         "kind": "solution-blueprint-template",
         "id": "template.healthcare.openehr-cdr-starter",
         "version": "1.0.0",
-        "digest": "sha256:2d89bb0533118842e19f0e086a5bc592613e083b02654eb9dee161389bed7300"
+        "digest": "sha256:88353c964dbeb74b6beec2a5f5c0cbb5253164eee3e79d4f3dbcd983f72d9d8a"
       },
       "catalog": {
         "role": "solution_blueprint_template",
@@ -131,7 +131,7 @@
               "kind": "strategy",
               "id": "openehr.rps_dual",
               "version": "0.2.0",
-              "digest": "sha256:aafd9228abf73a516bb7d72f5c38ef510e981916067977359723e079e5580233"
+              "digest": "sha256:6001fee9c563cf28877f0c05c69841a1f54fc7f90607366f915ff8f9ddb0a25b"
             }
           ]
         },
@@ -148,7 +148,7 @@
               "kind": "strategy",
               "id": "openehr.rps_dual",
               "version": "0.2.0",
-              "digest": "sha256:aafd9228abf73a516bb7d72f5c38ef510e981916067977359723e079e5580233"
+              "digest": "sha256:6001fee9c563cf28877f0c05c69841a1f54fc7f90607366f915ff8f9ddb0a25b"
             }
           ]
         }
@@ -160,7 +160,7 @@
         "kind": "solution-blueprint-template",
         "id": "template.healthcare.fhir-repository-starter",
         "version": "1.0.0",
-        "digest": "sha256:af046efa0f57b6fb1bd65884a8a93639583eca9b187342efc56efb3083d695fc"
+        "digest": "sha256:e69e9ee569e0f66b1c8211171857db512c99a97a2db6e0169bca767a39ab648a"
       },
       "catalog": {
         "role": "solution_blueprint_template",
@@ -263,7 +263,7 @@
               "kind": "strategy",
               "id": "fhir.resource_store",
               "version": "0.13.1",
-              "digest": "sha256:021a23da40e7f01f9432fd35eb737cf371094d3f7bbd171e17ad4e2907b13f52"
+              "digest": "sha256:f4293169d38eee7becd20279a47553d3466ef13da599dfd7923586bbb9da19cd"
             }
           ]
         },
@@ -289,7 +289,7 @@
               "kind": "strategy",
               "id": "fhir.resource_store",
               "version": "0.13.1",
-              "digest": "sha256:021a23da40e7f01f9432fd35eb737cf371094d3f7bbd171e17ad4e2907b13f52"
+              "digest": "sha256:f4293169d38eee7becd20279a47553d3466ef13da599dfd7923586bbb9da19cd"
             }
           ]
         },
@@ -306,7 +306,7 @@
               "kind": "strategy",
               "id": "fhir.resource_store",
               "version": "0.13.1",
-              "digest": "sha256:021a23da40e7f01f9432fd35eb737cf371094d3f7bbd171e17ad4e2907b13f52"
+              "digest": "sha256:f4293169d38eee7becd20279a47553d3466ef13da599dfd7923586bbb9da19cd"
             }
           ]
         }
@@ -318,7 +318,7 @@
         "kind": "solution-blueprint-template",
         "id": "template.pharmaceutical.cdisc-sdr-starter",
         "version": "1.0.0",
-        "digest": "sha256:40493c59f420251828bf6d5762da5059173263d9a418c9962c8a06c200074597"
+        "digest": "sha256:b7b940944de2b249f98031f04868b373145caa5a1cc9465e245930708aaeb92f"
       },
       "catalog": {
         "role": "solution_blueprint_template",
@@ -419,7 +419,7 @@
               "kind": "strategy",
               "id": "cdisc.sdr",
               "version": "0.2.0",
-              "digest": "sha256:231dddcdfa4676d8fd80ade7f81073086e6d70333bf03ac3adbb9a479b594eff"
+              "digest": "sha256:85ac6780ed7d3968387e84cecf6e99bf337c9ec31b4652ca9dc740967faedc93"
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "strategy",
               "id": "cdisc.sdr",
               "version": "0.2.0",
-              "digest": "sha256:231dddcdfa4676d8fd80ade7f81073086e6d70333bf03ac3adbb9a479b594eff"
+              "digest": "sha256:85ac6780ed7d3968387e84cecf6e99bf337c9ec31b4652ca9dc740967faedc93"
             }
           ]
         },
@@ -462,7 +462,7 @@
               "kind": "strategy",
               "id": "cdisc.sdr",
               "version": "0.2.0",
-              "digest": "sha256:231dddcdfa4676d8fd80ade7f81073086e6d70333bf03ac3adbb9a479b594eff"
+              "digest": "sha256:85ac6780ed7d3968387e84cecf6e99bf337c9ec31b4652ca9dc740967faedc93"
             }
           ]
         }
@@ -474,7 +474,7 @@
         "kind": "solution-blueprint-template",
         "id": "template.healthcare.dicom-metadata-starter",
         "version": "0.1.0",
-        "digest": "sha256:ab4a590e61109739ce2b7a4e66941777a8b5f22f17a077f12bdd36e24935e2d0"
+        "digest": "sha256:9dd938d49ddc372abb0cd1fc035873975380af95537b2e09c148438eef2ff1e8"
       },
       "catalog": {
         "role": "solution_blueprint_template",
@@ -605,7 +605,7 @@
               "kind": "strategy",
               "id": "dicom.tiered_store",
               "version": "0.5.0",
-              "digest": "sha256:865f20bed177e3d3085bd6ce0115e60b5789dfe826c59f817d0cf2b6844f489b"
+              "digest": "sha256:fcb259e770e60c1aa66a49ee8f4a8a1ff691f63e2bc52b14c26e76b0247ff45b"
             }
           ]
         },
