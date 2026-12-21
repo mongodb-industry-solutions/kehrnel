@@ -63,6 +63,26 @@ Measure parsing, compilation, database work, network and serialization separatel
 on representative patient and cohort workloads. There is no fixed latency
 guarantee; historical microbenchmarks do not describe the new query shapes.
 
+RPS Dual returns these measurements in the same query response's
+`explain.timings`, in milliseconds:
+
+| Field | Measured work |
+| --- | --- |
+| `kehrnel_transform_ms` | Parsing AQL and obtaining its executable MQL plan, including parse/plan cache lookup and any wait for a shared compilation. For prepared execution, validating and binding the prepared plan. Excludes metadata loading. |
+| `kehrnel_compile_ms` | Compiler work after parsing, only when this request builds the plan. Remains zero on a cached or prepared plan. |
+| `kehrnel_metadata_ms` | Loading or looking up the active configuration and query dictionaries. |
+| `kehrnel_query_setup_ms` | Complete strategy query setup, including metadata and transformation. |
+| `kehrnel_db_ms` | Awaiting the MongoDB aggregation and retrieving its result rows through the driver. Includes network and cursor fetching; it is not MongoDB's server-only `executionTimeMillis`. |
+| `kehrnel_result_ms` | Validating and normalizing the fetched rows. |
+
+`explain.query_cache.plan` distinguishes a cache hit, miss, shared compilation,
+or prepared plan. Transformation is measured for each request even when the
+plan is reused. These timings do not include the browser or Data Lab proxy,
+and their sum is not the complete request duration: setup overlaps its component
+timings, while runtime admission and HTTP serialization are outside these spans.
+Inspecting the returned MQL pipeline does not execute another query. Running
+MongoDB Explain in Compass is a separate operation with its own measurements.
+
 ## Related
 
 - [Query endpoints](/docs/api/endpoints/openehr-query)

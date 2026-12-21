@@ -403,6 +403,144 @@ async def test_exact_plan_cache_scope_and_invalidation(runtime_case, monkeypatch
 
 
 @pytest.mark.asyncio
+async def test_transform_timing_includes_parse_and_cache_lookup_per_request(runtime_case, monkeypatch):
+    import time
+
+    strategy, ctx, storage = runtime_case
+    clock = [100.0]
+    monkeypatch.setattr(time, "perf_counter", lambda: clock[0])
+    environment = strategy._query_environment
+    compile_uncached = strategy._compile_query_uncached
+    artifacts = artifacts_for(strategy)
+    parse = artifacts.parse
+    lookup = artifacts.plans.get_or_build
+    compiler_calls = []
+
+    async def load_metadata(*args):
+        value = await environment(*args)
+        clock[0] += 0.005
+        return value
+
+    def parse_aql(*args):
+        value = parse(*args)
+        clock[0] += 0.007
+        return value
+
+    async def compile_plan(*args, **kwargs):
+        compiler_calls.append(1)
+        value = await compile_uncached(*args, **kwargs)
+        clock[0] += 0.011
+        return value
+
+    async def lookup_plan(*args):
+        value = await lookup(*args)
+        clock[0] += 0.003
+        return value
+
+    monkeypatch.setattr(strategy, "_query_environment", load_metadata)
+    monkeypatch.setattr(strategy, "_compile_query_uncached", compile_plan)
+    monkeypatch.setattr(artifacts, "parse", parse_aql)
+    monkeypatch.setattr(artifacts.plans, "get_or_build", lookup_plan)
+    query = {"raw_aql": AQL, "params": {"ehr": "p1"}}
+    first = await strategy.compile_query(ctx, "openehr", query)
+    assert first.explain["timings"] == {
+        "kehrnel_metadata_ms": 5.0,
+        "kehrnel_compile_ms": 11.0,
+        "kehrnel_transform_ms": 21.0,
+        "kehrnel_query_setup_ms": 26.0,
+    }
+    second = await strategy.compile_query(ctx, "openehr", query)
+    assert second.explain["query_cache"]["plan"] == "hit"
+    assert second.explain["timings"] == {
+        "kehrnel_metadata_ms": 5.0,
+        "kehrnel_compile_ms": 0.0,
+        "kehrnel_transform_ms": 10.0,
+        "kehrnel_query_setup_ms": 15.0,
+    }
+    assert len(compiler_calls) == 1
+    assert first.explain["timings"]["kehrnel_transform_ms"] == 21.0
+    assert not storage.calls
+    result = await strategy.execute_query(ctx, second)
+    assert len(storage.calls) == 1
+    assert result.explain["timings"]["kehrnel_transform_ms"] == 10.0
+    assert "kehrnel_db_ms" in result.explain["timings"]
+    assert "kehrnel_result_ms" in result.explain["timings"]
+
+
+@pytest.mark.asyncio
+async def test_prepared_transform_timing_measures_binding_without_recompiling(runtime_case, monkeypatch):
+    import time
+
+    strategy, ctx, storage = runtime_case
+    prepared = await strategy.prepare_query(ctx, {"aql": AQL, "parameterTypes": {"ehr": "identifier"}})
+    clock = [100.0]
+    monkeypatch.setattr(time, "perf_counter", lambda: clock[0])
+    environment = strategy._query_environment
+    artifacts = artifacts_for(strategy)
+    bind = artifacts.bind
+
+    async def load_metadata(*args):
+        value = await environment(*args)
+        clock[0] += 0.005
+        return value
+
+    def bind_parameters(*args, **kwargs):
+        value = bind(*args, **kwargs)
+        clock[0] += 0.004
+        return value
+
+    async def forbidden(*args, **kwargs):
+        pytest.fail("Prepared execution cannot invoke the compiler")
+
+    monkeypatch.setattr(strategy, "_query_environment", load_metadata)
+    monkeypatch.setattr(strategy, "_compile_query_uncached", forbidden)
+    monkeypatch.setattr(artifacts, "bind", bind_parameters)
+    plan = await strategy.compile_prepared_query(ctx, {
+        "preparedQueryId": prepared["preparedQueryId"], "parameters": {"ehr": "p1"},
+    })
+    assert plan.explain["query_cache"]["plan"] == "prepared"
+    assert plan.explain["timings"] == {
+        "kehrnel_metadata_ms": 5.0,
+        "kehrnel_compile_ms": 0.0,
+        "kehrnel_transform_ms": 4.0,
+        "kehrnel_query_setup_ms": 9.0,
+    }
+    assert not storage.calls
+
+
+@pytest.mark.asyncio
+async def test_ast_transform_timing_is_preserved_in_executable_plan(runtime_case, monkeypatch):
+    import time
+    from kehrnel.engine.core.types import QueryPlan
+
+    strategy, ctx, storage = runtime_case
+    clock = [100.0]
+    monkeypatch.setattr(time, "perf_counter", lambda: clock[0])
+    environment = strategy._query_environment
+
+    async def load_metadata(*args):
+        value = await environment(*args)
+        clock[0] += 0.005
+        return value
+
+    async def compile_plan(*args, **kwargs):
+        clock[0] += 0.011
+        return QueryPlan(engine="mongo_pipeline", plan={"collection": "compositions", "pipeline": []})
+
+    monkeypatch.setattr(strategy, "_query_environment", load_metadata)
+    monkeypatch.setattr(strategy, "_compile_query_uncached", compile_plan)
+    plan = await strategy.compile_query(ctx, "openehr", {"ast": {}})
+    assert plan.explain["timings"] == {
+        "kehrnel_metadata_ms": 5.0,
+        "kehrnel_transform_ms": 11.0,
+        "kehrnel_query_setup_ms": 16.0,
+    }
+    result = await strategy.execute_query(ctx, plan)
+    assert result.explain["timings"]["kehrnel_transform_ms"] == 11.0
+    assert len(storage.calls) == 1
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "query",
     [
