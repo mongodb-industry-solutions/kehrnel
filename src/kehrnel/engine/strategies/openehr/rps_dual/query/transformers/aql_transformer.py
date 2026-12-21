@@ -334,6 +334,7 @@ class AQLtoMQLTransformer:
             if sort_stage:
                 pipeline.append(sort_stage)
             pipeline.extend(self._pagination_stages())
+            pipeline.extend(self.pipeline_builder.original_temporal_result_stages())
             return pipeline
 
         if project_stage:
@@ -346,6 +347,8 @@ class AQLtoMQLTransformer:
             if sort_stage:
                 pipeline.append(sort_stage)
             pipeline.extend(self._pagination_stages())
+
+        pipeline.extend(self.pipeline_builder.original_temporal_result_stages())
         
         return pipeline
 

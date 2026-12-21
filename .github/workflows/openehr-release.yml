@@ -63,6 +63,11 @@ jobs:
           tests/unit/test_rps_dual_nested_contains_compile.py
           tests/unit/test_rps_dual_ibm_strategy.py
           tests/unit/test_openehr_simplified_formats.py
+          tests/unit/test_openehr_template_generation_validation.py
+          tests/unit/openehr_analytics/test_generation.py
+          tests/unit/test_rps_generation_plan_size.py
+          tests/unit/test_rps_search_instance_labels.py
+          tests/unit/test_rps_synthetic_context.py
           tests/unit/test_ingest_runtime_fast_path.py
           tests/unit/test_ingestion_environment_isolation.py
           tests/unit/test_rps_path_migration.py

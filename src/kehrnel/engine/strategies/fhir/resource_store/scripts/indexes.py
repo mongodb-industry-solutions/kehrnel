@@ -16,10 +16,6 @@ from kehrnel.engine.strategies.fhir.resource_store.scripts.index_manifest import
     build_index_manifest,
     expected_fingerprints,
 )
-from fhir_search_to_mql.temporal import (
-    date_projection_index_spec,
-    has_date_search_parameters,
-)
 
 ProgressCallback = Callable[..., Any]
 CancelCallback = Callable[[], bool]
@@ -273,6 +269,9 @@ async def fhir_ensure_indexes(
 
     Mirrors the ``fhir-mql indexes`` CLI subcommand.
     """
+    # The FHIR extra is optional when serving other domains.
+    from fhir_search_to_mql.temporal import date_projection_index_spec, has_date_search_parameters
+
     cfg = bridge.resolve_strategy_config(ctx)
     dry_run = bool(payload.get("dry_run", False))
 
@@ -420,34 +419,25 @@ def fhir_index_manifest(
     cfg = bridge.resolve_strategy_config(ctx)
     uri, database, prefix = bridge.resolve_mongo(ctx)
     search_cfg = cfg.get("search") or {}
-    mql_ctx = bridge.build_mql_context(
-        uri,
-        database,
-        prefix,
-        search_cfg.get("config_dir"),
-        search_cfg.get("compartment_definitions_dir"),
+    config_loader = bridge.get_config_loader(search_cfg.get("config_dir"))
+    allowed = set(
+        resolve_resource_capabilities(cfg, config_loader).storable
     )
-    try:
-        allowed = set(
-            resolve_resource_capabilities(cfg, mql_ctx.config_loader).storable
+    resource_types = _resolve_resource_types(
+        payload, config_loader, allowed=allowed
+    )
+    budget = int(
+        (cfg.get("index_policy") or {}).get(
+            "max_managed_indexes_per_collection", DEFAULT_MANAGED_INDEX_BUDGET
         )
-        resource_types = _resolve_resource_types(
-            payload, mql_ctx.config_loader, allowed=allowed
-        )
-        budget = int(
-            (cfg.get("index_policy") or {}).get(
-                "max_managed_indexes_per_collection", DEFAULT_MANAGED_INDEX_BUDGET
-            )
-        )
-        return {
-            "ok": True,
-            "database": database,
-            **build_index_manifest(
-                mql_ctx.config_loader,
-                prefix,
-                resource_types=resource_types,
-                max_managed_indexes_per_collection=budget,
-            ),
-        }
-    finally:
-        bridge.close_mql_context(mql_ctx)
+    )
+    return {
+        "ok": True,
+        "database": database,
+        **build_index_manifest(
+            config_loader,
+            prefix,
+            resource_types=resource_types,
+            max_managed_indexes_per_collection=budget,
+        ),
+    }

@@ -740,6 +740,8 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     from kehrnel.api.domains.openehr.identity import system_id
     system_id()  # Validate creating-system identity before accepting writes.
     app.include_router(build_rest_router())
+    from kehrnel.api.mcp.routes import router as mcp_router
+    app.include_router(mcp_router)
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
         # FHIR endpoints must return OperationOutcome (application/fhir+json), even

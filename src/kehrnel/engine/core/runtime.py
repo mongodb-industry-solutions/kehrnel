@@ -19,6 +19,7 @@ from .activation import EnvironmentActivation, parse_slot
 from .environment import EnvironmentRecord
 from . import config_releases as _releases
 from . import data_stores as _data_stores
+from . import store_setup as _store_setup
 from . import request_scope as _request_scope
 from .registry import ActivationRegistry, FileActivationRegistry
 from kehrnel.engine.core.errors import KehrnelError
@@ -28,7 +29,7 @@ from kehrnel.strategy_sdk import StrategyHandle, StrategyBindings
 from .types import QueryPlan, QueryResult, ApplyResult, TransformResult, StrategyContext
 from .bindings_resolver import resolve_bindings as _resolve_bindings_ref
 from kehrnel.persistence.mongodb.connection import get_database as _mongo_get_db
-from pymongo.errors import DuplicateKeyError as _DuplicateKeyError
+from pymongo.errors import DuplicateKeyError as _DuplicateKeyError, OperationFailure, PyMongoError
 from kehrnel.persistence.mongodb.storage import MongoStorageAdapter
 from kehrnel.persistence.mongodb.index_admin import MongoIndexAdminAdapter
 from kehrnel.persistence.mongodb.atlas_search import MongoAtlasSearchAdapter
@@ -49,6 +50,7 @@ class StrategyRuntime:
         #                 "dict_cache": {"<slot>|<data store>": {...}}}
         # Dictionaries belong to a data store, so each store has its own cache.
         self._env_cache: Dict[str, Dict[str, Any]] = {}
+        self._activation_locks = weakref.WeakValueDictionary()
 
     @classmethod
     def from_file(cls, path) -> "StrategyRuntime":
@@ -172,7 +174,27 @@ class StrategyRuntime:
             return bindings
         return {**bindings, "db": {**db_binding, "uri": uri}}
 
-    async def activate(
+    async def activate(self, env_id, strategy_id, version, config, bindings, **options):
+        manifest = self.registry.get_manifest(strategy_id)
+        slot = str(options.get("domain") or getattr(manifest, "domain", "") or "").strip().lower()
+        key = (env_id, slot)
+        lock = self._activation_locks.get(key)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._activation_locks[key] = lock
+        async with lock:
+            if options.pop("if_missing", False):
+                existing = self.registry.get_activation(env_id, slot)
+                if existing:
+                    if existing.strategy_id != strategy_id:
+                        raise KehrnelError(code="ACTIVATION_CONFLICT", status=409,
+                            message="The saved slot is already occupied by another strategy")
+                    # Reconciliation never replaces a live draft, store or release pin.
+                    return replace(existing, already_active=True, replaced=False,
+                        previous_activation_id=None, replaced_from=None)
+            return await self._activate_locked(env_id, strategy_id, version, config, bindings, **options)
+
+    async def _activate_locked(
         self,
         env_id: str,
         strategy_id: str,
@@ -626,6 +648,7 @@ class StrategyRuntime:
         # else the request's x-kehrnel-data-store, else the only store.
         requested_store = (payload.get("data_store") if isinstance(payload, dict) else None) or scope.data_store_for(activation.domain)
         store = _data_stores.select(self._activation_data_stores(env_id, activation, manifest), requested_store)
+        _store_setup.require_ready(env_id, store, activation, manifest)
         # A store pinned to a configuration release runs that release's
         # configuration; a store on the activation-config placeholder follows
         # the activation.
@@ -954,7 +977,7 @@ class StrategyRuntime:
             "slot": activation.domain,
             "strategy_id": activation.strategy_id,
             "factory_database": activation.factory_database,
-            "data_stores": self._activation_data_stores(env_id, activation, manifest),
+            "data_stores": [{**store, "ready": _store_setup.is_ready(store, activation, manifest)} for store in self._activation_data_stores(env_id, activation, manifest)],
         }
 
     def create_data_store(
@@ -1000,6 +1023,7 @@ class StrategyRuntime:
             release=release,
             release_kind=release_kind,
         )
+        store["setup"] = {"status": "pending", "completed": [], "message": "Complete setup in Strategy Studio before using this store."}
         self._save_data_stores(env_id, activation, [*stores, store])
         return store
 
@@ -1058,10 +1082,15 @@ class StrategyRuntime:
         db = _mongo_get_db(bindings)
         try:
             await db.client.drop_database(store["database"])
+        except OperationFailure as exc:
+            raise KehrnelError(code="DATA_STORE_DROP_DENIED" if exc.code == 13 else "DATA_STORE_DROP_FAILED", status=403 if exc.code == 13 else 502,
+                message="The environment database credentials do not permit dropping this database. Review their permissions; the store was not removed." if exc.code == 13 else "MongoDB could not drop this database. The store remains registered; check the database server before retrying.") from exc
+        except PyMongoError as exc:
+            raise KehrnelError(code="DATA_STORE_DROP_UNAVAILABLE", status=502, message="The database could not be reached to drop this store. Check the environment connection; the store was not removed.") from exc
         finally:
             db.client.close()
         if recreate:
-            recreated = {**store, "recreated_at": datetime.utcnow().isoformat()}
+            recreated = {**store, "recreated_at": datetime.utcnow().isoformat(), "setup": {"status": "pending", "completed": []}}
             self._save_data_stores(env_id, activation, [recreated if s is store else s for s in stores])
             return {"dropped": store["database"], "data_store": recreated, "removed": False}
         self._save_data_stores(env_id, activation, [s for s in stores if s is not store])

@@ -38,6 +38,34 @@ class _FakeDB(dict):
 
 
 @pytest.mark.asyncio
+async def test_request_aql_uses_pinned_store_path_separator(monkeypatch):
+    async def _pinned_context(*_args, **_kwargs):
+        return {
+            "activation": SimpleNamespace(config={"paths": {"separator": "."}}),
+            "config": {"paths": {"separator": ":"}},
+            "synced": {
+                "flat_collection": "compositions_rps",
+                "search_collection": "compositions_search",
+                "codes_collection": "_codes",
+                "shortcuts_collection": "_shortcuts",
+                "search_index_name": "search_nodes_index",
+                "search_enabled": True,
+            },
+        }
+
+    monkeypatch.setattr(aql_service, "resolve_active_openehr_context", _pinned_context)
+    db = _FakeDB({
+        "compositions_rps": _FakeCollection({"sample": {"cn": [{"p": "1:2", "data": {"ani": 1}}]}}),
+        "_shortcuts": _FakeCollection({"shortcuts": {"_id": "shortcuts", "items": {}}}),
+    })
+
+    _, schema, search_schema, _, _ = await aql_service._resolve_transformer_inputs(db, request=object())
+
+    assert schema["separator"] == ":"
+    assert search_schema["separator"] == ":"
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("apply_shortcuts", [False, True])
 async def test_query_metadata_respects_shortcut_storage_policy(monkeypatch, apply_shortcuts):
     from unittest.mock import AsyncMock
@@ -246,6 +274,13 @@ async def test_build_aql_pipeline_uses_request_scoped_codes_and_shortcuts(monkey
     assert project_stage["DataRegistre"] == "$time_c"
     start_time = project_stage["StartTime"]
     assert start_time["$let"]["in"] == "$$node.data.cx.st.v"
+    assert project_stage["__aql_original_temporal_0"]["$let"]["in"] == (
+        "$$node.data.cx.st._rps_original_value"
+    )
+    assert pipeline[-2:] == [
+        {"$set": {"StartTime": {"$ifNull": ["$__aql_original_temporal_0", "$StartTime"]}}},
+        {"$unset": ["__aql_original_temporal_0"]},
+    ]
     start_time_filter = start_time["$let"]["vars"]["node"]["$first"]["$filter"]
     assert start_time_filter["input"] == "$cn"
     assert start_time_filter["cond"]["$regexMatch"]["regex"] == "^1$"

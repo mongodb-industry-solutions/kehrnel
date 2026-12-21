@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from typing import Any
 
 from kehrnel.engine.core.errors import KehrnelError
@@ -58,7 +60,7 @@ def _database_document_count(db: Any) -> int | None:
         return None
 
 
-async def fhir_stats(
+def _fhir_stats_sync(
     ctx: StrategyContext, payload: dict[str, Any] | None
 ) -> dict[str, Any]:
     """
@@ -85,6 +87,46 @@ async def fhir_stats(
         )
         gen_types = bridge.known_generation_resource_types()
         resource_types = _resolve_resource_types(payload, search_types, gen_types)
+        if summary_only:
+            existing = _existing_collection_names(mql_ctx.db)
+            candidates = [
+                rt for rt in resource_types
+                if existing is None or bridge.collection_name(prefix, rt) in existing
+            ]
+
+            def overview_count(resource_type: str) -> int:
+                # MongoDB collection metadata avoids scanning stored clinical data.
+                return int(mql_ctx.db[bridge.collection_name(prefix, resource_type)].estimated_document_count())
+
+            with ThreadPoolExecutor(max_workers=min(16, max(1, len(candidates)))) as executor:
+                counts = list(executor.map(overview_count, candidates))
+            return {
+                "ok": True,
+                "database": database,
+                "collection_prefix": prefix or "",
+                "search_resource_types": sorted(search_types),
+                "generation_resource_types": sorted(gen_types),
+                "indexed_resource_types": [],
+                "storage_schema_version": STORED_DOCUMENT_SCHEMA_VERSION,
+                "summary": {
+                    "document_count": sum(counts),
+                    "initialized_resource_type_count": len(candidates) if existing is not None else None,
+                    "populated_resource_type_count": sum(count > 0 for count in counts),
+                    "synthetic_count": None,
+                    "imported_count": None,
+                    "unclassified_count": None,
+                    "synthetic_job_ids": [],
+                },
+                "count_accuracy": "estimated",
+                "provenance_verification": "not_scanned",
+                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "index_verification": "not_scanned",
+                "collections": [],
+                "gaps": {
+                    "generation_without_search": sorted(gen_types - search_types),
+                    "search_without_generation": sorted(search_types - gen_types),
+                },
+            }
         versions = build_projection_versions(
             mql_ctx.config_loader,
             fhir_release=str(cfg.get("schema_version") or "R5"),
@@ -308,3 +350,10 @@ async def fhir_stats(
         }
     finally:
         bridge.close_mql_context(mql_ctx)
+
+
+async def fhir_stats(
+    ctx: StrategyContext, payload: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Keep synchronous collection diagnostics off the API event loop."""
+    return await asyncio.to_thread(_fhir_stats_sync, ctx, payload)

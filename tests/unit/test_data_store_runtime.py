@@ -65,6 +65,15 @@ async def _activate(rt, database="acme_store_1", **kwargs):
 
 
 async def _probe(rt, op="probe"):
+    # These routing fixtures represent stores whose setup has already succeeded.
+    # Unverified/failed setup is exercised independently in test_store_setup.py.
+    from kehrnel.engine.core.store_setup import manifest_digest
+    for activation in rt.registry.list_activations("env-1").values():
+        manifest = rt.registry.get_manifest(activation.strategy_id)
+        for fixture_store in activation.data_stores:
+            fixture_store['setup'] = {'status': 'ready', 'config_hash': activation.config_hash,
+                'manifest_digest': manifest_digest(manifest), 'release': fixture_store.get('release')}
+
     return await rt.dispatch("env-1", "op", {"domain": "test", "op": op, "payload": {}})
 
 
@@ -207,3 +216,37 @@ async def test_new_store_without_database_gets_a_derived_name(runtime):
     assert store["id"] == "store-2"
     assert store["database"] == "acme_store_2"
     assert store["purpose"] == "test"
+
+
+@pytest.mark.asyncio
+async def test_concurrent_sessions_keep_slots_stores_and_dictionary_caches_separate(runtime):
+    import asyncio
+
+    await _activate(runtime)
+    runtime.create_data_store('env-1', 'test', database='acme_store_2')
+    await _activate(runtime, database='other_store_1', domain='test:other')
+    before = {slot: activation.config.copy() for slot, activation in runtime.registry.list_activations('env-1').items()}
+    ready = asyncio.Event()
+    count = 0
+
+    async def session(slot, store):
+        nonlocal count
+        token = request_scope.bind(request_scope.RequestScope(slot=slot, data_store=store))
+        try:
+            count += 1
+            if count == 3:
+                ready.set()
+            await ready.wait()
+            first = await _probe(runtime)
+            await asyncio.sleep(0)
+            second = await _probe(runtime)
+            assert first == second
+            return first
+        finally:
+            request_scope.reset(token)
+
+    results = await asyncio.gather(session('test', 'store-1'), session('test', 'store-2'), session('test:other', 'store-1'))
+    assert [result['config_database'] for result in results] == ['acme_store_1', 'acme_store_2', 'other_store_1']
+    assert len({result['dict_cache_id'] for result in results}) == 3
+    assert {slot: activation.config for slot, activation in runtime.registry.list_activations('env-1').items()} == before
+    assert request_scope.current().slot is None

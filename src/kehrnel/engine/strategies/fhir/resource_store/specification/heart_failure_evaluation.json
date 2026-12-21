@@ -1,0 +1,55 @@
+{
+  "id": "heart-failure-evaluation",
+  "version": "1.0.0",
+  "strategyId": "fhir.resource_store",
+  "sourceProfileId": "exchange.fhir-r5-json",
+  "semanticAuthorityId": "fhir-r5-condition",
+  "executionBindingId": "fhir-r5-condition-resource-store",
+  "generation": {
+    "operation": "synthetic_generate_batch",
+    "payload": {
+      "cohort": {
+        "blueprint_id": "heart-failure-evaluation"
+      },
+      "store_canonical": true
+    }
+  },
+  "query": {
+    "contract": "fhir-terminology-cohort-query-request/v1",
+    "resourceType": "Condition",
+    "codeSearchParameter": "code",
+    "criteria": {
+      "onset-date": "ge2025-01-01"
+    },
+    "sort": "_id",
+    "limit": 50,
+    "offset": 0,
+    "expansionRequest": {
+      "expansionId": "snomed-heart-failure-20260601",
+      "providerId": "snomed-local",
+      "systemUri": "http://snomed.info/sct",
+      "version": "http://snomed.info/sct/version/20260601",
+      "expression": "<< 84114007",
+      "maxCodes": 128
+    }
+  },
+  "expectedDefaultResult": {
+    "matchingConditionResources": 9,
+    "distinctPatientReferences": 7
+  },
+  "qualification": {
+    "level": "bounded-synthetic-evaluation",
+    "requires": [
+      "FHIR R5 activation",
+      "dedicated evaluation database",
+      "ready search projections and indexes",
+      "tenant terminology provider for the exact pinned SNOMED release"
+    ],
+    "limits": [
+      "Expected counts apply to default settings and this dataset only",
+      "No complete SNOMED release is bundled",
+      "This does not prove equivalence with the independent openEHR demo population",
+      "Resolved architecture is not a deployment or runtime proof receipt"
+    ]
+  }
+}

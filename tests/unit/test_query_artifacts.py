@@ -440,7 +440,7 @@ def test_runtime_http_prepare_then_execute_reuses_compiler(tmp_path, monkeypatch
 
     monkeypatch.setattr(RPSDualStrategy, "_compile_query_uncached", compile)
     monkeypatch.setattr(RPSDualStrategy, "execute_query", execute)
-    app = create_app(str(tmp_path / "registry.json"))
+    app = create_app(str(tmp_path / "registry.json"), str(tmp_path / "bundles"))
     with TestClient(app) as client:
         response = client.post(
             "/v1/environments/perf/activate",
@@ -454,6 +454,17 @@ def test_runtime_http_prepare_then_execute_reuses_compiler(tmp_path, monkeypatch
             },
         )
         assert response.status_code == 200, response.text
+        from kehrnel.engine.core.store_setup import manifest_digest
+
+        runtime = app.state.strategy_runtime
+        activation = runtime.registry.get_activation("perf", "openehr")
+        manifest = runtime.registry.get_manifest(activation.strategy_id)
+        activation.data_stores[0]["setup"] = {
+            "status": "ready",
+            "config_hash": activation.config_hash,
+            "manifest_digest": manifest_digest(manifest),
+            "release": activation.data_stores[0].get("release"),
+        }
         response = client.post(
             "/v1/environments/perf/run",
             json={

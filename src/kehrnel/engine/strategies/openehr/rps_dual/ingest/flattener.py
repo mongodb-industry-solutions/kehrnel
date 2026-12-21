@@ -228,11 +228,12 @@ class CompositionFlattener:
                 if not path_val:
                     continue
                 parts = str(path_val).split(self.path_separator)
-                ancestors[str(path_val)] = node
+                instance_chain = self._instance_chain(node, parts)
+                ancestors[(str(path_val), instance_chain)] = node
                 pc_set = {self.path_separator.join(parts[:i]) for i in range(1, len(parts) + 1)}
 
                 for rule in rules:
-                    if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors):
+                    if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, instance_chain=instance_chain):
                         slim = self._apply_rule(rule, node, dblock)
                         if slim:
                             sn.append(slim)
@@ -351,11 +352,12 @@ class CompositionFlattener:
                 dblock = {}
 
             parts = str(path_val).split(self.path_separator)
-            ancestors[str(path_val)] = node
+            instance_chain = self._instance_chain(node, parts)
+            ancestors[(str(path_val), instance_chain)] = node
             pc_set = {self.path_separator.join(parts[:i]) for i in range(1, len(parts) + 1)}
 
             for rule in rules:
-                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors):
+                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, instance_chain=instance_chain):
                     slim = self._apply_rule_to_flattened_node(rule, node, dblock)
                     if slim:
                         sn.append(slim)
@@ -1360,8 +1362,14 @@ class CompositionFlattener:
         for part in parts[:-1]:
             cur = cur.setdefault(part, {})
         cur[parts[-1]] = value
+        
+    def _instance_chain(self, node, parts):
+        raw = node.get(self.cf_pi)
+        if isinstance(raw, (list, tuple)) and len(raw) == len(parts):
+            return tuple(int(value) for value in raw)
+        return tuple(-1 for _ in parts)
 
-    def _rule_matches(self, rule, pc_set, parts, dblock, *, ancestors=None) -> bool:
+    def _rule_matches(self, rule, pc_set, parts, dblock, *, ancestors=None, instance_chain=None) -> bool:
         if rule.get("_root_only") and len(parts) != 1:
             return False
         if rule["_path"] and self.path_separator.join(str(x) for x in rule["_path"]) not in pc_set:
@@ -1380,7 +1388,8 @@ class CompositionFlattener:
             for index in range(len(parts) - len(pattern) + 1):
                 if parts[index:index + len(pattern)] != pattern:
                     continue
-                ancestor = (ancestors or {}).get(self.path_separator.join(parts[index:]))
+                ancestor_path = self.path_separator.join(parts[index:])
+                ancestor = (ancestors or {}).get((ancestor_path, instance_chain[index:]))
                 data = dblock if index == 0 else (ancestor or {}).get(self.cf_data, {})
                 name = self._dpath_get(data, "name.value")
                 if name is None:

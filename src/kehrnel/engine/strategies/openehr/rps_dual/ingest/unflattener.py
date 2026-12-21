@@ -26,6 +26,7 @@ class CompositionUnflattener:
         *,
         codec: PathCodec,
         shortcuts: Dict[str, str],
+        value_shortcuts: Dict[str, str] | None = None,
         nodes_field: str = "cn",
         path_field: str = "p",
         data_field: str = "data",
@@ -36,6 +37,7 @@ class CompositionUnflattener:
         self.separator = codec.separator
         self.shortcuts = shortcuts or {}
         self.inv_shortcuts = {v: k for k, v in self.shortcuts.items()}
+        self.inv_value_shortcuts = {v: k for k, v in (value_shortcuts or {}).items()}
 
         self.nodes_field = nodes_field
         self.path_field = path_field
@@ -64,6 +66,7 @@ class CompositionUnflattener:
         return cls(
             codec=flattener.path_codec,
             shortcuts=flattener.shortcut_keys,
+            value_shortcuts=flattener.shortcut_vals,
             nodes_field=flattener.cf_nodes,
             path_field=flattener.cf_path,
             data_field=flattener.cf_data,
@@ -77,6 +80,7 @@ class CompositionUnflattener:
         return cls(
             codec=flattener.path_codec,
             shortcuts=flattener.shortcut_keys,
+            value_shortcuts=flattener.shortcut_vals,
             nodes_field=flattener.cf_nodes,
             path_field=flattener.cf_path,
             data_field=flattener.cf_data,
@@ -120,7 +124,7 @@ class CompositionUnflattener:
             data = node.get(self.data_field) or {}
             if isinstance(data, dict):
                 # expand shortcut keys back to full keys
-                data = self.codec.expand_keys(data)
+                data = self._expand_stored_values(self.codec.expand_keys(data))
 
                 # restore selector string from encoded archetype_node_id (int -> "openEHR-...")
                 ani = data.get("archetype_node_id")
@@ -189,6 +193,21 @@ class CompositionUnflattener:
                 parent_obj[attr_name] = data_obj
 
         return self._restore_rm_values(root_obj) if root_obj is not None else {}
+
+    def _expand_stored_values(self, value: Any) -> Any:
+        """Expand RM type tokens without rewriting identical clinical text."""
+        if isinstance(value, list):
+            return [self._expand_stored_values(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        return {
+            key: (
+                self.inv_value_shortcuts.get(item, item)
+                if key == "_type" and isinstance(item, str)
+                else self._expand_stored_values(item)
+            )
+            for key, item in value.items()
+        }
 
     def _restore_rm_values(self, value):
         """Restore canonical ID wrappers and UTC strings after BSON coercion."""
