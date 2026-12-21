@@ -1604,6 +1604,32 @@ class StrategyRuntime:
         self._save_data_stores(env_id, activation, [updated if s is store else s for s in stores])
         return updated
 
+    def detach_data_store(self, env_id: str, slot: str, store_id: str, *, expected_database: str | None = None) -> Dict[str, Any]:
+        """Remove only this activation's registration; preserve its physical database."""
+        self.ensure_environment_enabled(env_id)
+        activation, manifest = self._require_activation(env_id, slot)
+        stores = self._activation_data_stores(env_id, activation, manifest)
+        store = _data_stores.find(stores, str(store_id).strip().lower())
+        if not store:
+            raise KehrnelError(code="DATA_STORE_NOT_FOUND", status=404, message=f"No data store {store_id!r} in this activation.")
+        if expected_database is not None and store.get("database") != expected_database:
+            raise KehrnelError(
+                code="DATA_STORE_CHANGED", status=409,
+                message="The store's database target changed. Reload its registration before detaching it.",
+                details={"data_store": store.get("id")},
+            )
+        if len(stores) == 1:
+            raise KehrnelError(
+                code="DATA_STORE_LAST", status=409,
+                message="An activation keeps at least one data store. Deactivate the strategy to remove its last registration.",
+                details={"data_store": store.get("id")},
+            )
+        # Materialize the legacy factory default before removing the first
+        # store, so later release operations keep their original database.
+        self._activation_factory_database(env_id, activation, manifest)
+        self._save_data_stores(env_id, activation, [s for s in stores if s is not store])
+        return {"data_store": store, "removed": True, "database_preserved": True}
+
     async def drop_data_store(
         self,
         env_id: str,
