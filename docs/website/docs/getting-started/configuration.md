@@ -65,7 +65,7 @@ sidebar_position: 3
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `KEHRNEL_REGISTRY_PATH` | Path to activation registry file | `.kehrnel_registry.json` |
+| `KEHRNEL_REGISTRY_PATH` | Path to activation registry file; mount its containing directory for container deployments | `.kehrnel_registry.json` |
 | `KEHRNEL_STRATEGY_PATHS` | Additional strategy pack locations (`:` or `,` separated) | - |
 | `KEHRNEL_ENABLE_STRATEGY_LOAD` | Enable dynamic strategy loading | `true` |
 
@@ -204,6 +204,29 @@ You can restrict API keys to specific environments:
 ```bash
 KEHRNEL_API_KEY_ENV_SCOPES='{"key1": ["dev", "staging"], "key2": ["production"]}'
 ```
+
+## Durable registry storage
+
+The file registry contains environment, activation and data-store registrations.
+Storing it only in a container's writable layer loses those settings when the
+container is replaced, even when the clinical databases remain intact.
+
+`docker-compose.registry.yml` mounts a dedicated host directory and sets the
+registry path to `/var/lib/kehrnel-state/registry.json`. Set
+`KEHRNEL_STATE_HOST_PATH` to choose the host directory; restrict it to the service
+operator. Mount the directory, rather than an individual file, so atomic registry
+file replacements remain durable.
+
+The EC2 release workflow includes this overlay and runs
+`scripts/check_registry_persistence.py` before replacing the backend. The check
+refuses temporary storage and an unreviewed change of registry volume, relative
+file location, MongoDB URI or database. It only inspects configuration; it does
+not migrate or delete state.
+
+For the first migration, preserve the complete current registry and verify its
+activation and store registrations using the current image before introducing
+code changes. A new empty registry is not a migration. Immutable strategy package
+identities must remain valid; do not overwrite their digests to force an upgrade.
 
 ## Next Steps
 
