@@ -30,9 +30,13 @@ def wait_for_readiness(base_url, expected_sha, timeout=180, interval=2):
             health = get_json("/health")
             if not isinstance(health, dict) or health.get("ok") is not True or health.get("build_sha") != expected_sha:
                 raise ValueError("Health or deployed revision does not match")
-            schema = get_json("/openapi.json")
-            if not isinstance(schema, dict) or not isinstance(schema.get("paths"), dict) or not REQUIRED_ROUTES.issubset(schema["paths"]):
-                raise ValueError("Prepared-query routes are missing")
+            # Authenticated deployments filter public OpenAPI by package access.
+            # New builds advertise this capability only when both POST routes
+            # are mounted. Keep the schema fallback for older compatible builds.
+            if "prepared-queries" not in health.get("capabilities", []):
+                schema = get_json("/openapi.json")
+                if not isinstance(schema, dict) or not isinstance(schema.get("paths"), dict) or not REQUIRED_ROUTES.issubset(schema["paths"]):
+                    raise ValueError("Prepared-query routes are missing")
             return
         except (OSError, http.client.HTTPException, ValueError) as error:
             # Do not print response bodies or infrastructure details. A connection
