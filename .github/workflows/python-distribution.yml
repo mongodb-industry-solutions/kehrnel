@@ -1,0 +1,114 @@
+name: Python distribution
+
+on:
+  pull_request:
+    paths: ['src/**', 'tests/**', 'pyproject.toml', '.github/workflows/python-distribution.yml']
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build distributions
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+      - name: Install and test the wheel
+        run: |
+          python -m pip install "$(echo dist/*.whl)[api,cli,test]"
+          python -m pytest tests/unit/openehr_analytics -q
+          cd /tmp
+          python -c 'from kehrnel.analytics import AnalyticsClient; from kehrnel.engine.domains.openehr.analytics.profiles import LEGACY_CTTI; assert LEGACY_CTTI["separator"] == "/"'
+      - name: Test MongoDB transactions
+        run: |
+          docker run -d --name analytics-test-mongo -p 27017:27017 mongo:8.0 --replSet analytics-test --bind_ip_all
+          python - <<'PY'
+          import time
+          from pymongo import MongoClient
+          client = MongoClient('mongodb://127.0.0.1:27017/?directConnection=true', serverSelectionTimeoutMS=1000)
+          for attempt in range(30):
+              try:
+                  client.admin.command('ping')
+                  break
+              except Exception:
+                  if attempt == 29:
+                      raise
+                  time.sleep(1)
+          client.admin.command({'replSetInitiate': {'_id': 'analytics-test', 'members': [{'_id': 0, 'host': 'localhost:27017'}]}})
+          for attempt in range(30):
+              if client.admin.command('hello').get('isWritablePrimary'):
+                  break
+              if attempt == 29:
+                  raise RuntimeError('Test replica set did not elect a primary')
+              time.sleep(1)
+          PY
+          cat > /tmp/analytics-test.env <<'EOF'
+          ANALYTICS_SOURCE_URI=mongodb://127.0.0.1:27017/?replicaSet=analytics-test
+          ANALYTICS_SOURCE_DATABASE=synthetic_source
+          ANALYTICS_SOURCE_COLLECTION=Compositions
+          ANALYTICS_TARGET_URI=mongodb://127.0.0.1:27017/?replicaSet=analytics-test
+          ANALYTICS_TARGET_DATABASE=synthetic_analytics
+          ANALYTICS_SOURCE_NAMESPACE=synthetic-validation
+          EOF
+          ANALYTICS_TEST_ENV_FILE=/tmp/analytics-test.env python -m pytest tests/integration/openehr_analytics -q
+      - name: Record checksums
+        run: |
+          cd dist
+          sha256sum *.whl *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kehrnel-python-distribution
+          path: dist/*
+  publish:
+    needs: wheel
+    if: github.event_name == 'release' && github.repository == 'mongodb-industry-solutions/kehrnel'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kehrnel-python-distribution
+          path: dist
+      - name: Verify release tag and upload immutable assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          python - <<'PY'
+          import glob, os, zipfile, email
+          wheel, = glob.glob('dist/*.whl')
+          with zipfile.ZipFile(wheel) as archive:
+              metadata, = [n for n in archive.namelist() if n.endswith('.dist-info/METADATA')]
+              version = email.message_from_bytes(archive.read(metadata))['Version']
+          if os.environ['RELEASE_TAG'] != 'v' + version:
+              raise SystemExit('Release tag must match the wheel version')
+          PY
+          # Draft releases may already hold reviewed assets. Never overwrite them.
+          gh release view "$RELEASE_TAG" --json assets > /tmp/release-assets.json
+          python - <<'PY'
+          import json, pathlib, subprocess, os
+          expected = {p.name for p in pathlib.Path('dist').iterdir()}
+          present = {a['name'] for a in json.load(open('/tmp/release-assets.json'))['assets']}
+          overlap = expected & present
+          if overlap and overlap != expected:
+              raise SystemExit('Partial existing distribution; review assets instead of overwriting them')
+          if not overlap:
+              subprocess.run(['gh', 'release', 'upload', os.environ['RELEASE_TAG'],
+                              *map(str, pathlib.Path('dist').iterdir())], check=True)
+          else:
+              print('Retained the distribution already attached to this release')
+          PY

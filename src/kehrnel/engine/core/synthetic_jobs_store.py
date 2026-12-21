@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Any, Dict, List
+import threading
 
 import certifi
 from pymongo import MongoClient
@@ -17,12 +18,14 @@ class MongoSyntheticJobStore:
         self._database = database
         self._collection = collection
         self._client: MongoClient | None = None
+        self._client_lock = threading.Lock()
 
     @property
     def _coll(self):
-        if self._client is None:
-            kwargs = {"tlsCAFile": certifi.where()} if mongo_tls_enabled(self._uri) else {}
-            self._client = MongoClient(self._uri, **kwargs)
+        with self._client_lock:
+            if self._client is None:
+                kwargs = {"tlsCAFile": certifi.where()} if mongo_tls_enabled(self._uri) else {}
+                self._client = MongoClient(self._uri, serverSelectionTimeoutMS=2000, connectTimeoutMS=2000, socketTimeoutMS=3000, **kwargs)
         return self._client[self._database][self._collection]
 
     def upsert(self, rec: Dict[str, Any]) -> None:
@@ -48,5 +51,11 @@ class MongoSyntheticJobStore:
             q["env_id"] = env_id
         if domain:
             q["domain"] = str(domain).lower()
-        cursor = self._coll.find(q, {"_id": 0}).sort("created_at", -1)
+        cursor = self._coll.find(q, {"_id": 0, "payload": 0, "result": 0}).sort("created_at", -1).limit(100)
         return list(cursor)
+
+    def close(self):
+        with self._client_lock:
+            if self._client is not None:
+                self._client.close()
+                self._client = None

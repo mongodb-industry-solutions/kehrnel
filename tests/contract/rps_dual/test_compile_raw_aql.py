@@ -160,6 +160,8 @@ async def test_dispatch_rejects_a_changed_resolved_data_target(tmp_path):
         StrategyBindings(db=binding),
         allow_plaintext_bindings=True,
     )
+    from tests.helpers.ready_store import mark_fixture_store_ready
+    mark_fixture_store_ready(rt, "env", "openehr")
     other_target = resolved_data_target_digest(
         {
             "db": {

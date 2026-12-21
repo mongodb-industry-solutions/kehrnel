@@ -19,6 +19,18 @@ class MemoryJobStore:
         self.jobs[job_id] = dict(record)
 
 
+class RecordingExecutor:
+    memory_bytes = 0
+
+    async def run(self, runtime, **options):
+        result = await runtime.dispatch(options["env_id"], "op", {
+            "domain": options["domain"], "op": options["op"],
+            "payload": options["payload"], "__job_id": options.get("job_id"),
+            "data_store": options.get("data_store"),
+        })
+        return result, {}
+
+
 class Runtime:
     def __init__(self):
         self.calls = []
@@ -39,7 +51,7 @@ def interrupted_job(job_id="job-1"):
 @pytest.mark.asyncio
 async def test_job_recovery_marks_interrupted_work_failed_by_default():
     store = MemoryJobStore([interrupted_job()])
-    manager = SyntheticJobManager(Runtime(), store=store)
+    manager = SyntheticJobManager(Runtime(), store=store, executor=RecordingExecutor())
 
     counts = await manager.recover_incomplete_jobs()
 
@@ -50,7 +62,7 @@ async def test_job_recovery_marks_interrupted_work_failed_by_default():
 @pytest.mark.asyncio
 async def test_job_recovery_can_retry_idempotent_strategy_operations():
     store = MemoryJobStore([interrupted_job()])
-    manager = SyntheticJobManager(Runtime(), store=store)
+    manager = SyntheticJobManager(Runtime(), store=store, executor=RecordingExecutor())
 
     counts = await manager.recover_incomplete_jobs(retry=True)
     for _ in range(50):
@@ -65,7 +77,7 @@ async def test_job_recovery_can_retry_idempotent_strategy_operations():
 @pytest.mark.asyncio
 async def test_job_dispatch_carries_internal_job_id_for_resource_provenance():
     runtime = Runtime()
-    manager = SyntheticJobManager(runtime)
+    manager = SyntheticJobManager(runtime, executor=RecordingExecutor())
 
     created = await manager.create_job(
         env_id="env",

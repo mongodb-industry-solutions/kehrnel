@@ -5,9 +5,6 @@
       "_id": {
         "type": "token"
       },
-      "comp_id": {
-        "type": "objectId"
-      },
       "ehr_id": {
         "type": "token"
       },
@@ -54,9 +51,6 @@
                   },
                   "magnitude": {
                     "type": "number"
-                  },
-                  "v": {
-                    "type": "date"
                   }
                 }
               },

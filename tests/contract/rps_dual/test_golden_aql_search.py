@@ -1,30 +1,15 @@
 import pytest
-
-from kehrnel.engine.domains.openehr.aql.parse import parse_aql
-from kehrnel.engine.strategies.openehr.rps_dual.strategy import RPSDualStrategy, MANIFEST, DEFAULTS_PATH, load_json
-from kehrnel.engine.core.types import StrategyContext
+from ._query_fixture import CENTRE, FROM, PREDICATE, compile_query
 
 
 @pytest.mark.asyncio
-async def test_cross_patient_aql_uses_search_for_non_metadata_predicates():
-    cfg = load_json(DEFAULTS_PATH)
-    strat = RPSDualStrategy(MANIFEST)
-    ctx = StrategyContext(environment_id="env", config=cfg)
-    ir = parse_aql("select t as t from compositions where text = 'hello'")
-    ir.scope = "cross_patient"
-    ir.predicates = [
-        {
-            "path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string",
-            "op": "eq",
-            "value": "VAL1",
-        },
-        {"path": "med_ac/time/value", "op": "gt", "value": "2020-01-01T00:00:00"},
-    ]
-    plan = await strat.compile_query(ctx, "openehr", ir.to_dict())
-    pipeline = plan.plan.get("pipeline", [])
-    assert pipeline, "pipeline expected"
-    assert "$search" in pipeline[0], "cross-patient should start with $search"
-    search_stage = pipeline[0]["$search"]
-    compound = search_stage.get("compound", {})
-    assert len(compound.get("must", [])) == 2
-    assert plan.explain["builder"]["reason"] == "scope_cross_patient"
+@pytest.mark.parametrize("indexed", [False, True])
+async def test_cross_patient_policy_selects_exact_base_or_verified_search(indexed):
+    plan = await compile_query(f"SELECT {CENTRE} AS Centro {FROM} WHERE {PREDICATE}", indexed=indexed)
+    pipeline = plan.plan["pipeline"]
+    assert ("$search" in pipeline[0]) == indexed
+    assert plan.plan["collection"] == ("compositions_search" if indexed else "compositions_rps")
+    assert plan.explain["builder"]["search_policy"] == ("indexed" if indexed else "exact")
+    if not indexed:
+        assert "$match" in pipeline[0]
+        assert not any("$lookup" in stage for stage in pipeline)

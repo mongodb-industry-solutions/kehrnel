@@ -597,7 +597,11 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
             exc,
         )
         jobs_store = None
-    app.state.synthetic_job_manager = SyntheticJobManager(runtime, store=jobs_store)
+    app.state.synthetic_job_manager = SyntheticJobManager.from_environment(runtime, store=jobs_store)
+    @app.on_event("shutdown")
+    async def _stop_synthetic_workers():
+        await app.state.synthetic_job_manager.shutdown()
+
     app.state.strategy_diagnostics = diagnostics
     app.state.bundle_store = bundle_store
     app.state.strategy_asset_dirs = asset_dirs

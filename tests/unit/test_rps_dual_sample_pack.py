@@ -325,7 +325,14 @@ def _atlas_leaf_operators(value):
 
 
 def _load_json(path: Path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    # Reject duplicate keys so stale index mappings cannot be silently hidden.
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            assert key not in result, f"Duplicate JSON key in {path}: {key}"
+            result[key] = value
+        return result
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
 
 
 def _sample_runtime_config() -> dict:
@@ -545,6 +552,7 @@ async def test_packaged_search_index_definition_matches_generated_definition():
     packaged_definition = _load_json(PACKAGED_SEARCH_INDEX_PATH)
     bundled_definition = _load_json(BUNDLED_SEARCH_INDEX_PATH)
 
+    assert packaged_definition["mappings"]["fields"]["comp_id"] == {"type": "token"}
     assert generated["warnings"] == []
     assert generated["definition"] == packaged_definition
     assert packaged_definition == bundled_definition

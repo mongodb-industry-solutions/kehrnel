@@ -45,10 +45,10 @@ steps:
         - "ingress.enabled=true"
         - "ingress.hosts[0]=kehrnel-backend.industrysolutions.staging.corp.mongodb.com"
         - "mesh.enabled=true"
-        - "resources.limits.cpu=250m"
-        - "resources.limits.memory=256Mi"
+        - "resources.limits.cpu=1000m"
+        - "resources.limits.memory=1536Mi"
         - "resources.requests.cpu=250m"
-        - "resources.requests.memory=256Mi"
+        - "resources.requests.memory=512Mi"
       api_server: https://api.staging.corp.mongodb.com
       kubernetes_token:
         from_secret: staging_kubernetes_token
@@ -104,10 +104,10 @@ steps:
         - "ingress.enabled=true"
         - "ingress.hosts[0]=kehrnel-backend.industrysolutions.prod.corp.mongodb.com"
         - "mesh.enabled=true"
-        - "resources.limits.cpu=250m"
-        - "resources.limits.memory=256Mi"
+        - "resources.limits.cpu=1000m"
+        - "resources.limits.memory=1536Mi"
         - "resources.requests.cpu=250m"
-        - "resources.requests.memory=256Mi"
+        - "resources.requests.memory=512Mi"
       api_server: https://api.prod.corp.mongodb.com
       kubernetes_token:
         from_secret: prod_kubernetes_token

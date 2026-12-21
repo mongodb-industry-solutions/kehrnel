@@ -331,7 +331,6 @@ async def build_search_index_definition_from_mappings(
         "_id": ([{"type":"objectId"}, {"type":"token"}]
                 if str(strategy_cfg.ids.composition_id).lower() == "objectid"
                 else _metadata_id_def(strategy_cfg, "_id")),
-        strategy_cfg.fields.document.comp_id: _metadata_id_def(strategy_cfg, strategy_cfg.fields.document.comp_id),
         strategy_cfg.fields.document.ehr_id: _metadata_id_def(strategy_cfg, strategy_cfg.fields.document.ehr_id),
         strategy_cfg.fields.document.comp_id: _metadata_id_def(strategy_cfg, strategy_cfg.fields.document.comp_id),
         strategy_cfg.fields.document.tid: {"type": "token"},

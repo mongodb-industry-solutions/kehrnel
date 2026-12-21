@@ -10,7 +10,7 @@ Deploy the matching Kehrnel and HDL releases for the GUI and approved configurat
 
 | Identity | Changes when | Operational action |
 |---|---|---|
-| Source namespace + composition ID/version | A source record is created/corrected | Route ordered versions to the same worker partition; retain exact event image |
+| Source namespace + composition ID/version | A source record is created/corrected | Retain the exact event image; source versions and same-version deletion precedence resolve unordered delivery |
 | Exact template identity + OPT digest | A new template/version or different OPT appears | Resolve authoritative OPT; no fuzzy version substitution |
 | Authored HDL revision | A curator saves an edit | Review the draft; saving is not release approval |
 | Rule epoch + revision | An approved clinical transformation changes | Increase per-template epoch and effective time; retain earlier revisions |
@@ -100,16 +100,18 @@ approved artifacts, compare against the applied baseline, and distribute changes
 Track downloaded, loaded, active and historically reconciled states separately.
 A daily fetch must not silently activate an unreviewed draft or start repeat backfills.
 
-**Continuous ingestion:** keep durable capture running, route versions in order, use
+**Continuous ingestion:** keep durable capture running, use
 exact post-images and stable accepted times, process bounded batches, and record
 acknowledged positions only after successful publication or approved durable quarantine.
 Monitor capture retention independently of destination lag; a stored resume token alone
-cannot recover an expired source history. Plan versioned deletion tombstones explicitly.
+cannot recover an expired source history. Use the explicit versioned/unversioned
+deletion contract in [the Python event guide](openehr-analytics-events.md).
 
 **Historical workers:** pin immutable job/config/decoder identities, scan exact scopes,
 checkpoint acknowledged batches and resume rather than restart with changed parameters.
-When source versions and rule epochs advance in opposing order, resolve the conflict
-under the appropriate newer rule; the helper does not reconcile this race automatically.
+Newer source versions take precedence over older source versions, including when
+the latter carry a newer rule epoch. To apply that rule, reprocess the current source
+version. Rule epochs order reprocessing of the same live source version.
 
 **Destination operations:** verify transactions, native indexes and separately provisioned
 Search readiness. Monitor write failures, TTL behavior and storage. Keep source connection

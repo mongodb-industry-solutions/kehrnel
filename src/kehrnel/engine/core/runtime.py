@@ -1112,6 +1112,27 @@ class StrategyRuntime:
             )
 
 
+        # Spawn only after the parent has checked activation, selected-store and
+        # resolved-target guards. Pin the same context in the child: registry or
+        # binding changes during snapshot creation must not redirect this work.
+        runner = getattr(self, "synthetic_job_runner", None)
+        job_op = str(payload.get("op") or "").lower() if isinstance(payload, dict) else ""
+        if runner and op.lower() == "op" and job_op in {"synthetic_generate_batch", "rebuild_slim_search_collection"}:
+            worker_precondition = {
+                "activationId": activation.activation_id,
+                "strategyId": activation.strategy_id,
+                "configHash": activation.config_hash or self._config_hash(activation.config),
+                "manifestDigest": activation.manifest_digest or current_digest,
+                "bindingsHash": activation.bindings_hash,
+                "dataTargetDigest": resolved_target_digest,
+            }
+            return await runner(
+                env_id=env_id, domain=activation.domain, op=job_op,
+                payload=payload.get("payload") or {},
+                data_store=store.get("id") if store else None,
+                activation_precondition=worker_precondition,
+            )
+
         cache_key = f"{activation.domain}|{store.get('id') if store else ''}"
         cache = self._env_cache.setdefault(env_id, {}).setdefault("dict_cache", {}).setdefault(cache_key, {})
         config_hash = activation.config_hash or self._config_hash(activation.config)
