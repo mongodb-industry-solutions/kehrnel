@@ -463,6 +463,13 @@ async def test_compile_query_raw_aql_uses_strategy_field_names_codes_and_shortcu
     project_stage = _first_stage(pipeline, "$project")
     assert project_stage["DataRegistre"] == "$time_c"
     assert project_stage["StartTime"]["$let"]["in"] == "$$node.data.cx.st.v"
+    assert project_stage["__aql_original_temporal_0"]["$let"]["in"] == (
+        "$$node.data.cx.st._rps_original_value"
+    )
+    assert pipeline[-2:] == [
+        {"$set": {"StartTime": {"$ifNull": ["$__aql_original_temporal_0", "$StartTime"]}}},
+        {"$unset": ["__aql_original_temporal_0"]},
+    ]
     start_time_filter = _first_node_filter(project_stage["StartTime"])
     assert start_time_filter["cond"]["$regexMatch"]["input"] == {
         "$cond": [{"$eq": [{"$type": "$$node.p"}, "string"]}, "$$node.p", ""]
@@ -796,6 +803,16 @@ async def test_compile_query_raw_aql_supports_mixed_or_across_ehr_and_compositio
     assert or_branch is not None
     assert any(option.get("ehr_id") == "ehr-1" for option in or_branch)
     assert any("cn" in option for option in or_branch)
+
+    pipeline = plan.plan["pipeline"]
+    project_index = next(i for i, stage in enumerate(pipeline) if "$project" in stage)
+    sort_index = next(i for i, stage in enumerate(pipeline) if "$sort" in stage)
+    assert project_index < sort_index < len(pipeline) - 2
+    assert pipeline[sort_index] == {"$sort": {"StartTime": -1}}
+    assert pipeline[-2:] == [
+        {"$set": {"StartTime": {"$ifNull": ["$__aql_original_temporal_0", "$StartTime"]}}},
+        {"$unset": ["__aql_original_temporal_0"]},
+    ]
 
 
 @pytest.mark.asyncio

@@ -12,7 +12,9 @@ import uuid
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict
+from xml.etree import ElementTree as ET
 
+from bson import BSON
 from fastapi import HTTPException
 from kehrnel.api.domains.openehr.composition.serialization import canonicalize
 from kehrnel.engine.core.plugin import StrategyPlugin
@@ -24,6 +26,7 @@ from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.synthetic_model_catalog import resolve_links, resolve_model_specs
 from kehrnel.engine.domains.openehr.templates.generator import kehrnelGenerator
 from kehrnel.engine.domains.openehr.templates.parser import TemplateParser
+from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec, SimplifiedFormatError
 from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
 from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener, derive_composition_id
 from kehrnel.engine.strategies.openehr.rps_dual.index_definition_builder import (
@@ -2082,8 +2085,22 @@ class RPSDualStrategy(StrategyPlugin):
                     model_doc = spec.get("catalog") or {}
                     stored_opt = await storage.find_one("templates", {"_id": template_id})
                     if stored_opt and stored_opt.get("content"):
+                        catalog_opt = (
+                            (((model_doc.get("domainData") or {}).get("source") or {}).get("xml"))
+                            if isinstance(model_doc.get("domainData"), dict)
+                            else None
+                        )
+                        if isinstance(catalog_opt, str) and not _same_opt_content(catalog_opt, stored_opt["content"]):
+                            raise KehrnelError(
+                                code="MODEL_RUNTIME_TEMPLATE_MISMATCH",
+                                status=409,
+                                message=(
+                                    f"Data Model {template_id} uses a different OPT from the runtime template. "
+                                    "Load the matching OPT before model generation."
+                                ),
+                            )
                         model_doc = {"opt": stored_opt["content"]}
-                    gen = _build_canonical_generator_from_model(model_doc)
+                    gen = _build_canonical_generator_from_model(model_doc, validate_opt=True)
                     if gen is not None:
                         template_generators[template_id] = gen
                         continue
@@ -2141,11 +2158,11 @@ class RPSDualStrategy(StrategyPlugin):
                 probe_base, probe_search = flattener.transform_composition(probe_doc)
                 avg_docs_for_template = max(1, patient_count * ((spec["min"] + spec["max"]) // 2))
                 if store_canonical and canonical_probe:
-                    estimated_canonical_bytes += _json_size_bytes(probe_doc) * avg_docs_for_template
+                    estimated_canonical_bytes += _bson_size_bytes(probe_doc) * avg_docs_for_template
                 if probe_base:
-                    estimated_base_bytes += _json_size_bytes(probe_base) * avg_docs_for_template
+                    estimated_base_bytes += _bson_size_bytes(probe_base) * avg_docs_for_template
                 if search_enabled and probe_search and _has_search_nodes(probe_search):
-                    estimated_search_bytes += _json_size_bytes(probe_search) * avg_docs_for_template
+                    estimated_search_bytes += _bson_size_bytes(probe_search) * avg_docs_for_template
 
             if plan_only:
                 return {
@@ -2431,7 +2448,7 @@ def _extract_canonical_composition(doc: Dict[str, Any]) -> Dict[str, Any] | None
     return None
 
 
-def _build_canonical_generator_from_model(model_doc: Dict[str, Any]):
+def _build_canonical_generator_from_model(model_doc: Dict[str, Any], *, validate_opt: bool = False):
     if not isinstance(model_doc, dict):
         return None
     xml_payload = (
@@ -2453,18 +2470,65 @@ def _build_canonical_generator_from_model(model_doc: Dict[str, Any]):
     except Exception:
         pass
     gen = kehrnelGenerator(parser)
+    codec = None
+    if validate_opt:
+        try:
+            codec = SimplifiedCompositionCodec.from_opt(xml_payload)
+        except (SimplifiedFormatError, ValueError) as exc:
+            raise KehrnelError(
+                code="GENERATION_TEMPLATE_INVALID",
+                status=422,
+                message=f"Cannot compile the OPT for synthetic generation: {exc}",
+            ) from exc
 
     def _create():
-        return gen.generate_random()
+        composition = gen.generate_random()
+        if codec is None:
+            return composition
+        # The legacy generator includes empty ELEMENT placeholders. Its own
+        # broad pruning also drops valid quantities, so remove only missing
+        # values and leave every populated datatype to exact OPT validation.
+        composition = _prune_empty_generation_elements(composition)
+        try:
+            codec.encode(composition, format="STRUCTURED")
+        except SimplifiedFormatError as exc:
+            raise KehrnelError(
+                code="GENERATED_COMPOSITION_OPT_CHECK_FAILED",
+                status=422,
+                message=f"Generated composition for {gen.template_id} cannot be serialized against its OPT: {exc}",
+            ) from exc
+        return composition
 
     return _create
 
 
-def _json_size_bytes(obj: Dict[str, Any]) -> int:
+def _prune_empty_generation_elements(node: Any) -> Any:
+    if isinstance(node, list):
+        return [pruned for value in node if (pruned := _prune_empty_generation_elements(value)) is not None]
+    if isinstance(node, dict):
+        if node.get("_type") == "ELEMENT" and (
+            "value" not in node or node["value"] is None or node["value"] == {} or node["value"] == []
+        ):
+            return None
+        return {key: _prune_empty_generation_elements(value) for key, value in node.items()}
+    return node
+
+
+def _bson_size_bytes(obj: Dict[str, Any]) -> int:
+    # Generation writes BSON, and RPS nodes contain native datetime values.
+    # JSON encoding fails for those values and used to silently report 0 bytes
+    # for otherwise valid projection plans.
+    return len(BSON.encode(obj))
+
+
+def _same_opt_content(catalog_xml: str, runtime_xml: str) -> bool:
+    """Ignore XML formatting while detecting a different OPT definition."""
+    if catalog_xml == runtime_xml:
+        return True
     try:
-        return len(json.dumps(obj, ensure_ascii=False).encode("utf-8"))
-    except Exception:
-        return 0
+        return ET.canonicalize(catalog_xml, strip_text=True) == ET.canonicalize(runtime_xml, strip_text=True)
+    except (TypeError, ET.ParseError):
+        return False
 
 
 async def _emit_progress(cb: Any, *, progress: int | None = None, phase: str | None = None, stats: Dict[str, Any] | None = None) -> None:

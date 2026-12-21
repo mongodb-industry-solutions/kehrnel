@@ -65,6 +65,15 @@ async def _activate(rt, database="acme_store_1", **kwargs):
 
 
 async def _probe(rt, op="probe"):
+    # These routing fixtures represent stores whose setup has already succeeded.
+    # Unverified/failed setup is exercised independently in test_store_setup.py.
+    from kehrnel.engine.core.store_setup import manifest_digest
+    for activation in rt.registry.list_activations("env-1").values():
+        manifest = rt.registry.get_manifest(activation.strategy_id)
+        for fixture_store in activation.data_stores:
+            fixture_store['setup'] = {'status': 'ready', 'config_hash': activation.config_hash,
+                'manifest_digest': manifest_digest(manifest), 'release': fixture_store.get('release')}
+
     return await rt.dispatch("env-1", "op", {"domain": "test", "op": op, "payload": {}})
 
 

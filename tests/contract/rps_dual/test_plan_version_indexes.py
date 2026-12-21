@@ -10,7 +10,7 @@ from kehrnel.strategy_sdk import StrategyBindings
 
 
 @pytest.mark.asyncio
-async def test_plan_includes_patient_path_index_and_search_sort_mapping(tmp_path):
+async def test_plan_includes_patient_path_index_and_search_sort_mapping(tmp_path, ready_store):
     rt = StrategyRuntime(FileActivationRegistry(tmp_path / "reg.json"))
     pack_dir = Path(__file__).resolve().parents[3] / "src" / "kehrnel" / "engine" / "strategies" / "openehr" / "rps_dual"
     manifest = load_strategy("openehr.rps_dual", pack_dir)
@@ -20,6 +20,7 @@ async def test_plan_includes_patient_path_index_and_search_sort_mapping(tmp_path
     bindings = StrategyBindings(extras={"db": {"provider": "none"}})
     await rt.activate(env_id, manifest.id, manifest.version, manifest.default_config or {}, bindings, allow_plaintext_bindings=True)
 
+    ready_store(rt, env_id)
     plan = await rt.dispatch(env_id, "plan", {})
     artifacts = (plan or {}).get("artifacts", {})
     indexes = artifacts.get("indexes", [])
@@ -76,7 +77,7 @@ async def test_plan_includes_patient_path_index_and_search_sort_mapping(tmp_path
 
 
 @pytest.mark.asyncio
-async def test_plan_resolves_indexes_through_configured_ibm_field_names(tmp_path):
+async def test_plan_resolves_indexes_through_configured_ibm_field_names(tmp_path, ready_store):
     rt = StrategyRuntime(FileActivationRegistry(tmp_path / "reg.json"))
     pack_dir = Path(__file__).resolve().parents[3] / "src" / "kehrnel" / "engine" / "strategies" / "openehr" / "rps_dual_ibm"
     manifest = load_strategy("openehr.rps_dual_ibm", pack_dir)
@@ -98,6 +99,7 @@ async def test_plan_resolves_indexes_through_configured_ibm_field_names(tmp_path
     bindings = StrategyBindings(extras={"db": {"provider": "none"}})
     await rt.activate(env_id, manifest.id, manifest.version, cfg, bindings, allow_plaintext_bindings=True)
 
+    ready_store(rt, env_id)
     plan = await rt.dispatch(env_id, "plan", {})
     indexes = ((plan or {}).get("artifacts") or {}).get("indexes", [])
 

@@ -135,7 +135,7 @@ async def _resolve_transformer_inputs_uncached(
         # resolved. Falling back to mutable process settings could select a
         # different tenant's collections.
         context = context or await resolve_active_openehr_context(request, ensure_ingestion=False)
-        raw_cfg = getattr(context.get("activation"), "config", {}) or {}
+        raw_cfg = context.get("config") or getattr(context.get("activation"), "config", {}) or {}
         synced = context.get("synced") or {}
 
     if raw_cfg or request_scoped:

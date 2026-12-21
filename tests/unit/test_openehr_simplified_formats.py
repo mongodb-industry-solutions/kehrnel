@@ -742,6 +742,24 @@ async def test_synthetic_source_normalizes_and_keeps_metadata(monkeypatch, codec
     assert transformed[1]["source_metadata"]["context"]["tags"][0]["value"] == "Vitals"
 
 
+def test_model_generation_checks_the_exact_opt_before_projection(monkeypatch, codec, structured):
+    from kehrnel.engine.core.errors import KehrnelError
+    from kehrnel.engine.domains.openehr.templates.generator import kehrnelGenerator
+    from kehrnel.engine.strategies.openehr.rps_dual.strategy import _build_canonical_generator_from_model
+
+    valid = codec.decode(structured)
+    monkeypatch.setattr(kehrnelGenerator, "generate_random", lambda self: deepcopy(valid))
+    generate = _build_canonical_generator_from_model({"opt": fixture_opt()}, validate_opt=True)
+    assert codec.encode(generate(), format="STRUCTURED")
+
+    invalid = deepcopy(valid)
+    invalid["content"][0]["items"][0]["data"]["events"][0]["data"]["items"][0]["value"]["units"] = "kg"
+    monkeypatch.setattr(kehrnelGenerator, "generate_random", lambda self: deepcopy(invalid))
+    with pytest.raises(KehrnelError) as error:
+        generate()
+    assert error.value.code == "GENERATED_COMPOSITION_OPT_CHECK_FAILED"
+
+
 @pytest.mark.parametrize("route", ["composition", "composition-unflatten"])
 def test_get_simplified_preserves_metadata_and_version_headers(
     api, codec, structured, monkeypatch, route
@@ -868,3 +886,78 @@ def test_simplified_post_returns_version_metadata(api, structured):
     )
     assert response.status_code == 201, response.text
     assert response.json()["ctx"]["tags"] == structured["ctx"]["tags"]
+
+
+@pytest.mark.parametrize("category", ["433", "431"])
+def test_model_generator_honors_complete_template_constraints(category):
+    from kehrnel.engine.strategies.openehr.rps_dual.strategy import _build_canonical_generator_from_model
+    xml = fixture_opt(category=category)
+    codec = SimplifiedCompositionCodec.from_opt(xml)
+    composition = _build_canonical_generator_from_model({"opt": xml}, validate_opt=True)()
+    assert composition["category"]["defining_code"]["code_string"] == category
+    assert [s["name"]["value"] for s in composition["content"]] == ["Physiological measurements", "Examinations"]
+    items = composition["content"][0]["items"][0]["data"]["events"][0]["data"]["items"]
+    assert len(items) == 2
+    assert all(i["value"]["units"] == "mm[Hg]" for i in items)
+    assert all(0 <= i["value"]["magnitude"] <= 400 for i in items)
+    assert codec.encode(composition, format="STRUCTURED")
+    assert codec.encode(composition, format="FLAT")
+
+
+def _ordinal_fixture_opt():
+    from xml.etree import ElementTree as ET
+    ns = {"o": "http://schemas.openehr.org/v1"}
+    root = ET.fromstring(fixture_opt())
+    quantities = [n for n in root.iter() if n.findtext("o:rm_type_name", "", ns) == "DV_QUANTITY"]
+    for node in quantities:
+        node.find("o:rm_type_name", ns).text = "DV_ORDINAL"
+        for option in list(node.findall("o:list", ns)):
+            node.remove(option)
+        for code, rank in (("at0010", 0), ("at0011", 0), ("at0012", 2)):
+            node.append(ET.fromstring(f"""<list xmlns="{ns['o']}"><value>{rank}</value><symbol><value>{code}</value><defining_code><terminology_id><value>local</value></terminology_id><code_string>{code}</code_string></defining_code></symbol></list>"""))
+    return ET.tostring(root, encoding="unicode")
+
+
+def test_model_generator_retains_ordinal_symbols_with_tied_ranks():
+    import random
+    from kehrnel.engine.strategies.openehr.rps_dual.strategy import _build_canonical_generator_from_model
+    xml = _ordinal_fixture_opt()
+    codec = SimplifiedCompositionCodec.from_opt(xml)
+    generate = _build_canonical_generator_from_model({"opt": xml}, validate_opt=True)
+    state = random.getstate()
+    try:
+        for seed in range(10):
+            random.seed(seed)
+            composition = generate()
+            values = composition["content"][0]["items"][0]["data"]["events"][0]["data"]["items"]
+            for element in values:
+                ordinal = element["value"]
+                code = ordinal["symbol"]["defining_code"]["code_string"]
+                assert ordinal["value"] == {"at0010": 0, "at0011": 0, "at0012": 2}[code]
+            assert codec.encode(composition, format="STRUCTURED")
+    finally:
+        random.setstate(state)
+
+
+def test_ordinal_tied_rank_without_symbol_is_rejected():
+    from kehrnel.engine.domains.openehr.simplified.datatypes import decode_leaf
+    from kehrnel.engine.domains.openehr.simplified.template import Node, NS
+    from xml.etree import ElementTree as ET
+    root = ET.fromstring(_ordinal_fixture_opt())
+    spec = next(n for n in root.iter() if n.findtext("o:rm_type_name", "", NS) == "DV_ORDINAL")
+    node = Node(rm_type="ELEMENT", attribute="items", alias="score", values=[spec])
+    with pytest.raises(SimplifiedFormatError, match="terminology code"):
+        decode_leaf(node, {"ordinal": 0}, "/score")
+    value = decode_leaf(node, {"ordinal": 0, "code": "at0011"}, "/score")
+    assert value["symbol"]["defining_code"]["code_string"] == "at0011"
+
+
+def test_ordinal_symbol_cannot_have_two_ranks():
+    from kehrnel.engine.domains.openehr.templates.semantic_catalog import (
+        OrdinalOption, OptSemanticCatalogError, _normalize_ordinal_options,
+    )
+    with pytest.raises(OptSemanticCatalogError, match="Conflicting DV_ORDINAL coded symbol"):
+        _normalize_ordinal_options([
+            OrdinalOption(ordinal=0, terminology_id="local", code="at0010"),
+            OrdinalOption(ordinal=1, terminology_id="local", code="at0010"),
+        ])
