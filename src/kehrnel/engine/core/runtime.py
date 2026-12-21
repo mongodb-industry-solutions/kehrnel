@@ -6,6 +6,7 @@ import importlib
 import importlib.util
 import json
 import hashlib
+import math
 import os
 import weakref
 from copy import deepcopy
@@ -42,6 +43,28 @@ from kehrnel.persistence.embeddings import HttpEmbeddingAdapter
 from kehrnel.persistence.llm import HttpLlmAdapter, HttpRerankAdapter
 from kehrnel.engine.terminology import RuntimeTerminologyAdapter
 from pathlib import Path
+
+
+def _add_query_transform_timing(plan: QueryPlan) -> None:
+    """Expose a measured raw-query span without changing immutable strategy packages."""
+    if not isinstance(plan, QueryPlan):
+        return
+    explain = plan.explain or plan.plan.get("explain")
+    if not isinstance(explain, dict):
+        return
+    timings = explain.get("timings")
+    cache = explain.get("query_cache") or {}
+    if not isinstance(timings, dict) or not isinstance(cache, dict) or "kehrnel_transform_ms" in timings or cache.get("plan") not in {"miss", "hit", "wait"}:
+        return
+    setup, metadata = timings.get("kehrnel_query_setup_ms"), timings.get("kehrnel_metadata_ms")
+    if any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 for value in (setup, metadata)):
+        return
+    if setup < metadata:
+        return
+    # Both spans are overwritten by RPS Dual for this request, including cache
+    # hits. Setup starts before metadata and ends after parsing/plan lookup.
+    timings["kehrnel_transform_ms"] = round(setup - metadata, 3)
+    plan.explain = plan.plan["explain"] = explain
 
 
 class StrategyRuntime:
@@ -1305,6 +1328,7 @@ class StrategyRuntime:
                         "debug": bool(payload.get("debug")),
                     }
                 plan = await handle.plugin.compile_query(ctx, domain=domain, query=query)
+                _add_query_transform_timing(plan)
                 plan_dict = _to_dict(plan)
                 # unwrap nested plan if present
                 if isinstance(plan_dict, dict) and "plan" in plan_dict and isinstance(plan_dict["plan"], dict) and "pipeline" in plan_dict["plan"]:
@@ -1334,6 +1358,7 @@ class StrategyRuntime:
                     if compile_prepared is None:
                         raise KehrnelError(code="PREPARED_QUERY_UNSUPPORTED", status=400, message="The active strategy does not support prepared queries")
                     plan = await compile_prepared(ctx, payload)
+                    _add_query_transform_timing(plan)
                     return _to_dict(await handle.plugin.execute_query(ctx, plan))
                 domain = payload.get("domain")
                 query = payload.get("query")
@@ -1361,6 +1386,7 @@ class StrategyRuntime:
                         "debug": bool(payload.get("debug")),
                     }
                 plan = await handle.plugin.compile_query(ctx, domain=domain, query=query)
+                _add_query_transform_timing(plan)
                 res = await handle.plugin.execute_query(ctx, plan)
                 return _to_dict(res)
             if op_lower in ("op", "extensions"):
@@ -1577,6 +1603,32 @@ class StrategyRuntime:
         updated = {**store, "purpose": new_purpose}
         self._save_data_stores(env_id, activation, [updated if s is store else s for s in stores])
         return updated
+
+    def detach_data_store(self, env_id: str, slot: str, store_id: str, *, expected_database: str | None = None) -> Dict[str, Any]:
+        """Remove only this activation's registration; preserve its physical database."""
+        self.ensure_environment_enabled(env_id)
+        activation, manifest = self._require_activation(env_id, slot)
+        stores = self._activation_data_stores(env_id, activation, manifest)
+        store = _data_stores.find(stores, str(store_id).strip().lower())
+        if not store:
+            raise KehrnelError(code="DATA_STORE_NOT_FOUND", status=404, message=f"No data store {store_id!r} in this activation.")
+        if expected_database is not None and store.get("database") != expected_database:
+            raise KehrnelError(
+                code="DATA_STORE_CHANGED", status=409,
+                message="The store's database target changed. Reload its registration before detaching it.",
+                details={"data_store": store.get("id")},
+            )
+        if len(stores) == 1:
+            raise KehrnelError(
+                code="DATA_STORE_LAST", status=409,
+                message="An activation keeps at least one data store. Deactivate the strategy to remove its last registration.",
+                details={"data_store": store.get("id")},
+            )
+        # Materialize the legacy factory default before removing the first
+        # store, so later release operations keep their original database.
+        self._activation_factory_database(env_id, activation, manifest)
+        self._save_data_stores(env_id, activation, [s for s in stores if s is not store])
+        return {"data_store": store, "removed": True, "database_preserved": True}
 
     async def drop_data_store(
         self,

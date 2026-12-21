@@ -60,14 +60,18 @@ jobs:
           if not re.fullmatch(r'[a-z0-9-]+', region):
               raise SystemExit('Invalid AWS region')
           image = f'{registry}/industrysolutions/kehrnel:{sha}'
-          compose = 'docker compose -f docker-compose.yml -f /tmp/kehrnel-release-compose.yml --profile api'
+          compose = 'docker compose -f docker-compose.yml -f /tmp/kehrnel-registry-compose.yml -f /tmp/kehrnel-release-compose.yml --profile api'
           readiness_check = Path('scripts/check_deployment_readiness.py').read_text(encoding='utf-8')
+          registry_check = Path('scripts/check_registry_persistence.py').read_text(encoding='utf-8')
+          registry_compose = Path('docker-compose.registry.yml').read_text(encoding='utf-8')
           commands = [
               'set -eu',
               f'aws ecr get-login-password --region {shlex.quote(region)} | docker login --username AWS --password-stdin {shlex.quote(registry)}',
               'cd /home/ec2-user/HealthcareDataLab/kehrnel',
+              f"printf '%s' {shlex.quote(registry_compose)} > /tmp/kehrnel-registry-compose.yml",
               f"printf '%s\\n' 'services:' '  kehrnel-api:' {shlex.quote('    image: ' + image)} '    restart: unless-stopped' '    init: true' '    mem_limit: 1536m' '    memswap_limit: 1536m' '    cpus: 1.0' '    pids_limit: 256' > /tmp/kehrnel-release-compose.yml",
               f'{compose} pull kehrnel-api',
+              f'python3 -c {shlex.quote(registry_check)} --compose-file docker-compose.yml --compose-file /tmp/kehrnel-registry-compose.yml --compose-file /tmp/kehrnel-release-compose.yml --service kehrnel-api',
               f'{compose} up -d --no-build kehrnel-api',
               f'python3 -c {shlex.quote(readiness_check)} --expected-build-sha {shlex.quote(sha)}',
           ]

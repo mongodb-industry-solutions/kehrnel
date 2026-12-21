@@ -3714,6 +3714,18 @@ async def update_data_store(env_id: str, slot: str, store_id: str, request: Requ
         return _error_response(exc)
 
 
+@router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/detach", tags=["Data stores"])
+async def detach_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Remove this activation's store registration without dropping its database."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, **_runtime(request).detach_data_store(env_id, slot, store_id,
+            expected_database=body.get("expected_database"))}
+    except Exception as exc:
+        return _error_response(exc)
+
+
 @router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/recreate", tags=["Data stores"])
 async def recreate_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
     """Drop the store's database and keep the empty store. Production stores need `confirm` = the store id."""
