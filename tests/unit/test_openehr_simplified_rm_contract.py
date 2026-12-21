@@ -3,9 +3,10 @@ from copy import deepcopy
 
 import pytest
 from fastapi import HTTPException
+from jsonschema import FormatChecker
 
 from kehrnel.api.domains.openehr.composition import serialization
-from kehrnel.api.domains.openehr.validation import validate_rm
+from kehrnel.api.domains.openehr.validation import schema_validator, validate_rm
 from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec, SimplifiedFormatError
 from kehrnel.engine.domains.openehr.simplified.codec import structured_to_flat
 from kehrnel.engine.domains.openehr.simplified.datatypes import decode_leaf
@@ -74,17 +75,16 @@ def party(value):
 
 @pytest.mark.parametrize("identifier,scheme", [
     ("b52b9408-7048-4ec8-94bd-831fb0727e67", "UUID"),
-    ("2.16.840.1.113883.2.1", "ISO_OID"),
-    ("records.example.org", "INTERNET_ID"),
-    ("b52b9408-7048-4ec8-94bd-831fb0727e67::extension", ""),
+    ("b52b9408-7048-4ec8-94bd-831fb0727e67", ""),
 ])
-def test_hierarchical_party_reference_satisfies_official_contract(identifier, scheme):
+def test_uuid_party_reference_satisfies_format_aware_official_contract(identifier, scheme):
     result = party({"|name": "Example clinic", "|id": identifier, "|id_scheme": scheme, "|id_namespace": "registry"})
     assert result["external_ref"] == {
         "_type": "PARTY_REF", "id": {"_type": "HIER_OBJECT_ID", "value": identifier},
         "namespace": "registry", "type": "PARTY",
     }
     validate_rm(result, "UPartyProxy")
+    schema_validator("UPartyProxy").evolve(format_checker=FormatChecker()).validate(result)
 
 
 def test_business_and_explicit_identifiers_are_both_preserved():
@@ -96,6 +96,7 @@ def test_business_and_explicit_identifiers_are_both_preserved():
     ]
     assert "external_ref" not in result
     validate_rm(result, "UPartyProxy")
+    schema_validator("UPartyProxy").evolve(format_checker=FormatChecker()).validate(result)
 
 
 @pytest.mark.parametrize("fields", [
@@ -108,3 +109,19 @@ def test_business_and_explicit_identifiers_are_both_preserved():
 def test_invalid_or_ambiguous_party_fields_fail_explicitly(fields):
     with pytest.raises(SimplifiedFormatError):
         party({"|name": "Example clinic", **fields})
+
+
+@pytest.mark.parametrize("identifier,scheme", [
+    ("2.16.840.1.113883.2.1", "ISO_OID"),
+    ("records.example.org", "INTERNET_ID"),
+    ("b52b9408-7048-4ec8-94bd-831fb0727e67::extension", "UUID"),
+    ("b52b9408-7048-4ec8-94bd-831fb0727e67", "regional-code"),
+])
+def test_other_party_ids_are_preserved_without_violating_uuid_format(identifier, scheme):
+    result = party({"|name": "Example clinic", "|id": identifier,
+                    "|id_scheme": scheme, "|id_namespace": "registry"})
+    assert "external_ref" not in result
+    assert result["identifiers"] == [{
+        "_type": "DV_IDENTIFIER", "id": identifier, "issuer": "registry", "type": scheme,
+    }]
+    schema_validator("UPartyProxy").evolve(format_checker=FormatChecker()).validate(result)

@@ -164,12 +164,13 @@ An event with a supplied timestamp retains its time and the template's empty dat
 container when the OPT permits empty data. Required measurements still produce a
 validation error; conversion never invents clinical values.
 
-Party `|id` values that are UUID, ISO OID or internet identifiers become
-`PARTY_REF` references with `HIER_OBJECT_ID` and a default party type of `PARTY`.
-Other business IDs become `PARTY_IDENTIFIED.identifiers` entries: `|id` maps to
+Party `|id` values in UUID form become `PARTY_REF` references with
+`HIER_OBJECT_ID` and a default party type of `PARTY`, matching the UUID format
+in the published REST JSON schema. Other IDs (including OIDs, internet IDs and
+extended IDs) become `PARTY_IDENTIFIED.identifiers` entries: `|id` maps to
 `DV_IDENTIFIER.id`, `|id_namespace` to `issuer` (default `local`), and `|id_scheme`
 to `type`. Additional `_identifier` entries are retained. An explicit party
-reference `|type` requires a hierarchical object ID; it is rejected for a business
+reference `|type` requires a UUID object ID; it is rejected for a business
 ID rather than silently discarded. Simplified exports may use `|raw` to preserve
 the complete canonical party representation.
 
