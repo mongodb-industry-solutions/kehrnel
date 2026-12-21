@@ -613,6 +613,8 @@ class SimplifiedCompositionCodec:
 
     def _check_canonical_shapes(self, node, value, path):
         """Check raw subtrees with the same datatype rules as simplified leaves."""
+        from kehrnel.engine.domains.openehr.templates.validator import _RM_ISA
+
         if node.leaf:
             leaf = (
                 value.get("value")
@@ -633,10 +635,12 @@ class SimplifiedCompositionCodec:
                     path, "Expected a canonical datatype object"
                 )
             return
-        if (
-            not isinstance(value, dict)
-            or value.get("_type") != self._base(node)["_type"]
-        ):
+        expected_type = node.rm_type.split("<", 1)[0]
+        allowed_types = _RM_ISA.get(expected_type, {expected_type})
+        actual_type = (
+            value.get("_type", expected_type) if isinstance(value, dict) else None
+        )
+        if not isinstance(actual_type, str) or actual_type not in allowed_types:
             raise SimplifiedFormatError(
                 path, "Canonical node type does not match the OPT"
             )

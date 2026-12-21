@@ -21,6 +21,8 @@ These APIs power sampling and synthetic data generation workflows.
 
 ## Job resource protection
 
+The selected strategy variant and data store are carried into the worker. Generation uses that store's pinned configuration release and retains the job ID for resource provenance. Disabled environments, unready stores and production-store restrictions remain enforced.
+
 Environment-scoped jobs execute in a fresh spawned process. The worker receives
 only its selected activation, manifest and resolved bindings through private IPC;
 it does not inherit the API's database clients or mutable runtime caches. The

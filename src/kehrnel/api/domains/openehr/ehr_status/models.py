@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Literal, Union, Dict
+from typing import Literal, Union, Dict, Any, Optional
 from kehrnel.api.common.models import (
     ObjectVersionID,
     PartySelf,
@@ -11,10 +11,14 @@ from kehrnel.api.common.models import (
 
 
 class EHRStatus(BaseModel):
-    uid: ObjectVersionID
+    uid: Optional[ObjectVersionID] = None
     type: Literal["EHR_STATUS"] = Field("EHR_STATUS", alias="_type")
     archetype_node_id: str = "openEHR-EHR-EHR_STATUS.generic.v1"
-    name: Dict[str, str] = {"value": "EHR status"}
+    name: Dict[str, Any] = {"value": "EHR status"}
+    other_details: Optional[Dict[str, Any]] = None
+    links: Optional[list] = None
+    archetype_details: Optional[dict] = None
+    feeder_audit: Optional[dict] = None
     subject: Union[PartySelf, SubjectModel]
     is_modifiable: bool = True
     is_queryable: bool = True
@@ -26,6 +30,12 @@ class EHRStatus(BaseModel):
 class EHRStatusCreate(BaseModel):
     type: Literal["EHR_STATUS"] = Field(..., alias="_type")
     subject: PartySelf
+    archetype_node_id: str = "openEHR-EHR-EHR_STATUS.generic.v1"
+    name: Dict[str, Any] = {"value": "EHR status"}
+    other_details: Optional[dict] = None
+    links: Optional[list] = None
+    archetype_details: Optional[dict] = None
+    feeder_audit: Optional[dict] = None
     is_modifiable: bool = True
     is_queryable: bool = True
     

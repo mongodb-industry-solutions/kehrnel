@@ -12,12 +12,12 @@ def test_endpoints_and_activation_registry(tmp_path):
     res = client.get("/v1/endpoints")
     assert res.status_code == 200
     # strategy endpoints
-    res = client.get("/v1/strategies/openehr.rps_single/endpoints")
+    res = client.get("/v1/strategies/openehr.rps_dual/endpoints")
     assert res.status_code == 200
     # activate via new endpoint
     res = client.post(
         "/v1/environments/env-api/activations",
-        json={"strategyId": "openehr.rps_single", "domain": "openEHR", "config": {}, "bindings": {}, "allowPlaintextBindings": True},
+        json={"strategyId": "openehr.rps_dual", "domain": "openEHR", "config": {"database": "kehrnel_contract_test"}, "bindings": {}, "allowPlaintextBindings": True},
     )
     assert res.status_code == 200
     activation = res.json().get("activation") or {}

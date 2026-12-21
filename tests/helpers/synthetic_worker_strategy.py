@@ -21,4 +21,9 @@ class MemoryStrategy:
         if payload.get('crash'):
             os._exit(17)
         await asyncio.sleep(payload.get('sleep', .2))
-        return {'ok': True, 'pid': os.getpid(), 'bytes_retained': sum(map(len, RETAINED)), 'env_id': context.environment_id}
+        return {'ok': True, 'pid': os.getpid(), 'bytes_retained': sum(map(len, RETAINED)), 'env_id': context.environment_id,
+            'data_store': (context.meta.get('data_store') or {}).get('id'),
+            'database': context.config.get('database'), 'slot': context.meta.get('slot'),
+            'job_id': context.meta.get('job_id'),
+            'threshold': context.config.get('threshold'),
+            'release': (context.meta.get('release') or {}).get('digest')}

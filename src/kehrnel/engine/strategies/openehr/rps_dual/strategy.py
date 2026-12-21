@@ -12,7 +12,9 @@ import uuid
 from copy import deepcopy
 from pathlib import Path
 from typing import Any, Dict
+from xml.etree import ElementTree as ET
 
+from bson import BSON
 from fastapi import HTTPException
 from kehrnel.api.domains.openehr.composition.serialization import canonicalize
 from kehrnel.engine.core.plugin import StrategyPlugin
@@ -24,12 +26,18 @@ from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.synthetic_model_catalog import resolve_links, resolve_model_specs
 from kehrnel.engine.domains.openehr.templates.generator import kehrnelGenerator
 from kehrnel.engine.domains.openehr.templates.parser import TemplateParser
+from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec, SimplifiedFormatError
 from kehrnel.engine.domains.openehr.aql.aql_to_ast import AQLToASTParser
-from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener, derive_composition_id
 from kehrnel.engine.strategies.openehr.rps_dual.index_definition_builder import (
     build_search_index_definition_from_mappings,
 )
 from kehrnel.engine.strategies.openehr.rps_dual.query.executor import execute as execute_query_plan
+from kehrnel.engine.strategies.openehr.rps_dual.query.executor import (
+    _normalize_result_value,
+    _uses_uuid_binary_ids,
+)
+from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.value_formatter import ValueFormatter
 from kehrnel.engine.strategies.openehr.rps_dual.services.codes_service import atcode_to_token
 from kehrnel.engine.strategies.openehr.rps_dual.services.codes_service import get_codes
 from kehrnel.engine.strategies.openehr.rps_dual.services.shortcuts_service import get_shortcuts
@@ -775,14 +783,33 @@ class RPSDualStrategy(StrategyPlugin):
         stripped = {k: v for k, v in payload.items() if k not in _INGEST_CONTROL_KEYS}
         return stripped or payload
 
+    @staticmethod
+    async def _upsert_documents(storage: Any, collection: str, docs: List[Dict[str, Any]]) -> None:
+        """Persist ingest output idempotently: re-ingesting the same ``_id`` replaces it."""
+        replace_one = getattr(storage, "replace_one", None)
+        if callable(replace_one):
+            for doc in docs:
+                await replace_one(collection, {"_id": doc["_id"]}, doc, upsert=True)
+            return
+        if len(docs) == 1:
+            await storage.insert_one(collection, docs[0])
+            return
+        insert_many = getattr(storage, "insert_many", None)
+        if callable(insert_many):
+            await insert_many(collection, docs)
+            return
+        for doc in docs:
+            await storage.insert_one(collection, doc)
+
     @classmethod
     def _build_raw_ingest_document(cls, payload: Dict[str, Any] | Any) -> Dict[str, Any]:
         comp_obj = cls._payload_to_composition_object(payload)
         if isinstance(payload, dict):
             source_envelope = {k: v for k, v in payload.items() if k not in _INGEST_CONTROL_KEYS}
+            ehr_id = payload.get("ehr_id") or "ehr-1"
             return {
-                "_id": payload.get("_id") or "comp-1",
-                "ehr_id": payload.get("ehr_id") or "ehr-1",
+                "_id": payload.get("_id") or derive_composition_id(comp_obj, ehr_id),
+                "ehr_id": ehr_id,
                 "composition_version": payload.get("composition_version"),
                 "time_committed": payload.get("time_committed"),
                 "time_created": payload.get("time_created"),
@@ -793,7 +820,7 @@ class RPSDualStrategy(StrategyPlugin):
                 "source_metadata": payload.get("source_metadata"),
             }
         return {
-            "_id": "comp-1",
+            "_id": derive_composition_id(comp_obj, "ehr-1"),
             "ehr_id": "ehr-1",
             "composition_version": None,
             "time_committed": None,
@@ -881,27 +908,11 @@ class RPSDualStrategy(StrategyPlugin):
         search_docs = [item.search for item in transformed if item.search]
 
         if storage and comp_name and base_docs:
-            if len(base_docs) == 1:
-                await storage.insert_one(comp_name, base_docs[0])
-            else:
-                insert_many = getattr(storage, "insert_many", None)
-                if callable(insert_many):
-                    await insert_many(comp_name, base_docs)
-                else:
-                    for doc in base_docs:
-                        await storage.insert_one(comp_name, doc)
+            await self._upsert_documents(storage, comp_name, base_docs)
             inserted["base"] = comp_name
             inserted_counts["base"] = len(base_docs)
         if storage and search_enabled and search_name and search_docs:
-            if len(search_docs) == 1:
-                await storage.insert_one(search_name, search_docs[0])
-            else:
-                insert_many = getattr(storage, "insert_many", None)
-                if callable(insert_many):
-                    await insert_many(search_name, search_docs)
-                else:
-                    for doc in search_docs:
-                        await storage.insert_one(search_name, doc)
+            await self._upsert_documents(storage, search_name, search_docs)
             inserted["search"] = search_name
             inserted_counts["search"] = len(search_docs)
         if mode == "single":
@@ -1241,6 +1252,124 @@ class RPSDualStrategy(StrategyPlugin):
         index_admin = adapters.get("index_admin")
         storage = adapters.get("storage")
         atlas = adapters.get("atlas_search") or adapters.get("text_search")
+
+        if op_lower in {"list_native_ehrs", "list_native_compositions", "fetch_native_composition"}:
+            if not storage:
+                raise KehrnelError(
+                    code="STORAGE_NOT_AVAILABLE",
+                    status=503,
+                    message="storage adapter not available for native composition browsing",
+                )
+
+            collection = strategy_cfg.collections.compositions.name
+            fields = strategy_cfg.fields.document
+            normalize_binary_uuid = _uses_uuid_binary_ids(ctx.config)
+
+            def _limit(default: int, maximum: int) -> int:
+                try:
+                    return max(1, min(int(payload.get("limit", default)), maximum))
+                except (TypeError, ValueError):
+                    return default
+
+            def _normalize(value: Any, key: str) -> Any:
+                normalized = _normalize_result_value(
+                    value,
+                    key,
+                    normalize_binary_uuid=normalize_binary_uuid,
+                )
+                if normalized is None or isinstance(normalized, (str, int, float, bool)):
+                    return normalized
+                return str(normalized)
+
+            if op_lower == "list_native_ehrs":
+                rows = await storage.aggregate(
+                    collection,
+                    [
+                        {"$match": {fields.ehr_id: {"$exists": True, "$ne": None}}},
+                        {
+                            "$group": {
+                                "_id": f"${fields.ehr_id}",
+                                "time_created": {"$min": f"${fields.time_committed}"},
+                            }
+                        },
+                        {"$sort": {"_id": 1}},
+                        {"$limit": _limit(1000, 5000)},
+                    ],
+                )
+                return {
+                    "ok": True,
+                    "records": [
+                        {
+                            "ehr_id": _normalize(row.get("_id"), "ehr_id"),
+                            "time_created": row.get("time_created"),
+                        }
+                        for row in rows
+                        if row.get("_id") is not None
+                    ],
+                }
+
+            ehr_id = str(payload.get("ehr_id") or "").strip()
+            if not ehr_id:
+                raise KehrnelError(
+                    code="INVALID_INPUT",
+                    status=400,
+                    message="ehr_id is required",
+                )
+            ehr_value = ValueFormatter.format_id_value(ehr_id, strategy_cfg.ids.ehr_id)
+
+            if op_lower == "list_native_compositions":
+                rows = await storage.aggregate(
+                    collection,
+                    [
+                        {"$match": {fields.ehr_id: ehr_value}},
+                        {"$sort": {fields.time_committed: -1, fields.comp_id: 1}},
+                        {"$limit": _limit(500, 2000)},
+                        {
+                            "$project": {
+                                "_id": 0,
+                                "uid": f"${fields.comp_id}",
+                                "template_id": f"${fields.tid}",
+                                "time_created": f"${fields.time_committed}",
+                            }
+                        },
+                    ],
+                )
+                return {
+                    "ok": True,
+                    "records": [
+                        {
+                            **row,
+                            "uid": _normalize(row.get("uid"), "composition_id"),
+                        }
+                        for row in rows
+                        if row.get("uid") is not None
+                    ],
+                }
+
+            uid = str(payload.get("uid") or "").strip()
+            if not uid:
+                raise KehrnelError(
+                    code="INVALID_INPUT",
+                    status=400,
+                    message="uid is required",
+                )
+            uid_value = ValueFormatter.format_id_value(uid, strategy_cfg.ids.composition_id)
+            base_doc = await storage.find_one(
+                collection,
+                {fields.ehr_id: ehr_value, fields.comp_id: uid_value},
+                {"_id": 0},
+            )
+            if not base_doc:
+                raise KehrnelError(
+                    code="COMPOSITION_NOT_FOUND",
+                    status=404,
+                    message=f"Composition '{uid}' was not found for EHR '{ehr_id}'",
+                )
+            normalized_doc = _normalize_result_value(
+                base_doc,
+                normalize_binary_uuid=normalize_binary_uuid,
+            )
+            return {"ok": True, "composition": normalized_doc}
 
         if op_lower == "ensure_dictionaries":
             created = []
@@ -1956,8 +2085,22 @@ class RPSDualStrategy(StrategyPlugin):
                     model_doc = spec.get("catalog") or {}
                     stored_opt = await storage.find_one("templates", {"_id": template_id})
                     if stored_opt and stored_opt.get("content"):
+                        catalog_opt = (
+                            (((model_doc.get("domainData") or {}).get("source") or {}).get("xml"))
+                            if isinstance(model_doc.get("domainData"), dict)
+                            else None
+                        )
+                        if isinstance(catalog_opt, str) and not _same_opt_content(catalog_opt, stored_opt["content"]):
+                            raise KehrnelError(
+                                code="MODEL_RUNTIME_TEMPLATE_MISMATCH",
+                                status=409,
+                                message=(
+                                    f"Data Model {template_id} uses a different OPT from the runtime template. "
+                                    "Load the matching OPT before model generation."
+                                ),
+                            )
                         model_doc = {"opt": stored_opt["content"]}
-                    gen = _build_canonical_generator_from_model(model_doc)
+                    gen = _build_canonical_generator_from_model(model_doc, validate_opt=True)
                     if gen is not None:
                         template_generators[template_id] = gen
                         continue
@@ -2015,11 +2158,11 @@ class RPSDualStrategy(StrategyPlugin):
                 probe_base, probe_search = flattener.transform_composition(probe_doc)
                 avg_docs_for_template = max(1, patient_count * ((spec["min"] + spec["max"]) // 2))
                 if store_canonical and canonical_probe:
-                    estimated_canonical_bytes += _json_size_bytes(probe_doc) * avg_docs_for_template
+                    estimated_canonical_bytes += _bson_size_bytes(probe_doc) * avg_docs_for_template
                 if probe_base:
-                    estimated_base_bytes += _json_size_bytes(probe_base) * avg_docs_for_template
+                    estimated_base_bytes += _bson_size_bytes(probe_base) * avg_docs_for_template
                 if search_enabled and probe_search and _has_search_nodes(probe_search):
-                    estimated_search_bytes += _json_size_bytes(probe_search) * avg_docs_for_template
+                    estimated_search_bytes += _bson_size_bytes(probe_search) * avg_docs_for_template
 
             if plan_only:
                 return {
@@ -2054,7 +2197,11 @@ class RPSDualStrategy(StrategyPlugin):
                 if dry_run:
                     return
                 if store_canonical and canonical_collection and canonical_batch and (force or len(canonical_batch) >= write_batch_size):
-                    await storage.insert_many(canonical_collection, canonical_batch)
+                    from kehrnel.engine.domains.openehr.temporal import to_bson
+
+                    await storage.insert_many(
+                        canonical_collection, to_bson(canonical_batch)
+                    )
                     inserted_canonical += len(canonical_batch)
                     canonical_batch.clear()
                 if comp_collection and base_batch and (force or len(base_batch) >= write_batch_size):
@@ -2294,18 +2441,22 @@ async def _aggregate_from_database(
 
 
 def _extract_canonical_composition(doc: Dict[str, Any]) -> Dict[str, Any] | None:
+    from kehrnel.engine.domains.openehr.temporal import from_bson
+
     if not isinstance(doc, dict):
         return None
     if isinstance(doc.get("canonicalJSON"), dict):
-        return copy.deepcopy(doc["canonicalJSON"])
+        return from_bson(doc["canonicalJSON"])
     if isinstance(doc.get("composition"), dict):
-        return copy.deepcopy(doc["composition"])
+        return from_bson(doc["composition"])
+    if isinstance(doc.get("data"), dict) and doc["data"].get("_type") == "COMPOSITION":
+        return from_bson(doc["data"])
     if doc.get("_type") == "COMPOSITION":
-        return copy.deepcopy(doc)
+        return from_bson(doc)
     return None
 
 
-def _build_canonical_generator_from_model(model_doc: Dict[str, Any]):
+def _build_canonical_generator_from_model(model_doc: Dict[str, Any], *, validate_opt: bool = False):
     if not isinstance(model_doc, dict):
         return None
     xml_payload = (
@@ -2327,18 +2478,65 @@ def _build_canonical_generator_from_model(model_doc: Dict[str, Any]):
     except Exception:
         pass
     gen = kehrnelGenerator(parser)
+    codec = None
+    if validate_opt:
+        try:
+            codec = SimplifiedCompositionCodec.from_opt(xml_payload)
+        except (SimplifiedFormatError, ValueError) as exc:
+            raise KehrnelError(
+                code="GENERATION_TEMPLATE_INVALID",
+                status=422,
+                message=f"Cannot compile the OPT for synthetic generation: {exc}",
+            ) from exc
 
     def _create():
-        return gen.generate_random()
+        composition = gen.generate_random()
+        if codec is None:
+            return composition
+        # The legacy generator includes empty ELEMENT placeholders. Its own
+        # broad pruning also drops valid quantities, so remove only missing
+        # values and leave every populated datatype to exact OPT validation.
+        composition = _prune_empty_generation_elements(composition)
+        try:
+            codec.encode(composition, format="STRUCTURED")
+        except SimplifiedFormatError as exc:
+            raise KehrnelError(
+                code="GENERATED_COMPOSITION_OPT_CHECK_FAILED",
+                status=422,
+                message=f"Generated composition for {gen.template_id} cannot be serialized against its OPT: {exc}",
+            ) from exc
+        return composition
 
     return _create
 
 
-def _json_size_bytes(obj: Dict[str, Any]) -> int:
+def _prune_empty_generation_elements(node: Any) -> Any:
+    if isinstance(node, list):
+        return [pruned for value in node if (pruned := _prune_empty_generation_elements(value)) is not None]
+    if isinstance(node, dict):
+        if node.get("_type") == "ELEMENT" and (
+            "value" not in node or node["value"] is None or node["value"] == {} or node["value"] == []
+        ):
+            return None
+        return {key: _prune_empty_generation_elements(value) for key, value in node.items()}
+    return node
+
+
+def _bson_size_bytes(obj: Dict[str, Any]) -> int:
+    # Generation writes BSON, and RPS nodes contain native datetime values.
+    # JSON encoding fails for those values and used to silently report 0 bytes
+    # for otherwise valid projection plans.
+    return len(BSON.encode(obj))
+
+
+def _same_opt_content(catalog_xml: str, runtime_xml: str) -> bool:
+    """Ignore XML formatting while detecting a different OPT definition."""
+    if catalog_xml == runtime_xml:
+        return True
     try:
-        return len(json.dumps(obj, ensure_ascii=False).encode("utf-8"))
-    except Exception:
-        return 0
+        return ET.canonicalize(catalog_xml, strip_text=True) == ET.canonicalize(runtime_xml, strip_text=True)
+    except (TypeError, ET.ParseError):
+        return False
 
 
 async def _emit_progress(cb: Any, *, progress: int | None = None, phase: str | None = None, stats: Dict[str, Any] | None = None) -> None:

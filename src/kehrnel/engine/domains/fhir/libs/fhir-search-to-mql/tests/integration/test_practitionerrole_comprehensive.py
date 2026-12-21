@@ -45,6 +45,8 @@ Plus:
 from __future__ import annotations
 
 import pytest
+
+from fhir_search_to_mql.core.exceptions import ConversionError
 from datetime import datetime
 from typing import Any, Dict, List
 
@@ -389,13 +391,9 @@ class TestPractitionerRoleModifiers:
     def test_identifier_text_modifier(self, converter):
         # `:text` is the spec-allowed modifier on token params for
         # free-text search against the parameter's display/text fields.
-        q = converter.convert(
-            "PractitionerRole", "identifier:text=npi"
-        )
-        # Either the modifier is honored (text is in the query) or
-        # the converter explicitly maps `:text` to a regex/like — both
-        # are acceptable; we only assert the value made it through.
-        assert "npi" in str(q).lower() or str(q) == "{}"
+        # :text needs display/text projections; configs without them refuse explicitly.
+        with pytest.raises(ConversionError, match=":text modifier is not supported"):
+            converter.convert("PractitionerRole", "identifier:text=npi")
 
     def test_role_in_modifier(self, converter):
         # `:in` / `:not-in` resolve a ValueSet reference; the
@@ -1002,10 +1000,14 @@ class TestPractitionerRoleMongoDB:
         assert ids == {"pr-jones-cardio"}  # smith starts in 2023, research in 2020
 
     def test_query_date_lt_filters_role_validity(self, seeded, converter):
-        # Roles with period.end < 2024-01-01.
-        q = converter.convert("PractitionerRole", "date=lt2024-01-01")
+        # Roles whose period *ended before* 2024-01-01: FHIR `eb`. (`lt` is
+        # "the range below the search value overlaps the target", i.e. the role
+        # started before 2024, which includes roles still ongoing.)
+        q = converter.convert("PractitionerRole", "date=eb2024-01-01")
         ids = {r["id"] for r in seeded.find(q)}
         assert ids == {"pr-jones-research"}  # only role that ended before 2024
+        started_before = {r["id"] for r in seeded.find(converter.convert("PractitionerRole", "date=lt2024-01-01"))}
+        assert "pr-jones-research" in started_before
 
     # --- compartment fast-path queries ---
 

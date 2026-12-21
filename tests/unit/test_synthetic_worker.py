@@ -206,3 +206,116 @@ async def test_queued_cancellation_does_not_start_a_worker(monkeypatch):
     await task
     assert (await manager.get_job(job['job_id']))['status'] == 'canceled'
     assert not manager._active and not manager._tasks and not manager._cancel_events
+
+
+def runtime_with_stores():
+    from kehrnel.engine.core.manifest import AdapterRequirements
+    from kehrnel.engine.core.store_setup import manifest_digest
+    rt = runtime()
+    activation, manifest = rt.registry.activation, rt.registry.manifest
+    activation.domain = "test:evaluation"
+    activation.config = {"database": "worker_fixture_one"}
+    activation.config_hash = "fixture-config"
+    manifest.adapters = AdapterRequirements(storage=["mongodb"])
+    activation.bindings = {"db": {"provider": "mongodb", "uri": "mongodb://127.0.0.1:1/unused"}}
+    activation.data_stores = [
+        {"id": identifier, "database": database, "purpose": "test",
+         "release": "activation-config:fixture-config", "release_kind": "activation-config",
+         "setup": {"status": "ready", "config_hash": activation.config_hash,
+                   "release": "activation-config:fixture-config", "manifest_digest": manifest_digest(manifest)}}
+        for identifier, database in [("store-1", "worker_fixture_one"), ("store-2", "worker_fixture_two")]
+    ]
+    return rt
+
+
+@pytest.mark.asyncio
+async def test_spawned_job_keeps_selected_store_and_provenance(monkeypatch):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    manager = SyntheticJobManager(runtime_with_stores())
+    job = await manager.create_job(env_id='env', domain='test:evaluation', op='synthetic_generate_batch',
+        payload={}, metadata={'data_store': 'store-2'})
+    await manager._tasks[job['job_id']]
+    result = await manager.get_job(job['job_id'])
+    assert result['status'] == 'completed', result
+    assert result['result']['data_store'] == 'store-2'
+    assert result['result']['database'] == 'worker_fixture_two'
+    assert result['result']['job_id'] == job['job_id']
+    assert result['result']['slot'] == 'test:evaluation'
+    assert_reaped(result['result']['pid'])
+
+
+@pytest.mark.asyncio
+async def test_inline_worker_preserves_request_selected_variant_and_store(monkeypatch):
+    from kehrnel.engine.core import request_scope
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    rt = runtime_with_stores()
+    SyntheticJobManager(rt)
+    token = request_scope.bind(request_scope.RequestScope(slot='test:evaluation', data_store='store-2'))
+    try:
+        result = await rt.dispatch('env', 'op', {'domain': 'test', 'op': 'synthetic_generate_batch', 'payload': {}})
+    finally:
+        request_scope.reset(token)
+    assert result['slot'] == 'test:evaluation'
+    assert result['data_store'] == 'store-2'
+    assert result['database'] == 'worker_fixture_two'
+    assert_reaped(result['pid'])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('guard,code', [('disabled', 'ENVIRONMENT_DISABLED'),
+    ('production', 'DATA_STORE_PRODUCTION_SYNTHETIC_REFUSED'), ('unready', 'DATA_STORE_NOT_READY')])
+async def test_worker_keeps_environment_and_store_guards(monkeypatch, guard, code):
+    from kehrnel.engine.core.environment import EnvironmentRecord
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    rt = runtime_with_stores()
+    if guard == 'disabled':
+        rt.registry.environment = EnvironmentRecord(env_id='env', metadata={'status': 'disabled'})
+    elif guard == 'production':
+        rt.registry.activation.data_stores[1]['purpose'] = 'production'
+    else:
+        rt.registry.activation.data_stores[1]['setup'] = {}
+    manager = SyntheticJobManager(rt)
+    with pytest.raises(KehrnelError) as caught:
+        await rt.dispatch('env', 'op', {'domain': 'test:evaluation', 'data_store': 'store-2',
+            'op': 'synthetic_generate_batch', 'payload': {}})
+    assert caught.value.code == code
+    assert not manager._active
+
+
+@pytest.mark.asyncio
+async def test_completed_job_keeps_study_summary_without_retaining_recipe(monkeypatch):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    executor = ControlledExecutor()
+    executor.release.set()
+    manager = SyntheticJobManager(runtime(), executor=executor)
+    job = await manager.create_job(env_id='env', domain='test', op='synthetic_generate_batch',
+        payload={'recipe': {'studyId': 'fixture-study', 'profile': 'fixture-profile', 'subjects': 7},
+                 'persist': False, 'publish': True})
+    await manager._tasks[job['job_id']]
+    result = await manager.get_job(job['job_id'])
+    assert result['request']['study_id'] == 'fixture-study'
+    assert result['request']['profile'] == 'fixture-profile'
+    assert result['request']['subjects'] == 7
+    assert result['request']['persist'] is False
+    assert result['request']['publish'] is True
+    assert 'recipe' not in manager._jobs[job['job_id']]['payload']
+
+
+@pytest.mark.asyncio
+async def test_recovery_respects_capacity_and_does_not_replay_summaries(monkeypatch):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    store, executor = MemoryStore(), ControlledExecutor()
+    for identifier in ['first', 'second']:
+        store.upsert({'job_id': identifier, 'status': 'running', 'env_id': 'env', 'domain': 'test',
+                      'op': 'synthetic_generate_batch', 'payload': {'allocate_mb': 1}})
+    store.upsert({'job_id': 'summary', 'status': 'running', 'env_id': 'env', 'domain': 'test',
+                  'op': 'synthetic_generate_batch', 'payload': {'keys': ['models']}, 'request': {'model_count': 2}})
+    manager = SyntheticJobManager(runtime(), store, executor=executor)
+    counts = await manager.recover_incomplete_jobs(retry=True)
+    assert counts == {'found': 3, 'retried': 1, 'failed': 2}
+    assert store.records['second']['error']['code'] == 'JOBS_BUSY'
+    assert store.records['summary']['error']['code'] == 'JOB_INTERRUPTED'
+    assert len(manager._active) == 1
+    executor.release.set()
+    await manager._tasks['first']
+    assert not manager._active

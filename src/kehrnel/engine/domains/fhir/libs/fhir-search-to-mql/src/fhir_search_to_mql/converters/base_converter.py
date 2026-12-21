@@ -8,6 +8,15 @@ from abc import ABC, abstractmethod
 from fhir_search_to_mql.core.exceptions import ConversionError
 
 
+
+_REGEX_SPECIALS = frozenset(r"\.^$*+?()[]{}|")
+
+
+def regex_literal(value: str) -> str:
+    """Escape only regex metacharacters (``re.escape`` also escapes ``-`` and
+    spaces, which is valid but makes compiled plans hard to read)."""
+    return "".join("\\" + ch if ch in _REGEX_SPECIALS else ch for ch in value)
+
 class BaseConverter(ABC):
     """
     Base class for all FHIR parameter converters.

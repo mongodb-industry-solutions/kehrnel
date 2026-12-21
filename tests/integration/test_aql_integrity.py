@@ -44,15 +44,17 @@ async def seeded(db, separator):
             nodes.append({"p":separator.join((code,"-3","-6","-1","31","24")),"pi":[j,-1,0,-1,i,-1],"data":{"v":{"magnitude":value}}})
     await db.compositions_rps.insert_one({"_id":"comp-1","comp_id":"comp-1","ehr_id":"ehr-1","cn":nodes})
 
-async def compile_query(db, query, separator=":", **options):
+async def compile_query(db, query, separator=":", ids=None, **options):
     cfg = deepcopy(MANIFEST.default_config)
+    if ids is not None:
+        cfg["ids"] = ids
     cfg.setdefault("paths", {})["separator"] = separator
     cfg.setdefault("collections", {}).setdefault("search", {}).update(options)
     ctx=StrategyContext(environment_id="integrity",config=cfg,adapters={"storage":Storage(db)},manifest=MANIFEST.model_copy(deep=True),meta={})
     return await RPSDualStrategy().compile_query(ctx,"openEHR",{"raw_aql":query})
 
-async def results(db, query, separator=":"):
-    plan=await compile_query(db,query,separator)
+async def results(db, query, separator=":", ids=None):
+    plan=await compile_query(db,query,separator,ids=ids)
     return await db[plan.plan["collection"]].aggregate(plan.plan["pipeline"]).to_list(None)
 
 
@@ -773,3 +775,27 @@ async def test_public_indexed_pipeline_rechecks_residual_filters_after_hydration
     ast = AQLParser(f"SELECT COUNT(*) AS n {FROM} WHERE {predicate}").parse()
     pipeline = await service.build_aql_pipeline(ast, database, force_search=True)
     assert await database.compositions_search.aggregate(pipeline).to_list(None) == [{"n": expected}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("separator", [":", ".", "|"])
+async def test_uid_matches_preserves_set_members_and_optional_metadata(database, separator):
+    encodings={"ehr_id":"string", "composition_id":"string"}
+    await database["_codes"].update_one({"_id":"ar_code"}, {"$set":{
+        "openEHR-EHR-CLUSTER":{"metadata":{"v0":2},"view":{"v1":4}}, "at":{"at0001":-1}}})
+    ids=["11111111-1111-4111-8111-111111111111::cdr.example::1", "22222222-2222-4222-8222-222222222222::cdr.example::1"]
+    for i,uid in enumerate(ids + ["excluded::cdr.example::1"]):
+        await database.compositions_rps.insert_one({"_id":uid,"comp_id":uid,"ehr_id":"ehr-1","cn":[
+            {"p":"24", "pi":[-1], "data":{"ani":24}},
+            {"p":separator.join(["-1","4","2","-1","24"]),"pi":[-1,0,-1,-1,-1],"data":{"v":{"v":"view-"+str(i)}}}]})
+    source="FROM EHR e CONTAINS COMPOSITION c"
+    path="c/context/other_context/items[openEHR-EHR-CLUSTER.metadata.v0]/items[openEHR-EHR-CLUSTER.view.v1]/items[at0001]/value/value"
+    absent=path.replace("view.v1", "optional-metadata.v1")
+    condition="c/uid/value MATCHES {'"+"','".join(ids)+"'}"
+    query=f"SELECT c/uid/value AS id, {path} AS view, {absent} AS optional {source} WHERE {condition} ORDER BY c/uid/value"
+    plan=await compile_query(database,query,separator,ids=encodings)
+    assert plan.plan["pipeline"][0] == {"$match":{"comp_id":{"$in":ids}}}
+    rows=await database[plan.plan["collection"]].aggregate(plan.plan["pipeline"]).to_list(None)
+    assert [(row["id"], row["view"],row.get("optional")) for row in rows] == [(ids[0],"view-0",None),(ids[1],"view-1",None)]
+    assert {row['id'] for row in await results(database,f"SELECT c/uid/value AS id {source} WHERE NOT ({condition})",separator,ids=encodings)} == {"excluded::cdr.example::1"}
+    assert len(await results(database,f"SELECT c/uid/value AS id {source} WHERE {condition} OR e/ehr_id/value='ehr-1'",separator,ids=encodings)) == 3

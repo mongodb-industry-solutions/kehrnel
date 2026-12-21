@@ -9,7 +9,8 @@ class AuditDetails(BaseModel):
     committer_name: str
     time_committed: datetime = Field(default_factory=datetime.utcnow)
     change_type: str
-    description: str | None = None
+    description: str | dict | None = None
+    committer: dict | None = None
 
 class Contribution(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()), alias="_id")

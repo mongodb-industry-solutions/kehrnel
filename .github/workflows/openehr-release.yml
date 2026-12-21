@@ -17,10 +17,6 @@ permissions:
 jobs:
   openehr:
     runs-on: ubuntu-latest
-    services:
-      mongodb:
-        image: mongo:8.0
-        ports: ["27017:27017"]
     strategy:
       fail-fast: false
       matrix:
@@ -33,13 +29,31 @@ jobs:
           cache: pip
       - name: Install API and test dependencies
         run: python -m pip install -e '.[api,cli,test]' python-dotenv
+      - name: Start transaction-capable MongoDB for REST and AQL checks
+        run: |
+          docker run --detach --name openehr-test-mongo --publish 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          python tests/integration/start_mongo_replica.py
       - name: Verify formats, prepared queries and existing openEHR behavior
         env:
           MONGODB_URI: "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=50&connectTimeoutMS=50"
           PYTHONPATH: src
           AQL_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+          OPENEHR_REST_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+          KEHRNEL_SKIP_DOTENV: "true"
         run: >-
           python -m pytest
+          tests/unit/test_openehr_rest.py
+          tests/integration/test_openehr_rest_integration.py
+          tests/integration/test_openehr_ehr_operation_contracts.py
+          tests/integration/test_openehr_json_conformance_integration.py
+          tests/integration/test_openehr_reference_roundtrip.py
+          tests/unit/test_openehr_json_conformance.py
+          tests/unit/test_openehr_opt_constraints.py
+          tests/unit/test_openehr_template_generation_validation.py
+          tests/unit/test_composition_delete_route.py
+          tests/unit/test_composition_repository_flatten_insert.py
+          tests/unit/test_legacy_openehr_runtime_sync.py
+          tests/unit/test_admin_env_scope_security.py
           tests/unit/test_query_artifacts.py
           tests/integration/test_aql_integrity.py
           tests/integration/test_synthetic_worker_mongo.py
@@ -50,7 +64,15 @@ jobs:
           tests/unit/test_rps_dual_nested_contains_compile.py
           tests/unit/test_rps_dual_ibm_strategy.py
           tests/unit/test_openehr_simplified_formats.py
+          tests/unit/test_openehr_template_generation_validation.py
+          tests/unit/openehr_analytics/test_generation.py
+          tests/unit/test_rps_generation_plan_size.py
+          tests/unit/test_rps_search_instance_labels.py
+          tests/unit/test_rps_synthetic_context.py
           tests/unit/test_ingest_runtime_fast_path.py
+          tests/unit/test_ingestion_environment_isolation.py
+          tests/unit/test_rps_path_migration.py
+          tests/integration/test_rps_path_migration_integration.py
           tests/unit/test_aql_feature_modes.py
           tests/unit/test_aql_bridge_rps_dual_dictionaries.py
           tests/unit/test_rps_dual_raw_aql_strategy_compile.py
@@ -58,6 +80,7 @@ jobs:
           tests/unit/test_runtime_adapter_loop_scope.py
           tests/unit/test_synthetic_worker.py
           tests/unit/test_synthetic_job_ordering.py
+          tests/unit/test_job_recovery.py
           tests/unit/test_composition_service_version_uid.py
           tests/contract/rps_dual
           -q --disable-warnings

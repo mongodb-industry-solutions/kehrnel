@@ -12,6 +12,7 @@ from importlib.metadata import PackageNotFoundError, version as package_version
 from traceback import extract_tb
 from pathlib import Path
 from fastapi import APIRouter, Request, Body
+from kehrnel.api.core import request_context
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, FileResponse
 from typing import Any, Dict, List
@@ -171,51 +172,15 @@ def _require_admin_access(request: Request) -> None:
 
 
 def _parse_api_key_env_scopes() -> dict[str, object]:
-    raw = (os.getenv("KEHRNEL_API_KEY_ENV_SCOPES") or "").strip()
-    if not raw:
-        return {}
-    try:
-        parsed = json.loads(raw)
-    except Exception:
-        logger.warning("Invalid KEHRNEL_API_KEY_ENV_SCOPES JSON; ignoring")
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return request_context.parse_api_key_env_scopes()
 
 
 def _default_env_id() -> str | None:
-    return (
-        os.getenv("KEHRNEL_DEFAULT_ENV_ID")
-        or os.getenv("DEFAULT_ENV_ID")
-        or os.getenv("ENV_ID")
-        or None
-    )
+    return request_context.default_env_id()
 
 
 def _env_access_allowed(request: Request, env_id: str) -> bool:
-    auth_enabled = os.getenv("KEHRNEL_AUTH_ENABLED", "true").lower() in ("1", "true", "yes")
-    if not auth_enabled:
-        return True
-
-    scopes = _parse_api_key_env_scopes()
-    api_key = (request.headers.get("x-api-key") or "").strip()
-
-    if scopes:
-        matched_scope = None
-        if api_key:
-            for key, scope in scopes.items():
-                if secrets.compare_digest(api_key, str(key)):
-                    matched_scope = scope
-                    break
-        if matched_scope == "*":
-            return True
-        if isinstance(matched_scope, list):
-            return env_id in {str(v).strip() for v in matched_scope if str(v).strip()}
-        return False
-
-    default_env = _default_env_id()
-    if default_env:
-        return env_id == default_env
-    return False
+    return request_context.env_access_allowed(request, env_id)
 
 
 def _require_env_access(request: Request, env_id: str) -> None:
@@ -434,11 +399,15 @@ def _sync_bridge_openehr_settings_from_activation(rt, activation) -> None:
         if contrib_name:
             bridge_settings.EHR_CONTRIBUTIONS_COLL = contrib_name
 
-        # DB selection priority: bindings(db.name) > strategy config database > unchanged
-        db_name = None
-        db_bindings = (getattr(activation, "bindings", None) or {}).get("db") or {}
-        if isinstance(db_bindings, dict):
-            db_name = db_bindings.get("name")
+        # DB selection priority: strategy config database > bindings(db.name) > unchanged.
+        # The strategy-owned database is mandatory at activation; a connection binding's
+        # default database (often the environment's working or platform database) must not
+        # receive clinical data.
+        db_name = cfg.get("database") if isinstance(cfg.get("database"), str) and cfg.get("database").strip() else None
+        if not db_name:
+            db_bindings = (getattr(activation, "bindings", None) or {}).get("db") or {}
+            if isinstance(db_bindings, dict):
+                db_name = db_bindings.get("name")
         if not db_name and getattr(activation, "bindings_ref", None) and getattr(rt, "resolver", None):
             try:
                 resolved = rt.resolver.resolve(
@@ -452,8 +421,6 @@ def _sync_bridge_openehr_settings_from_activation(rt, activation) -> None:
                 db_name = ((resolved or {}).get("db") or {}).get("name")
             except Exception:
                 db_name = None
-        if not db_name:
-            db_name = cfg.get("database")
         if db_name:
             bridge_settings.MONGODB_DB = db_name
     except Exception:
@@ -462,69 +429,24 @@ def _sync_bridge_openehr_settings_from_activation(rt, activation) -> None:
 
 
 async def _initialize_activation_artifacts(rt, env_id: str, activation) -> Dict[str, Any]:
-    """
-    Materialize storage/search artifacts and bootstrap dictionaries after an
-    activation lifecycle change so activate/upgrade/rollback behave the same.
-    """
-    domain = (getattr(activation, "domain", None) or "").lower()
-    artifact_result = None
-    try:
-        plan_result = await rt.dispatch(
-            env_id,
-            "plan",
-            {"domain": domain},
-        )
-        artifact_result = await rt.dispatch(
-            env_id,
-            "apply",
-            {"domain": domain, "plan": plan_result},
-        )
-    except Exception as exc:
-        artifact_result = {
-            "ok": False,
-            "warning": f"storage artifact initialization failed: {redact_sensitive(str(exc))}",
-        }
-
-    dict_result = None
-    try:
-        apply_shortcuts = bool(
-            ((activation.config or {}).get("transform") or {}).get("apply_shortcuts", True)
-        )
-        bootstrap_cfg = (((activation.config or {}).get("bootstrap") or {}).get("dictionariesOnActivate") or {})
-        is_rps_dual = _is_rps_dual_strategy_id(getattr(activation, "strategy_id", ""))
-        bootstrap_payload = {}
-        if is_rps_dual:
-            bootstrap_payload = {
-                "codes": bootstrap_cfg.get("codes") or "ensure",
-                "shortcuts": bootstrap_cfg.get("shortcuts") or ("seed" if apply_shortcuts else "none"),
-            }
-        # For non-rps-dual strategies, only bootstrap if the strategy manifest declares
-        # an ensure_dictionaries op — avoids spurious failures on FHIR and other domains.
-        has_ensure_dicts = False
-        if not is_rps_dual:
-            try:
-                _manifest = rt.registry.get_manifest(getattr(activation, "strategy_id", ""))
-                has_ensure_dicts = any(
-                    op.name == "ensure_dictionaries" for op in (_manifest.ops if _manifest else [])
-                )
-            except Exception:
-                pass
-        should_bootstrap = (
-            is_rps_dual and any(bootstrap_payload.get(key) != "none" for key in ("codes", "shortcuts"))
-        ) or (not is_rps_dual and apply_shortcuts and has_ensure_dicts)
-        if should_bootstrap and activation.strategy_id != "openehr.analytics":
-            dict_result = await rt.dispatch(
-                env_id,
-                "op",
-                {"domain": domain, "op": "ensure_dictionaries", "payload": bootstrap_payload},
-            )
-    except Exception:
-        dict_result = {"ok": False, "warning": "dictionary bootstrap failed"}
-
-    return {
-        "artifacts": artifact_result,
-        "dictionaries": dict_result,
-    }
+    """Activation and additional stores use the same verified setup workflow."""
+    from kehrnel.engine.core import store_setup
+    manifest = rt.registry.get_manifest(activation.strategy_id)
+    if not rt._uses_mongodb(manifest):
+        return {"artifacts": None, "dictionaries": None}
+    stores = rt._activation_data_stores(env_id, activation, manifest)
+    results = []
+    for store in stores:
+        if store_setup.is_ready(store, activation, manifest):
+            continue
+        try:
+            for step in store_setup.STEPS:
+                result = await store_setup.setup_step(rt, env_id, activation.domain, store['id'], step)
+            results.append(result)
+        except Exception as exc:
+            message = str(exc) if isinstance(exc, KehrnelError) and exc.code.startswith('DATA_STORE_') else 'Data store initialization failed. Review setup in Strategy Studio.'
+            return {"artifacts": {"ok": False, "warning": message}, "dictionaries": {"ok": False, "warning": message}, "data_stores": results}
+    return {"artifacts": {"ok": True}, "dictionaries": {"ok": True}, "data_stores": results}
 
 
 def _load_mapping_payload(mapping_raw: str) -> Dict[str, Any]:
@@ -745,6 +667,8 @@ async def health():
     build_sha = os.getenv("KEHRNEL_BUILD_SHA", "").strip()
     return {
         "ok": True,
+        "service": "kehrnel",
+        "capabilities": ["activation-reconciliation", "data-stores", "configuration-releases"],
         "version": runtime_version,
         "build_sha": build_sha if len(build_sha) == 40 and all(c in "0123456789abcdefABCDEF" for c in build_sha) else None,
     }
@@ -1093,6 +1017,12 @@ def _serialize_manifest_op(manifest: StrategyManifest, op: Any, include_schemas:
     return row
 
 
+def _serialize_interaction_contract(contract: Any) -> Dict[str, Any]:
+    if hasattr(contract, "model_dump"):
+        return contract.model_dump(mode="json", exclude_none=True)
+    return dict(contract or {})
+
+
 @router.get("/ops", include_in_schema=False)
 async def list_ops(request: Request):
     try:
@@ -1142,6 +1072,7 @@ async def env_capabilities(env_id: str, request: Request, include_schemas: bool 
         activations = rt.registry.list_activations(env_id) or {}
         domains: List[Dict[str, Any]] = []
         strategy_ops: List[Dict[str, Any]] = []
+        interaction_contracts: List[Dict[str, Any]] = []
 
         for domain_key, activation in activations.items():
             manifest = rt.registry.get_manifest(activation.strategy_id)
@@ -1149,6 +1080,16 @@ async def env_capabilities(env_id: str, request: Request, include_schemas: bool 
                 continue
             op_rows = [_serialize_manifest_op(manifest, op, include_schemas=include_schemas) for op in (manifest.ops or [])]
             strategy_ops.extend(op_rows)
+            contract_rows = [
+                {
+                    **_serialize_interaction_contract(contract),
+                    "domain": domain_key,
+                    "strategy_id": manifest.id,
+                    "strategy_version": activation.version,
+                }
+                for contract in (manifest.interaction_contracts or [])
+            ]
+            interaction_contracts.extend(contract_rows)
             domains.append(
                 {
                     "domain": domain_key,
@@ -1156,12 +1097,14 @@ async def env_capabilities(env_id: str, request: Request, include_schemas: bool 
                     "strategy_version": activation.version,
                     "activation_id": activation.activation_id,
                     "ops": [row.get("name") for row in op_rows if row.get("name")],
+                    "interaction_contracts": contract_rows,
                 }
             )
 
         return {
             "env_id": env_id,
             "domains": domains,
+            "interaction_contracts": interaction_contracts,
             "operations": {
                 "standard": _standard_env_operations(),
                 "strategy": strategy_ops,
@@ -1406,7 +1349,11 @@ async def run_extension(env_id: str, strategy_id: str, op: str, request: Request
             raise KeyError(f"No activation for env {env_id}")
         if activation.strategy_id != strategy_id:
             raise ValueError(f"Environment {env_id} active with {activation.strategy_id}, not {strategy_id}")
-        result = await rt.dispatch(env_id, "op", {"op": op, "payload": payload or {}, "strategy_id": strategy_id})
+        result = await rt.dispatch(
+            env_id,
+            "op",
+            {"op": op, "payload": payload or {}, "strategy_id": strategy_id, "domain": activation.domain},
+        )
         return _json_safe({"ok": True, "result": result})
     except Exception as exc:
         return _error_response(exc)
@@ -1438,6 +1385,9 @@ def _serialize_environment(rt, env_id: str, env=None) -> Dict[str, Any] | None:
         "description": record.description or "",
         "metadata": record.metadata or {},
         "bindings_ref": record.bindings_ref,
+        "domain": getattr(record, "domain", None),
+        "supporting_domains": list(getattr(record, "supporting_domains", None) or []),
+        "domains": list(getattr(record, "domains", None) or []),
         "created_at": record.created_at,
         "updated_at": record.updated_at,
         "activation_domains": sorted(activations.keys()),
@@ -1464,6 +1414,9 @@ def _summarize_env_activations(rt, env_id: str) -> tuple[Dict[str, Any], Dict[st
             "activated_at": activation.activated_at,
             "updated_at": activation.updated_at,
             "config_hash": activation.config_hash,
+            "slot": proto,
+            "data_stores": rt._activation_data_stores(env_id, activation, manifest),
+            "factory_database": activation.factory_database,
         }
         history_summary[proto] = _history_summary(rt, env_id, proto)
     return summary, history_summary
@@ -1503,6 +1456,9 @@ async def create_environment(request: Request, body: Dict[str, Any] = Body(defau
             description=body.get("description"),
             metadata=_normalize_environment_metadata(body.get("metadata")),
             bindings_ref=body.get("bindings_ref") or body.get("bindingsRef"),
+            domain=body.get("domain"),
+            supporting_domains=body.get("supporting_domains") or body.get("supportingDomains"),
+            domains=body.get("domains") if isinstance(body.get("domains"), list) else None,
         )
         return {"ok": True, "created": existing is None, "environment": _serialize_environment(rt, env_id, env)}
     except Exception as exc:
@@ -1531,6 +1487,11 @@ async def update_environment(env_id: str, request: Request, body: Dict[str, Any]
             bindings_ref=(body.get("bindings_ref") if "bindings_ref" in body else body.get("bindingsRef"))
             if ("bindings_ref" in body or "bindingsRef" in body)
             else existing.bindings_ref,
+            domain=body.get("domain") if "domain" in body else None,
+            domains=body.get("domains") if isinstance(body.get("domains"), list) else None,
+            supporting_domains=(body.get("supporting_domains") or body.get("supportingDomains"))
+            if ("supporting_domains" in body or "supportingDomains" in body)
+            else None,
         )
         return {"ok": True, "environment": _serialize_environment(rt, env_id, env)}
     except Exception as exc:
@@ -1558,6 +1519,13 @@ async def delete_environment(env_id: str, request: Request):
         }}
     except Exception as exc:
         return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/reconcile-activation", include_in_schema=False)
+async def reconcile_activation(env_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    # A dedicated endpoint prevents older runtimes from silently treating a
+    # missing-only restoration as an ordinary configuration replacement.
+    return await activate_env(env_id, request, {**body, "if_missing": True, "force": False})
 
 
 @router.post("/environments/{env_id}/activate", include_in_schema=False)
@@ -1620,12 +1588,18 @@ async def activate_env(env_id: str, request: Request, body: Dict[str, Any] = Bod
             force=force,
             replace_reason=replace_reason,
             bindings_ref=bindings_ref,
+            data_stores=body.get("data_stores") or body.get("dataStores"),
+            factory_database=body.get("factory_database") or body.get("factoryDatabase"),
+            if_missing=body.get("if_missing") is True,
         )
-        _sync_bridge_openehr_settings_from_activation(rt, activation)
-        initialization = await _initialize_activation_artifacts(rt, env_id, activation)
+        if not (body.get("if_missing") is True and activation.already_active):
+            _sync_bridge_openehr_settings_from_activation(rt, activation)
+        initialization = None if body.get("if_missing") is True and activation.already_active else await _initialize_activation_artifacts(rt, env_id, activation)
         return {
             "ok": True,
             "activation": {
+                "data_stores": activation.data_stores,
+                "factory_database": activation.factory_database,
                 "env_id": activation.env_id,
                 "strategy_id": activation.strategy_id,
                 "version": activation.version,
@@ -1779,6 +1753,143 @@ async def delete_activation(env_id: str, domain: str, request: Request):
             raise ValueError("Strategy runtime not initialized")
         act = rt.delete_activation(env_id, domain)
         return {"ok": True, "activation": {"activation_id": act.activation_id, "domain": act.domain}}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+# ---------------------------------------------------------------------------
+# Data stores of an activation (docs/strategy-factory-and-targets.md).
+# `{slot}` is the activation slot: the domain ("fhir") or "<domain>:<variant>".
+# ---------------------------------------------------------------------------
+
+
+def _runtime(request: Request):
+    rt = getattr(request.app.state, "strategy_runtime", None)
+    if not rt:
+        raise ValueError("Strategy runtime not initialized")
+    return rt
+
+
+@router.get("/environments/{env_id}/activations/{slot}/data-stores", tags=["Data stores"])
+async def list_data_stores(env_id: str, slot: str, request: Request):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, **_runtime(request).list_data_stores(env_id, slot)}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores", tags=["Data stores"])
+async def create_data_store(env_id: str, slot: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Add a data store: `{database, purpose?, id?, copy_release_from?}`."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        store = _runtime(request).create_data_store(
+            env_id,
+            slot,
+            database=body.get("database"),
+            purpose=body.get("purpose") or "test",
+            store_id=body.get("id"),
+            copy_release_from=body.get("copy_release_from") or body.get("copyReleaseFrom"),
+        )
+        return {"ok": True, "data_store": store}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/setup", tags=["Data stores"])
+async def setup_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        from kehrnel.engine.core.store_setup import setup_step
+        return await setup_step(_runtime(request), env_id, slot, store_id, body.get("step"))
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.patch("/environments/{env_id}/activations/{slot}/data-stores/{store_id}", tags=["Data stores"])
+async def update_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Change a store's purpose: `{purpose, confirm?}`. Production to test needs `confirm` = the store id."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        store = _runtime(request).update_data_store(env_id, slot, store_id, purpose=body.get("purpose"), confirm=body.get("confirm"))
+        return {"ok": True, "data_store": store}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/recreate", tags=["Data stores"])
+async def recreate_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Drop the store's database and keep the empty store. Production stores need `confirm` = the store id."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        result = await _runtime(request).drop_data_store(env_id, slot, store_id, confirm=body.get("confirm"), recreate=True)
+        return {"ok": True, **result}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.delete("/environments/{env_id}/activations/{slot}/data-stores/{store_id}", tags=["Data stores"])
+async def drop_data_store(env_id: str, slot: str, store_id: str, request: Request, confirm: str | None = None):
+    """Drop the store's database and remove the store. Production stores need `?confirm=<store id>`."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        result = await _runtime(request).drop_data_store(env_id, slot, store_id, confirm=confirm, recreate=False)
+        return {"ok": True, **result}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/data-stores/{store_id}/pin", tags=["Data stores"])
+async def pin_data_store(env_id: str, slot: str, store_id: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Pin a data store to a configuration release: `{release, confirm?}`. Production stores need `confirm` = the store id."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        result = await _runtime(request).pin_data_store(env_id, slot, store_id, body.get("release"), confirm=body.get("confirm"))
+        return {"ok": True, **result}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+# ---------------------------------------------------------------------------
+# Configuration releases of an activation, kept in its factory database.
+# ---------------------------------------------------------------------------
+
+
+@router.get("/environments/{env_id}/activations/{slot}/releases", tags=["Configuration releases"])
+async def list_config_releases(env_id: str, slot: str, request: Request, limit: int = 50):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, **(await _runtime(request).list_releases(env_id, slot, limit=limit))}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.post("/environments/{env_id}/activations/{slot}/releases", tags=["Configuration releases"])
+async def compile_config_release(env_id: str, slot: str, request: Request, body: Dict[str, Any] = Body(default_factory=dict)):
+    """Compile the activation's configuration into an immutable release: `{note?}`. Unchanged configuration returns the existing release."""
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, **(await _runtime(request).compile_release(env_id, slot, note=body.get("note")))}
+    except Exception as exc:
+        return _error_response(exc)
+
+
+@router.get("/environments/{env_id}/activations/{slot}/releases/{release}", tags=["Configuration releases"])
+async def get_config_release(env_id: str, slot: str, release: str, request: Request):
+    try:
+        _require_admin_access(request)
+        _require_env_access(request, env_id)
+        return {"ok": True, "release": await _runtime(request).get_release(env_id, slot, release)}
     except Exception as exc:
         return _error_response(exc)
 
@@ -1999,6 +2110,9 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
         payload = body.get("payload") or {}
         if not isinstance(payload, dict):
             raise KehrnelError(code="INVALID_INPUT", status=400, message="payload must be an object")
+        scope = request_context.current_scope()
+        if ":" not in domain:
+            domain = scope.slot_for(domain)
 
         activation = rt.registry.get_activation(env_id, domain)
         if not activation:
@@ -2007,6 +2121,18 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
                 status=404,
                 message=f"No activation for env {env_id} (domain={domain})",
             )
+        # Resolve the data store now: the job runs later, outside this request.
+        # Synthetic data never goes to a production store.
+        from kehrnel.engine.core import data_stores as _ds
+
+        job_manifest = rt.registry.get_manifest(activation.strategy_id)
+        job_store = _ds.select(
+            rt._activation_data_stores(env_id, activation, job_manifest),
+            body.get("data_store") or body.get("dataStore") or scope.data_store_for(activation.domain),
+        )
+        job_op_def = next((o for o in (getattr(job_manifest, "ops", None) or []) if o.name == op), None)
+        if _ds.is_synthetic_op(op, getattr(job_op_def, "kind", None)):
+            _ds.refuse_synthetic_on_production(job_store, op)
         if not activation.bindings_ref and not activation.bindings:
             raise KehrnelError(
                 code="BINDINGS_REF_REQUIRED",
@@ -2081,6 +2207,8 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
                 target_database = ((resolved.get("db") or {}).get("database") if isinstance(resolved, dict) else None)
             except Exception:
                 target_database = None
+        if job_store:
+            target_database = job_store["database"]
         model_source = payload.get("model_source") if isinstance(payload.get("model_source"), dict) else {}
         # Default catalog_collection to "templates" for openEHR domain
         catalog_coll = model_source.get("catalog_collection")
@@ -2093,6 +2221,7 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
             payload=payload,
             metadata={
                 "target_database": target_database,
+                "data_store": job_store["id"] if job_store else None,
                 "target_collections": target_collections,
                 "model_source": {
                     "database_name": model_source.get("database_name") or target_database,

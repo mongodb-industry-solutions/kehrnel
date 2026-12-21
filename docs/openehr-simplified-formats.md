@@ -133,6 +133,12 @@ for selection and `format`, `templateId`, and `composition` (or `canonicalJSON`)
 for conversion. Sampled documents are normalized with the active environment's
 registered OPT before planning or generation; generated canonical and RPS records
 retain source metadata. Staging source records is separate from clinical ingest.
+For model-based RPS generation, planning and writing now check each generated
+composition with that same OPT's STRUCTURED serializer. Only empty ELEMENT
+placeholders are removed first; populated clinical values are preserved. A
+generator or codec incompatibility returns an explicit error before that record
+is projected. This check does not turn synthetic RPS records into native
+versioned EHR compositions.
 
 The current deployment baseline exposes versioned composition writes through the
 openEHR API and projection ingestion through the runtime. This release does not
@@ -176,10 +182,12 @@ unsupported simplified serialization fails rather than dropping that metadata.
 ADL2/WebTemplate-only registration and the SIMPLIFIED/XML format are outside scope.
 
 Conversion bounds limit text bytes, nesting, number of items and expanded FLAT
-indices. Original clinical datetimes remain in canonical storage. RPS reconstruction
-restores BSON dates as canonical UTC strings; byte-for-byte lexical date recovery
-is not promised. Full instance ancestry and embedded parent key paths now preserve
-repeated observations/events and reused sections. Cached readers now also see newly
+indices. Original clinical datetimes remain in canonical storage. Fresh RPS
+projections retain the original lexical datetime beside the BSON date used for
+ordering and predicates. Older projections without that marker reconstruct as UTC
+strings until reprojected from canonical source. Full instance ancestry and
+embedded parent key paths now preserve repeated observations/events and reused
+sections. Cached readers now also see newly
 allocated archetype codes, including dictionaries that were initially empty. Tests
 cover coded paths with and without field shortcuts. The supported RPS configuration
 must use an unambiguous path encoding (coded paths or a separator absent from literal

@@ -44,5 +44,5 @@ def test_sample_laboratory_reference_canonical_examples_validate_cleanly():
     )
 
     for sample in sorted(sample_dir.glob("*.json")):
-        comp = json.loads(sample.read_text())
+        comp = json.loads(sample.read_text(encoding="utf-8"))
         assert validator.validate(comp) == [], sample.name

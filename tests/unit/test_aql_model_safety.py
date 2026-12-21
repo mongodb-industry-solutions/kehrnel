@@ -77,11 +77,15 @@ def test_ibm_full_pi_opt_in_roundtrips_repeated_siblings():
 @pytest.mark.parametrize("shorten_type", [False, True])
 async def test_bson_roundtrip_preserves_original_temporal_text(shorten_type):
     flattener = CompositionFlattener(None, {"apply_shortcuts":shorten_type}, "", mappings_content={})
-    flattener.shortcut_vals = {"DV_DATE_TIME":"ddt"} if shorten_type else {}
+    flattener.shortcut_vals = {"COMPOSITION": "C", "DV_DATE_TIME":"ddt"} if shorten_type else {}
     original = {"_type":"COMPOSITION", "archetype_node_id":"openEHR-EHR-COMPOSITION.test.v1",
+        "name": {"_type": "DV_TEXT", "value": "C"},
         "context":{"start_time":{"_type":"DV_DATE_TIME", "value":"2026-12-17T14:15:16.123456+05:30"}}}
     base, _ = flattener.transform_composition({"_id":"c", "ehr_id":"e", "canonicalJSON":original})
-    restored = CompositionUnflattener(codec=flattener.path_codec, shortcuts={}).unflatten(BSON.encode(base).decode())
+    restored = CompositionUnflattener.from_flattener(flattener).unflatten(BSON.encode(base).decode())
+    assert restored["_type"] == "COMPOSITION"
+    assert restored["context"]["start_time"]["_type"] == "DV_DATE_TIME"
+    assert restored["name"]["value"] == "C"
     assert restored["context"]["start_time"]["value"] == original["context"]["start_time"]["value"]
     assert "_rps_original_value" not in str(restored)
 

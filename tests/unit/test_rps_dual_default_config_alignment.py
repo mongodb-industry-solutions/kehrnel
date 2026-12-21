@@ -231,7 +231,7 @@ async def test_default_plan_materializes_expected_default_artifacts(tmp_path):
     )
     manifest = load_strategy("openehr.rps_dual", pack_dir)
     rt.register_manifest(manifest)
-    await rt.activate(
+    activation = await rt.activate(
         "env-defaults",
         manifest.id,
         manifest.version,
@@ -239,6 +239,14 @@ async def test_default_plan_materializes_expected_default_artifacts(tmp_path):
         StrategyBindings(extras={"db": {"provider": "none"}}),
         allow_plaintext_bindings=True,
     )
+    from kehrnel.engine.core.store_setup import manifest_digest
+
+    activation.data_stores[0]["setup"] = {
+        "status": "ready",
+        "config_hash": activation.config_hash,
+        "manifest_digest": manifest_digest(manifest),
+        "release": activation.data_stores[0].get("release"),
+    }
 
     plan = await rt.dispatch("env-defaults", "plan", {})
     artifacts = (plan or {}).get("artifacts", {})

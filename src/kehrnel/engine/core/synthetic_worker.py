@@ -53,8 +53,12 @@ def available_memory_bytes() -> int | None:
 
 class _SnapshotRegistry:
     """Job-local activation; never rewrites the API's registry file."""
-    def __init__(self, activation, manifest):
+    def __init__(self, activation, manifest, environment=None):
         self.activation, self.manifest = activation, manifest
+        self.environment = environment
+
+    def get_environment(self, env_id):
+        return self.environment if env_id == self.activation.env_id else None
 
     def get_activation(self, env_id, domain=None):
         if env_id == self.activation.env_id and (domain is None or domain.lower() == self.activation.domain.lower()):
@@ -71,9 +75,10 @@ class _SnapshotRegistry:
         return None
 
 
-async def dispatch_snapshot(runtime, env_id, domain, op, payload):
+async def dispatch_snapshot(runtime, env_id, domain, op, payload, data_store=None, job_id=None):
     """Copy only the selected activation; never pickle a live client or runtime."""
     from kehrnel.engine.core.bindings_resolver import resolve_bindings
+    runtime.ensure_environment_enabled(env_id)
     activation = runtime.registry.get_activation(env_id, domain)
     if activation is None:
         raise KehrnelError(code='ACTIVATION_NOT_FOUND', status=404, message='No active strategy for this environment and domain')
@@ -87,13 +92,15 @@ async def dispatch_snapshot(runtime, env_id, domain, op, payload):
         bindings = await resolve_bindings(
             runtime.bindings_resolver, bindings_ref=activation.bindings_ref, env_id=env_id,
             domain=activation.domain, strategy_id=activation.strategy_id, op='op',
-            context={'payload': {'domain': domain, 'op': op, 'payload': payload}, 'activation_config': activation.config or {}},
+            context={'payload': {'domain': domain, 'op': op, 'payload': payload, 'data_store': data_store}, 'activation_config': activation.config or {}},
         )
     return {
         'activation': deepcopy(replace(activation, bindings=bindings)),
         'manifest': deepcopy(manifest),
         'bundle_root': str(runtime.bundle_store.root) if runtime.bundle_store else None,
         'domain': domain, 'op': op, 'payload': payload,
+        'environment': deepcopy(runtime.registry.get_environment(env_id)),
+        'data_store': data_store, 'job_id': job_id,
     }
 
 
@@ -124,7 +131,7 @@ def _worker_entry(snapshot, connection, cancel_event, address_limit, parent_pid)
             from kehrnel.engine.core.runtime import StrategyRuntime
             from kehrnel.engine.core.bundle_store import BundleStore
             runtime = StrategyRuntime(
-                _SnapshotRegistry(snapshot['activation'], snapshot['manifest']),
+                _SnapshotRegistry(snapshot['activation'], snapshot['manifest'], snapshot['environment']),
                 bundle_store=BundleStore(Path(snapshot['bundle_root'])) if snapshot['bundle_root'] else None,
             )
 
@@ -134,6 +141,7 @@ def _worker_entry(snapshot, connection, cancel_event, address_limit, parent_pid)
             try:
                 return await runtime.dispatch(snapshot['activation'].env_id, 'op', {
                     'domain': snapshot['domain'], 'op': snapshot['op'], 'payload': snapshot['payload'],
+                    'data_store': snapshot['data_store'], '__job_id': snapshot['job_id'],
                     '__progress_cb': progress, '__should_cancel': cancel_event.is_set,
                 })
             finally:
@@ -177,8 +185,8 @@ class SpawnJobExecutor:
         self.memory_bytes = int(memory_mb * 1024 * 1024)
         self.timeout_seconds = timeout_seconds
 
-    async def run(self, runtime, *, env_id, domain, op, payload, progress_cb, should_cancel):
-        snapshot = await dispatch_snapshot(runtime, env_id, domain, op, payload)
+    async def run(self, runtime, *, env_id, domain, op, payload, progress_cb, should_cancel, data_store=None, job_id=None):
+        snapshot = await dispatch_snapshot(runtime, env_id, domain, op, payload, data_store, job_id)
         loop = asyncio.get_running_loop()
 
         def progress(values):

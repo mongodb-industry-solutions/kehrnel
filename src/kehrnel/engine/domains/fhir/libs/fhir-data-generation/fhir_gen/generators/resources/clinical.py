@@ -10,6 +10,7 @@ from faker import Faker
 
 from ...codes import codeable_from_section, pick_code, concept_from_section
 from ...codes.loader import get_system, random_code
+from ...config import settings
 from ...resolvers.reference import ReferenceStore
 from ..special_types import SpecialTypeGenerator
 
@@ -145,8 +146,18 @@ def enrich_Organization(
             code=org_type["code"],
             display=org_type["display"],
         )]
-    r["telecom"] = [t.gen_ContactPoint("phone"), t.gen_ContactPoint("email")]
-    r["address"] = [t.gen_Address()]
+    if settings.fhir_version == "R4":
+        # R4 has no ExtendedContactDetail; US Core Organization must-supports
+        # telecom and address directly on the resource.
+        r["telecom"] = [t.gen_ContactPoint("phone"), t.gen_ContactPoint("email")]
+        r["address"] = [t.gen_Address()]
+        r.pop("contact", None)
+    else:
+        contact = t.gen_ExtendedContactDetail()
+        contact["address"] = t.gen_Address()
+        r["contact"] = [contact]
+        r.pop("telecom", None)
+        r.pop("address", None)
     r["identifier"] = [t.gen_Identifier(
         system="http://hl7.org/fhir/sid/us-npi",
         value=str(rng.randint(1000000000, 9999999999)),
@@ -173,10 +184,20 @@ def enrich_Location(
             display=loc_type["display"],
         )]
     r["address"] = t.gen_Address()
-    r["telecom"] = [t.gen_ContactPoint("phone")]
+    if settings.fhir_version == "R4":
+        r["telecom"] = [t.gen_ContactPoint("phone")]
+        r.pop("contact", None)
+    else:
+        contact = t.gen_ExtendedContactDetail()
+        contact["address"] = t.gen_Address()
+        r["contact"] = [contact]
+        r.pop("telecom", None)
     if store.has("Organization"):
         r["managingOrganization"] = store.get_reference("Organization", rng)
-    r["physicalType"] = t.gen_CodeableConcept(
+    # Location.physicalType (R4) was renamed form in R5.
+    form_key = "physicalType" if settings.fhir_version == "R4" else "form"
+    r.pop("physicalType" if form_key == "form" else "form", None)
+    r[form_key] = t.gen_CodeableConcept(
         system="http://terminology.hl7.org/CodeSystem/location-physical-type",
         code=rng.choice(["si", "bu", "wi", "wa", "lvl", "ro", "bd", "ve"]),
         display=rng.choice(["Site", "Building", "Wing", "Ward", "Level", "Room", "Bed", "Vehicle"]),
@@ -193,23 +214,32 @@ def enrich_Encounter(
     status = random_code("encounter_status", rng)
     r["status"] = status["code"] if status else "finished"
     enc_class = random_code("encounter_class", rng)
-    r["class"] = [t.gen_CodeableConcept(
-        system=get_system("encounter_class"),
-        code=enc_class["code"] if enc_class else "AMB",
-        display=enc_class["display"] if enc_class else "ambulatory",
-    )]
+    if settings.fhir_version == "R4":
+        r["class"] = t.gen_Coding(
+            system=get_system("encounter_class"),
+            code=enc_class["code"] if enc_class else "AMB",
+            display=enc_class["display"] if enc_class else "ambulatory",
+        )
+    else:
+        r["class"] = [t.gen_CodeableConcept(
+            system=get_system("encounter_class"),
+            code=enc_class["code"] if enc_class else "AMB",
+            display=enc_class["display"] if enc_class else "ambulatory",
+        )]
     if store.has("Patient"):
         r["subject"] = store.get_reference("Patient", rng)
     if store.has("Practitioner"):
+        actor_key = "individual" if settings.fhir_version == "R4" else "actor"
         r["participant"] = [{
             "type": [t.gen_CodeableConcept(
                 system="http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
                 code="ATND",
                 display="attender",
             )],
-            "actor": store.get_reference("Practitioner", rng),
+            actor_key: store.get_reference("Practitioner", rng),
         }]
-    r["actualPeriod"] = t.gen_Period()
+    period_field = "period" if settings.fhir_version == "R4" else "actualPeriod"
+    r[period_field] = t.gen_Period()
     if store.has("Organization"):
         r["serviceProvider"] = store.get_reference("Organization", rng)
     if store.has("Location"):
@@ -255,8 +285,30 @@ def enrich_Condition(
     if store.has("Encounter"):
         r["encounter"] = store.get_reference("Encounter", rng)
     if store.has("Practitioner"):
-        r["recorder"] = store.get_reference("Practitioner", rng)
+        from ...schema.registry import SchemaRegistry
+
+        schema_registry = getattr(t, "schema_registry", None) or SchemaRegistry.get()
+        condition_fields = schema_registry.definition("Condition").fields
+        if "participant" in condition_fields:
+            r["participant"] = [{
+                "function": t.gen_CodeableConcept(
+                    system="http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                    code="author",
+                    display="Author",
+                ),
+                "actor": store.get_reference("Practitioner", rng),
+            }]
+            r.pop("recorder", None)
+        else:
+            r["recorder"] = store.get_reference("Practitioner", rng)
+            r.pop("participant", None)
     r["onsetDateTime"] = t.p.gen_dateTime(min_year=2015, max_year=2023)
+    # onset[x] and abatement[x] are choice elements: keep ONLY the variant set here.
+    # Without this the schema-driven generator's own onsetPeriod survived alongside
+    # onsetDateTime, and the date projection indexed both intervals - making
+    # `onset-date=ge<year>` match on the wrong one.
+    _clear_choice_polymorphs(r, "onset", "onsetDateTime")
+    _clear_choice_polymorphs(r, "abatement", "abatementDateTime")
     r["recordedDate"] = t.p.gen_dateTime(min_year=2023, max_year=2024)
     cat = random_code("condition_category", rng)
     r["category"] = [t.gen_CodeableConcept(
@@ -265,6 +317,24 @@ def enrich_Condition(
         display=cat["display"] if cat else "Problem List Item",
     )]
     return r
+
+
+def _clear_choice_polymorphs(r: dict[str, Any], prefix: str, keep: str) -> None:
+    """Drop every sibling of a FHIR choice element except the one being kept.
+
+    FHIR `onset[x]`, `abatement[x]`, `value[x]` etc. are CHOICE elements: at most one
+    variant may be present. The schema-driven generator can populate more than one,
+    so an enricher that assigns its preferred variant must also remove the rest.
+
+    Leaving them is not harmless. The temporal projection indexes EVERY onset element
+    as its own interval under `_search._dates.onset-date`, and FHIR date search is an
+    $elemMatch over those intervals - so a Condition with a real 2016 onsetDateTime
+    plus a stray 2024 onsetPeriod matches `onset-date=ge2018-01-01` and corrupts every
+    "since <year>" cohort answer.
+    """
+    for key in list(r.keys()):
+        if key.startswith(prefix) and key != keep and key != prefix:
+            r.pop(key, None)
 
 
 def _clear_value_polymorphs(r: dict[str, Any], keep: str) -> None:
@@ -339,10 +409,13 @@ def enrich_AllergyIntolerance(
         system=get_system("allergy_verification_status"),
         code=vs["code"] if vs else "confirmed",
     )
-    r["type"] = t.gen_CodeableConcept(
-        system="http://hl7.org/fhir/allergy-intolerance-type",
-        code=rng.choice(["allergy", "intolerance"]),
-    )
+    if settings.fhir_version == "R4":
+        r["type"] = rng.choice(["allergy", "intolerance"])  # plain code in R4
+    else:
+        r["type"] = t.gen_CodeableConcept(
+            system="http://hl7.org/fhir/allergy-intolerance-type",
+            code=rng.choice(["allergy", "intolerance"]),
+        )
     r["category"] = [rng.choice(["food", "medication", "environment", "biologic"])]
     r["criticality"] = rng.choice(["low", "high", "unable-to-assess"])
     sub = random_code("allergy_substances", rng)
@@ -354,6 +427,8 @@ def enrich_AllergyIntolerance(
     if store.has("Patient"):
         r["patient"] = store.get_reference("Patient", rng)
     r["onsetDateTime"] = t.p.gen_dateTime(min_year=2010, max_year=2023)
+    # Same choice-type rule as Condition.onset[x] above.
+    _clear_choice_polymorphs(r, "onset", "onsetDateTime")
     r["recordedDate"] = t.p.gen_dateTime(min_year=2023, max_year=2024)
     sev = random_code("reaction_severity", rng)
     r["reaction"] = [{
@@ -362,11 +437,15 @@ def enrich_AllergyIntolerance(
             code=sub["code"] if sub else "7980",
             display=sub["display"] if sub else "Penicillin",
         ),
-        "manifestation": [t.gen_CodeableConcept(
-            system="http://snomed.info/sct",
-            code=rng.choice(["271807003", "39579001", "418290006", "49727002"]),
-            display=rng.choice(["Rash", "Anaphylaxis", "Itching", "Cough"]),
-        )],
+        "manifestation": [{
+            "concept": t.gen_CodeableConcept(
+                system="http://snomed.info/sct",
+                code=rng.choice(
+                    ["271807003", "39579001", "418290006", "49727002"]
+                ),
+                display=rng.choice(["Rash", "Anaphylaxis", "Itching", "Cough"]),
+            )
+        }],
         "severity": sev["code"] if sev else "moderate",
         "onset": t.p.gen_dateTime(min_year=2020, max_year=2023),
     }]
@@ -392,7 +471,12 @@ def enrich_Procedure(
         r["encounter"] = store.get_reference("Encounter", rng)
     if store.has("Practitioner"):
         r["performer"] = [{"actor": store.get_reference("Practitioner", rng)}]
-    r["occurredDateTime"] = t.p.gen_dateTime(min_year=2022, max_year=2024)
+    # Procedure.performed[x] (R4) was renamed occurrence[x] in R5/R6.
+    choice = "performed" if settings.fhir_version == "R4" else "occurrence"
+    for key in list(r):
+        if key.startswith(choice):
+            r.pop(key, None)
+    r[f"{choice}DateTime"] = t.p.gen_dateTime(min_year=2022, max_year=2024)
     r["category"] = [t.gen_CodeableConcept(
         system="http://snomed.info/sct",
         code=rng.choice(["387713003", "103693007", "46947000"]),
@@ -613,7 +697,9 @@ def enrich_AdverseEvent(
 ) -> dict[str, Any]:
     r["status"] = pick_code("adverse_event_status", rng, "completed")
     r["actuality"] = pick_code("adverse_event_actuality", rng, "actual")
-    r["code"] = concept_from_section("snomed_conditions", rng, t)
+    # AdverseEvent.event (R4) was renamed code in R5.
+    event_key = "event" if settings.fhir_version == "R4" else "code"
+    r[event_key] = concept_from_section("snomed_conditions", rng, t)
     if store.has("Patient"):
         r["subject"] = store.get_reference("Patient", rng)
     if store.has("Encounter"):

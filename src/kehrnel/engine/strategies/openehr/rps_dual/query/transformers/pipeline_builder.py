@@ -60,6 +60,7 @@ class PipelineBuilder:
         self._projection_source_cache: Dict[str, Optional[Dict[str, Any]]] = {}
         self._projection_source_cache_hits = 0
         self._projection_source_cache_misses = 0
+        self._original_temporal_columns: Dict[str, str] = {}
 
     def _root_path_regex(self) -> str:
         separator = self.schema_config.get("separator", ":") or ":"
@@ -78,6 +79,15 @@ class PipelineBuilder:
                     return {}
                 children = [c for c in children if c]
                 return {"$" + op.lower(): children} if children else {}
+            # Identifier sets are exact top-level matches and can use an index
+            # before any clinical node scans. Keep the residual evaluator too.
+            if op == "MATCHES" and node.get("path") in {
+                "ehr_id", f"{self.ehr_alias}/ehr_id/value", f"{self.composition_alias}/uid/value"
+            } and isinstance(node.get("value"), (list, dict)):
+                path = node["path"]
+                field = self.schema_config.get("comp_id", "comp_id") if path == f"{self.composition_alias}/uid/value" else self.schema_config.get("ehr_id", "ehr_id")
+                values = self._format_condition_value(path, node["value"])
+                return {field: {"$in": list(values.values()) if isinstance(values, dict) else values}}
             # Negative array predicates are only safe after binding an instance.
             if is_function_condition(node) or op in {"NOT", "NOT EXISTS", "!=", "<>", "MATCHES"} or self._path_operand_path(node.get("value")):
                 return {}
@@ -1285,7 +1295,9 @@ class PipelineBuilder:
         source: Dict[str, Any],
         *,
         projection_cache_plan: Optional[Dict[str, Any]] = None,
+        data_path_override: Optional[str] = None,
     ) -> Any:
+        data_path = data_path_override or source.get("data_path")
         if source["kind"] == "direct":
             return source["expr"]
 
@@ -1296,7 +1308,7 @@ class PipelineBuilder:
             )
 
         if cache_ref:
-            return f"{cache_ref}.{source['data_path']}"
+            return f"{cache_ref}.{data_path}"
 
         if projection_cache_plan and not source.get("name_predicates") and projection_cache_plan.get("needs_path_lookup"):
             lookup_expr = self._node_lookup_expr_from_source(source)
@@ -1304,7 +1316,7 @@ class PipelineBuilder:
                 return {
                     "$let": {
                         "vars": {"node": lookup_expr},
-                        "in": f"$$node.{source['data_path']}",
+                        "in": f"$$node.{data_path}",
                     }
                 }
 
@@ -1312,7 +1324,7 @@ class PipelineBuilder:
             source["nodes_expr"],
             path_field=source["path_field"],
             path_regex_pattern=source["path_regex_pattern"],
-            data_path=source["data_path"],
+            data_path=data_path,
             name_predicates=source.get("name_predicates"),
         )
 
@@ -1632,6 +1644,7 @@ class PipelineBuilder:
             return None
 
         fanout_spec = await self._get_row_fanout_spec(ast)
+        self._original_temporal_columns = {}
         projection = {"_id": 0}
         for col_data in columns.values():
             alias = col_data.get("alias")
@@ -1687,7 +1700,38 @@ class PipelineBuilder:
                 fanout_spec,
                 projection_cache_plan=projection_cache_plan,
             )
+            # Keep the BSON date in the visible field until ORDER BY, DISTINCT
+            # and pagination finish. Fresh RPS nodes retain the source text;
+            # expose it only in the final result row.
+            if (
+                aql_path == f"{self.composition_alias}/context/start_time/value"
+                and not self.has_mixed_aggregate_projection(ast)
+                and not ast.get("select", {}).get("distinct")
+            ):
+                source = await self._resolve_projection_source(aql_path, fanout_spec)
+                data_path = source.get("data_path") if source else None
+                if source and source["kind"] != "direct" and isinstance(data_path, str) and "." in data_path:
+                    hidden = f"__aql_original_temporal_{len(self._original_temporal_columns)}"
+                    while hidden in projection or hidden in (col.get("alias") for col in columns.values()):
+                        hidden += "_"
+                    projection[hidden] = self._projection_expr_from_source(
+                        source,
+                        projection_cache_plan=projection_cache_plan,
+                        data_path_override=data_path.rsplit(".", 1)[0] + "._rps_original_value",
+                    )
+                    self._original_temporal_columns[alias] = hidden
         return {"$project": projection}
+
+    def original_temporal_result_stages(self) -> List[Dict[str, Any]]:
+        if not self._original_temporal_columns:
+            return []
+        return [
+            {"$set": {
+                alias: {"$ifNull": [f"${hidden}", f"${alias}"]}
+                for alias, hidden in self._original_temporal_columns.items()
+            }},
+            {"$unset": list(self._original_temporal_columns.values())},
+        ]
 
     def build_sort_stage(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """

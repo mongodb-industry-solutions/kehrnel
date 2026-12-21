@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 # RPS Dual Configuration
@@ -138,6 +138,8 @@ The main supported override areas are:
   stored MongoDB documents.
 - `transform.apply_shortcuts` if you want the slim search payload to preserve
   full RM key names instead of shortcut labels.
+- `transform.envelope.base` and `transform.envelope.search` for optional
+  passthrough mappings from source envelope paths to output document fields.
 - `transform.coding.arcodes.*` and `transform.coding.atcodes.*` if you want
   different archetype or at-code strategies.
 - `transform.mappings` if you want the search-side projection to be built from a
@@ -320,3 +322,58 @@ Change the stored field labels:
 Start with defaults, verify that baseline, then introduce one variant at a time.
 That makes it much easier to see whether a change affects ingest, search-side
 projection, query compilation, or planned indexes.
+
+## Model generation and Analytics selections
+
+Model-based generation uses the registered OPT and checks generated compositions
+with that OPT's STRUCTURED serializer before projecting each record. If the Data
+Model catalog and the runtime contain different OPT content for the same template
+ID, generation reports `MODEL_RUNTIME_TEMPLATE_MISMATCH`. Align the definitions
+before retrying; changing a template ID alone does not reconcile its content.
+This serialization check complements, rather than replaces, clinical and RM
+validation. Factory RPS records are not native versioned EHR resources; use the
+openEHR composition API when testing version, contribution and EHR lifecycle
+behavior.
+
+The model catalog used by Factory and the mappings used by search projections
+are configured independently. When workspace models and clinical data are in
+separate databases, a catalog mapping needs an explicit workspace database:
+
+```json
+{
+  "transform": {
+    "mappings": {
+      "source": "catalog",
+      "database_name": "workspace_models",
+      "catalog_collection": "user-data-models",
+      "domain": "openehr"
+    }
+  }
+}
+```
+
+The database must be accessible through the activation's connection. Without
+`database_name`, the catalog is read from the selected data store. Supplying
+`model_source` to a generation request does not change that mapping location.
+For a reproducible configuration release, use inline
+`{"templates": [{"templateId": "Example", "fields": [...]}]}` mappings to pin
+selected paths; a catalog reference continues to read mutable catalog content.
+
+Search projections contain only selected paths whose values exist in the source
+composition. A field selected beneath a named section must use the name from the
+matching OPT, including when several sections reuse the same archetype. Review
+these selections after an OPT change. An empty search projection does not imply
+that the canonical or RPS composition was lost.
+
+Before promoting a release, compare its path encoding and dictionary settings
+with the store's current pinned release. Factory defaults may have changed since
+that release was created. Preserve the existing encoding unless you are performing
+the migration described below. Complete data store setup, wait for its Search index
+to be ready, generate a small batch, and verify both RPS documents and expected
+search nodes. Replay the saved AQLs against that same store and release. New
+selections apply to subsequent projections; existing records need a separately
+scoped projection refresh.
+
+## Changing stored path encoding
+
+Use the [reverse-path migration procedure](./path-migration.md) before changing an existing environment's delimiter or dictionary. It covers shadow collections, compact AT conventions, Search indexes, validation and rollback.
