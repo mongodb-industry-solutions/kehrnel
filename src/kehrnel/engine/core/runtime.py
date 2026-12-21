@@ -937,7 +937,7 @@ class StrategyRuntime:
         self.invalidate_env_cache(env_id)
         return removed
 
-    async def dispatch(self, env_id: str, op: str, payload: dict):
+    async def _prepare_dispatch_context(self, env_id: str, op: str, payload: dict):
         self.ensure_environment_enabled(env_id)
         activation = None
         requested_domain = None
@@ -1111,6 +1111,36 @@ class StrategyRuntime:
                 },
             )
 
+        return (activation, manifest, current_digest, effective_bindings,
+                effective_config, store, release, resolved_target_digest, allow_mismatch)
+
+    def _job_precondition(self, activation, manifest, target_digest=None):
+        return {
+            "activationId": activation.activation_id,
+            "strategyId": activation.strategy_id,
+            "configHash": activation.config_hash or self._config_hash(activation.config),
+            "manifestDigest": activation.manifest_digest or self._manifest_digest(manifest),
+            "bindingsHash": activation.bindings_hash,
+            "dataTargetDigest": target_digest,
+        }
+
+    async def prepare_synthetic_job(self, *, env_id, domain, op, payload,
+                                    data_store=None, activation_precondition=None):
+        """Resolve and validate a job's execution target without running strategy code."""
+        context = await self._prepare_dispatch_context(env_id, "op", {
+            "domain": domain, "op": op, "payload": payload, "data_store": data_store,
+            "__activation_precondition": activation_precondition,
+        })
+        activation, manifest, _, _, _, store, _, target_digest, _ = context
+        return {
+            "domain": activation.domain,
+            "data_store": store.get("id") if store else None,
+            "activation_precondition": self._job_precondition(activation, manifest, target_digest),
+        }
+
+    async def dispatch(self, env_id: str, op: str, payload: dict):
+        (activation, manifest, current_digest, effective_bindings, effective_config,
+         store, release, resolved_target_digest, allow_mismatch) = await self._prepare_dispatch_context(env_id, op, payload)
 
         # Spawn only after the parent has checked activation, selected-store and
         # resolved-target guards. Pin the same context in the child: registry or
@@ -1118,14 +1148,7 @@ class StrategyRuntime:
         runner = getattr(self, "synthetic_job_runner", None)
         job_op = str(payload.get("op") or "").lower() if isinstance(payload, dict) else ""
         if runner and op.lower() == "op" and job_op in {"synthetic_generate_batch", "rebuild_slim_search_collection"}:
-            worker_precondition = {
-                "activationId": activation.activation_id,
-                "strategyId": activation.strategy_id,
-                "configHash": activation.config_hash or self._config_hash(activation.config),
-                "manifestDigest": activation.manifest_digest or current_digest,
-                "bindingsHash": activation.bindings_hash,
-                "dataTargetDigest": resolved_target_digest,
-            }
+            worker_precondition = self._job_precondition(activation, manifest, resolved_target_digest)
             return await runner(
                 env_id=env_id, domain=activation.domain, op=job_op,
                 payload=payload.get("payload") or {},

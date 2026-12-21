@@ -4008,6 +4008,7 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
         from kehrnel.engine.core import data_stores as _ds
 
         job_manifest = rt.registry.get_manifest(activation.strategy_id)
+        job_precondition = rt._job_precondition(activation, job_manifest)
         job_store = _ds.select(
             rt._activation_data_stores(env_id, activation, job_manifest),
             body.get("data_store") or body.get("dataStore") or scope.data_store_for(activation.domain),
@@ -4043,6 +4044,13 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
                     ],
                 },
             )
+
+        prepared_job = await rt.prepare_synthetic_job(
+            env_id=env_id, domain=domain, op=op, payload=payload,
+            data_store=job_store["id"] if job_store else None,
+            activation_precondition=job_precondition,
+        )
+        job_precondition = prepared_job["activation_precondition"]
 
         requested_by = (
             identity.get("api_key_fingerprint")
@@ -4111,6 +4119,7 @@ async def create_synthetic_job(env_id: str, request: Request, body: Dict[str, An
                     "links_collection": model_source.get("links_collection"),
                 },
             },
+            activation_precondition=job_precondition,
             requested_by=requested_by,
             requester_id=identity.get("user_id"),
             team_id=identity.get("team_id"),

@@ -107,3 +107,11 @@ def test_value_set_members_use_canonical_concept_descriptions():
     ]}]
     assert _valueset_contains(rows, {"language": "en"})[0]["display"] == "Heart failure (disorder)"
     assert _valueset_contains(rows, {"displayLanguage": "es"})[0]["display"] == "Insuficiencia cardíaca"
+
+
+@pytest.mark.parametrize("port", ["bad", "-1", "65536", "0", "443"])
+def test_invalid_or_explicit_implicit_url_ports_return_validation_error(port):
+    with pytest.raises(KehrnelError) as caught:
+        implicit_snomed_valueset(f"https://snomed.info:{port}/sct?fhir_vs=ecl/123")
+    assert caught.value.code == "SNOMED_IMPLICIT_VALUE_SET_INVALID"
+    assert caught.value.status == 422

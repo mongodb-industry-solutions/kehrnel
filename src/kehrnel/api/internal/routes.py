@@ -205,7 +205,7 @@ async def create_composition(
     )
 
     _, version = _parse_version_uid(composition.uid)
-    contribution_doc = await find_contribution_by_version_uid(composition.uid, db, config)
+    contribution_doc = await find_contribution_by_version_uid(composition.uid, db)
     if not contribution_doc or not contribution_doc.get("_id"):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -250,8 +250,8 @@ async def get_composition(
     )
 
     _, version = _parse_version_uid(composition.uid)
-    contribution_doc = await find_contribution_by_version_uid(composition.uid, db, config)
-    deleted = await find_deletion_contribution_for_version(composition.uid, db, config) is not None
+    contribution_doc = await find_contribution_by_version_uid(composition.uid, db)
+    deleted = await find_deletion_contribution_for_version(composition.uid, db) is not None
     time_committed = (
         ((contribution_doc or {}).get("audit") or {}).get("time_committed")
         or composition.time_created

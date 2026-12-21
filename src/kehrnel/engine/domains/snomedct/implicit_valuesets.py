@@ -14,8 +14,12 @@ def implicit_snomed_valueset(url: str) -> dict[str, str] | None:
     selectors = [(k,v) for k,v in parse_qsl(parsed.query,keep_blank_values=True) if k=='fhir_vs']
     if not selectors:
         return None
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise KehrnelError(code='SNOMED_IMPLICIT_VALUE_SET_INVALID',status=422,message='Provide one valid SNOMED implicit ValueSet selector.') from exc
     match = _PATH.fullmatch(parsed.path)
-    if not match or parsed.username or parsed.password or parsed.port or parsed.fragment or len(selectors)!=1:
+    if not match or parsed.username or parsed.password or port is not None or parsed.fragment or len(selectors)!=1:
         raise KehrnelError(code='SNOMED_IMPLICIT_VALUE_SET_INVALID',status=422,message='Provide one valid SNOMED implicit ValueSet selector.')
     selector = selectors[0][1].strip()
     if selector.lower().startswith('ecl/') and selector[4:].strip():

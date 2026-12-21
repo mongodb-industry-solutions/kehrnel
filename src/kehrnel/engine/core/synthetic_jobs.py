@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from copy import deepcopy
 import hashlib
 import json
 import logging
@@ -137,7 +138,12 @@ class SyntheticJobManager:
             job_id = str(record.get("job_id") or "")
             if not job_id:
                 continue
-            if not retry or not isinstance(record.get("payload"), dict) or isinstance(record.get("request"), dict):
+            pin = record.get("activation_precondition")
+            if (not retry or not isinstance(record.get("payload"), dict)
+                    or isinstance(record.get("request"), dict)
+                    or not isinstance(pin, dict)
+                    or any(not pin.get(field) for field in (
+                        "activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest"))):
                 now = _now_iso()
                 record.update(
                     status="failed",
@@ -192,7 +198,14 @@ class SyntheticJobManager:
         requested_by: str | None = None,
         requester_id: str | None = None,
         team_id: str | None = None,
+        activation_precondition: Dict[str, Any] | None = None,
     ) -> Dict[str, Any]:
+        prepared = await self.runtime.prepare_synthetic_job(
+            env_id=env_id, domain=domain, op=op, payload=payload,
+            data_store=(metadata or {}).get("data_store"),
+            activation_precondition=activation_precondition,
+        )
+        domain = prepared["domain"]
         job_id = str(uuid.uuid4())
         await self._reserve(job_id, payload)
         now = _now_iso()
@@ -222,7 +235,8 @@ class SyntheticJobManager:
             "target_database": (metadata or {}).get("target_database"),
             # Data store chosen when the job was created; the worker runs outside
             # the request, so it is passed to dispatch explicitly.
-            "data_store": (metadata or {}).get("data_store"),
+            "data_store": prepared["data_store"],
+            "activation_precondition": deepcopy(prepared["activation_precondition"]),
             "target_collections": (metadata or {}).get("target_collections"),
             "model_source": (metadata or {}).get("model_source"),
             "created_at": now,
@@ -316,7 +330,9 @@ class SyntheticJobManager:
                 raise KehrnelError(code="JOB_CANCELED", status=499, message="Queued job canceled before execution")
             await self._patch(job_id, status="running", phase="starting", progress=1, started_at=_now_iso())
             result, worker_stats = await self.executor.run(self.runtime, env_id=env_id, domain=domain, op=op,
-                payload=payload, data_store=data_store, job_id=job_id, progress_cb=progress_cb, should_cancel=should_cancel)
+                payload=payload, data_store=data_store, job_id=job_id,
+                activation_precondition=deepcopy((self._jobs.get(job_id) or {}).get("activation_precondition")),
+                progress_cb=progress_cb, should_cancel=should_cancel)
             await self._patch(job_id, stats={**(self._jobs[job_id].get("stats") or {}), **worker_stats})
             if cancel_event.is_set():
                 await self._patch(
@@ -494,6 +510,7 @@ class SyntheticJobManager:
         # Do not expose requester metadata to API consumers.
         data.pop("requested_by", None)
         data.pop("worker_owner", None)
+        data.pop("activation_precondition", None)
         data["requester_id"] = rec.get("requester_id")
         data["team_id"] = rec.get("team_id")
         if not isinstance(rec.get("request"), dict):

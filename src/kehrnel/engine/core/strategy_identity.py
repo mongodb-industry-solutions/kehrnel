@@ -24,9 +24,14 @@ def manifest_only_identity_bytes(manifest) -> bytes:
 
 def registration_identity(manifest) -> dict:
     if manifest.pack_root:
-        root = Path(manifest.pack_root).resolve(strict=True)
-        digest = compute_package_digest(root)  # Reject symlinked layout before reading package metadata.
-        manifest_path = root / "manifest.json"
+        base = Path(manifest.pack_root)
+        # Legacy/SDK loaders retain the manifest directory in pack_root.
+        # Identity still covers the entire package, including executable code
+        # and assets beside specification/. Keep the original path so layout
+        # validation sees root and nested symlinks before any metadata read.
+        root = base.parent if base.name == "specification" else base
+        digest = compute_package_digest(root)
+        manifest_path = base / "manifest.json"
         if not manifest_path.is_file():
             manifest_path = root / "specification" / "manifest.json"
         source = json.loads(manifest_path.read_text(encoding="utf-8"))

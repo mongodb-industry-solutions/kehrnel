@@ -30,6 +30,10 @@ class RecordingRuntime:
     def __init__(self):
         self.started = threading.Event()
 
+    async def prepare_synthetic_job(self, **options):
+        return {"domain": options["domain"], "data_store": options.get("data_store"),
+                "activation_precondition": {"activationId": "fixture-activation"}}
+
     async def dispatch(self, env_id, operation, payload):
         self.started.set()
         return {"ok": True}
