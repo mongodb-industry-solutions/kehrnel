@@ -39,6 +39,10 @@ class Projection:
     accepted_at: object
     diagnostics: list[dict] = field(default_factory=list)
     coverage: dict | None = None
+    fingerprint_version: int = 2
+    legacy_fingerprint: str | None = field(default=None, repr=False)
+    patient_id: str | None = None
+    unversioned_delete: bool = False
 
     def documents(self):
         return {
@@ -63,6 +67,9 @@ class Projection:
             "accepted_at": self.accepted_at,
             "fact_count": len(self.facts),
             "diagnostics": self.diagnostics,
+            "fingerprint_version": self.fingerprint_version,
+            "patient_id": self.patient_id,
+            "unversioned_delete": self.unversioned_delete,
         }
 
 
@@ -77,7 +84,12 @@ class Converter:
         self.empty = Catalog({"variables": [], "templates": []})
 
     @staticmethod
-    def fingerprint(document):
+    def fingerprint(document, patient_field="ehr_id"):
+        """Clinical source identity; patient ownership is managed independently.
+
+        Pass patient_field=None only to verify receipts written before version 2.
+        All other fields, types and BSON ordering remain part of the fingerprint.
+        """
         # PyMongo's C encoder avoids JSON date/UUID coercion and a second canonical serialization.
         from bson import BSON
         from bson.codec_options import CodecOptions
@@ -85,7 +97,7 @@ class Converter:
 
         return sha256(
             BSON.encode(
-                document,
+                {k: v for k, v in document.items() if k != patient_field},
                 codec_options=CodecOptions(
                     uuid_representation=UuidRepresentation.STANDARD
                 ),
@@ -94,6 +106,18 @@ class Converter:
 
     def convert(self, document, *, accepted_at, rule_revision=None, deleted=False):
         f = self.fields
+        if deleted:
+            # IBM deletes carry only identity and, optionally, the deleted version.
+            # They must not invoke decoding, rule selection or template validation.
+            identifier = source_id(document.get(f.composition_id))
+            raw_version = document.get(f.version)
+            version = 0 if raw_version is None else source_version(raw_version)
+            return Projection(
+                identifier, version, "", None, 0, 1, "deletion/v1", "deleted",
+                document.get(f.template) or "", None, [], None, utc(accepted_at),
+                unversioned_delete=raw_version is None,
+                coverage={"status": "not_checked", "reason": "Source deletion has no clinical payload"},
+            )
         for key in (
             f.composition_id,
             f.patient_id,
@@ -103,13 +127,7 @@ class Converter:
         ):
             if document.get(key) is None:
                 raise SourceError("Source envelope is missing " + key)
-        raw_version = document[f.version]
-        if isinstance(raw_version, bool):
-            raise SourceError("Source version must be a positive integer")
-        version = str(raw_version).split("::")[-1]
-        if not version.isdigit() or int(version) < 1:
-            raise SourceError("Source version must be explicit and ordered")
-        version = int(version)
+        version = source_version(document[f.version])
         template = document[f.template]
         if not isinstance(template, str) or not template:
             raise SourceError("Template identifier must be an exact non-empty string")
@@ -123,29 +141,10 @@ class Converter:
                 and source_id(document.get(f.template_id, template)) not in expected
             ):
                 raise SourceError("Source template UUID is not approved by this rule")
-        fingerprint = self.fingerprint(document)
+        fingerprint = self.fingerprint(document, f.patient_id)
         decoder_revision = (
             self.decoder.revision if self.decoder else "canonical-openEHR/v1"
         )
-        if deleted:
-            if not rule:
-                raise SourceError("A deletion must pin a known rule revision")
-            return Projection(
-                identifier,
-                version,
-                fingerprint,
-                rule.revision,
-                rule.epoch,
-                1,
-                decoder_revision,
-                "deleted",
-                template,
-                None,
-                [],
-                None,
-                accepted,
-                coverage={"status": "not_checked", "reason": "Source deletion has no clinical payload"},
-            )
         canonical = (
             self.decoder.decode(document) if self.decoder else document.get(f.canonical)
         )
@@ -228,6 +227,8 @@ class Converter:
             accepted,
             diagnostics,
             coverage,
+            legacy_fingerprint=self.fingerprint(document, None),
+            patient_id=source["ehr_id"],
         )
 
     def iter_convert(self, documents, *, accepted_at, rule_revision=None):
@@ -236,6 +237,15 @@ class Converter:
             yield self.convert(
                 document, accepted_at=accepted_at, rule_revision=rule_revision
             )
+
+
+def source_version(value):
+    if isinstance(value, bool):
+        raise SourceError("Source version must be a positive integer")
+    version = str(value).split("::")[-1]
+    if not version.isascii() or not version.isdigit() or int(version) < 1:
+        raise SourceError("Source version must be explicit and ordered")
+    return int(version)
 
 
 def source_id(value):

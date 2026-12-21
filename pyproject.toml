@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kehrnel-core"
-version = "0.1.0"
+version = "0.2.0"
 description = "kehrnel core, mapper and CLI"
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "Your Name", email = "you@example.com" }]
+authors = [{ name = "MongoDB Industry Solutions" }]
 
 # Hard runtime deps
 dependencies = [
