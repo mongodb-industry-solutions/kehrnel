@@ -29,6 +29,12 @@ class _FakeCollection:
         self.updated = []
         self.deleted = []
 
+    async def find_one(self, query, session=None):
+        return {
+            "_id": {"value": query["_id.value"]},
+            "ehr_status": {"is_modifiable": True},
+        }
+
     async def insert_one(self, document, session=None):
         self.inserted.append(deepcopy(document))
         return _FakeInsertResult(document.get("_id"))

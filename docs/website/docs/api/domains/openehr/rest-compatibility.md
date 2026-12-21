@@ -55,14 +55,24 @@ curl "$BASE/ehr/$EHR_ID/composition" \
 `BASE` includes the configured openEHR prefix. Canonical JSON, FLAT and STRUCTURED
 compositions use the same resource URLs. The simplified-format media types are
 `application/openehr.wt.flat+json` and
-`application/openehr.wt.structured+json`. Supply `templateId` for simplified input
-and upload the corresponding OPT first. See [composition formats](/docs/api/endpoints/openehr-composition-directory).
+`application/openehr.wt.structured+json`. Upload the corresponding OPT first.
+For simplified input, supply its identifier in the standard `openehr-template-id`
+header; the existing `templateId` query parameter also works. See [composition formats](/docs/api/endpoints/openehr-composition-directory).
 
 Canonical clinical timestamps such as `2026-10-14T09:20:10.904016839Z` and
 `2026-12-17T00:00:00+05:30` are preserved, including their supplied precision and
-offset. The server assigns a separate audit commit timestamp. MongoDB date values
-used for query comparisons have millisecond precision; these are not a replacement
-for the original clinical timestamp in the canonical composition.
+offset. At ingestion, complete timestamps with an offset become **BSON Date** values
+in canonical storage and RPS projections, normalized to UTC milliseconds. Internal
+metadata retains the submitted ISO string, including any finer precision, for
+export. The API returns ISO 8601 strings and never exposes that storage metadata.
+The server assigns a separate audit commit timestamp at millisecond precision.
+
+Complete `DV_DATE` values use a UTC-midnight storage anchor and export as dates.
+Partial dates, local datetimes without an offset, time-only values and durations
+retain their original meaning: Kehrnel does not invent a day, timezone or calendar
+anchor. Date-looking free text remains text. Timestamp comparisons operate at
+MongoDB millisecond precision; exact composition round trips preserve the finer
+submitted precision.
 
 Version identifiers have three parts: `object_id::creating_system_id::version`.
 For example, `uuid::cdr.example.org::1`. A value such as `default` belongs in the
@@ -107,8 +117,10 @@ the entire query. See the [AQL support matrix](/docs/strategies/openehr/rps-dual
 
 The following relative paths cover the 33 EHR API operations in the published
 [ITS-REST EHR specification](https://specifications.openehr.org/releases/ITS-REST/latest/ehr.html).
-An automated inventory check compares every method and relative path. Route
-coverage is distinct from support for every optional representation or RM constraint.
+The integration suite executes every operation against a MongoDB replica set and
+validates successful JSON responses against a pinned, unmodified copy of the
+published schema. See the [JSON support and validation matrix](/docs/api/domains/openehr/ehr-json-support)
+for operation details, behavioral checks and deployment requirements.
 
 | Resource | Supported operations |
 | --- | --- |
@@ -124,18 +136,33 @@ Stored-query execution also has GET and POST routes at
 Omit the version for the latest released `major.minor.patch`, or provide a major
 or major/minor prefix. Existing unversioned stored-query names remain supported.
 
-### Current limits
+### JSON profile and validation
 
-- JSON is the supported canonical transport. XML is not implemented. Simplified
-  FLAT/STRUCTURED representations apply to compositions.
-- ITEM_TAG resource endpoints are supported; inline item-tag request/response
-  headers are not yet implemented. Use the tag endpoints explicitly.
-- Contribution signatures, attestations and imported-version replication are not
-  implemented. Unsupported commit fields are rejected, rather than discarded.
-- Input checks do not constitute complete Reference Model or OPT constraint
-  validation. Endpoint coverage is not a claim of formal openEHR certification.
-- Full clinical timestamp strings survive canonical round trips; date arithmetic
-  and ordering use MongoDB's millisecond date precision.
+Canonical JSON is supported across all six EHR resource groups. Compositions also
+support FLAT and STRUCTURED. XML is intentionally outside this profile: requests
+using XML receive `415`, and XML-only response negotiation receives `406`.
+
+Composition writes validate the canonical JSON structure and the registered OPT,
+including required fields, types, occurrences, cardinality, fixed names and value
+constraints. Unknown templates or invalid compositions return `422` before
+clinical documents are committed. Validation applies to contribution commits too.
+Malformed JSON and nonfinite numbers are rejected.
+
+The `openehr-item-tag` and `openehr-version-item-tag` headers set object and version
+tags atomically with composition or EHR_STATUS writes. An empty header clears that
+scope's tags. Resource reads return the corresponding headers. ITEM_TAG endpoints
+remain available for separate tag management.
+
+Contribution commits retain signatures and attestations and expose them through
+VERSION reads. Signatures are retained as supplied; this does not assert that a
+signature has been cryptographically verified. Imported-version replication is a
+separate RM concern, outside the EHR REST `UPDATE_VERSION` request contract.
+
+An EHR marked `is_modifiable=false` rejects clinical content writes. EHR_STATUS
+can still be updated, including reopening the EHR, as required by the RM.
+Optimistic concurrency prevents stale versions from overwriting newer versions.
+Logical deletions retain revision history; retrieving a deleted current
+composition or directory returns `204` on the standard REST surface.
 
 ## Validate an existing environment
 

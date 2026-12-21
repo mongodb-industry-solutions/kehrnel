@@ -69,3 +69,37 @@ async def test_ehr_and_contribution_collections_remain_bound_to_their_request():
     finally:
         await client.drop_database(native.name)
         client.close()
+
+
+def test_temporal_shadow_migration_preserves_wire_values_and_source():
+    from kehrnel.engine.domains.openehr.temporal import to_bson, from_bson
+
+    client = MongoClient(URI, serverSelectionTimeoutMS=3000)
+    db = client["path_migration_test_" + uuid4().hex]
+    source, shadow = db.canonical, db.canonical_dates
+    try:
+        document = {
+            "_id": "example::server::1",
+            "data": {
+                "context": {
+                    "start_time": {
+                        "_type": "DV_DATE_TIME",
+                        "value": "2026-10-14T09:20:10.904016839+05:30",
+                    }
+                },
+                "partial": {"_type": "DV_DATE", "value": "2026-10"},
+            },
+        }
+        source.insert_one(document)
+        original = BSON.encode(source.find_one())
+        report = migrate_collection(source, shadow, transform=to_bson)
+        assert report["count"] == 1
+        stored = shadow.find_one()
+        assert isinstance(stored["data"]["context"]["start_time"]["value"], datetime)
+        assert stored["data"]["context"]["start_time"]["value"].microsecond == 904000
+        assert from_bson(stored) == document
+        assert BSON.encode(source.find_one()) == original
+        assert migrate_collection(source, shadow, transform=to_bson) == report
+    finally:
+        client.drop_database(db.name)
+        client.close()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 import json
+from hashlib import sha256
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -121,6 +122,7 @@ async def canonicalize(
 ):
     format = _format(format)
     metadata = None
+    codec = None
     if format != "CANONICAL":
         if not template_id and isinstance(payload, dict):
             template_id = payload.get("ctx/template_id")
@@ -134,22 +136,71 @@ async def canonicalize(
                     "message": "templateId is required for Simplified Formats",
                 },
             )
-        codec = await load_codec(db, template_id)
+        try:
+            codec = await load_codec(db, template_id)
+        except HTTPException as exc:
+            if exc.status_code == 404:
+                raise HTTPException(
+                    422, "The composition template is not registered"
+                ) from exc
+            raise
         metadata = {}
         try:
             payload = codec.decode(
-                payload, format=format, default_time=default_time, metadata=metadata
+                payload,
+                format=format,
+                default_time=default_time,
+                metadata=metadata,
+                validate=False,
             )
         except SimplifiedFormatError as exc:
             raise HTTPException(422, exc.as_dict()) from exc
+    # The root type is unambiguous in the COMPOSITION endpoint. The published
+    # JSON contract permits omitting it; nested polymorphic types remain required.
+    if isinstance(payload, dict) and "_type" not in payload:
+        payload = {"_type": "COMPOSITION", **payload}
     try:
         model = CompositionCreate.model_validate(payload)
     except ValidationError as exc:
         raise HTTPException(422, json.loads(exc.json(include_url=False))) from exc
     if template_id and model.template_id != template_id:
         raise HTTPException(422, "templateId conflicts with the composition template")
+    await validate_composition_model(model, db, codec=codec)
     model._source_metadata = metadata
     return model
+
+
+async def validate_composition_model(model, db, *, codec=None):
+    """Apply the same RM and registered OPT checks to every composition write."""
+    from ..validation import validate_rm
+
+    try:
+        digest = sha256(
+            json.dumps(model.content, sort_keys=True, allow_nan=False).encode()
+        ).digest()
+    except (TypeError, ValueError):
+        digest = None
+    receipt = model._validation_receipt
+    if (
+        digest is not None
+        and receipt is not None
+        and receipt[0] is db
+        and receipt[1] == digest
+    ):
+        return
+    validate_rm(model.content, "Composition")
+    try:
+        codec = codec or await load_codec(db, model.template_id)
+        codec.validate(model.content)
+        model._validation_receipt = (db, digest)
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            raise HTTPException(
+                422, "The composition template is not registered"
+            ) from exc
+        raise
+    except SimplifiedFormatError as exc:
+        raise HTTPException(422, exc.as_dict()) from exc
 
 
 async def prepare_representation(db, canonical, format, metadata=None):

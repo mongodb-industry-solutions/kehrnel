@@ -11,7 +11,7 @@ from kehrnel.api.common.models import (
 
 
 class EHRStatus(BaseModel):
-    uid: ObjectVersionID
+    uid: Optional[ObjectVersionID] = None
     type: Literal["EHR_STATUS"] = Field("EHR_STATUS", alias="_type")
     archetype_node_id: str = "openEHR-EHR-EHR_STATUS.generic.v1"
     name: Dict[str, Any] = {"value": "EHR status"}

@@ -2180,7 +2180,11 @@ class RPSDualStrategy(StrategyPlugin):
                 if dry_run:
                     return
                 if store_canonical and canonical_collection and canonical_batch and (force or len(canonical_batch) >= write_batch_size):
-                    await storage.insert_many(canonical_collection, canonical_batch)
+                    from kehrnel.engine.domains.openehr.temporal import to_bson
+
+                    await storage.insert_many(
+                        canonical_collection, to_bson(canonical_batch)
+                    )
                     inserted_canonical += len(canonical_batch)
                     canonical_batch.clear()
                 if comp_collection and base_batch and (force or len(base_batch) >= write_batch_size):
@@ -2420,14 +2424,18 @@ async def _aggregate_from_database(
 
 
 def _extract_canonical_composition(doc: Dict[str, Any]) -> Dict[str, Any] | None:
+    from kehrnel.engine.domains.openehr.temporal import from_bson
+
     if not isinstance(doc, dict):
         return None
     if isinstance(doc.get("canonicalJSON"), dict):
-        return copy.deepcopy(doc["canonicalJSON"])
+        return from_bson(doc["canonicalJSON"])
     if isinstance(doc.get("composition"), dict):
-        return copy.deepcopy(doc["composition"])
+        return from_bson(doc["composition"])
+    if isinstance(doc.get("data"), dict) and doc["data"].get("_type") == "COMPOSITION":
+        return from_bson(doc["data"])
     if doc.get("_type") == "COMPOSITION":
-        return copy.deepcopy(doc)
+        return from_bson(doc)
     return None
 
 

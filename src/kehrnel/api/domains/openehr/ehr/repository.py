@@ -1,3 +1,4 @@
+from kehrnel.engine.domains.openehr.temporal import to_bson, from_bson
 from kehrnel.api.bridge.app.core.scoped_database import collection_name
 # repository.py
 
@@ -36,23 +37,61 @@ async def find_ehr_by_subject(subject_id: str, subject_namespace: str, db: Async
     Finds an EHR by its subject's external reference ID and namespace.
     The query path is updated to match the new nested structure.
     """
-    return await db[_ehr_coll(db)].find_one(
-        {
-            "ehr_status.subject.external_ref.id.value": subject_id, 
-            "ehr_status.subject.external_ref.namespace": subject_namespace
-        }
+    return from_bson(
+        await db[_ehr_coll(db)].find_one(
+            {
+                "ehr_status.subject.external_ref.id.value": subject_id,
+                "ehr_status.subject.external_ref.namespace": subject_namespace,
+            }
+        )
     )
+
+
+async def ensure_ehr_identity_indexes(db):
+    """Enforce EHR/subject uniqueness for every writer, including transactions.
+
+    MongoDB treats identical index creation as idempotent. Existing duplicate
+    subjects must be resolved by the operator before accepting further writes.
+    """
+    from fastapi import HTTPException
+    from pymongo.errors import DuplicateKeyError
+
+    collection = db[_ehr_coll(db)]
+    try:
+        await collection.create_index(
+            [("_id.value", 1)],
+            unique=True,
+            name="openehr_ehr_id_unique",
+            partialFilterExpression={"_id.value": {"$type": "string"}},
+        )
+        prefix = "ehr_status.subject.external_ref."
+        await collection.create_index(
+            [(prefix + "namespace", 1), (prefix + "id.value", 1)],
+            unique=True,
+            name="openehr_subject_unique",
+            partialFilterExpression={
+                prefix + "namespace": {"$type": "string"},
+                prefix + "id.value": {"$type": "string"},
+            },
+        )
+    except DuplicateKeyError as exc:
+        raise HTTPException(
+            409, "Existing duplicate EHR identities require correction before writes"
+        ) from exc
 
 
 async def insert_ehr_and_contribution_in_transaction(ehr_doc: dict, contribution_doc: dict, db: AsyncIOMotorDatabase):
     """
     Inserts the EHR and its initial Contribution document within a single atomic transaction.
     """
+    await ensure_ehr_identity_indexes(db)
     async with await db.client.start_session() as session:
         async with session.start_transaction():
             try:
-                await db[_ehr_coll(db)].insert_one(ehr_doc, session=session)
-                await db[_contrib_coll(db)].insert_one(contribution_doc, session=session)
+                await db[_ehr_coll(db)].insert_one(to_bson(ehr_doc), session=session)
+                await db[_contrib_coll(db)].insert_one(
+                    to_bson(contribution_doc), session=session
+                )
             except PyMongoError as e:
                 logger.error(f"Database transaction failed: {e}")
                 # The transaction will be automatically aborted by the context manager
@@ -65,14 +104,14 @@ async def find_ehr_by_id(ehr_id: str, db: AsyncIOMotorDatabase):
     Retrieves a single EHR document from the database by its ehr_id.
     """
     find_ehr_result = await db[_ehr_coll(db)].find_one({"_id.value": ehr_id})
-    return find_ehr_result
+    return from_bson(find_ehr_result)
 
 
 async def find_newest_ehrs(db: AsyncIOMotorDatabase, limit: int = 50):
     """
     Retrieves a list of the most recently created EHR documents from the database.
     """
-    
+
     # The query finds all documents ({}), sorts them by time_created in
     # descending order (-1), and limits the result set.
 
@@ -80,8 +119,8 @@ async def find_newest_ehrs(db: AsyncIOMotorDatabase, limit: int = 50):
     if cursor_ehr_result is None:
         logger.warning("No EHRs found in the database.")
         return []
-    
-    return await cursor_ehr_result.to_list(length=limit)
+
+    return from_bson(await cursor_ehr_result.to_list(length=limit))
 
 
 async def delete_ehr_and_related_documents(

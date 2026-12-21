@@ -1,3 +1,4 @@
+from kehrnel.engine.domains.openehr.temporal import milliseconds
 from kehrnel.api.bridge.app.core.scoped_database import collection_name as scoped_collection_name
 # src/kehrnel/api/compatibility/v1/aql/repository.py
 
@@ -116,7 +117,10 @@ async def execute_aql_query(
 
 
 async def save_stored_query(name: str, aql_query: str, db: AsyncIOMotorDatabase) -> None:
-    query_doc = {"query": aql_query, "created_timestamp": datetime.now(timezone.utc)}
+    query_doc = {
+        "query": aql_query,
+        "created_timestamp": milliseconds(datetime.now(timezone.utc)),
+    }
     try:
         await db[STORED_QUERY_COLL_NAME].update_one({"_id": name}, {"$set": query_doc, "$setOnInsert": {"_id": name}}, upsert=True)
     except PyMongoError as e:

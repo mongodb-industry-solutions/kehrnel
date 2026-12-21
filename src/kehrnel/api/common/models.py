@@ -6,6 +6,11 @@ from kehrnel.api.bridge.app.core.models import AuditDetails
 
 class HierObjectID(BaseModel):
     value: str
+    type: Optional[str] = Field(None, alias="_type")
+
+    class Config:
+        populate_by_name = True
+
 
 class EhrIdModel(HierObjectID):
     pass
@@ -62,6 +67,8 @@ class OriginalVersionResponse(BaseModel):
     })
     commit_audit: AuditDetails = Field(..., alias="commitAudit")
     contribution: ObjectRef
+    signature: Optional[str] = None
+    attestations: Optional[List[Dict[str, Any]]] = None
     type: Literal["ORIGINAL_VERSION"] = Field("ORIGINAL_VERSION", alias="_type")
 
     class Config:
@@ -73,3 +80,4 @@ class DvText(BaseModel):
 
     class Config:
         populate_by_name = True
+        extra = "allow"
