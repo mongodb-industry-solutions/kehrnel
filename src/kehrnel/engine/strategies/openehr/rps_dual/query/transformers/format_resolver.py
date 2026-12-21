@@ -283,6 +283,14 @@ class FormatResolver:
                     return selector_pattern, leaf_relative_data_path
 
                 selectors = self._selector_tokens(parts)
+                # A valid fixed selector absent from the active dictionary
+                # denotes an absent node. Optional projections must stay null,
+                # rather than fail the whole composition row or match its root.
+                if selectors and all(
+                    re.fullmatch(r"at\d+|openEHR-[A-Z_]+-[A-Z_]+\.[A-Za-z0-9_-]+\.v\d+(?:\.\d+)*", token)
+                    for token in selectors
+                ) and any([await self._selector_to_code(token) is None for token in selectors]):
+                    return r"(?!)", leaf_relative_data_path
                 raise KehrnelError(
                     code="UNRESOLVED_AQL_PATH",
                     status=400,

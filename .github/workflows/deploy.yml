@@ -50,6 +50,7 @@ jobs:
           import os
           import re
           import shlex
+          from pathlib import Path
 
           registry = os.environ['ECR_REGISTRY']
           sha = os.environ['IMAGE_TAG']
@@ -60,10 +61,7 @@ jobs:
               raise SystemExit('Invalid AWS region')
           image = f'{registry}/industrysolutions/kehrnel:{sha}'
           compose = 'docker compose -f docker-compose.yml -f /tmp/kehrnel-release-compose.yml --profile api'
-          health_check = (
-              'import json,sys; data=json.load(sys.stdin); '
-              f'assert data.get("ok") is True and data.get("build_sha") == "{sha}", data'
-          )
+          readiness_check = Path('scripts/check_deployment_readiness.py').read_text(encoding='utf-8')
           commands = [
               'set -eu',
               f'aws ecr get-login-password --region {shlex.quote(region)} | docker login --username AWS --password-stdin {shlex.quote(registry)}',
@@ -71,7 +69,7 @@ jobs:
               f"printf '%s\\n' 'services:' '  kehrnel-api:' {shlex.quote('    image: ' + image)} > /tmp/kehrnel-release-compose.yml",
               f'{compose} pull kehrnel-api',
               f'{compose} up -d --no-build kehrnel-api',
-              f'curl -fsS --retry 12 --retry-delay 2 http://127.0.0.1:8000/health | python3 -c {shlex.quote(health_check)}',
+              f'python3 -c {shlex.quote(readiness_check)} --expected-build-sha {shlex.quote(sha)}',
           ]
           with open('/tmp/kehrnel-ssm-parameters.json', 'w', encoding='utf-8') as output:
               json.dump({'commands': commands}, output)
@@ -102,7 +100,19 @@ jobs:
               exit 0
             elif [ "$STATUS" = "Failed" ] || [ "$STATUS" = "TimedOut" ] || [ "$STATUS" = "Cancelled" ]; then
               echo "Deployment failed with status: $STATUS"
+              aws ssm get-command-invocation \
+                --command-id "$COMMAND_ID" \
+                --instance-id "${{ secrets.EC2_INSTANCE_ID }}" \
+                --query '{ResponseCode:ResponseCode,StandardErrorContent:StandardErrorContent}' \
+                --output json || true
               exit 1
             fi
             sleep 30
           done
+          echo "Deployment did not complete within the polling window"
+          aws ssm get-command-invocation \
+            --command-id "$COMMAND_ID" \
+            --instance-id "${{ secrets.EC2_INSTANCE_ID }}" \
+            --query '{Status:Status,ResponseCode:ResponseCode,StandardErrorContent:StandardErrorContent}' \
+            --output json || true
+          exit 1

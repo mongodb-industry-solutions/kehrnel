@@ -87,6 +87,11 @@
       },
       "additionalProperties": false
     },
+    "database": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required strategy-owned MongoDB database for openEHR records and search projections. Review this value during activation."
+    },
     "collections": {
       "type": "object",
       "description": "MongoDB collection configuration",
@@ -107,6 +112,8 @@
             "name": { "type": "string", "description": "Collection name", "default": "compositions_search" },
             "encodingProfile": { "$ref": "#/definitions/encodingProfile", "default": "profile.search_shortcuts" },
             "enabled": { "type": "boolean", "default": true },
+            "queryPolicy": { "type": "string", "enum": ["exact", "indexed"], "default": "exact", "description": "Exact base-store reads or an explicitly certified immutable Search snapshot" },
+            "coverageGeneration": { "type": ["string", "null"], "description": "Ready immutable Search coverage attestation identifier" },
             "atlasIndex": {
               "type": "object",
               "properties": {
@@ -252,6 +259,12 @@
                   "type": "boolean",
                   "default": false,
                   "description": "Keep original at-code alongside numeric code"
+                },
+                "compact_prefix_convention": {
+                  "type": "string",
+                  "enum": ["legacy", "leading_zeros", "significant_digits"],
+                  "default": "legacy",
+                  "description": "Pin compact AT token identities independently of the path separator; legacy retains the existing convention."
                 }
               }
             }
@@ -301,6 +314,6 @@
       "additionalProperties": false
     }
   },
-  "required": ["collections"],
+  "required": ["database", "collections"],
   "additionalProperties": false
 }

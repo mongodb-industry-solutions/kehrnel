@@ -215,7 +215,9 @@ class IBMCompositionFlattener(CompositionFlattener):
                 cn_node[self.cf_ap] = aid
             if kp_chain:
                 cn_node["kp"] = kp_chain[:]
-            if cur_li is not None:
+            if self.cf_pi.lower() != "li":
+                cn_node[self.cf_pi] = [cur_li if cur_li is not None else -1, *reversed(anc_pi)]
+            elif cur_li is not None:
                 cn_node[self.cf_pi] = int(cur_li)
 
             cn.append(cn_node)

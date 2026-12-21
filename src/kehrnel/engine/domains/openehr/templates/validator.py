@@ -9,6 +9,7 @@ from collections import Counter
 from typing import Dict, List, Tuple, Optional, Any, Set, Callable
 import re
 import datetime as _dt
+import math
 
 from .models import ValidationIssue, Severity
 from .parser import TemplateParser
@@ -53,7 +54,7 @@ class kehrnelValidator:
         'DV_TEXT'
         """
         return rm_type.split("<", 1)[0] if rm_type else rm_type
-    
+
     def _types_match(self, expected: str, actual: str, jpath: str) -> bool:
         """
         Return True iff runtime type *actual* is allowed where template
@@ -90,16 +91,16 @@ class kehrnelValidator:
         if isinstance(data, dict) and 'value' in data:
             return data['value']
         return data
-        
+
     def __init__(self, template: TemplateParser) -> None:
         self.tpl: TemplateParser = template
         self._root_tag: str = self.tpl.tree.getroot().tag
-        
+
         # Build parent map
         self._parent: Dict[ET.Element, ET.Element] = {
             child: parent for parent in self.tpl.tree.iter() for child in parent
         }
-        
+
         # Pre-compute constraints
         self._mandatory_paths = self._extract_mandatory_paths()
         self._card_rules = self._extract_cardinality_rules()
@@ -110,24 +111,28 @@ class kehrnelValidator:
         self._archetype_rules = self._extract_archetype_rules()
         self._name_constraints = self._extract_name_constraints()
 
-        self._primitive_handlers: dict[str, Callable[[Any, ET.Element, str], list[ValidationIssue]]] = {
-            "C_BOOLEAN":  self._check_boolean,
-            "C_STRING":   self._check_string,
-            "C_INTEGER":  self._check_integer,
-            "C_REAL":     self._check_real,
-            "C_DATE":     self._check_date,
+        self._primitive_handlers: dict[
+            str, Callable[[Any, ET.Element, str], list[ValidationIssue]]
+        ] = {
+            "C_BOOLEAN": self._check_boolean,
+            "C_STRING": self._check_string,
+            "C_INTEGER": self._check_integer,
+            "C_REAL": self._check_real,
+            "C_DATE": self._check_date,
             "C_DATE_TIME": self._check_datetime,
+            "C_TIME": self._check_time,
+            "C_DURATION": self._check_duration,
         }
 
 
     def validate(self, composition: dict) -> List[ValidationIssue]:
         """Return a list of ValidationIssue objects; empty list → valid."""
         issues: List[ValidationIssue] = []
-        
+
         # 0. Basic sanity checks
         if not isinstance(composition, dict):
             return [ValidationIssue("/", "Composition must be a JSON object", Severity.ERROR, "VAL_STRUCT")]
-            
+
         if composition.get("_type") != "COMPOSITION":
             issues.append(
                 ValidationIssue(
@@ -137,13 +142,13 @@ class kehrnelValidator:
                     "VAL_ROOT"
                 )
             )
-        
+
         # 1. Template ID validation
         tpl_id = self.tpl.template_id
         comp_tpl_id = (composition.get("archetype_details", {})
                       .get("template_id", {})
                       .get("value"))
-        
+
         # Strip whitespace for comparison as templates sometimes have extra spaces
         if tpl_id and comp_tpl_id and tpl_id.strip() != comp_tpl_id.strip():
             issues.append(
@@ -156,21 +161,10 @@ class kehrnelValidator:
                     found=comp_tpl_id
                 )
             )
-        
-        # 2. Validate mandatory category
-        category_code = composition.get("category", {}).get("defining_code", {}).get("code_string")
-        if category_code != "433":
-            issues.append(
-                ValidationIssue(
-                    "/category/defining_code/code_string",
-                    'Category must be "433" (event)',
-                    Severity.ERROR,
-                    "VAL_CATEGORY",
-                    expected="433",
-                    found=category_code
-                )
-            )
-        
+
+        # Category is constrained by this OPT, including persistent (431)
+        # compositions. Do not impose the event category on every template.
+
         # 3. Validate structure recursively
         root_def = self.tpl.tree.find(".//opt:definition", self.tpl.NS)
         if root_def is not None:
@@ -184,16 +178,16 @@ class kehrnelValidator:
                     "VAL_TEMPLATE_DEF"
                 )
             )
-        
+
         return issues
 
     def _validate_node(self, data: Any, constraint: ET.Element, path: str) -> List[ValidationIssue]:
         """Recursively validate a data node against its constraint."""
         issues = []
-        
+
         if constraint is None:
             return issues
-        
+
         # Handle missing data for mandatory elements
         if data is None:
             occurrences = constraint.find("opt:occurrences", self.tpl.NS)
@@ -213,10 +207,10 @@ class kehrnelValidator:
                         )
                     )
             return issues
-            
+
         # Get the RM type from constraint
         rm_type = constraint.findtext("opt:rm_type_name", "", self.tpl.NS)
-        
+
         # Check data type matches
         if isinstance(data, dict):
             data_type = data.get("_type", "")
@@ -231,7 +225,7 @@ class kehrnelValidator:
                         found=data_type
                     )
                 )
-        
+
         # Check occurrences for this node
         node_id = constraint.findtext("opt:node_id", "", self.tpl.NS)
         occurrences = constraint.find("opt:occurrences", self.tpl.NS)
@@ -249,20 +243,30 @@ class kehrnelValidator:
                         found="0"
                     )
                 )
-        
+
         # Validate attributes
         for attr in constraint.findall("opt:attributes", self.tpl.NS):
             attr_name = attr.findtext("opt:rm_attribute_name", "", self.tpl.NS)
             if not attr_name:
                 continue
-                
+
             attr_path = f"{path}/{attr_name}" if path else f"/{attr_name}"
             attr_data = data.get(attr_name) if isinstance(data, dict) else None
-            
+
             # Check existence constraints
             existence = attr.find("opt:existence", self.tpl.NS)
             if existence is not None:
                 lower = int(existence.findtext("opt:lower", "0", self.tpl.NS))
+                upper = existence.findtext("opt:upper", "1", self.tpl.NS)
+                if upper == "0" and attr_data is not None:
+                    issues.append(
+                        ValidationIssue(
+                            attr_path,
+                            "Prohibited attribute is present",
+                            Severity.ERROR,
+                            "VAL_PROHIBITED",
+                        )
+                    )
                 if lower >= 1 and (attr_data is None or attr_data == ""):
                     issues.append(
                         ValidationIssue(
@@ -272,11 +276,11 @@ class kehrnelValidator:
                             "VAL_REQ"
                         )
                     )
-            
+
             # Skip validation if attribute is missing and not mandatory
             if attr_data is None:
                 continue
-            
+
             # Handle multiple attributes (lists)
             if attr.get(XSI_TYPE) == "C_MULTIPLE_ATTRIBUTE":
                 if not isinstance(attr_data, list):
@@ -296,10 +300,28 @@ class kehrnelValidator:
                         if child.tag.endswith("children") or "children" in child.tag
                     ]
                     card = attr.find("opt:cardinality", self.tpl.NS)
-                    if card is not None and not all_children:          
+                    if card is not None:
                         lower = int(card.findtext("opt:interval/opt:lower", "0", self.tpl.NS))
                         upper_txt = card.findtext("opt:interval/opt:upper", "", self.tpl.NS)
                         upper = None if not upper_txt else int(upper_txt)
+                        if (
+                            card.findtext("opt:is_unique", "false", self.tpl.NS)
+                            == "true"
+                        ):
+                            import json
+
+                            keys = [
+                                json.dumps(item, sort_keys=True) for item in attr_data
+                            ]
+                            if len(set(keys)) != len(keys):
+                                issues.append(
+                                    ValidationIssue(
+                                        attr_path,
+                                        "Duplicate items violate set cardinality",
+                                        Severity.ERROR,
+                                        "VAL_UNIQUE",
+                                    )
+                                )
 
                         if len(attr_data) < lower:
                             issues.append(
@@ -323,7 +345,7 @@ class kehrnelValidator:
                                     found=str(len(attr_data)),
                                 )
                             )
-                    
+
                     if all_children:
                         issues.extend(self._validate_multiple_attribute_items(
                             attr_data, attr, attr_path
@@ -342,7 +364,7 @@ class kehrnelValidator:
                                         "VAL_TYPE"
                                     )
                                 )
-            
+
             # Handle single attributes
             elif attr.get(XSI_TYPE) == "C_SINGLE_ATTRIBUTE":
                 child_constraints = attr.findall("opt:children", self.tpl.NS)
@@ -373,15 +395,15 @@ class kehrnelValidator:
                         return errors, len(candidate)
 
                     issues.extend(min(viable or branch_issues, key=_score))
-        
+
         # Check archetype node ID if present
         if isinstance(data, dict) and "archetype_node_id" in data:
             expected_node_id = constraint.findtext("opt:node_id", "", self.tpl.NS)
             actual_node_id = data["archetype_node_id"]
-            
+
             # Also check archetype_id for archetype roots
             archetype_id = constraint.findtext("opt:archetype_id/opt:value", "", self.tpl.NS)
-            
+
             if expected_node_id and actual_node_id != expected_node_id:
                 # Special case: archetype roots can use either node_id or archetype_id
                 if not (archetype_id and actual_node_id == archetype_id):
@@ -395,7 +417,7 @@ class kehrnelValidator:
                             found=actual_node_id
                         )
                     )
-        
+
         # Validate name constraints
         if isinstance(data, dict) and "name" in data and constraint in self._name_constraints:
             expected_name = self._name_constraints[constraint]
@@ -404,14 +426,14 @@ class kehrnelValidator:
                 issues.append(
                     ValidationIssue(
                         f"{path}/name/value",
-                        f'Invalid name for element',
-                        Severity.WARNING,
+                        f"Invalid name for element",
+                        Severity.ERROR,
                         "VAL_NAME",
                         expected=expected_name,
-                        found=actual_name
+                        found=actual_name,
                     )
                 )
-        
+
         return issues
 
     def _extract_value_type_rules(self) -> Dict[str, set[str]]:
@@ -457,7 +479,7 @@ class kehrnelValidator:
             no_index_path = re.sub(r'\[\d+\]', '', path)
             rules[no_index_path] = {t for t in types if t} or {"DV_TEXT"}
         return rules
- 
+
     def _validate_multiple_attribute_items(
         self,
         items: List[Any],
@@ -474,10 +496,7 @@ class kehrnelValidator:
         issues: List[ValidationIssue] = []
 
         # collect the constraint elements (skip cardinality / existence nodes)
-        child_constraints: List[ET.Element] = [
-            c for c in attr
-            if not any(tag in c.tag for tag in ("cardinality", "existence", "match_negated"))
-        ]
+        child_constraints = attr.findall("opt:children", self.tpl.NS)
 
         # Keep track of which constraint matched which item
         matched_constraints: List[Optional[ET.Element]] = []
@@ -517,7 +536,8 @@ class kehrnelValidator:
 
         hits = Counter(m for m in matched_constraints if m is not None)
 
-        for constraint, seen in hits.items():
+        for constraint in child_constraints:
+            seen = hits[constraint]
             occ = constraint.find("opt:occurrences", self.tpl.NS)
             if occ is None:
                 continue
@@ -556,25 +576,34 @@ class kehrnelValidator:
         """Check if an item could potentially match a constraint."""
         if not isinstance(item, dict):
             return False
-        
+
         # Skip meta-elements that aren't actual constraints
         if constraint.tag.endswith("rm_attribute_name"):
             return False
-        
+
         # Get constraint details
         node_id = constraint.findtext("opt:node_id", "", self.tpl.NS)
         rm_type = constraint.findtext("opt:rm_type_name", "", self.tpl.NS)
         archetype_id = constraint.findtext("opt:archetype_id/opt:value", "", self.tpl.NS)
-        
+
         # Get item details
         item_node_id = item.get("archetype_node_id")
         item_type = item.get("_type")
         item_archetype_id = item.get("archetype_details", {}).get("archetype_id", {}).get("value", "")
-        
+
+        # Reused archetypes may have distinct names at different template
+        # locations. Resolve that constraint before matching the archetype ID.
+        expected_name = self._name_constraints.get(constraint)
+        actual_name = (item.get("name") or {}).get("value")
+        if expected_name and actual_name != expected_name:
+            return False
+        if rm_type and item_type and not self._types_match(rm_type, item_type, ""):
+            return False
+
         # Priority 1: If both have node_id and they match exactly
         if node_id and item_node_id and node_id == item_node_id:
             return True
-        
+
         # Priority 2: Check archetype_id matches
         if archetype_id:
             # Case 2a: Item has archetype_details.archetype_id.value
@@ -583,12 +612,12 @@ class kehrnelValidator:
             # Case 2b: Item uses archetype_node_id to store archetype_id (common pattern)
             if item_node_id == archetype_id:
                 return True
-        
+
         # Priority 3: For items with archetype_node_id that looks like an archetype ID
         # (e.g., "openEHR-EHR-SECTION.adhoc.v1"), try to match with archetype constraints
         if item_node_id and "openEHR-EHR-" in item_node_id and archetype_id == item_node_id:
             return True
-        
+
         # Priority 4: Type matching when neither has specific identifiers
         if rm_type and item_type == rm_type:
             # Only match by type if there's no conflicting node_id or archetype_id
@@ -596,7 +625,7 @@ class kehrnelValidator:
                 if not (archetype_id and item_archetype_id and archetype_id != item_archetype_id):
                     if not (archetype_id and item_node_id and archetype_id != item_node_id):
                         return True
-        
+
         return False
 
     def _validate_primitive(self, data, constraint, path):
@@ -606,7 +635,14 @@ class kehrnelValidator:
 
         handler = self._primitive_handlers.get(item.get(XSI_TYPE))
         if handler is None:
-            return []                           # unsupported subtype for now
+            return [
+                ValidationIssue(
+                    path,
+                    "Unknown OPT primitive constraint",
+                    Severity.ERROR,
+                    "VAL_PRIMITIVE",
+                )
+            ]
 
         scalar = self._unwrap_scalar(data)
         return handler(scalar, item, path)
@@ -637,6 +673,9 @@ class kehrnelValidator:
     @staticmethod
     def _extract_interval(item: ET.Element, ns: dict) -> tuple[Optional[float], Optional[float]]:
         """Return (lower, upper) limits as floats (None if unbounded)."""
+        nested = item.find("opt:range", ns)
+        if nested is not None:
+            item = nested
         lo_txt = item.findtext("opt:lower", "", ns)
         hi_txt = item.findtext("opt:upper", "", ns)
         lo = None if lo_txt == "" else float(lo_txt)
@@ -645,18 +684,41 @@ class kehrnelValidator:
 
     def _check_integer(self, value, item, path):
         issues = []
-        if not isinstance(value, int):
+        if not isinstance(value, int) or isinstance(value, bool):
             issues.append(ValidationIssue(path, "Expected integer",
                              Severity.ERROR, "VAL_TYPE",
                              expected="integer", found=type(value).__name__))
             return issues
 
+        allowed = [
+            float(n.text) for n in item.findall("opt:list", self.tpl.NS) if n.text
+        ]
+        if allowed and value not in allowed:
+            issues.append(
+                ValidationIssue(
+                    path,
+                    "Number not in allowed value set",
+                    Severity.ERROR,
+                    "VAL_NUM_ENUM",
+                )
+            )
+        interval = item.find("opt:range", self.tpl.NS)
+        if interval is None:
+            interval = item
+        lower_included = (
+            interval.findtext("opt:lower_included", "true", self.tpl.NS).lower()
+            == "true"
+        )
+        upper_included = (
+            interval.findtext("opt:upper_included", "true", self.tpl.NS).lower()
+            == "true"
+        )
         lo, hi = self._extract_interval(item, self.tpl.NS)
-        if lo is not None and value < lo:
+        if lo is not None and (value < lo or value == lo and not lower_included):
             issues.append(ValidationIssue(path, "Value below minimum",
                              Severity.ERROR, "VAL_MIN",
                              expected=str(lo), found=str(value)))
-        if hi is not None and value > hi:
+        if hi is not None and (value > hi or value == hi and not upper_included):
             issues.append(ValidationIssue(path, "Value above maximum",
                              Severity.ERROR, "VAL_MAX",
                              expected=str(hi), found=str(value)))
@@ -687,7 +749,11 @@ class kehrnelValidator:
         """Validate C_REAL – a floating-point number with optional bounds."""
         issues = []
         # ---- type -----------------------------------------------------
-        if not isinstance(value, (int, float)):
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+        ):
             issues.append(
                 ValidationIssue(
                     path, "Expected real/float",
@@ -697,16 +763,39 @@ class kehrnelValidator:
             return issues
 
         # ---- range ----------------------------------------------------
+        allowed = [
+            float(n.text) for n in item.findall("opt:list", self.tpl.NS) if n.text
+        ]
+        if allowed and value not in allowed:
+            issues.append(
+                ValidationIssue(
+                    path,
+                    "Number not in allowed value set",
+                    Severity.ERROR,
+                    "VAL_NUM_ENUM",
+                )
+            )
+        interval = item.find("opt:range", self.tpl.NS)
+        if interval is None:
+            interval = item
+        lower_included = (
+            interval.findtext("opt:lower_included", "true", self.tpl.NS).lower()
+            == "true"
+        )
+        upper_included = (
+            interval.findtext("opt:upper_included", "true", self.tpl.NS).lower()
+            == "true"
+        )
         lo, hi = self._extract_interval(item, self.tpl.NS)
         val_f = float(value)
-        if lo is not None and val_f < lo:
+        if lo is not None and (val_f < lo or val_f == lo and not lower_included):
             issues.append(
                 ValidationIssue(
                     path, "Value below minimum",
                     Severity.ERROR, "VAL_MIN",
                     expected=str(lo), found=str(value))
             )
-        if hi is not None and val_f > hi:
+        if hi is not None and (val_f > hi or val_f == hi and not upper_included):
             issues.append(
                 ValidationIssue(
                     path, "Value above maximum",
@@ -714,7 +803,7 @@ class kehrnelValidator:
                     expected=str(hi), found=str(value))
             )
         return issues
-        
+
     @staticmethod
     def _parse_iso_date(txt: str) -> Optional[_dt.date]:
         try:
@@ -737,11 +826,19 @@ class kehrnelValidator:
         """Return (is_too_low, is_too_high) for the parsed datetime/date."""
         too_low = too_high = False
         if lower_txt:
-            lo = self._parse_iso_datetime(lower_txt) or self._parse_iso_date(lower_txt)
+            lo = (
+                self._parse_iso_datetime(lower_txt)
+                if isinstance(value_dt, _dt.datetime)
+                else self._parse_iso_date(lower_txt)
+            )
             if lo and value_dt < lo:
                 too_low = True
         if upper_txt:
-            hi = self._parse_iso_datetime(upper_txt) or self._parse_iso_date(upper_txt)
+            hi = (
+                self._parse_iso_datetime(upper_txt)
+                if isinstance(value_dt, _dt.datetime)
+                else self._parse_iso_date(upper_txt)
+            )
             if hi and value_dt > hi:
                 too_high = True
         return too_low, too_high
@@ -768,9 +865,12 @@ class kehrnelValidator:
             )
             return issues
 
-        lower_txt = item.findtext("opt:lower", "", self.tpl.NS)
-        upper_txt = item.findtext("opt:upper", "", self.tpl.NS)
-        low, high = _compare_bounds(self, date_val, lower_txt, upper_txt)
+        interval = item.find("opt:range", self.tpl.NS)
+        if interval is None:
+            interval = item
+        lower_txt = interval.findtext("opt:lower", "", self.tpl.NS)
+        upper_txt = interval.findtext("opt:upper", "", self.tpl.NS)
+        low, high = self._compare_bounds(date_val, lower_txt, upper_txt)
         if low:
             issues.append(
                 ValidationIssue(
@@ -807,9 +907,22 @@ class kehrnelValidator:
             )
             return issues
 
-        lower_txt = item.findtext("opt:lower", "", self.tpl.NS)
-        upper_txt = item.findtext("opt:upper", "", self.tpl.NS)
-        low, high = _compare_bounds(self, dt_val, lower_txt, upper_txt)
+        interval = item.find("opt:range", self.tpl.NS)
+        if interval is None:
+            interval = item
+        lower_txt = interval.findtext("opt:lower", "", self.tpl.NS)
+        upper_txt = interval.findtext("opt:upper", "", self.tpl.NS)
+        try:
+            low, high = self._compare_bounds(dt_val, lower_txt, upper_txt)
+        except TypeError:
+            return [
+                ValidationIssue(
+                    path,
+                    "Date-time timezone is insufficient to evaluate the OPT range",
+                    Severity.ERROR,
+                    "VAL_TEMPORAL_ZONE",
+                )
+            ]
         if low:
             issues.append(
                 ValidationIssue(
@@ -823,18 +936,110 @@ class kehrnelValidator:
                     Severity.ERROR, "VAL_MAX", expected=upper_txt, found=value)
             )
         return issues
-        
+
+    def _check_temporal_range(self, value, item, path, kind, convert):
+        from kehrnel.engine.domains.openehr.temporal import valid_temporal_value
+
+        if not valid_temporal_value(kind, value):
+            return [
+                ValidationIssue(
+                    path,
+                    "Invalid ISO temporal value",
+                    Severity.ERROR,
+                    "VAL_TEMPORAL_FMT",
+                )
+            ]
+        issues = []
+        interval = item.find("opt:range", self.tpl.NS)
+        if interval is None:
+            interval = item
+        scalar = convert(value)
+        for side, relation in (
+            ("lower", lambda a, b: a < b),
+            ("upper", lambda a, b: a > b),
+        ):
+            bound = interval.findtext("opt:" + side, "", self.tpl.NS)
+            if not bound:
+                continue
+            included = (
+                interval.findtext(
+                    "opt:" + side + "_included", "true", self.tpl.NS
+                ).lower()
+                == "true"
+            )
+            if not valid_temporal_value(kind, bound):
+                issues.append(
+                    ValidationIssue(
+                        path,
+                        "Invalid OPT temporal bound",
+                        Severity.ERROR,
+                        "VAL_TEMPLATE",
+                    )
+                )
+                continue
+            target = convert(bound)
+            if relation(scalar, target) or scalar == target and not included:
+                issues.append(
+                    ValidationIssue(
+                        path,
+                        "Temporal value outside OPT range",
+                        Severity.ERROR,
+                        "VAL_RANGE",
+                    )
+                )
+        return issues
+
+    def _check_time(self, value, item, path):
+        def seconds(raw):
+            from decimal import Decimal
+
+            instant = _dt.time.fromisoformat(raw)
+            offset = instant.utcoffset()
+            return (
+                Decimal(instant.hour * 3600 + instant.minute * 60 + instant.second)
+                + Decimal(instant.microsecond) / 1000000
+                - Decimal(offset.total_seconds() if offset else 0)
+            )
+
+        return self._check_temporal_range(value, item, path, "DV_TIME", seconds)
+
+    def _check_duration(self, value, item, path):
+        def seconds(raw):
+            from decimal import Decimal
+
+            # openEHR BASE Time_definitions uses 365.24 days/year and 30.42 days/month.
+            day = Decimal(86400)
+            date_part, _, time_part = raw.replace(",", ".").partition("T")
+            date_units = {
+                "Y": day * Decimal("365.24"),
+                "M": day * Decimal("30.42"),
+                "W": day * 7,
+                "D": day,
+            }
+            time_units = {"H": Decimal(3600), "M": Decimal(60), "S": Decimal(1)}
+            total = sum(
+                Decimal(n) * date_units[u]
+                for n, u in re.findall(r"(\d+(?:\.\d+)?)([YMWD])", date_part)
+            )
+            total += sum(
+                Decimal(n) * time_units[u]
+                for n, u in re.findall(r"(\d+(?:\.\d+)?)([HMS])", time_part)
+            )
+            return -total if raw.startswith("-") else total
+
+        return self._check_temporal_range(value, item, path, "DV_DURATION", seconds)
+
     def _validate_slot(self, data: Any, slot: ET.Element, path: str) -> List[ValidationIssue]:
         """Validate archetype slot constraints."""
         issues = []
-        
+
         if not isinstance(data, dict):
             return issues
-        
+
         archetype_id = data.get("archetype_details", {}).get("archetype_id", {}).get("value", "")
         if not archetype_id:
             archetype_id = data.get("archetype_node_id", "")
-        
+
         # Get includes pattern
         includes = slot.find("opt:includes/opt:string_expression", self.tpl.NS)
         if includes is not None and includes.text:
@@ -853,7 +1058,7 @@ class kehrnelValidator:
                             found=archetype_id
                         )
                     )
-        
+
         return issues
 
     def _get_element_name(self, constraint: ET.Element) -> str:
@@ -861,7 +1066,7 @@ class kehrnelValidator:
         node_id = constraint.findtext("opt:node_id", "", self.tpl.NS)
         if node_id and node_id in self.tpl.term_definitions:
             return self.tpl.term_definitions[node_id]
-        
+
         # Fallback to RM type name
         rm_type = constraint.findtext("opt:rm_type_name", "", self.tpl.NS)
         return rm_type or "element"
@@ -869,14 +1074,14 @@ class kehrnelValidator:
     def _extract_name_constraints(self) -> Dict[ET.Element, str]:
         """Extract expected names for elements with specific node IDs."""
         constraints = {}
-        
+
         # Find all elements that might have name constraints
         # We need to iterate through all elements and check their attributes manually
         for elem in self.tpl.tree.iter():
             node_id = elem.findtext("opt:node_id", "", self.tpl.NS)
             if not node_id:
                 continue
-            
+
             # Only capture the *first* name/value constraint inside this element
             # and tie it to the *full* XML-path so it can't bleed onto siblings
             for attr in elem.findall("opt:attributes", self.tpl.NS):
@@ -890,13 +1095,13 @@ class kehrnelValidator:
                             if list_elem is not None and list_elem.text:
                                 constraints[elem] = list_elem.text
                                 break
-        
+
         return constraints
 
     def _extract_mandatory_paths(self) -> Set[str]:
         """Extract all mandatory paths from the template."""
         mandatory = set()
-        
+
         # Find all elements with min occurrence >= 1
         for elem in self.tpl.tree.findall(".//*[opt:occurrences]", self.tpl.NS):
             occurrences = elem.find("opt:occurrences", self.tpl.NS)
@@ -906,7 +1111,7 @@ class kehrnelValidator:
                     path = self._build_path_to_element(elem)
                     if path:
                         mandatory.add(path)
-        
+
         # Find all attributes with existence min >= 1
         for attr in self.tpl.tree.findall(".//opt:attributes[opt:existence]", self.tpl.NS):
             existence = attr.find("opt:existence", self.tpl.NS)
@@ -916,51 +1121,51 @@ class kehrnelValidator:
                     path = self._build_json_path_for_attribute(attr)
                     if path:
                         mandatory.add(path)
-        
+
         return mandatory
 
     def _extract_occurrence_rules(self) -> Dict[str, Tuple[int, Optional[int]]]:
         """Extract occurrence constraints by node_id."""
         rules = {}
-        
+
         for elem in self.tpl.tree.findall(".//*[opt:node_id]", self.tpl.NS):
             node_id = elem.findtext("opt:node_id", "", self.tpl.NS)
             if not node_id:
                 continue
-                
+
             occurrences = elem.find("opt:occurrences", self.tpl.NS)
             if occurrences is not None:
                 lower = int(occurrences.findtext("opt:lower", "0", self.tpl.NS))
                 upper_txt = occurrences.findtext("opt:upper", "", self.tpl.NS)
                 upper = None if not upper_txt else int(upper_txt)
                 rules[node_id] = (lower, upper)
-        
+
         return rules
 
     def _extract_datatype_rules(self) -> Dict[str, str]:
         """Extract expected data types for paths."""
         rules = {}
-        
+
         for elem in self.tpl.tree.findall(".//*[@xsi:type='C_COMPLEX_OBJECT']", self.tpl.NS):
             rm_type = elem.findtext("opt:rm_type_name", "", self.tpl.NS)
             if rm_type:
                 path = self._build_path_to_element(elem)
                 if path:
                     rules[path] = rm_type
-        
+
         return rules
 
     def _extract_terminology_rules(self) -> Dict[str, Set[str]]:
         """Extract terminology constraints (allowed code values)."""
         rules = {}
-        
+
         for code_phrase in self.tpl.tree.findall(".//opt:children[@xsi:type='C_CODE_PHRASE']", self.tpl.NS):
             # Get allowed codes
             codes = set()
             for code_elem in code_phrase.findall("opt:code_list", self.tpl.NS):
                 if code_elem.text:
                     codes.add(code_elem.text)
-            
+
             if codes:
                 # Find the attribute this constraint belongs to
                 attr = self._find_parent_attribute(code_phrase)
@@ -968,13 +1173,13 @@ class kehrnelValidator:
                     path = self._build_json_path_for_attribute(attr)
                     if path:
                         rules[path] = codes
-        
+
         return rules
 
     def _extract_archetype_rules(self) -> Dict[str, str]:
         """Extract archetype ID constraints for slots."""
         rules = {}
-        
+
         for slot in self.tpl.tree.findall(".//ARCHETYPE_SLOT", self.tpl.NS):
             node_id = slot.findtext("opt:node_id", "", self.tpl.NS)
             if node_id:
@@ -985,24 +1190,24 @@ class kehrnelValidator:
                     match = re.search(r'archetype_id/value matches \{/(.*)/\}', includes.text)
                     if match:
                         rules[node_id] = match.group(1)
-        
+
         return rules
 
     def _extract_cardinality_rules(self) -> Dict[str, Tuple[int, Optional[int]]]:
         """Extract cardinality constraints for lists."""
         rules = {}
-        
+
         for attr in self.tpl.tree.findall(".//opt:attributes[@xsi:type='C_MULTIPLE_ATTRIBUTE']", self.tpl.NS):
             card = attr.find("opt:cardinality", self.tpl.NS)
             if card is not None:
                 lower = int(card.findtext("opt:interval/opt:lower", "0", self.tpl.NS))
                 upper_txt = card.findtext("opt:interval/opt:upper", "", self.tpl.NS)
                 upper = None if not upper_txt else int(upper_txt)
-                
+
                 path = self._build_json_path_for_attribute(attr)
                 if path:
                     rules[path] = (lower, upper)
-        
+
         return rules
 
     def _find_parent_attribute(self, elem: ET.Element) -> Optional[ET.Element]:
@@ -1018,7 +1223,7 @@ class kehrnelValidator:
         """Build JSON path for an attribute element."""
         parts = []
         current = attr_el
-        
+
         while current is not None and current.tag != self._root_tag:
             if current.tag.endswith("attributes"):
                 name = current.findtext("opt:rm_attribute_name", "", self.tpl.NS)
@@ -1027,10 +1232,10 @@ class kehrnelValidator:
                     parts.append("0")    
 
             current = self._parent.get(current)
-        
+
         if not parts:
             return None
-            
+
         parts.reverse()
         return "/" + "/".join(parts)
 
@@ -1038,7 +1243,7 @@ class kehrnelValidator:
         """Build path to any element in the template."""
         parts = []
         current = elem
-        
+
         while current is not None and current.tag != self._root_tag:
             # Add attribute names to path
             parent_attr = self._find_parent_attribute(current)
@@ -1047,9 +1252,9 @@ class kehrnelValidator:
                 if attr_name and attr_name not in parts:
                     parts.append(attr_name)
             current = self._parent.get(current)
-        
+
         if not parts:
             return None
-            
+
         parts.reverse()
         return "/" + "/".join(parts)

@@ -1,6 +1,8 @@
 """Composition flattener for the rps_dual persistence strategy."""
 
-from copy import deepcopy
+from copy import deepcopy, copy
+import asyncio
+from pymongo.errors import DuplicateKeyError
 import json
 import logging
 import re
@@ -10,7 +12,19 @@ from typing import Any, Dict, List, Tuple, Optional, Union
 
 from dateutil import parser
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from .exceptions_g import UnknownCodeError
+from .exceptions_g import FlattenerError, UnknownCodeError
+import hashlib
+
+
+def derive_composition_id(canonical: Any, ehr_id: Optional[str] = None) -> str:
+    """Deterministic composition id for payloads that carry none.
+
+    Two ingests of the same composition for the same EHR yield the same id, so
+    re-running a batch is idempotent; different compositions never collide on a
+    shared sentinel such as ``comp-1``.
+    """
+    material = json.dumps({"ehr_id": ehr_id, "composition": canonical}, sort_keys=True, default=str)
+    return "comp-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:24]
 from .encoding import PathCodec
 import jsonschema
 from bson import Binary, ObjectId
@@ -33,6 +47,23 @@ _AT_DOTTED = re.compile(r"^at[0-9]+(?:\.[0-9]{1,4})+$", re.I)
 _START_DOTTED = -10_000
 
 logger = logging.getLogger(__name__)
+
+class DictionaryConflictError(RuntimeError):
+    """A concurrent dictionary registration won; regenerate before persistence."""
+
+
+async def prepare_persistence(flattener, raw_doc):
+    """Register codes before any document using those codes can be stored."""
+    method = getattr(flattener, "transform_for_storage", None)
+    if callable(method):
+        return await method(raw_doc)
+    # Adapter compatibility for stateless/literal transformers.
+    result = flattener.transform_composition(raw_doc)
+    flush = getattr(flattener, "flush_codes_to_db", None)
+    if callable(flush):
+        await flush()
+    return result
+
 
 class CompositionFlattener:
     """
@@ -59,6 +90,7 @@ class CompositionFlattener:
             or "ar_code"
         )
         self.at_strategy = (self.coding_opts.get("atcodes") or {}).get("strategy", "negative_int")
+        self.compact_prefix_convention = (self.coding_opts.get("atcodes") or {}).get("compact_prefix_convention", "legacy")
         self.ar_strategy = (self.coding_opts.get("arcodes") or {}).get("strategy", "sequential")
         pr = (self.coding_opts.get("arcodes") or {}).get("prefix_replace")
         if isinstance(pr, dict):
@@ -70,6 +102,7 @@ class CompositionFlattener:
         self.store_original_at = (self.coding_opts.get("atcodes") or {}).get("store_original", False)
         self.use_codes_db = not (self.ar_strategy == "literal" and self.at_strategy == "literal")
         self._codes_dirty = False
+        self._codes_snapshot = {}
 
         # 1. Composition Fields (Source / Intermediate)
         # UPDATED: Matches the key used in main.py ("composition_fields")
@@ -131,7 +164,8 @@ class CompositionFlattener:
 
         # Load mappings synchronously from file or inline content
         self._load_mappings(mappings_path, mappings_content)
-    
+        self._refresh_codec()
+
     @classmethod
     async def create(
         cls,
@@ -166,7 +200,12 @@ class CompositionFlattener:
         Takes a raw composition document from the source collection and returns
         the flattened base document and the search document using dynamic keys.
         """
-        comp = raw_doc["canonicalJSON"]
+        comp = raw_doc.get("canonicalJSON")
+        if not isinstance(comp, dict) or comp.get("_type") != "COMPOSITION":
+            raise FlattenerError(
+                "RPS Dual requires a canonical COMPOSITION. Convert FLAT or "
+                "STRUCTURED input with its registered OPT before projection."
+            )
         root_aid = self._archetype_id(comp) or "unknown"
         template_name = self._template_id(comp) or root_aid
         template_id = template_name
@@ -189,11 +228,12 @@ class CompositionFlattener:
                 if not path_val:
                     continue
                 parts = str(path_val).split(self.path_separator)
-                ancestors[str(path_val)] = node
+                instance_chain = self._instance_chain(node, parts)
+                ancestors[(str(path_val), instance_chain)] = node
                 pc_set = {self.path_separator.join(parts[:i]) for i in range(1, len(parts) + 1)}
 
                 for rule in rules:
-                    if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors):
+                    if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, instance_chain=instance_chain):
                         slim = self._apply_rule(rule, node, dblock)
                         if slim:
                             sn.append(slim)
@@ -254,6 +294,12 @@ class CompositionFlattener:
         if search_doc is not None:
             self._apply_envelope_fields(search_doc, source_envelope, self.search_envelope_fields)
 
+        # Keep vendor context and OPT provenance outside the clinical node
+        # tree and outside shortcut/field rewriting. Search/AQL sees RM data.
+        if raw_doc.get("source_metadata") is not None:
+            if "source_metadata" in base_doc:
+                raise FlattenerError("Configured storage fields conflict with source_metadata")
+            base_doc["source_metadata"] = deepcopy(raw_doc["source_metadata"])
         return base_doc, search_doc
 
     def project_search_from_flattened(self, base_doc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -306,11 +352,12 @@ class CompositionFlattener:
                 dblock = {}
 
             parts = str(path_val).split(self.path_separator)
-            ancestors[str(path_val)] = node
+            instance_chain = self._instance_chain(node, parts)
+            ancestors[(str(path_val), instance_chain)] = node
             pc_set = {self.path_separator.join(parts[:i]) for i in range(1, len(parts) + 1)}
 
             for rule in rules:
-                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors):
+                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, instance_chain=instance_chain):
                     slim = self._apply_rule_to_flattened_node(rule, node, dblock)
                     if slim:
                         sn.append(slim)
@@ -348,6 +395,41 @@ class CompositionFlattener:
         return search_doc
 
 
+    async def transform_for_storage(self, raw_doc):
+        if not self.use_codes_db or self.db is None:
+            return self.transform_composition(raw_doc)
+        # Append-only registered mappings can be reused without a database
+        # round trip. Preview-only allocations are deliberately excluded.
+        if not self._codes_dirty:
+            known = copy(self)
+            known.code_book = deepcopy(self.code_book)
+            known.seq = deepcopy(self.seq)
+            known.path_codec = PathCodec(separator=self.path_separator, shortcuts=self.shortcut_keys)
+            known._refresh_codec()
+            result = known.transform_composition(raw_doc)
+            if not known._codes_dirty:
+                return result
+        # Each attempt owns its dictionaries and codec; API requests can share
+        # the parent flattener without sharing mutable allocation state.
+        for attempt in range(16):
+            worker = copy(self)
+            worker.code_book = deepcopy(self.code_book)
+            worker.seq = deepcopy(self.seq)
+            worker.path_codec = PathCodec(separator=self.path_separator, shortcuts=self.shortcut_keys)
+            await worker._load_codes_from_db()
+            result = worker.transform_composition(raw_doc)
+            try:
+                await worker.flush_codes_to_db()
+            except DictionaryConflictError:
+                await asyncio.sleep(min(0.002 * (attempt + 1), 0.03))
+                continue
+            self.code_book, self.seq = worker.code_book, worker.seq
+            self._codes_snapshot = worker._codes_snapshot
+            self._codes_dirty = False
+            self._refresh_codec()
+            return result
+        raise DictionaryConflictError("Dictionary registration remained busy; retry ingestion. No composition was stored.")
+
     async def _load_codes_from_db(self):
         if not self.use_codes_db:
             return
@@ -359,6 +441,7 @@ class CompositionFlattener:
         )
         codes_col = self.db[codes_collection]
         doc = await codes_col.find_one({"_id": self.codes_document_id}) or {}
+        self._codes_snapshot = deepcopy(doc)
 
         ar_book: dict[str, Any] = {}
         for rm, subtree in doc.items():
@@ -368,17 +451,27 @@ class CompositionFlattener:
                     if isinstance(vers, dict):
                         for ver, code in vers.items():
                             ar_book[f"{rm}.{name}.{ver}"] = code
-        
+
         at_book = {}
         for k, v in (doc.get("at") or {}).items():
             at_book[k] = v
-        
+
         self.code_book["ar_code"] = ar_book
         self.code_book["at"] = at_book
         if isinstance(doc.get("_max"), int):
             self.seq["ar_code"] = doc.get("_max", self.seq["ar_code"])
         if isinstance(doc.get("_min"), int):
             self.seq["at"] = doc.get("_min", self.seq.get("at", -1))
+        # Older dictionaries did not always carry counters. Never allocate a
+        # code already present in those snapshots.
+        self.seq["ar_code"] = max([self.seq["ar_code"], *[int(c) for c in ar_book.values() if str(c).isdigit()]])
+        self.seq["at"] = min([self.seq["at"], *[c for c in at_book.values() if isinstance(c, int)]])
+        reverse = {}
+        for kind, book in (("archetype", ar_book), ("at-code", at_book)):
+            for name, code in book.items():
+                if str(code) in reverse and reverse[str(code)] != name:
+                    raise ValueError(f"Non-unique {kind} dictionary; audit existing mappings before ingestion")
+                reverse[str(code)] = name
         self._codes_dirty = False
         logger.info(
             "Loaded %s ar_codes and %s at_codes from DB.",
@@ -400,7 +493,9 @@ class CompositionFlattener:
         )
         codes_col = self.db[codes_collection]
         nested: Dict[str, Any] = {
+            **deepcopy(self._codes_snapshot),
             "at": self.code_book.get("at", {}),
+            "_revision": int(self._codes_snapshot.get("_revision", 0)) + 1,
         }
         if isinstance(self.seq.get("at"), int):
             nested["_min"] = self.seq.get("at", -1)
@@ -411,16 +506,26 @@ class CompositionFlattener:
             parts = sid.split(".")
             rm, name, ver = parts[0], parts[1] if len(parts) > 1 else "", ".".join(parts[2:])
             nested.setdefault(rm, {}).setdefault(name, {})[ver] = code
-        
+
         if isinstance(self.seq.get("ar_code"), int):
             nested["_max"] = max(max_code, self.seq.get("ar_code", 0))
-        
-        await codes_col.replace_one(
-            {"_id": self.codes_document_id},
-            {"_id": self.codes_document_id, **nested},
-            upsert=True,
-        )
+
+        previous_revision = self._codes_snapshot.get("_revision")
+        selector = {"_id": self.codes_document_id, "_revision":
+                    previous_revision if previous_revision is not None else {"$exists": False}}
+        try:
+            written = await codes_col.replace_one(
+                selector, {"_id": self.codes_document_id, **nested},
+                upsert=not bool(self._codes_snapshot),
+            )
+        except DuplicateKeyError as exc:
+            raise DictionaryConflictError("Dictionary changed; regenerate before storing compositions") from exc
+        if written is not None and not written.matched_count and written.upserted_id is None:
+            raise DictionaryConflictError("Dictionary changed; regenerate before storing compositions")
+        self._codes_snapshot = {"_id": self.codes_document_id, **deepcopy(nested)}
         self._codes_dirty = False
+        from kehrnel.engine.domains.openehr.query_cache.cache import invalidate_query_metadata
+        invalidate_query_metadata()
         logger.info("Flushed codes to DB.")
 
     async def _load_shortcuts_from_db(self):
@@ -783,6 +888,10 @@ class CompositionFlattener:
             else:
                 raise ValueError(f"Could not parse at-code: {at}")
 
+        if any(str(existing) == str(code) and name != s
+               for book in (self.code_book["at"], self.code_book["ar_code"])
+               for name, existing in book.items()):
+            raise ValueError("At-code encoding collision; preserve the existing dictionary and choose an unambiguous encoding for a new collection")
         self.code_book["at"][s] = code
         self._codes_dirty = True
         if self.store_original_at:
@@ -790,7 +899,7 @@ class CompositionFlattener:
         return code
 
     def _encode_at_compact(self, s: str) -> str:
-        if self.path_separator == "/":
+        if self.compact_prefix_convention == "significant_digits" or (self.compact_prefix_convention == "legacy" and self.path_separator == "/"):
             digits = s[2:] if s.startswith("at") else s
             significant = digits.lstrip("0") or "0"
             if len(significant) == 1:
@@ -815,14 +924,14 @@ class CompositionFlattener:
         sid_lower = sid.lower()
         if key == "ar_code" and sid_lower.startswith("at"):
             return self._at_code_to_int(sid)
-        
+
         book = self.code_book.setdefault(key, {})
         if sid in book:
             return book[sid]
 
         if self.role != "primary":
             raise UnknownCodeError(key, sid)
-        
+
         if key == "ar_code":
             if self.ar_strategy == "short_prefix":
                 code = self._encode_ar_short(sid)
@@ -837,6 +946,9 @@ class CompositionFlattener:
             self.seq[key] += 1
             code = self.seq[key]
 
+        if any(str(existing) == str(code) and name != sid
+               for entries in (book, self.code_book.get("at", {})) for name, existing in entries.items()):
+            raise ValueError("Archetype encoding collision; preserve the existing dictionary and choose an unambiguous encoding for a new collection")
         book[sid] = code
         if key == "ar_code":
             self._codes_dirty = True
@@ -985,7 +1097,7 @@ class CompositionFlattener:
                         self._walk(itm, new_anc_codes, new_anc_pi, cn, kp_chain=base_kp + [k_long], list_index=idx)
 
     # --- Utility functions converted to private methods ---
-    
+
     @staticmethod
     def _archetype_id(obj: dict) -> str | None:
         ad = obj.get("archetype_details", {})
@@ -1022,7 +1134,7 @@ class CompositionFlattener:
         Everything else stays embedded in its parent.
         """
         return isinstance(obj, dict) and "archetype_node_id" in obj
-        
+
     def _sc_key(self, key: str) -> str:
         """Return shortcut key if available, otherwise return original key."""
         return self.shortcut_keys.get(key, key)
@@ -1036,7 +1148,7 @@ class CompositionFlattener:
     def _get_rules_for(self, template: int, original_num: str) -> list[dict]:
         if template in self.active_rules:
             return self.active_rules[template]
-        
+
         raw_block = self.raw_rules.get(original_num, {})
         if not raw_block:
             # Try version-flexible matching as fallback
@@ -1045,14 +1157,14 @@ class CompositionFlattener:
                 if rule_key.startswith(base_name + '.v'):
                     raw_block = self.raw_rules[rule_key]
                     break
-        
+
         compiled: list[dict] = []
         for r in raw_block.get("rules", []):
             w = r["when"]
             p_raw = w.get("pathChain", [])
             c_raw = w.get("contains", [])
             extra = [(k, v) for k, v in w.items() if k not in ("pathChain", "contains")]
-            
+
             try:
                 compiled_rule = {
                     "_path": tuple(self._seg_to_int(x) for x in p_raw),
@@ -1203,7 +1315,7 @@ class CompositionFlattener:
                     item["name"] = re.sub(r"\\(['\"\\])", r"\1", named.group(1) if named.group(1) is not None else named.group(2))
                 selectors.append(item)
         return selectors
-        
+
     def _seg_to_int(self, seg: str | int) -> Any:
         if isinstance(seg, int): return seg
         if isinstance(seg, str):
@@ -1251,7 +1363,13 @@ class CompositionFlattener:
             cur = cur.setdefault(part, {})
         cur[parts[-1]] = value
         
-    def _rule_matches(self, rule, pc_set, parts, dblock, *, ancestors=None) -> bool:
+    def _instance_chain(self, node, parts):
+        raw = node.get(self.cf_pi)
+        if isinstance(raw, (list, tuple)) and len(raw) == len(parts):
+            return tuple(int(value) for value in raw)
+        return tuple(-1 for _ in parts)
+
+    def _rule_matches(self, rule, pc_set, parts, dblock, *, ancestors=None, instance_chain=None) -> bool:
         if rule.get("_root_only") and len(parts) != 1:
             return False
         if rule["_path"] and self.path_separator.join(str(x) for x in rule["_path"]) not in pc_set:
@@ -1270,7 +1388,8 @@ class CompositionFlattener:
             for index in range(len(parts) - len(pattern) + 1):
                 if parts[index:index + len(pattern)] != pattern:
                     continue
-                ancestor = (ancestors or {}).get(self.path_separator.join(parts[index:]))
+                ancestor_path = self.path_separator.join(parts[index:])
+                ancestor = (ancestors or {}).get((ancestor_path, instance_chain[index:]))
                 data = dblock if index == 0 else (ancestor or {}).get(self.cf_data, {})
                 name = self._dpath_get(data, "name.value")
                 if name is None:
@@ -1280,7 +1399,7 @@ class CompositionFlattener:
                     break
             if not matches:
                 return False
-        
+
         # Wrap dblock to match "data.value" expectation in rules
         if any(self._dpath_get({"data": dblock}, path) != val_req for path, val_req in rule["_extra"]):
             return False
@@ -1366,10 +1485,12 @@ class CompositionFlattener:
         Writes to 'slim' using Search Keys (sf_*).
         """
         slim: dict = {}
-        
+
         # 1. Path
         if self.sf_path and "p" in rule["copy"]: 
-             slim[self.sf_path] = self._encode_path_for_profile(node.get(self.cf_path), self.search_encoding_profile)
+            slim[self.sf_path] = self._encode_path_for_profile(
+                node.get(self.cf_path), self.search_encoding_profile
+            )
 
         # 2. Archetype Path
         if self.sf_ap and self.cf_ap and self.cf_ap in node:
@@ -1377,7 +1498,7 @@ class CompositionFlattener:
 
         # 3. Ancestors
         if self.sf_anc and "_anc" in node:
-             slim[self.sf_anc] = node["_anc"]
+            slim[self.sf_anc] = node["_anc"]
 
         # Retain exact post-search correlation metadata from live ingestion.
         if self.sf_kp and "kp" in node:
@@ -1390,9 +1511,9 @@ class CompositionFlattener:
             if expr.startswith("data."):
                 sub = expr[5:] # Remove "data."
                 val = self._dpath_get(dblock, sub)
-                
+
                 if val is None: continue
-                
+
                 cur = slim.setdefault(self.sf_data, {})
                 path_parts = sub.split(".")
                 for part in path_parts[:-1]:
@@ -1507,33 +1628,27 @@ class CompositionFlattener:
 
     def _refresh_codec(self):
         """Refresh path codec with current dictionaries and shortcuts."""
-        self.path_codec = PathCodec(
-            ar_codes=self.code_book.get("ar_code") or {},
-            at_codes=self.code_book.get("at") or {},
-            separator=self.path_separator,
-            shortcuts=self.shortcut_keys,
-        )
+        # Keep the codec and its dictionaries live for cached unflatteners.
+        # Copying an initially empty dictionary loses codes allocated on the
+        # first write, producing numeric IDs in reconstructed RM JSON.
+        self.path_codec.ar_codes = self.code_book.setdefault("ar_code", {})
+        self.path_codec.at_codes = self.code_book.setdefault("at", {})
+        self.path_codec.separator = self.path_separator
+        self.path_codec.shortcuts = self.shortcut_keys
 
     def _normalize_top_level_datetime(self, value: Any) -> Any:
+        from kehrnel.engine.domains.openehr.temporal import milliseconds
+
         if value is None:
             return None
         if isinstance(value, str):
             try:
-                return parser.isoparse(value)
+                return milliseconds(parser.isoparse(value))
             except Exception:
                 return value
         return value
-        
+
     def _to_bson_dates(self, obj):
-        if isinstance(obj, dict):
-            t0 = obj.get("_type")
-            if t0 in ("DV_DATE_TIME", "DV_DATE") and isinstance(obj.get("value"), str):
-                try:
-                    dt = parser.isoparse(obj["value"])
-                    if dt.tzinfo is not None: dt = dt.astimezone(timezone.utc).replace(tzinfo=None)
-                    new = obj.copy(); new["value"] = dt; return new
-                except Exception: return obj
-            return {k: self._to_bson_dates(v) for k, v in obj.items()}
-        if isinstance(obj, list):
-            return [self._to_bson_dates(item) for item in obj]
-        return obj
+        from kehrnel.engine.domains.openehr.temporal import to_bson
+
+        return to_bson(obj)

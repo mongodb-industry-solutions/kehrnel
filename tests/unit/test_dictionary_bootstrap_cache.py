@@ -99,6 +99,21 @@ async def test_dictionary_bootstrap_ready_cache_skips_repeated_db_checks(monkeyp
 
 
 @pytest.mark.asyncio
+async def test_dictionary_bootstrap_rechecks_after_store_release_changes(monkeypatch):
+    monkeypatch.setenv("KEHRNEL_DICTIONARY_READY_CACHE_TTL_SECONDS", "60")
+    request = _request()
+    db = _ready_db()
+    context = _context(db, _activation(), SimpleNamespace(dispatch=AsyncMock()))
+    context["store_release"] = "sha256:first"
+
+    assert await database_module.ensure_active_openehr_dictionaries(request, context=context) is False
+    context["store_release"] = "sha256:second"
+    assert await database_module.ensure_active_openehr_dictionaries(request, context=context) is False
+
+    assert db.list_collection_names_calls == 2
+
+
+@pytest.mark.asyncio
 async def test_dictionary_bootstrap_ready_cache_rechecks_after_ttl(monkeypatch):
     clock = {"value": 100.0}
 

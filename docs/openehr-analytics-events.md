@@ -17,7 +17,7 @@ source distributions. Published `v<package-version>` releases receive these file
 and `SHA256SUMS`. A wheel contains the implementation and bundled strategy resources;
 the approved environment configuration, dictionaries and secrets are separate.
 Retain the wheel checksum, code commit and approved bundle digest for each rollout.
-Python 3.10+ is declared by the package; this change was locally tested on Python 3.12.
+Python 3.11+ is required by the package; this change was locally tested on Python 3.12.
 
 ## Construct one client per worker
 

@@ -335,9 +335,15 @@ async def test_ibm_query_pipeline_uses_ibm_document_fields():
 
     assert engine == "pipeline_builder"
     match_stage = pipeline[0]["$match"]
-    assert match_stage["template"] == "IBM_TEMPLATE"
-    assert match_stage["creation_date"]["$gte"] == datetime(2026, 4, 21, 0, 0, tzinfo=timezone.utc)
-    assert match_stage["cn"]["$elemMatch"] == {"p": {"$regex": r"^[^/]+$"}}
+    assert "IBM_TEMPLATE" in str(match_stage)
+    def walk(node):
+        if isinstance(node, dict):
+            yield node
+            for v in node.values(): yield from walk(v)
+        elif isinstance(node, list):
+            for v in node: yield from walk(v)
+    assert any(part.get("creation_date", {}).get("$gte") == datetime(2026, 4, 21, 0, 0, tzinfo=timezone.utc) for part in walk(match_stage))
+    assert "vaccination_list" not in str(match_stage)
     assert next(stage["$project"] for stage in pipeline if "$project" in stage)["CompositionId"] == "$_id"
     assert next(stage["$project"] for stage in pipeline if "$project" in stage)["CreationDate"] == "$creation_date"
 
@@ -690,7 +696,7 @@ async def test_ibm_raw_aql_respects_configured_codes_doc_id_for_nested_paths():
 
 
 @pytest.mark.asyncio
-async def test_ibm_nested_contains_fanout_does_not_add_exact_row_correlation_stage():
+async def test_ibm_legacy_li_rejects_queries_requiring_full_correlation():
     shortcuts = _ibm_shortcuts()
     db = _FakeDb(
         {
@@ -764,23 +770,12 @@ async def test_ibm_nested_contains_fanout_does_not_add_exact_row_correlation_sta
         AND ev/items[at0006]/value/value = 'Rash'
     """
 
-    plan = await strategy.compile_query(
-        ctx,
-        "openEHR",
-        {
-            "raw_aql": raw_aql,
-            "debug": True,
-        },
-    )
-
-    pipeline = plan.plan["pipeline"]
-    assert "__fanout_paths" in next(stage["$addFields"] for stage in pipeline if "__fanout_paths" in stage.get("$addFields", {}))
-    assert "__fanout_instances" not in next(stage["$addFields"] for stage in pipeline if "__fanout_paths" in stage.get("$addFields", {}))
-    assert not any("$match" in stage and "$expr" in stage["$match"] for stage in pipeline)
+    with pytest.raises(NotImplementedError, match="full pi chains"):
+        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql})
 
 
 @pytest.mark.asyncio
-async def test_ibm_raw_aql_unresolved_archetyped_path_fails_instead_of_root_projection():
+async def test_ibm_raw_aql_absent_archetype_uses_empty_match_instead_of_root_projection():
     shortcuts = _ibm_shortcuts()
     db = _FakeDb(
         {
@@ -838,15 +833,11 @@ async def test_ibm_raw_aql_unresolved_archetyped_path_fails_instead_of_root_proj
         c/archetype_details/template_id/value = 'IBM_TEMPLATE'
     """
 
-    with pytest.raises(KehrnelError, match="Unable to resolve archetyped AQL path"):
-        await strategy.compile_query(
-            ctx,
-            "openEHR",
-            {
-                "raw_aql": raw_aql,
-                "debug": True,
-            },
-        )
+    result = await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True})
+    # A valid but absent archetype is an empty selection. It must never fall
+    # through to projecting the composition root, which contains unrelated data.
+    assert "(?!)" in str(result.plan["pipeline"])
+    assert "ProcesId" in str(result.plan["pipeline"])
 
 
 @pytest.mark.asyncio

@@ -95,11 +95,26 @@ class AQLtoMQLTransformer:
 
     def _initialize_components(self):
         """Initialize all transformer components with proper dependencies."""
+        from ..semantics import validate_semantics
+        from ..contains_predicates import normalize_contains_predicates
+        from ..compiler import extract_ehr_id_from_ast
+        from ..contains_clause import find_deepest_referenced_alias
+        self.ast = normalize_contains_predicates(self.ast)
+        validate_semantics(self.ast)
+        inferred_id = extract_ehr_id_from_ast(self.ast)
+        if self.ehr_id is not None and inferred_id is not None and self.ehr_id != inferred_id:
+            raise ValueError("The supplied EHR identifier conflicts with the query")
+        if self.ehr_id is None:
+            self.ehr_id = inferred_id
         # 1. Validate AST structure
         ASTValidator.validate_ast(self.ast)
         
         # 2. Detect key aliases
         self.ehr_alias, self.composition_alias = ASTValidator.detect_key_aliases(self.ast)
+        if self.schema_config.get("path_instance_mode") == "scalar" and find_deepest_referenced_alias(
+            self.ast, self.ast.get("contains"), composition_alias=self.composition_alias,
+        ):
+            raise NotImplementedError("Exact repeated-instance queries require full pi chains in a new collection")
         self.version_alias = ASTValidator.detect_version_alias(self.ast)
         
         # 3. Build context map
@@ -119,6 +134,7 @@ class AQLtoMQLTransformer:
                 composition_collection=self.schema_config.get("collection"),
                 separator=self.schema_config.get("separator"),
                 atcode_strategy=self.schema_config.get("atcode_strategy"),
+                compact_prefix_convention=self.schema_config.get("compact_prefix_convention", "legacy"),
             )
         
         # 6. Initialize format resolver with archetype resolver
@@ -204,20 +220,22 @@ class AQLtoMQLTransformer:
         if let_stage:
             pipeline.append(let_stage)
 
-        # 2.5. Aggregate-only SELECT clauses should run before any row fanout.
-        # Fanout is useful for row projections, but it duplicates values for aggregate
-        # result sets where each matched source value must be counted exactly once.
-        aggregate_stages = await self.pipeline_builder.build_aggregate_stages(self.ast)
-        if aggregate_stages:
-            pipeline.extend(aggregate_stages)
-            return pipeline
         has_mixed_aggregate_projection = self.pipeline_builder.has_mixed_aggregate_projection(self.ast)
-
-        # 3. Prepare row fanout and row-level filters. We only apply the page cap
-        # before fanout when no row-level post-filter is needed; otherwise the
-        # cap must stay after that filter to avoid dropping valid rows.
         fanout_stages = await self.pipeline_builder.build_row_fanout_stages(self.ast)
         row_exact_match = await self.pipeline_builder.build_row_exact_match_stage(self.ast)
+        aggregate_stages = await self.pipeline_builder.build_aggregate_stages(self.ast)
+        if aggregate_stages:
+            # A facet emits a result even when its input is empty: AQL COUNT is
+            # zero and other aggregates are null in that case.
+            aggregates = self.pipeline_builder._parse_aggregate_columns(self.ast)
+            empty = {a['alias']: 0 if a['function_name'] == 'COUNT' else None for a in aggregates}
+            rows = [*fanout_stages, *([row_exact_match] if row_exact_match else []), *aggregate_stages]
+            pipeline.extend([
+                {"$facet": {"__aggregate_result": rows}},
+                {"$replaceWith": {"$ifNull": [{"$first": "$__aggregate_result"}, {"$literal": empty}]}},
+            ])
+            pipeline.extend(self._pagination_stages())
+            return pipeline
 
         # 5. Cache repeated node filters only when the expected scan savings justify it.
         projection_cache_plan = await self.pipeline_builder.build_projection_cache_plan(self.ast)
@@ -237,6 +255,17 @@ class AQLtoMQLTransformer:
             }
         projection_path_lookup_stage = self.pipeline_builder.build_projection_path_lookup_stage(projection_cache_plan)
         projection_cache_stage = self.pipeline_builder.build_projection_cache_stage(projection_cache_plan)
+
+        # The path lookup depends only on the composition node array. When the
+        # query also fans rows out, compute that lookup in the same pre-unwind
+        # stage as the fanout candidates. Besides removing a stage, this avoids
+        # rebuilding the full path map once for every unwound row.
+        if fanout_stages and projection_path_lookup_stage:
+            fanout_fields = fanout_stages[0].get("$addFields")
+            lookup_fields = projection_path_lookup_stage.get("$addFields")
+            if isinstance(fanout_fields, dict) and isinstance(lookup_fields, dict):
+                fanout_stages[0] = {"$addFields": {**fanout_fields, **lookup_fields}}
+                projection_path_lookup_stage = None
 
         # 6. Build the $project stage from the SELECT clause
         project_stage = await self.pipeline_builder.build_project_stage(
@@ -260,7 +289,14 @@ class AQLtoMQLTransformer:
             and not distinct_stages
             and (pre_projection_sort is not None or sort_stage is None)
         )
-        page_before_fanout = can_apply_pagination_before_projection and row_exact_match is None
+        # Pagination applies to AQL result rows. A fanout can emit more than one
+        # row per composition, so it must complete before OFFSET/LIMIT even when
+        # no row-sensitive WHERE predicate is present.
+        page_before_fanout = (
+            can_apply_pagination_before_projection
+            and row_exact_match is None
+            and not fanout_stages
+        )
         page_after_fanout = can_apply_pagination_before_projection and not page_before_fanout
 
         if page_before_fanout and pre_projection_sort:
@@ -298,6 +334,7 @@ class AQLtoMQLTransformer:
             if sort_stage:
                 pipeline.append(sort_stage)
             pipeline.extend(self._pagination_stages())
+            pipeline.extend(self.pipeline_builder.original_temporal_result_stages())
             return pipeline
 
         if project_stage:
@@ -310,6 +347,8 @@ class AQLtoMQLTransformer:
             if sort_stage:
                 pipeline.append(sort_stage)
             pipeline.extend(self._pagination_stages())
+
+        pipeline.extend(self.pipeline_builder.original_temporal_result_stages())
         
         return pipeline
 
@@ -318,7 +357,20 @@ class AQLtoMQLTransformer:
         Constructs the full MongoDB aggregation pipeline starting with $search.
         Uses search pipeline builder (for search collection).
         """
-        return await self.search_pipeline_builder.build_search_pipeline(self.ast)
+        search = self.search_pipeline_builder
+        if search._has_search_page_token(self.ast):
+            raise NotImplementedError("Search tokens cannot page expanded AQL rows; use LIMIT/OFFSET.")
+        candidate = await search.build_search_stage(self.ast)
+        if not candidate:
+            raise NotImplementedError("No complete Search candidate predicate is available.")
+        return [candidate,
+            {"$lookup": {"from": search.full_compositions_collection,
+                         "localField": "_id", "foreignField": self.schema_config.get("comp_id", "comp_id"),
+                         "as": "__source"}},
+            {"$unwind": "$__source"}, {"$replaceWith": "$__source"},
+            *(await self.build_pipeline()),
+        ]
+
 
     def should_use_search_strategy(self, ehr_id: Optional[str] = None, force_search: bool = False) -> bool:
         """

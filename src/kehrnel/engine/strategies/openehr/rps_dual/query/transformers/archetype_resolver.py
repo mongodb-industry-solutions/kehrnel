@@ -24,9 +24,11 @@ class ArchetypeResolver:
         composition_collection: str | None = None,
         separator: str | None = None,
         atcode_strategy: str | None = None,
+        compact_prefix_convention: str = "legacy",
         code_items: Dict[str, Any] | None = None,
         data_driven_path_discovery: bool | None = None,
     ):
+        self.compact_prefix_convention = compact_prefix_convention
         self.db = db
         self.codes_collection = codes_collection or "_codes"
         self.codes_doc_id = codes_doc_id or "ar_code"
@@ -220,7 +222,7 @@ class ArchetypeResolver:
         if digits is None:
             return None
 
-        if self.separator == "/":
+        if self.compact_prefix_convention == "significant_digits" or (self.compact_prefix_convention == "legacy" and self.separator == "/"):
             significant = digits.lstrip("0") or "0"
             if len(significant) == 1:
                 prefix = "D"

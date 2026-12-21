@@ -155,6 +155,54 @@
         "encodingProfileFromConfig": "collections.compositions.encodingProfile",
         "indexes": [
           {
+            "id": "idx_composition_identity",
+            "type": "btree",
+            "fields": [
+              "comp_id"
+            ],
+            "options": {
+              "name": "idx_composition_identity"
+            },
+            "requirement": "recommended",
+            "configResolved": true,
+            "purpose": "Equality lookup when hydrating a composition from a Search candidate.",
+            "fieldsFromConfig": [
+              {
+                "field": "comp_id",
+                "configPath": "fields.document.comp_id"
+              }
+            ]
+          },
+          {
+            "id": "idx_patient_timeline",
+            "type": "btree",
+            "fields": [
+              "ehr_id",
+              "time_c",
+              "comp_id"
+            ],
+            "options": {
+              "name": "idx_patient_timeline"
+            },
+            "requirement": "recommended",
+            "configResolved": true,
+            "purpose": "Patient commit-time ordering with a unique composition/version tie-breaker.",
+            "fieldsFromConfig": [
+              {
+                "field": "ehr_id",
+                "configPath": "fields.document.ehr_id"
+              },
+              {
+                "field": "time_c",
+                "configPath": "fields.document.time_committed"
+              },
+              {
+                "field": "comp_id",
+                "configPath": "fields.document.comp_id"
+              }
+            ]
+          },
+          {
             "id": "idx_patient_path",
             "type": "btree",
             "fields": ["ehr_id", "cn.p", "time_c"],

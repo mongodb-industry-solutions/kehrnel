@@ -1,3 +1,4 @@
+from ..inline_tags import read_inline_tags, response_tag_headers
 from fastapi import APIRouter, Depends, status, Body, Response, Header, Query, Request, HTTPException
 from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -57,19 +58,35 @@ from kehrnel.api.domains.openehr.composition.api_responses import (
 )
 
 
+from kehrnel.api.domains.openehr.composition.serialization import (
+    INPUT_OPENAPI, MEDIA_TYPES, canonicalize, input_format, output_format,
+    prepare_representation, render_representation, composition_responses,
+)
+
+
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     prefix="/ehr/{ehr_id}",
     tags=["Composition"]
 )
 
 
+def _template_id(request, query_value):
+    header = request.headers.get("openehr-template-id")
+    if header and query_value and header != query_value:
+        raise HTTPException(400, "openehr-template-id conflicts with templateId")
+    return header or query_value
+
+
 async def get_flattener(request: Request) -> CompositionFlattener:
     """
-    Dependency to retrieve the globally initialized CompositionFlattener
+    Dependency to retrieve the request-scoped CompositionFlattener
     """
     context = await resolve_active_openehr_context(request, ensure_ingestion=True)
     await ensure_active_openehr_dictionaries(request, context=context)
-    flattener = getattr(request.app.state, "flattener", None)
+    flattener = getattr(getattr(request.state, "openehr_ingestion", None), "flattener", None)
     if flattener is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -79,9 +96,9 @@ async def get_flattener(request: Request) -> CompositionFlattener:
 
 
 async def get_unflattener(request: Request) -> CompositionUnflattener:
-    """Dependency to retrieve the globally initialized CompositionUnflattener."""
+    """Dependency to retrieve the request-scoped CompositionUnflattener."""
     await resolve_active_openehr_context(request, ensure_ingestion=True)
-    unflattener = getattr(request.app.state, "unflattener", None)
+    unflattener = getattr(getattr(request.state, "openehr_ingestion", None), "unflattener", None)
     if unflattener is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -96,19 +113,22 @@ async def get_unflattener(request: Request) -> CompositionUnflattener:
     response_model_by_alias = False,
     status_code = status.HTTP_201_CREATED,
     summary = "Create Composition",
-    responses = create_composition_responses
+    responses = composition_responses(create_composition_responses, 201),
+    openapi_extra=INPUT_OPENAPI,
 )
 async def create_composition_endpoint(
     ehr_id: str,
     response: Response,
     request: Request,
-    composition_create: CompositionCreate = Body(
+    composition_create: Dict[str, Any] = Body(
         ...,
-        description = "The composition object to be created, structured according to a template"
+        description = "Canonical, STRUCTURED, or FLAT composition. Simplified Formats require templateId."
     ),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
     flattener: CompositionFlattener = Depends(get_flattener),
-    config: CompositionCollectionNames = Depends(get_composition_config)
+    config: CompositionCollectionNames = Depends(get_composition_config),
+    format: Optional[str] = Query(None, description="Better compatibility format: CANONICAL, STRUCTURED, or FLAT"),
+    template_id: Optional[str] = Query(None, alias="templateId", description="Exact registered OPT identifier for Simplified Formats"),
 ):
     """
     Creates a new `composition` and adds it to the specified EHR.
@@ -121,20 +141,23 @@ async def create_composition_endpoint(
     Upon successfull creation, the new `composition` object is returned, and the `Location`, `ETag`, and `Last-Modified` headers are set.
     """
 
+    response_format = output_format(request.headers.get("accept"))
+    composition_create = await canonicalize(
+        composition_create,
+        db=db,
+        format=input_format(request.headers.get("content-type"), format),
+        template_id=_template_id(request, template_id),
+    )
+    response_codec = await prepare_representation(db, composition_create.content, response_format, composition_create.source_metadata)
     try:
-        payload = composition_create.root if hasattr(composition_create, "root") else {}
-        if not isinstance(payload, dict) or payload.get("_type") != "COMPOSITION":
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Request body must be a canonical COMPOSITION object.",
-            )
         new_composition = await add_composition(
             ehr_id=ehr_id,
             composition_create=composition_create,
             db=db,
             config=config,
             flattener=flattener,
-            merge_search_docs=config.merge_search_docs
+            merge_search_docs=config.merge_search_docs,
+            inline_tags=read_inline_tags(request),
         )
     except HTTPException:
         raise
@@ -150,6 +173,12 @@ async def create_composition_endpoint(
     last_modified_gmt = formatdate(new_composition.time_created.timestamp(), usegmt = True)
     response.headers["Last-Modified"] = last_modified_gmt
 
+    response.headers["Vary"] = "Accept"
+    if response_codec is not None:
+        return JSONResponse(
+            content=render_representation(response_codec, new_composition.data, response_format, new_composition.source_metadata),
+            status_code=201, headers=dict(response.headers), media_type=MEDIA_TYPES[response_format],
+        )
     return new_composition
 
 
@@ -241,8 +270,11 @@ async def get_composition_by_id(
     ehr_id: str,
     uid_based_id: str,
     response: Response,
+    request: Request,
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
-    config: CompositionCollectionNames = Depends(get_composition_config)
+    config: CompositionCollectionNames = Depends(get_composition_config),
+    format: Optional[str] = Query(None),
+    version_at_time: Optional[str] = Query(None, description="Version extant at this commit time; use a base object UID"),
 ):
     """
     Retrieves a version of a `COMPOSITION` from a given EHR.
@@ -255,6 +287,11 @@ async def get_composition_by_id(
     The `ETag`, `Last-Modified`, and `Location` headers are set for the specific
     version that is returned.
     """
+    if version_at_time:
+        if "::" in uid_based_id:
+            raise HTTPException(400, "version_at_time requires a base object UID")
+        version = await retrieve_composition_version(ehr_id, uid_based_id, db, config, version_at_time)
+        uid_based_id = version.uid.value
     composition = await retrieve_composition(
         ehr_id = ehr_id,
         uid_based_id = uid_based_id,
@@ -265,28 +302,40 @@ async def get_composition_by_id(
     # Return explicit JSONResponse with headers and status code
     # The 'composition.uid' will always be the full version_uid of the returned object
     last_modified_gmt = formatdate(composition.time_created.timestamp(), usegmt = True)
-    
+
     # Convert the data to JSON-serializable format
     import json
     from datetime import datetime, date
-    
+
     def json_serializer(obj):
         """JSON serializer for objects not serializable by default json code"""
         if isinstance(obj, (datetime, date)):
             return obj.isoformat()
         raise TypeError(f"Object of type {obj.__class__.__name__} is not JSON serializable")
-    
+
     # Serialize and deserialize to ensure all datetime objects are converted to strings
     json_data = json.loads(json.dumps(composition.data, default=json_serializer))
-    
+
+    response_format = output_format(request.headers.get("accept"), format)
+    response_codec = await prepare_representation(db, json_data, response_format, composition.source_metadata)
+    json_data = render_representation(response_codec, json_data, response_format, composition.source_metadata)
     return JSONResponse(
         content=json_data,
+        media_type=MEDIA_TYPES[response_format],
         status_code=status.HTTP_200_OK,
         headers={
             "ETag": f'"{composition.uid}"',
             "Location": f"/v1/ehr/{ehr_id}/composition/{composition.uid}",
-            "Last-Modified": last_modified_gmt
-        }
+            "Last-Modified": last_modified_gmt,
+            "Vary": "Accept",
+            **(
+                await response_tag_headers(
+                    db, config.contributions, ehr_id, "COMPOSITION", composition.uid
+                )
+                if getattr(request.state, "openehr_standard", False)
+                else {}
+            ),
+        },
     )
 
 
@@ -294,14 +343,16 @@ async def get_composition_by_id(
     "/composition-unflatten/{uid_based_id}",
     status_code = status.HTTP_200_OK,
     summary = "Get Composition by un-flattening",
-    responses = get_composition_responses,
+    responses = composition_responses(get_composition_responses, 200),
     description = "Retrieves a COMPOSITION by fetching its flattened version and reconstructing the canonical JSON on the fly."
 )
 async def get_composition_by_id_unflattened(
     ehr_id: str,
+    request: Request,
     uid_based_id: str,
     response: Response,
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
+    format: Optional[str] = Query(None),
     config: CompositionCollectionNames = Depends(get_composition_config),
     unflattener: CompositionUnflattener = Depends(get_unflattener)
 ):
@@ -346,14 +397,19 @@ async def get_composition_by_id_unflattened(
     
     # Serialize and deserialize to ensure all datetime objects are converted to strings
     json_data = json.loads(json.dumps(composition.data, default=json_serializer))
-    
+
+    response_format = output_format(request.headers.get("accept"), format)
+    response_codec = await prepare_representation(db, json_data, response_format, composition.source_metadata)
+    json_data = render_representation(response_codec, json_data, response_format, composition.source_metadata)
     return JSONResponse(
         content=json_data,
+        media_type=MEDIA_TYPES[response_format],
         status_code=status.HTTP_200_OK,
         headers={
             "ETag": f'"{composition.uid}"',
             "Location": f"/v1/ehr/{ehr_id}/composition/{composition.uid}",
-            "Last-Modified": last_modified_gmt
+            "Last-Modified": last_modified_gmt,
+            "Vary": "Accept"
         }
     )
 
@@ -364,17 +420,21 @@ async def get_composition_by_id_unflattened(
     response_model_by_alias=False,
     status_code = status.HTTP_200_OK,
     summary = "Update Composition by version ID",
-    responses = update_composition_responses
+    responses = composition_responses(update_composition_responses, 200),
+    openapi_extra=INPUT_OPENAPI,
 )
 async def update_composition_endpoint(
     ehr_id: str,
     preceding_version_uid: str,
     response: Response,
-    composition_data: CompositionCreate = Body(..., description="The new version of the canonical COMPOSITION object"),
-    if_match: str = Header(..., alias="If-Match", description="The UID of the preceding version to be updated. Must match the UID in the URL"),
+    request: Request,
+    composition_data: Dict[str, Any] = Body(..., description="The new composition version in canonical, STRUCTURED, or FLAT format"),
+    if_match: str = Header(..., alias="If-Match", description="Quoted latest version UID. The URL may identify the base object or the preceding version"),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
     flattener: CompositionFlattener = Depends(get_flattener),
     config: CompositionCollectionNames = Depends(get_composition_config),
+    format: Optional[str] = Query(None),
+    template_id: Optional[str] = Query(None, alias="templateId"),
 ):
     """
     Updates an existing `COMPOSITION` by creating a new version.
@@ -388,6 +448,15 @@ async def update_composition_endpoint(
     this change. The new version of the `COMPOSITION` is returned in the body.
     """
 
+    response_format = output_format(request.headers.get("accept"))
+    composition_data = await canonicalize(
+        composition_data,
+        db=db,
+        format=input_format(request.headers.get("content-type"), format),
+        template_id=_template_id(request, template_id),
+    )
+    response_codec = await prepare_representation(db, composition_data.content, response_format, composition_data.source_metadata)
+
     new_composition = await update_composition(
         ehr_id=ehr_id,
         preceding_version_uid=preceding_version_uid,
@@ -397,6 +466,7 @@ async def update_composition_endpoint(
         config=config,
         flattener=flattener,
         merge_search_docs=config.merge_search_docs,
+        inline_tags=read_inline_tags(request),
     )
 
     # Set the headers on the response object
@@ -405,6 +475,12 @@ async def update_composition_endpoint(
     response.headers["Location"] = f"/v1/ehr/{ehr_id}/composition/{new_composition.uid}"
     response.headers["Last-Modified"] = last_modified_gmt
 
+    response.headers["Vary"] = "Accept"
+    if response_codec is not None:
+        return JSONResponse(
+            content=render_representation(response_codec, new_composition.data, response_format, new_composition.source_metadata),
+            status_code=200, headers=dict(response.headers), media_type=MEDIA_TYPES[response_format],
+        )
     return new_composition
 
 
@@ -418,7 +494,7 @@ async def delete_composition_endpoint(
     ehr_id: str,
     preceding_version_uid: str,
     response: Response,
-    if_match: str = Header(..., alias = "If-Match", description = "The UID of the preceding version to be deleted. Must match the UID in the URL"),
+    if_match: Optional[str] = Header(None, alias="If-Match", description="Optional concurrency check; when supplied it must match the full version UID in the URL"),
     db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
     config: CompositionCollectionNames = Depends(get_composition_config),
 ):
@@ -447,7 +523,7 @@ async def delete_composition_endpoint(
         status_code=status.HTTP_204_NO_CONTENT,
         headers={
             "ETag": f'"{result["new_audit_uid"]}"',
-            "Location": f"/v1/ehr/{ehr_id}/composition/{result['versioned_object_locator']}",
+            "Location": f"/v1/ehr/{ehr_id}/composition/{result['new_audit_uid']}",
             "Last-Modified": last_modified_gmt
         }
     )

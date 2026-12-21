@@ -1,9 +1,11 @@
+from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import prepare_persistence
 # src/kehrnel/api/strategies/openehr/rps_dual/ingest/routes.py
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 import copy
+from kehrnel.api.domains.openehr.composition.serialization import normalize_ingest_envelope
 import os
 import logging
 from pathlib import Path
@@ -85,31 +87,17 @@ async def get_ingestion_service(request: Request) -> IngestionService | None:
 
     Returns None if config is not available (preview mode can still work).
     """
-    # Use explicit None checks - MongoDB objects don't support bool()
-    target_db = getattr(request.app.state, "target_db", None)
-    if target_db is None:
-        target_db = getattr(request.app.state, "db", None)
-    source_db = getattr(request.app.state, "source_db", None)
-    if source_db is None:
-        source_db = target_db
-    config = getattr(request.app.state, "config", None)
-    options = getattr(request.app.state, "ingest_options", None) or {}
-    flattener = getattr(request.app.state, "flattener", None)
-
-    if request is not None:
-        try:
-            context = await resolve_active_openehr_context(request, ensure_ingestion=False)
-            await ensure_active_openehr_dictionaries(request, context=context)
-            context = await resolve_active_openehr_context(request, ensure_ingestion=True)
-            target_db = getattr(request.app.state, "target_db", target_db)
-            source_db = getattr(request.app.state, "source_db", source_db) or target_db
-            config = getattr(request.app.state, "config", config)
-            options = getattr(request.app.state, "ingest_options", options) or {}
-            flattener = getattr(request.app.state, "flattener", None)
-        except HTTPException:
-            raise
-        except Exception:
-            logger.debug("No request-scoped openEHR activation available for ingestion bootstrap", exc_info=True)
+    context = await resolve_active_openehr_context(request, ensure_ingestion=False)
+    await ensure_active_openehr_dictionaries(request, context=context)
+    await resolve_active_openehr_context(request, ensure_ingestion=True)
+    state = getattr(request.state, "openehr_ingestion", None)
+    if state is None:
+        raise HTTPException(503, "Request ingestion runtime is unavailable")
+    target_db = state.target_db
+    source_db = state.source_db
+    config = state.config
+    options = state.ingest_options
+    flattener = state.flattener
 
     # If config is None, we can't create a full repository - return None
     # Preview mode will handle this gracefully
@@ -128,7 +116,7 @@ async def get_ingestion_service(request: Request) -> IngestionService | None:
 @router.post(
     "/body",
     status_code=status.HTTP_201_CREATED,
-    summary="Ingest and Flatten a Canonical Composition from Request Body",
+    summary="Ingest and Flatten an openEHR Composition from Request Body",
     response_model=IngestionSuccessResponse,
     responses=ingest_from_payload_responses
 )
@@ -144,7 +132,15 @@ async def ingest_from_payload(
     This is a custom ingestion endpoint, not part of the standard OpenEHR REST API.
     """
     try:
-        raw_doc = payload.root
+        raw_doc = copy.deepcopy(payload.root)
+        if raw_doc.get("format", "CANONICAL") != "CANONICAL":
+            context = getattr(request.state, "_openehr_context", {}) if request else {}
+            db = context.get("target_db")
+            if db is None:
+                db = context.get("db")
+            if db is None and service is not None:
+                db = getattr(service.repository, "target_db", None)
+            raw_doc = await normalize_ingest_envelope(raw_doc, db=db)
         preview_mode = False
         if request:
             preview_mode = (
@@ -260,7 +256,7 @@ async def ingest_from_payload(
                     context=ctx,
                 )
         else:
-            base_doc, search_doc = flattener.transform_composition(raw_doc)
+            base_doc, search_doc = await prepare_persistence(flattener, raw_doc)
         base_doc, search_doc, path_field = remap_fields_for_config(
             base_doc, search_doc, runtime_config
         )
@@ -270,13 +266,14 @@ async def ingest_from_payload(
             search_doc = None
         meta_doc = build_meta(raw_doc, base_doc)
 
-        # Persist using repository (same as before)
+        # Legacy runtime dispatch may return a synchronous transform. Register
+        # its dictionary before persisting; a stale allocation must fail here.
+        await _maybe_flush_generated_codes(flattener)
         new_comp_id = await service.repository.insert_flattened_composition_in_transaction(
             base_doc,
             search_doc,
             raw_canonical_doc=raw_doc,
         )
-        await _maybe_flush_generated_codes(flattener)
 
         return IngestionSuccessResponse(
             message="Composition from payload ingested and stored.",
@@ -285,7 +282,7 @@ async def ingest_from_payload(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except FlattenerError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"Transformation Error: {e}")
+        raise HTTPException(status_code=422, detail=f"Transformation Error: {e}")
     except Exception:
         logger.exception("Unexpected error while ingesting payload")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
@@ -354,8 +351,10 @@ DEFAULT_FLATTENER_CONFIG = {
 
 # Helper: create per-request flattener with runtime overrides
 async def get_runtime_flattener(request: Request, runtime_config: dict | None):
-    # Get base config from existing flattener, or use default if not initialized
-    base_flattener = getattr(request.app.state, "flattener", None)
+    # Preview inherits only this request's environment, never another caller's.
+    await resolve_active_openehr_context(request, ensure_ingestion=True)
+    state = getattr(request.state, "openehr_ingestion", None)
+    base_flattener = getattr(state, "flattener", None)
     if base_flattener is not None and hasattr(base_flattener, "config"):
         base_cfg = base_flattener.config
     else:
@@ -386,9 +385,9 @@ async def get_runtime_flattener(request: Request, runtime_config: dict | None):
     merged.setdefault("target", DEFAULT_FLATTENER_CONFIG["target"])
 
     # Get database - use explicit None check (MongoDB objects don't support bool())
-    db = getattr(request.app.state, "target_db", None)
+    db = getattr(state, "target_db", None)
     if db is None:
-        db = getattr(request.app.state, "db", None)
+        db = getattr(state, "db", None)
 
     logger.debug("Preview mode: creating flattener with config keys: %s", list(merged.keys()))
 
@@ -446,7 +445,7 @@ async def ingest_from_file(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
     except FlattenerError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"Transformation Error: {e}")
+        raise HTTPException(status_code=422, detail=f"Transformation Error: {e}")
     except Exception:
         logger.exception("Unexpected error while ingesting from local file")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")
@@ -481,7 +480,7 @@ async def ingest_from_db(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
     except FlattenerError as e:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=f"Transformation Error: {e}")
+        raise HTTPException(status_code=422, detail=f"Transformation Error: {e}")
     except Exception:
         logger.exception("Unexpected error while ingesting from source database")
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Internal server error.")

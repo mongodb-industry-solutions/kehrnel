@@ -2757,6 +2757,8 @@ class TestDefaultStringModifierConformance:
                 f"FHIR §3.1.1.5.3 case-insensitivity. {q!r} -> {mql}"
             )
             for k, v in mql.items():
+                if isinstance(v, dict) and "$regex" in v:
+                    assert v["$regex"] == v["$regex"].lower(), (q, mql)
                 if isinstance(v, dict) and "$gte" in v:
                     assert v["$gte"] == v["$gte"].lower(), (
                         f"Default string MQL value must be lowercased: "
@@ -2813,6 +2815,13 @@ class TestExactModifierRouting:
                 vals = [v for v in vals if isinstance(v, str)]
                 gte = expected.get("$gte")
                 lt = expected.get("$lt")
+                regex = expected.get("$regex")
+                if regex is not None:
+                    import re as _re
+                    flags = _re.IGNORECASE if "i" in str(expected.get("$options", "")) else 0
+                    if not any(_re.search(regex, v, flags) for v in vals):
+                        return False
+                    continue
                 if not any(
                     (gte is None or v >= gte) and (lt is None or v < lt)
                     for v in vals
@@ -2861,7 +2870,7 @@ class TestExactModifierRouting:
             ("address-city:exact=springfield", False),
             ("address-state:exact=IL", True),
             ("address-country:exact=US", True),
-            ("address:exact=1 Main St, Springfield, IL", True),
+            (r"address:exact=1 Main St\, Springfield\, IL", True),  # FHIR: literal commas must be escaped
         ],
     )
     def test_patient_exact_modifier(

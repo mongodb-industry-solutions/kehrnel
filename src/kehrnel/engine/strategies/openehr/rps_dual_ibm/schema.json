@@ -143,6 +143,8 @@
               "type": "boolean",
               "default": true
             },
+            "queryPolicy": { "type": "string", "enum": ["exact", "indexed"], "default": "exact" },
+            "coverageGeneration": { "type": ["string", "null"] },
             "atlasIndex": {
               "type": "object",
               "properties": {

@@ -80,7 +80,8 @@ async def test_rebuild_slim_search_uses_analytics_mappings_for_ibm_docs():
     assert res["ok"] is True
     assert res["inserted"] == 1
     assert res["cleared"] is True
-    assert storage.deleted == [("compositions_search_ibm", {})]
+    # clear_existing removes stale projections but never the ones just written
+    assert storage.deleted == [("compositions_search_ibm", {"_id": {"$nin": [comp_doc["_id"]]}})]
     assert storage.inserted, "expected slim search docs from analytics mappings"
 
     _, inserted_doc = storage.inserted[0]

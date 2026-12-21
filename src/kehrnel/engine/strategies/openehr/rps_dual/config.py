@@ -21,6 +21,10 @@ class SearchCollectionCfg(BaseModel):
     name: str = "compositions_search"
     encodingProfile: str = "profile.search_shortcuts"
     enabled: bool = True
+    # Exact queries never depend on asynchronous, curated Search projections.
+    # Indexed mode requires a verified immutable projection generation.
+    queryPolicy: Literal["exact", "indexed"] = "exact"
+    coverageGeneration: Optional[str] = None
     atlasIndex: Optional[AtlasIndexCfg] = None
 
 
@@ -90,6 +94,7 @@ class ArcodesCfg(BaseModel):
 class AtcodesCfg(BaseModel):
     strategy: str = "negative_int"
     store_original: bool = False
+    compact_prefix_convention: Literal["legacy", "leading_zeros", "significant_digits"] = "legacy"
 
 
 class CodingCfg(BaseModel):
@@ -228,6 +233,7 @@ def build_schema_config(cfg: RPSDualConfig) -> Dict[str, Dict[str, Any]]:
         "path_instance_mode": path_instance_mode,
         "separator": cfg.paths.separator,
         "atcode_strategy": atcode_strategy,
+        "compact_prefix_convention": cfg.transform.coding.atcodes.compact_prefix_convention,
         "codes_collection": cfg.collections.codes.name,
         "shortcuts_collection": cfg.collections.shortcuts.name,
         "codes_doc_id": "ar_code",
@@ -252,6 +258,7 @@ def build_schema_config(cfg: RPSDualConfig) -> Dict[str, Dict[str, Any]]:
         "path_instance_mode": path_instance_mode,
         "separator": cfg.paths.separator,
         "atcode_strategy": atcode_strategy,
+        "compact_prefix_convention": cfg.transform.coding.atcodes.compact_prefix_convention,
         "codes_collection": cfg.collections.codes.name,
         "shortcuts_collection": cfg.collections.shortcuts.name,
         "codes_doc_id": "ar_code",
@@ -335,5 +342,6 @@ def build_coding_opts(cfg: RPSDualConfig) -> Dict[str, Any]:
         "atcodes": {
             "strategy": coding.atcodes.strategy,
             "store_original": coding.atcodes.store_original,
+            "compact_prefix_convention": coding.atcodes.compact_prefix_convention,
         },
     }

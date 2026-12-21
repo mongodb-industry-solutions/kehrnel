@@ -30,7 +30,33 @@ class SearchConfig(BaseSettings):
         env_prefix = "SEARCH_"
         extra = "ignore"
 
+from contextvars import ContextVar
+
+# Per-request openEHR runtime settings. The openEHR API resolves the caller's environment
+# on every request; its strategy database and collection names are stored here for the
+# request's task instead of in the shared process-wide settings, so concurrent requests
+# for different environments never see each other's values. Code running outside a
+# request keeps reading the process-wide defaults.
+REQUEST_SCOPED_SETTINGS = frozenset({
+    "MONGODB_DB", "COMPOSITIONS_COLL_NAME", "FLAT_COMPOSITIONS_COLL_NAME",
+    "SEARCH_COMPOSITIONS_COLL_NAME", "EHR_COLL_NAME", "EHR_CONTRIBUTIONS_COLL", "search_config",
+})
+_request_settings: ContextVar = ContextVar("openehr_request_settings", default=None)
+
+
+def set_request_settings(overrides: dict | None):
+    """Scope ``overrides`` (subset of REQUEST_SCOPED_SETTINGS) to the current request task."""
+    return _request_settings.set(dict(overrides) if overrides else None)
+
+
 class Settings(BaseSettings):
+    def __getattribute__(self, name):
+        if name in REQUEST_SCOPED_SETTINGS:
+            scoped = _request_settings.get()
+            if scoped and name in scoped:
+                return scoped[name]
+        return super().__getattribute__(name)
+
     # Main CDR Database
     MONGODB_URI: str = Field("mongodb://localhost:27017", alias="MONGODB_URI")
     MONGODB_DB: str = Field("openehr_playground", alias="MONGODB_DB")

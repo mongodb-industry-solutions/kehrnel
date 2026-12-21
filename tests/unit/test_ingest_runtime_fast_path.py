@@ -68,9 +68,10 @@ async def test_get_ingestion_service_bootstraps_dictionaries_before_warming_runt
     async def fake_resolve_active_openehr_context(req, ensure_ingestion=False):
         call_order.append(("resolve", ensure_ingestion))
         if ensure_ingestion:
-            req.app.state.target_db = _FakeDb()
-            req.app.state.source_db = _FakeDb()
-            req.app.state.config = {
+            req.state.openehr_ingestion = SimpleNamespace()
+            req.state.openehr_ingestion.target_db = _FakeDb()
+            req.state.openehr_ingestion.source_db = _FakeDb()
+            req.state.openehr_ingestion.config = {
                 "target": {
                     "database_name": "tenant_db",
                     "compositions_collection": "compositions_rps",
@@ -80,8 +81,8 @@ async def test_get_ingestion_service_bootstraps_dictionaries_before_warming_runt
                     "canonical_compositions_collection": "compositions",
                 },
             }
-            req.app.state.ingest_options = {"search_enabled": True}
-            req.app.state.flattener = "shared-flattener"
+            req.state.openehr_ingestion.ingest_options = {"search_enabled": True}
+            req.state.openehr_ingestion.flattener = "shared-flattener"
         return context
 
     async def fake_ensure_active_openehr_dictionaries(req, *, context=None):
@@ -129,6 +130,11 @@ class _FakeDb:
 
 @pytest.mark.asyncio
 async def test_flattener_flush_codes_skips_noop_writes():
+    from kehrnel.engine.domains.openehr.query_cache.cache import QueryArtifacts
+    artifacts = QueryArtifacts()
+    artifacts.metadata.put("revision", {"old": True})
+    artifacts.plans.put("plan", {"old": True})
+    artifacts.prepared.put("handle", {"old": True})
     db = _FakeDb()
     flattener = CompositionFlattener(
         db=db,
@@ -139,10 +145,14 @@ async def test_flattener_flush_codes_skips_noop_writes():
 
     await flattener.flush_codes_to_db()
     assert db["_codes"].replace_calls == []
+    assert artifacts.metadata.get("revision") == {"old": True}
 
     flattener._alloc_code("ar_code", "openEHR-EHR-OBSERVATION.height.v1")
     await flattener.flush_codes_to_db()
     assert len(db["_codes"].replace_calls) == 1
+    assert artifacts.metadata.get("revision") is None
+    assert artifacts.plans.get("plan") is None
+    assert artifacts.prepared.get("handle") is None
 
     await flattener.flush_codes_to_db()
     assert len(db["_codes"].replace_calls) == 1

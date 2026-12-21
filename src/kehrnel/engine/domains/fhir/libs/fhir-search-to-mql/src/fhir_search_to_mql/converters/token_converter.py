@@ -5,9 +5,10 @@ Converts FHIR token searches (codes, identifiers, booleans) to MongoDB queries.
 Handles system|code pairs, code-only, and boolean values.
 """
 
+import re
 from typing import Dict, Any, Optional
 
-from fhir_search_to_mql.converters.base_converter import BaseConverter
+from fhir_search_to_mql.converters.base_converter import BaseConverter, regex_literal
 from fhir_search_to_mql.core.exceptions import ConversionError
 from fhir_search_to_mql.core.constants import TOKEN_MODIFIERS
 
@@ -156,9 +157,15 @@ class TokenConverter(BaseConverter):
         # Use lowercase + range query for PREFIX match (NO REGEX)
         lower_value = value.lower()
         
-        fields = self._get_fields_for_modifier('text')
+        # Only an explicit `text` field set (display / text projections) supports
+        # :text; plain-list configs would hand back the code fields.
+        fields = self._get_fields_for_modifier('text') if isinstance(self.fields, dict) and 'text' in self.fields else []
         if not fields:
-            fields = self._get_fields_for_modifier(None)
+            # Falling back to the code fields matched codes by prefix (wrong or
+            # empty results). Without text projections the modifier is unsupported.
+            raise ConversionError(
+                "The :text modifier is not supported for this parameter in the active configuration"
+            )
         
         field_queries = []
         for field_config in fields:
@@ -168,11 +175,10 @@ class TokenConverter(BaseConverter):
             if not field_name.endswith('_lower'):
                 field_name = field_name + '_lower'
             
+            # Anchored regex: evaluated per array element (a $gte/$lt range on an
+            # array matches when different displays satisfy each bound).
             field_queries.append({
-                field_name: {
-                    "$gte": lower_value,
-                    "$lt": lower_value + "\uffff"
-                }
+                field_name: {"$regex": "^" + regex_literal(lower_value)}
             })
         
         return self._create_or_query(field_queries)

@@ -1,0 +1,1988 @@
+{
+  "version": "2.0.0-preview.2",
+  "dictionary": "pydicom 3.0.2",
+  "unresolvedKeywords": [],
+  "description": "DICOM data elements used by Kehrnel: tag, keyword, VR, value type, the SOP-class families they apply to (PS3.3 IODs) and whether they live per instance or per frame. Storage-independent.",
+  "elements": [
+    {
+      "key": "studyDescription",
+      "keyword": "StudyDescription",
+      "tag": "00081030",
+      "vr": "LO",
+      "name": "Study Description",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "seriesDescription",
+      "keyword": "SeriesDescription",
+      "tag": "0008103E",
+      "vr": "LO",
+      "name": "Series Description",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "protocolName",
+      "keyword": "ProtocolName",
+      "tag": "00181030",
+      "vr": "LO",
+      "name": "Protocol Name",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "bodyPartExamined",
+      "keyword": "BodyPartExamined",
+      "tag": "00180015",
+      "vr": "CS",
+      "name": "Body Part Examined",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "patientSex",
+      "keyword": "PatientSex",
+      "tag": "00100040",
+      "vr": "CS",
+      "name": "Patient's Sex",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "patientAge",
+      "keyword": "PatientAge",
+      "tag": "00101010",
+      "vr": "AS",
+      "name": "Patient's Age",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "patientSize",
+      "keyword": "PatientSize",
+      "tag": "00101020",
+      "vr": "DS",
+      "name": "Patient's Size",
+      "unit": "m",
+      "type": "number",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "patientWeight",
+      "keyword": "PatientWeight",
+      "tag": "00101030",
+      "vr": "DS",
+      "name": "Patient's Weight",
+      "unit": "kg",
+      "type": "number",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "patientPosition",
+      "keyword": "PatientPosition",
+      "tag": "00185100",
+      "vr": "CS",
+      "name": "Patient Position",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "laterality",
+      "keyword": "Laterality",
+      "tag": "00200060",
+      "vr": "CS",
+      "name": "Laterality",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imageLaterality",
+      "keyword": "ImageLaterality",
+      "tag": "00200062",
+      "vr": "CS",
+      "name": "Image Laterality",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imageType",
+      "keyword": "ImageType",
+      "tag": "00080008",
+      "vr": "CS",
+      "name": "Image Type",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "acquisitionDate",
+      "keyword": "AcquisitionDate",
+      "tag": "00080022",
+      "vr": "DA",
+      "name": "Acquisition Date",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "acquisitionTime",
+      "keyword": "AcquisitionTime",
+      "tag": "00080032",
+      "vr": "TM",
+      "name": "Acquisition Time",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "acquisitionDateTime",
+      "keyword": "AcquisitionDateTime",
+      "tag": "0008002A",
+      "vr": "DT",
+      "name": "Acquisition DateTime",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "contentDate",
+      "keyword": "ContentDate",
+      "tag": "00080023",
+      "vr": "DA",
+      "name": "Content Date",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "contentTime",
+      "keyword": "ContentTime",
+      "tag": "00080033",
+      "vr": "TM",
+      "name": "Content Time",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "clinicalTrialSponsorName",
+      "keyword": "ClinicalTrialSponsorName",
+      "tag": "00120010",
+      "vr": "LO",
+      "name": "Clinical Trial Sponsor Name",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "clinicalTrialProtocolID",
+      "keyword": "ClinicalTrialProtocolID",
+      "tag": "00120020",
+      "vr": "LO",
+      "name": "Clinical Trial Protocol ID",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "clinicalTrialProtocolName",
+      "keyword": "ClinicalTrialProtocolName",
+      "tag": "00120021",
+      "vr": "LO",
+      "name": "Clinical Trial Protocol Name",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "clinicalTrialSiteID",
+      "keyword": "ClinicalTrialSiteID",
+      "tag": "00120030",
+      "vr": "LO",
+      "name": "Clinical Trial Site ID",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "clinicalTrialSubjectID",
+      "keyword": "ClinicalTrialSubjectID",
+      "tag": "00120040",
+      "vr": "LO",
+      "name": "Clinical Trial Subject ID",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "clinicalTrialTimePointID",
+      "keyword": "ClinicalTrialTimePointID",
+      "tag": "00120050",
+      "vr": "LO",
+      "name": "Clinical Trial Time Point ID",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "longitudinalTemporalOffsetFromEvent",
+      "keyword": "LongitudinalTemporalOffsetFromEvent",
+      "tag": "00120052",
+      "vr": "FD",
+      "name": "Longitudinal Temporal Offset from Event",
+      "type": "number",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "longitudinalTemporalEventType",
+      "keyword": "LongitudinalTemporalEventType",
+      "tag": "00120053",
+      "vr": "CS",
+      "name": "Longitudinal Temporal Event Type",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "patientIdentityRemoved",
+      "keyword": "PatientIdentityRemoved",
+      "tag": "00120062",
+      "vr": "CS",
+      "name": "Patient Identity Removed",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "deidentificationMethod",
+      "keyword": "DeidentificationMethod",
+      "tag": "00120063",
+      "vr": "LO",
+      "name": "De-identification Method",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "manufacturer",
+      "keyword": "Manufacturer",
+      "tag": "00080070",
+      "vr": "LO",
+      "name": "Manufacturer",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "manufacturerModelName",
+      "keyword": "ManufacturerModelName",
+      "tag": "00081090",
+      "vr": "LO",
+      "name": "Manufacturer's Model Name",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "deviceSerialNumber",
+      "keyword": "DeviceSerialNumber",
+      "tag": "00181000",
+      "vr": "LO",
+      "name": "Device Serial Number",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "softwareVersions",
+      "keyword": "SoftwareVersions",
+      "tag": "00181020",
+      "vr": "LO",
+      "name": "Software Versions",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "stationName",
+      "keyword": "StationName",
+      "tag": "00081010",
+      "vr": "SH",
+      "name": "Station Name",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "institutionName",
+      "keyword": "InstitutionName",
+      "tag": "00080080",
+      "vr": "LO",
+      "name": "Institution Name",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "institutionalDepartmentName",
+      "keyword": "InstitutionalDepartmentName",
+      "tag": "00081040",
+      "vr": "LO",
+      "name": "Institutional Department Name",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "deviceUID",
+      "keyword": "DeviceUID",
+      "tag": "00181002",
+      "vr": "UI",
+      "name": "Device UID",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "gantryID",
+      "keyword": "GantryID",
+      "tag": "00181008",
+      "vr": "LO",
+      "name": "Gantry ID",
+      "type": "string",
+      "appliesTo": [
+        "ALL"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rows",
+      "keyword": "Rows",
+      "tag": "00280010",
+      "vr": "US",
+      "name": "Rows",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "columns",
+      "keyword": "Columns",
+      "tag": "00280011",
+      "vr": "US",
+      "name": "Columns",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "numberOfFrames",
+      "keyword": "NumberOfFrames",
+      "tag": "00280008",
+      "vr": "IS",
+      "name": "Number of Frames",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "pixelSpacing",
+      "keyword": "PixelSpacing",
+      "tag": "00280030",
+      "vr": "DS",
+      "name": "Pixel Spacing",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imagerPixelSpacing",
+      "keyword": "ImagerPixelSpacing",
+      "tag": "00181164",
+      "vr": "DS",
+      "name": "Imager Pixel Spacing",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "nominalScannedPixelSpacing",
+      "keyword": "NominalScannedPixelSpacing",
+      "tag": "00182010",
+      "vr": "DS",
+      "name": "Nominal Scanned Pixel Spacing",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "sliceThickness",
+      "keyword": "SliceThickness",
+      "tag": "00180050",
+      "vr": "DS",
+      "name": "Slice Thickness",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "spacingBetweenSlices",
+      "keyword": "SpacingBetweenSlices",
+      "tag": "00180088",
+      "vr": "DS",
+      "name": "Spacing Between Slices",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imageOrientationPatient",
+      "keyword": "ImageOrientationPatient",
+      "tag": "00200037",
+      "vr": "DS",
+      "name": "Image Orientation (Patient)",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imagePositionPatient",
+      "keyword": "ImagePositionPatient",
+      "tag": "00200032",
+      "vr": "DS",
+      "name": "Image Position (Patient)",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "frameOfReferenceUID",
+      "keyword": "FrameOfReferenceUID",
+      "tag": "00200052",
+      "vr": "UI",
+      "name": "Frame of Reference UID",
+      "type": "string",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "photometricInterpretation",
+      "keyword": "PhotometricInterpretation",
+      "tag": "00280004",
+      "vr": "CS",
+      "name": "Photometric Interpretation",
+      "type": "string",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "samplesPerPixel",
+      "keyword": "SamplesPerPixel",
+      "tag": "00280002",
+      "vr": "US",
+      "name": "Samples per Pixel",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "bitsAllocated",
+      "keyword": "BitsAllocated",
+      "tag": "00280100",
+      "vr": "US",
+      "name": "Bits Allocated",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "bitsStored",
+      "keyword": "BitsStored",
+      "tag": "00280101",
+      "vr": "US",
+      "name": "Bits Stored",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "highBit",
+      "keyword": "HighBit",
+      "tag": "00280102",
+      "vr": "US",
+      "name": "High Bit",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "pixelRepresentation",
+      "keyword": "PixelRepresentation",
+      "tag": "00280103",
+      "vr": "US",
+      "name": "Pixel Representation",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "lossyImageCompression",
+      "keyword": "LossyImageCompression",
+      "tag": "00282110",
+      "vr": "CS",
+      "name": "Lossy Image Compression",
+      "type": "string",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "lossyImageCompressionRatio",
+      "keyword": "LossyImageCompressionRatio",
+      "tag": "00282112",
+      "vr": "DS",
+      "name": "Lossy Image Compression Ratio",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "lossyImageCompressionMethod",
+      "keyword": "LossyImageCompressionMethod",
+      "tag": "00282114",
+      "vr": "CS",
+      "name": "Lossy Image Compression Method",
+      "type": "string",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "burnedInAnnotation",
+      "keyword": "BurnedInAnnotation",
+      "tag": "00280301",
+      "vr": "CS",
+      "name": "Burned In Annotation",
+      "type": "string",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "recognizableVisualFeatures",
+      "keyword": "RecognizableVisualFeatures",
+      "tag": "00280302",
+      "vr": "CS",
+      "name": "Recognizable Visual Features",
+      "type": "string",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rescaleIntercept",
+      "keyword": "RescaleIntercept",
+      "tag": "00281052",
+      "vr": "DS",
+      "name": "Rescale Intercept",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rescaleSlope",
+      "keyword": "RescaleSlope",
+      "tag": "00281053",
+      "vr": "DS",
+      "name": "Rescale Slope",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rescaleType",
+      "keyword": "RescaleType",
+      "tag": "00281054",
+      "vr": "LO",
+      "name": "Rescale Type",
+      "type": "string",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "acquisitionNumber",
+      "keyword": "AcquisitionNumber",
+      "tag": "00200012",
+      "vr": "IS",
+      "name": "Acquisition Number",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "instanceNumber",
+      "keyword": "InstanceNumber",
+      "tag": "00200013",
+      "vr": "IS",
+      "name": "Instance Number",
+      "type": "number",
+      "appliesTo": [
+        "IMAGE"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "kVP",
+      "keyword": "KVP",
+      "tag": "00180060",
+      "vr": "DS",
+      "name": "KVP",
+      "unit": "kV",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "exposureTime",
+      "keyword": "ExposureTime",
+      "tag": "00181150",
+      "vr": "IS",
+      "name": "Exposure Time",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "xRayTubeCurrent",
+      "keyword": "XRayTubeCurrent",
+      "tag": "00181151",
+      "vr": "IS",
+      "name": "X-Ray Tube Current",
+      "unit": "mA",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "exposure",
+      "keyword": "Exposure",
+      "tag": "00181152",
+      "vr": "IS",
+      "name": "Exposure",
+      "unit": "mAs",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "exposureInuAs",
+      "keyword": "ExposureInuAs",
+      "tag": "00181153",
+      "vr": "IS",
+      "name": "Exposure in uAs",
+      "unit": "uAs",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "convolutionKernel",
+      "keyword": "ConvolutionKernel",
+      "tag": "00181210",
+      "vr": "SH",
+      "name": "Convolution Kernel",
+      "type": "string",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "reconstructionDiameter",
+      "keyword": "ReconstructionDiameter",
+      "tag": "00181100",
+      "vr": "DS",
+      "name": "Reconstruction Diameter",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "dataCollectionDiameter",
+      "keyword": "DataCollectionDiameter",
+      "tag": "00180090",
+      "vr": "DS",
+      "name": "Data Collection Diameter",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "distanceSourceToDetector",
+      "keyword": "DistanceSourceToDetector",
+      "tag": "00181110",
+      "vr": "DS",
+      "name": "Distance Source to Detector",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "distanceSourceToPatient",
+      "keyword": "DistanceSourceToPatient",
+      "tag": "00181111",
+      "vr": "DS",
+      "name": "Distance Source to Patient",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "gantryDetectorTilt",
+      "keyword": "GantryDetectorTilt",
+      "tag": "00181120",
+      "vr": "DS",
+      "name": "Gantry/Detector Tilt",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "tableHeight",
+      "keyword": "TableHeight",
+      "tag": "00181130",
+      "vr": "DS",
+      "name": "Table Height",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "spiralPitchFactor",
+      "keyword": "SpiralPitchFactor",
+      "tag": "00189311",
+      "vr": "FD",
+      "name": "Spiral Pitch Factor",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "cTDIvol",
+      "keyword": "CTDIvol",
+      "tag": "00189345",
+      "vr": "FD",
+      "name": "CTDIvol",
+      "unit": "mGy",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "reconstructionAlgorithm",
+      "keyword": "ReconstructionAlgorithm",
+      "tag": "00189315",
+      "vr": "CS",
+      "name": "Reconstruction Algorithm",
+      "type": "string",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "revolutionTime",
+      "keyword": "RevolutionTime",
+      "tag": "00189305",
+      "vr": "FD",
+      "name": "Revolution Time",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "singleCollimationWidth",
+      "keyword": "SingleCollimationWidth",
+      "tag": "00189306",
+      "vr": "FD",
+      "name": "Single Collimation Width",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "totalCollimationWidth",
+      "keyword": "TotalCollimationWidth",
+      "tag": "00189307",
+      "vr": "FD",
+      "name": "Total Collimation Width",
+      "type": "number",
+      "appliesTo": [
+        "CT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "magneticFieldStrength",
+      "keyword": "MagneticFieldStrength",
+      "tag": "00180087",
+      "vr": "DS",
+      "name": "Magnetic Field Strength",
+      "unit": "T",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "repetitionTime",
+      "keyword": "RepetitionTime",
+      "tag": "00180080",
+      "vr": "DS",
+      "name": "Repetition Time",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "echoTime",
+      "keyword": "EchoTime",
+      "tag": "00180081",
+      "vr": "DS",
+      "name": "Echo Time",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "echoTrainLength",
+      "keyword": "EchoTrainLength",
+      "tag": "00180091",
+      "vr": "IS",
+      "name": "Echo Train Length",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "inversionTime",
+      "keyword": "InversionTime",
+      "tag": "00180082",
+      "vr": "DS",
+      "name": "Inversion Time",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "flipAngle",
+      "keyword": "FlipAngle",
+      "tag": "00181314",
+      "vr": "DS",
+      "name": "Flip Angle",
+      "unit": "deg",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "scanningSequence",
+      "keyword": "ScanningSequence",
+      "tag": "00180020",
+      "vr": "CS",
+      "name": "Scanning Sequence",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "sequenceVariant",
+      "keyword": "SequenceVariant",
+      "tag": "00180021",
+      "vr": "CS",
+      "name": "Sequence Variant",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "scanOptions",
+      "keyword": "ScanOptions",
+      "tag": "00180022",
+      "vr": "CS",
+      "name": "Scan Options",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "mRAcquisitionType",
+      "keyword": "MRAcquisitionType",
+      "tag": "00180023",
+      "vr": "CS",
+      "name": "MR Acquisition Type",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "sequenceName",
+      "keyword": "SequenceName",
+      "tag": "00180024",
+      "vr": "SH",
+      "name": "Sequence Name",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "receiveCoilName",
+      "keyword": "ReceiveCoilName",
+      "tag": "00181250",
+      "vr": "SH",
+      "name": "Receive Coil Name",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "transmitCoilName",
+      "keyword": "TransmitCoilName",
+      "tag": "00181251",
+      "vr": "SH",
+      "name": "Transmit Coil Name",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "numberOfAverages",
+      "keyword": "NumberOfAverages",
+      "tag": "00180083",
+      "vr": "DS",
+      "name": "Number of Averages",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "pixelBandwidth",
+      "keyword": "PixelBandwidth",
+      "tag": "00180095",
+      "vr": "DS",
+      "name": "Pixel Bandwidth",
+      "unit": "Hz",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "acquisitionMatrix",
+      "keyword": "AcquisitionMatrix",
+      "tag": "00181310",
+      "vr": "US",
+      "name": "Acquisition Matrix",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "inPlanePhaseEncodingDirection",
+      "keyword": "InPlanePhaseEncodingDirection",
+      "tag": "00181312",
+      "vr": "CS",
+      "name": "In-plane Phase Encoding Direction",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "percentSampling",
+      "keyword": "PercentSampling",
+      "tag": "00180093",
+      "vr": "DS",
+      "name": "Percent Sampling",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "percentPhaseFieldOfView",
+      "keyword": "PercentPhaseFieldOfView",
+      "tag": "00180094",
+      "vr": "DS",
+      "name": "Percent Phase Field of View",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "sAR",
+      "keyword": "SAR",
+      "tag": "00181316",
+      "vr": "DS",
+      "name": "SAR",
+      "unit": "W/kg",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "diffusionBValue",
+      "keyword": "DiffusionBValue",
+      "tag": "00189087",
+      "vr": "FD",
+      "name": "Diffusion b-value",
+      "unit": "s/mm2",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "effectiveEchoTime",
+      "keyword": "EffectiveEchoTime",
+      "tag": "00189082",
+      "vr": "FD",
+      "name": "Effective Echo Time",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "parallelAcquisition",
+      "keyword": "ParallelAcquisition",
+      "tag": "00189077",
+      "vr": "CS",
+      "name": "Parallel Acquisition",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "parallelAcquisitionTechnique",
+      "keyword": "ParallelAcquisitionTechnique",
+      "tag": "00189078",
+      "vr": "CS",
+      "name": "Parallel Acquisition Technique",
+      "type": "string",
+      "appliesTo": [
+        "MR"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "viewPosition",
+      "keyword": "ViewPosition",
+      "tag": "00185101",
+      "vr": "CS",
+      "name": "View Position",
+      "type": "string",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "bodyPartThickness",
+      "keyword": "BodyPartThickness",
+      "tag": "001811A0",
+      "vr": "DS",
+      "name": "Body Part Thickness",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "compressionForce",
+      "keyword": "CompressionForce",
+      "tag": "001811A2",
+      "vr": "DS",
+      "name": "Compression Force",
+      "unit": "N",
+      "type": "number",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "compressionPressure",
+      "keyword": "CompressionPressure",
+      "tag": "001811A3",
+      "vr": "DS",
+      "name": "Compression Pressure",
+      "unit": "kPa",
+      "type": "number",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "anodeTargetMaterial",
+      "keyword": "AnodeTargetMaterial",
+      "tag": "00181191",
+      "vr": "CS",
+      "name": "Anode Target Material",
+      "type": "string",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "filterMaterial",
+      "keyword": "FilterMaterial",
+      "tag": "00187050",
+      "vr": "CS",
+      "name": "Filter Material",
+      "type": "string",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "filterType",
+      "keyword": "FilterType",
+      "tag": "00181160",
+      "vr": "SH",
+      "name": "Filter Type",
+      "type": "string",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "organDose",
+      "keyword": "OrganDose",
+      "tag": "00400316",
+      "vr": "DS",
+      "name": "Organ Dose",
+      "unit": "dGy",
+      "type": "number",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "entranceDose",
+      "keyword": "EntranceDose",
+      "tag": "00400302",
+      "vr": "US",
+      "name": "Entrance Dose",
+      "unit": "dGy",
+      "type": "number",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "entranceDoseInmGy",
+      "keyword": "EntranceDoseInmGy",
+      "tag": "00408302",
+      "vr": "DS",
+      "name": "Entrance Dose in mGy",
+      "unit": "mGy",
+      "type": "number",
+      "appliesTo": [
+        "MG"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "units",
+      "keyword": "Units",
+      "tag": "00541001",
+      "vr": "CS",
+      "name": "Units",
+      "type": "string",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "correctedImage",
+      "keyword": "CorrectedImage",
+      "tag": "00280051",
+      "vr": "CS",
+      "name": "Corrected Image",
+      "type": "string",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "decayCorrection",
+      "keyword": "DecayCorrection",
+      "tag": "00541102",
+      "vr": "CS",
+      "name": "Decay Correction",
+      "type": "string",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "decayFactor",
+      "keyword": "DecayFactor",
+      "tag": "00541321",
+      "vr": "DS",
+      "name": "Decay Factor",
+      "type": "number",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "doseCalibrationFactor",
+      "keyword": "DoseCalibrationFactor",
+      "tag": "00541322",
+      "vr": "DS",
+      "name": "Dose Calibration Factor",
+      "type": "number",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "reconstructionMethod",
+      "keyword": "ReconstructionMethod",
+      "tag": "00541103",
+      "vr": "LO",
+      "name": "Reconstruction Method",
+      "type": "string",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "collimatorType",
+      "keyword": "CollimatorType",
+      "tag": "00181181",
+      "vr": "CS",
+      "name": "Collimator Type",
+      "type": "string",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "actualFrameDuration",
+      "keyword": "ActualFrameDuration",
+      "tag": "00181242",
+      "vr": "IS",
+      "name": "Actual Frame Duration",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "frameReferenceTime",
+      "keyword": "FrameReferenceTime",
+      "tag": "00541300",
+      "vr": "DS",
+      "name": "Frame Reference Time",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "numberOfSlices",
+      "keyword": "NumberOfSlices",
+      "tag": "00540081",
+      "vr": "US",
+      "name": "Number of Slices",
+      "type": "number",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "numberOfTimeSlices",
+      "keyword": "NumberOfTimeSlices",
+      "tag": "00540101",
+      "vr": "US",
+      "name": "Number of Time Slices",
+      "type": "number",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "energyWindowVector",
+      "keyword": "EnergyWindowVector",
+      "tag": "00540010",
+      "vr": "US",
+      "name": "Energy Window Vector",
+      "type": "number",
+      "appliesTo": [
+        "PT",
+        "NM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "transducerData",
+      "keyword": "TransducerData",
+      "tag": "00185010",
+      "vr": "LO",
+      "name": "Transducer Data",
+      "type": "string",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "transducerType",
+      "keyword": "TransducerType",
+      "tag": "00186031",
+      "vr": "CS",
+      "name": "Transducer Type",
+      "type": "string",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "transducerFrequency",
+      "keyword": "TransducerFrequency",
+      "tag": "00186030",
+      "vr": "UL",
+      "name": "Transducer Frequency",
+      "type": "number",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "depthOfScanField",
+      "keyword": "DepthOfScanField",
+      "tag": "00185050",
+      "vr": "IS",
+      "name": "Depth of Scan Field",
+      "type": "number",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "frameTime",
+      "keyword": "FrameTime",
+      "tag": "00181063",
+      "vr": "DS",
+      "name": "Frame Time",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "frameTimeVector",
+      "keyword": "FrameTimeVector",
+      "tag": "00181065",
+      "vr": "DS",
+      "name": "Frame Time Vector",
+      "unit": "ms",
+      "type": "number",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "cineRate",
+      "keyword": "CineRate",
+      "tag": "00180040",
+      "vr": "IS",
+      "name": "Cine Rate",
+      "type": "number",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "effectiveDuration",
+      "keyword": "EffectiveDuration",
+      "tag": "00180072",
+      "vr": "DS",
+      "name": "Effective Duration",
+      "type": "number",
+      "appliesTo": [
+        "US"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "totalPixelMatrixColumns",
+      "keyword": "TotalPixelMatrixColumns",
+      "tag": "00480006",
+      "vr": "UL",
+      "name": "Total Pixel Matrix Columns",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "totalPixelMatrixRows",
+      "keyword": "TotalPixelMatrixRows",
+      "tag": "00480007",
+      "vr": "UL",
+      "name": "Total Pixel Matrix Rows",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "totalPixelMatrixFocalPlanes",
+      "keyword": "TotalPixelMatrixFocalPlanes",
+      "tag": "00480303",
+      "vr": "UL",
+      "name": "Total Pixel Matrix Focal Planes",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "numberOfOpticalPaths",
+      "keyword": "NumberOfOpticalPaths",
+      "tag": "00480302",
+      "vr": "UL",
+      "name": "Number of Optical Paths",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imagedVolumeWidth",
+      "keyword": "ImagedVolumeWidth",
+      "tag": "00480001",
+      "vr": "FL",
+      "name": "Imaged Volume Width",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imagedVolumeHeight",
+      "keyword": "ImagedVolumeHeight",
+      "tag": "00480002",
+      "vr": "FL",
+      "name": "Imaged Volume Height",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "imagedVolumeDepth",
+      "keyword": "ImagedVolumeDepth",
+      "tag": "00480003",
+      "vr": "FL",
+      "name": "Imaged Volume Depth",
+      "unit": "mm",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "focusMethod",
+      "keyword": "FocusMethod",
+      "tag": "00480011",
+      "vr": "CS",
+      "name": "Focus Method",
+      "type": "string",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "extendedDepthOfField",
+      "keyword": "ExtendedDepthOfField",
+      "tag": "00480012",
+      "vr": "CS",
+      "name": "Extended Depth of Field",
+      "type": "string",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "numberOfFocalPlanes",
+      "keyword": "NumberOfFocalPlanes",
+      "tag": "00480013",
+      "vr": "US",
+      "name": "Number of Focal Planes",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "distanceBetweenFocalPlanes",
+      "keyword": "DistanceBetweenFocalPlanes",
+      "tag": "00480014",
+      "vr": "FL",
+      "name": "Distance Between Focal Planes",
+      "type": "number",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "containerIdentifier",
+      "keyword": "ContainerIdentifier",
+      "tag": "00400512",
+      "vr": "LO",
+      "name": "Container Identifier",
+      "type": "string",
+      "appliesTo": [
+        "SM"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "doseUnits",
+      "keyword": "DoseUnits",
+      "tag": "30040002",
+      "vr": "CS",
+      "name": "Dose Units",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "doseType",
+      "keyword": "DoseType",
+      "tag": "30040004",
+      "vr": "CS",
+      "name": "Dose Type",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "doseSummationType",
+      "keyword": "DoseSummationType",
+      "tag": "3004000A",
+      "vr": "CS",
+      "name": "Dose Summation Type",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "doseGridScaling",
+      "keyword": "DoseGridScaling",
+      "tag": "3004000E",
+      "vr": "DS",
+      "name": "Dose Grid Scaling",
+      "type": "number",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "gridFrameOffsetVector",
+      "keyword": "GridFrameOffsetVector",
+      "tag": "3004000C",
+      "vr": "DS",
+      "name": "Grid Frame Offset Vector",
+      "type": "number",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rTPlanLabel",
+      "keyword": "RTPlanLabel",
+      "tag": "300A0002",
+      "vr": "SH",
+      "name": "RT Plan Label",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rTPlanName",
+      "keyword": "RTPlanName",
+      "tag": "300A0003",
+      "vr": "LO",
+      "name": "RT Plan Name",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rTPlanDescription",
+      "keyword": "RTPlanDescription",
+      "tag": "300A0004",
+      "vr": "ST",
+      "name": "RT Plan Description",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "rTPlanGeometry",
+      "keyword": "RTPlanGeometry",
+      "tag": "300A000C",
+      "vr": "CS",
+      "name": "RT Plan Geometry",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "structureSetLabel",
+      "keyword": "StructureSetLabel",
+      "tag": "30060002",
+      "vr": "SH",
+      "name": "Structure Set Label",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "structureSetName",
+      "keyword": "StructureSetName",
+      "tag": "30060004",
+      "vr": "LO",
+      "name": "Structure Set Name",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    },
+    {
+      "key": "structureSetDescription",
+      "keyword": "StructureSetDescription",
+      "tag": "30060006",
+      "vr": "ST",
+      "name": "Structure Set Description",
+      "type": "string",
+      "appliesTo": [
+        "RTDOSE",
+        "RTPLAN",
+        "RTSTRUCT"
+      ],
+      "context": "instance"
+    }
+  ]
+}

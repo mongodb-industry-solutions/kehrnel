@@ -113,6 +113,7 @@ class kehrnelGenerator:
 
         # Current archetype context during processing
         self.current_archetype_id = None
+        self.current_terms = {}
         self._ordinal_by_code = self._build_ordinal_lookup()
         
     def _build_archetype_term_maps(self) -> Dict[str, Dict[str, str]]:
@@ -127,7 +128,7 @@ class kehrnelGenerator:
                 
                 # Build term map for this archetype
                 archetype_term_map = {}
-                for term_def in archetype_root.findall(".//opt:term_definitions", self.NS):
+                for term_def in archetype_root.findall("opt:term_definitions", self.NS):
                     code = term_def.get("code", "")
                     for item in term_def.findall("opt:items", self.NS):
                         if item.get("id") == "text" and item.text:
@@ -155,7 +156,7 @@ class kehrnelGenerator:
         # Find template-level term definitions only
         template_def = self.tree.find(".//opt:definition", self.NS)
         if template_def is not None:
-            for term_def in template_def.findall(".//opt:term_definitions", self.NS):
+            for term_def in template_def.findall("opt:term_definitions", self.NS):
                 code = term_def.get("code", "")
                 for item in term_def.findall("opt:items", self.NS):
                     if item.get("id") == "text" and item.text:
@@ -202,6 +203,9 @@ class kehrnelGenerator:
         if not node_id or not self._rm_type_has_name(rm_type):
             return None
             
+        if node_id in self.current_terms:
+            return self.current_terms[node_id]
+
         # First check current archetype terms
         if self.current_archetype_id and self.current_archetype_id in self.archetype_terms:
             if node_id in self.archetype_terms[self.current_archetype_id]:
@@ -223,6 +227,8 @@ class kehrnelGenerator:
         rm_type = node.findtext("opt:rm_type_name", "", self.NS)
 
         if not rm_type:
+            return None
+        if node.findtext("opt:occurrences/opt:upper", "", self.NS) == "0":
             return None
 
         # decide EVENT subtype 
@@ -261,6 +267,13 @@ class kehrnelGenerator:
         is_archetype_root = node.get(f"{{{self.NS['xsi']}}}type") == "C_ARCHETYPE_ROOT"
         
         old_archetype_id = self.current_archetype_id
+        old_terms = self.current_terms
+        if archetype_id:
+            self.current_terms = {
+                term.get("code"): next((item.text.strip() for item in term.findall("opt:items", self.NS)
+                                        if item.get("id") == "text" and item.text), "")
+                for term in node.findall("opt:term_definitions", self.NS)
+            }
         if archetype_id:
             self.current_archetype_id = archetype_id
             if depth < 4:
@@ -331,9 +344,16 @@ class kehrnelGenerator:
             attr_name = attr.findtext("opt:rm_attribute_name", "", self.NS)
             if not attr_name:
                 continue
-            
+            if attr.findtext("opt:existence/opt:upper", "", self.NS) == "0":
+                result.pop(attr_name, None)
+                continue
+
             if attr_name == "name":
-                if result.get("name", {}).get("value"):
+                name_child = self._select_single_attribute_child(attr, rm_type)
+                # An explicit name constraint disambiguates repeated archetypes.
+                # Unconstrained names retain their local archetype term.
+                if (result.get("name", {}).get("value") and name_child is not None
+                        and not name_child.findall("opt:attributes", self.NS)):
                     continue
                 coerced = self._process_single_attribute(attr, f"{path}/{attr_name}", depth, rm_type)
                 if coerced:
@@ -382,8 +402,7 @@ class kehrnelGenerator:
             
             # Add any remaining attributes
             for key, value in attributes_to_add.items():
-                if key != "category":  # Skip category since it's already added
-                    result[key] = value
+                result[key] = value
         else:
             # For non-COMPOSITION elements, add all attributes normally
             for key, value in attributes_to_add.items():
@@ -397,6 +416,7 @@ class kehrnelGenerator:
         
         # Restore archetype context
         self.current_archetype_id = old_archetype_id
+        self.current_terms = old_terms
         
         return result
     
@@ -447,6 +467,12 @@ class kehrnelGenerator:
         if child is None:
             return None
         
+        child_type = child.get(f"{{{self.NS['xsi']}}}type", "")
+        if child_type == "C_PRIMITIVE_OBJECT":
+            item = child.find("opt:item", self.NS)
+            if item is not None:
+                return self._process_primitive_constraint(item, item.get(f"{{{self.NS['xsi']}}}type", ""))
+
         # Check if this is a complex object or primitive constraint
         child_rm_type = child.findtext("opt:rm_type_name", "", self.NS)
         
@@ -457,7 +483,7 @@ class kehrnelGenerator:
             # Special handling for different attribute types
             if attr_name == "value" and parent_rm_type == "ELEMENT":
                 return self._process_data_value(child, path)
-            elif child_rm_type in ["DV_CODED_TEXT", "DV_TEXT", "DV_BOOLEAN", "DV_COUNT", "DV_DATE_TIME", "DV_QUANTITY"]:
+            elif child_rm_type in ["DV_CODED_TEXT", "DV_TEXT", "DV_BOOLEAN", "DV_COUNT", "DV_DATE_TIME", "DV_QUANTITY", "DV_ORDINAL", "DV_DURATION", "DV_DATE", "DV_TIME"]:
                 return self._process_data_value(child, path)
             else:
                 return self._process_template_node(child, path, depth + 1)
@@ -486,7 +512,8 @@ class kehrnelGenerator:
         value can be either text or coded text, prefer the coded variant so the
         skeleton keeps the richer typing expected by downstream workflows.
         """
-        children = attr.findall("opt:children", self.NS)
+        children = [child for child in attr.findall("opt:children", self.NS)
+                    if child.findtext("opt:occurrences/opt:upper", "", self.NS) != "0"]
         if not children:
             return None
         if len(children) == 1:
@@ -520,15 +547,23 @@ class kehrnelGenerator:
         # DV_ORDINAL  ← add this
         # ──────────────────────────────────────────────────────────────
         if rm_type == "DV_ORDINAL":
-            result["value"] = None
+            # An ordinal's rank, code and label are one constrained option.
+            # Resolve it at this node; at-codes may be reused by other archetypes.
+            options = node.findall("opt:list", self.NS)
+            if not options:
+                return None
+            option = random.choice(options)
+            code = option.findtext("opt:symbol/opt:defining_code/opt:code_string", "", self.NS)
+            result["value"] = int(option.findtext("opt:value", "", self.NS))
             result["symbol"] = {
                 "_type": "DV_CODED_TEXT",
-                "value": None,
+                "value": option.findtext("opt:symbol/opt:value", "", self.NS) or self.current_terms.get(code) or code,
                 "defining_code": {
                     "_type": "CODE_PHRASE",
-                    "terminology_id": {"_type": "TERMINOLOGY_ID", "value": "local"},
-                    "code_string": None
-                }
+                    "terminology_id": {"_type": "TERMINOLOGY_ID", "value": option.findtext(
+                        "opt:symbol/opt:defining_code/opt:terminology_id/opt:value", "local", self.NS)},
+                    "code_string": code,
+                },
             }
             return result
         # ──────────────────────────────────────────────────────────────
@@ -559,7 +594,9 @@ class kehrnelGenerator:
             terminology = defining_code["terminology_id"]["value"]
 
             term = None
-            if (self.current_archetype_id and
+            if code_string in self.current_terms:
+                term = self.current_terms[code_string]
+            elif (self.current_archetype_id and
                     self.current_archetype_id in self.archetype_terms and
                     code_string in self.archetype_terms[self.current_archetype_id]):
                 term = self.archetype_terms[self.current_archetype_id][code_string]
@@ -581,9 +618,12 @@ class kehrnelGenerator:
             for attr in node.findall("opt:attributes", self.NS):
                 if attr.findtext("opt:rm_attribute_name", "", self.NS) == "value":
                     child = attr.find("opt:children", self.NS)
-                    if child is not None and child.get(f"{{{self.NS['xsi']}}}type") == "C_STRING":
-                        result["value"] = self._process_primitive_constraint(child, "C_STRING")
-                        return result
+                    if child is not None:
+                        item = child.find("opt:item", self.NS)
+                        primitive = item if item is not None else child
+                        if primitive.get(f"{{{self.NS['xsi']}}}type") == "C_STRING":
+                            result["value"] = self._process_primitive_constraint(primitive, "C_STRING")
+                            return result
             result["value"] = "Lorem ipsum"
             return result
 
@@ -613,15 +653,21 @@ class kehrnelGenerator:
         # DV_QUANTITY
         # ──────────────────────────────────────────────────────────────
         if rm_type == "DV_QUANTITY":
-            result["magnitude"] = 1.0
-            result["units"] = "1"
+            options = node.findall("opt:list", self.NS)
+            option = random.choice(options) if options else None
+            result["units"] = option.findtext("opt:units", "1", self.NS) if option is not None else "1"
+            interval = option.find("opt:magnitude", self.NS) if option is not None else None
+            result["magnitude"] = self._sample_numeric_interval(interval)
             return result
 
         # ──────────────────────────────────────────────────────────────
         # DV_DATE_TIME
         # ──────────────────────────────────────────────────────────────
-        if rm_type == "DV_DATE_TIME":
-            result["value"] = "2022-02-03T04:05:06"
+        if rm_type in {"DV_DATE_TIME", "DV_DATE", "DV_TIME", "DV_DURATION"}:
+            result["value"] = {
+                "DV_DATE_TIME": "2022-02-03T04:05:06Z",
+                "DV_DATE": "2022-02-03", "DV_TIME": "04:05:06", "DV_DURATION": "PT1H",
+            }[rm_type]
             return result
 
         # ──────────────────────────────────────────────────────────────
@@ -643,6 +689,28 @@ class kehrnelGenerator:
         # fallback – nothing recognised
         return None
     
+    def _sample_numeric_interval(self, interval: Optional[ET.Element]) -> float:
+        if interval is None:
+            return 1.0
+        lower = interval.findtext("opt:lower", "", self.NS)
+        upper = interval.findtext("opt:upper", "", self.NS)
+        low = float(lower) if lower else None
+        high = float(upper) if upper else None
+        if low is not None and high is not None:
+            if low > high:
+                raise ValueError("Numeric interval lower bound exceeds upper bound")
+            if low == high:
+                if any(interval.findtext(f"opt:{side}_included", "true", self.NS) == "false"
+                       for side in ("lower", "upper")):
+                    raise ValueError("Numeric interval contains no values")
+                return low
+            return low + (high - low) / 2
+        if low is not None:
+            return low + 1.0
+        if high is not None:
+            return high - 1.0
+        return 1.0
+
     def _process_code_phrase_constraint(self, constraint_node: ET.Element) -> Dict:
         """Process C_CODE_PHRASE constraint"""
         terminology = constraint_node.findtext("opt:terminology_id/opt:value", "local", self.NS)

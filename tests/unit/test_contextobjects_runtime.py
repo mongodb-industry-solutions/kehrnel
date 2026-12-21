@@ -1,13 +1,12 @@
 import pytest
 
-from kehrnel.contextobjects.resolver import resolve_context_contract
-from kehrnel.engine.core.types import StrategyContext
-from kehrnel.engine.strategies.x12.co_single.strategy import (
-    DEFAULTS_PATH as X12_DEFAULTS_PATH,
-    MANIFEST as X12_MANIFEST,
-    X12COSingleStrategy,
-    load_json as load_x12_json,
+from kehrnel.engine.domains.contextobjects.resolver import resolve_context_contract
+from kehrnel.engine.domains.contextobjects.strategy_support import (
+    compile_con2l_runtime,
+    infer_default_collection,
+    summarize_context_map_runtime,
 )
+from kehrnel.engine.core.types import StrategyContext
 
 
 class DummyStorage:
@@ -65,18 +64,16 @@ def test_resolve_context_contract_matches_requested_points():
 
 
 @pytest.mark.asyncio
-async def test_x12_strategy_compile_and_context_map_summary():
-    strat = X12COSingleStrategy(X12_MANIFEST)
-    cfg = load_x12_json(X12_DEFAULTS_PATH)
+async def test_domain_runtime_compiles_con2l_and_summarizes_context_map():
+    cfg = {}
     ctx = StrategyContext(
         environment_id="env",
         config=cfg,
         adapters={"storage": DummyStorage([_catalog_definition()])},
     )
 
-    compile_result = await strat.run_op(
+    compile_result = await compile_con2l_runtime(
         ctx,
-        "compile_con2l",
         {
             "con2lExecutable": {
                 "source_definition": "oncology_episode_context",
@@ -85,11 +82,11 @@ async def test_x12_strategy_compile_and_context_map_summary():
             }
         },
     )
-    assert compile_result["result"]["compiled"]["collection"] == cfg["collections"]["claims"]["name"]
+    assert compile_result["ok"] is True
+    assert compile_result["result"]["compiled"]["collection"] == infer_default_collection(cfg)
 
-    summary_result = await strat.run_op(
+    summary_result = await summarize_context_map_runtime(
         ctx,
-        "summarize_object_map",
         {
             "objectMap": {
                 "id": "tumour_summary_map",

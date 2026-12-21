@@ -6,6 +6,11 @@ from kehrnel.api.bridge.app.core.models import AuditDetails
 
 class HierObjectID(BaseModel):
     value: str
+    type: Optional[str] = Field(None, alias="_type")
+
+    class Config:
+        populate_by_name = True
+
 
 class EhrIdModel(HierObjectID):
     pass
@@ -55,9 +60,15 @@ class RevisionHistory(BaseModel):
 class OriginalVersionResponse(BaseModel):
     uid: ObjectVersionID
     preceding_version_uid: Optional[ObjectVersionID] = Field(None, alias="precedingVersionUid")
-    data: Dict[str, Any]
+    data: Optional[Dict[str, Any]] = None
+    lifecycle_state: Dict[str, Any] = Field(default_factory=lambda: {
+        "_type": "DV_CODED_TEXT", "value": "complete",
+        "defining_code": {"terminology_id": {"value": "openehr"}, "code_string": "532"},
+    })
     commit_audit: AuditDetails = Field(..., alias="commitAudit")
     contribution: ObjectRef
+    signature: Optional[str] = None
+    attestations: Optional[List[Dict[str, Any]]] = None
     type: Literal["ORIGINAL_VERSION"] = Field("ORIGINAL_VERSION", alias="_type")
 
     class Config:
@@ -69,3 +80,4 @@ class DvText(BaseModel):
 
     class Config:
         populate_by_name = True
+        extra = "allow"

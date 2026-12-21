@@ -26,6 +26,8 @@ import copy
 import datetime
 import pytest
 
+from fhir_search_to_mql.core.exceptions import ConversionError
+
 from fhir_search_to_mql import FHIRSearchConverter, ResourceDenormalizer
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -229,8 +231,9 @@ class TestServiceCategoryParam:
         assert "$exists" in str(result)
 
     def test_service_category_text_modifier(self, converter):
-        result = q(converter, "service-category:text=General medical practice")
-        assert result  # Valid query returned
+        # :text needs display/text projections; configs without them refuse explicitly.
+        with pytest.raises(ConversionError, match=":text modifier is not supported"):
+            q(converter, "service-category:text=General medical practice")
 
 
 class TestServiceTypeParam:
@@ -280,8 +283,9 @@ class TestSpecialtyParam:
         assert "$exists" in str(result)
 
     def test_specialty_text_modifier(self, converter):
-        result = q(converter, "specialty:text=General practice")
-        assert result
+        # :text needs display/text projections; configs without them refuse explicitly.
+        with pytest.raises(ConversionError, match=":text modifier is not supported"):
+            q(converter, "specialty:text=General practice")
 
 
 class TestAppointmentTypeParam:
@@ -309,8 +313,9 @@ class TestAppointmentTypeParam:
         assert "$exists" in str(result)
 
     def test_appointment_type_text_modifier(self, converter):
-        result = q(converter, "appointment-type:text=Routine appointment")
-        assert result
+        # :text needs display/text projections; configs without them refuse explicitly.
+        with pytest.raises(ConversionError, match=":text modifier is not supported"):
+            q(converter, "appointment-type:text=Routine appointment")
 
 
 # ═════════════════════════════════════════════════════════════════════════════

@@ -16,7 +16,7 @@ def _is_supported_contains_predicate(predicate: Any) -> bool:
     )
 
 
-def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None) -> Optional[List[Dict[str, str]]]:
+def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None, *, positive_only: bool = False) -> Optional[List[Dict[str, str]]]:
     """
     Collect a linear CONTAINS chain made of archetype predicates.
 
@@ -35,6 +35,8 @@ def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None) -> 
     seen_composition = False
 
     while isinstance(current, dict) and current:
+        if current.get("children"):
+            return None
         rm_type = str(current.get("rmType") or "").upper()
         predicate = current.get("predicate")
         if not _is_supported_contains_predicate(predicate):
@@ -52,6 +54,8 @@ def collect_archetype_contains_chain(contains_clause: Dict[str, Any] | None) -> 
                 }
             )
 
+        if positive_only and current.get("containsNegated"):
+            break
         child = current.get("contains")
         if child is None:
             break
@@ -141,21 +145,14 @@ def find_deepest_referenced_alias(
     *,
     composition_alias: str,
 ) -> Optional[str]:
-    chain = collect_archetype_contains_chain(contains_clause)
-    if not chain or len(chain) < 2:
+    chain = collect_archetype_contains_chain(contains_clause, positive_only=True)
+    if not chain:
         return None
-
-    referenced_aliases = {
-        alias
-        for alias in (_extract_path_alias(path) for path in _iter_referenced_paths(ast))
-        if alias and alias != composition_alias
-    }
-    if not referenced_aliases:
-        return None
-
-    for entry in reversed(chain[1:]):
+    # FROM binds occurrences independently of the projected columns.  Selecting
+    # only a composition ID or COUNT(*) must not erase an OBSERVATION binding.
+    for entry in reversed(chain):
         alias = entry.get("alias")
-        if alias and alias in referenced_aliases:
+        if alias and alias != composition_alias:
             return alias
     return None
 
@@ -201,6 +198,7 @@ async def build_shortened_contains_condition(
     data_field: str,
     separator: str,
     nested_only: bool = False,
+    positive_only: bool = False,
 ) -> Optional[Dict[str, Any]]:
     """
     Build a shortened-model $elemMatch for a linear CONTAINS chain.
@@ -210,7 +208,7 @@ async def build_shortened_contains_condition(
     deepest archetype and require its ancestors to appear later in the path in
     the same order, allowing extra segments in between.
     """
-    chain = collect_archetype_contains_chain(contains_clause)
+    chain = collect_archetype_contains_chain(contains_clause, positive_only=positive_only)
     if not chain or archetype_resolver is None:
         return None
     if nested_only and len(chain) < 2:
@@ -266,8 +264,8 @@ async def build_shortened_row_fanout_spec(
     if archetype_resolver is None:
         return None
 
-    chain = collect_archetype_contains_chain(contains_clause)
-    if not chain or len(chain) < 2:
+    chain = collect_archetype_contains_chain(contains_clause, positive_only=True)
+    if not chain:
         return None
 
     target_alias = find_deepest_referenced_alias(
@@ -279,7 +277,7 @@ async def build_shortened_row_fanout_spec(
         return None
 
     target_idx = next((idx for idx, entry in enumerate(chain) if entry.get("alias") == target_alias), -1)
-    if target_idx <= 0:
+    if target_idx < 0:
         return None
 
     full_enriched_chain: List[Dict[str, str]] = []
@@ -296,6 +294,8 @@ async def build_shortened_row_fanout_spec(
     enriched_chain = full_enriched_chain[: target_idx + 1]
 
     target_regex = build_shortened_ancestry_regex(codes, separator)
+    if chain[0].get("rmType") != "COMPOSITION" and target_regex:
+        target_regex = target_regex[:-1] + rf"(?:{re.escape(separator)}[^{re.escape(separator)}]+)*$"
     if not target_regex:
         return None
 

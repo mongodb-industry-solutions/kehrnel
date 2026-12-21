@@ -92,6 +92,8 @@ def extract_ehr_id_from_ast(ast_doc: Dict[str, Any]) -> str | None:
         if isinstance(node, dict):
             path = node.get("path")
             operator = node.get("operator")
+            if str(operator).upper() in {"OR", "NOT"}:
+                return None
             if path in targets and operator in ("=", "eq", "EQ"):
                 return node.get("value")
             conditions = node.get("conditions")
@@ -258,6 +260,7 @@ def _get_or_create_shared_archetype_resolver(
         composition_collection=(schema_cfgs.get("composition") or {}).get("collection"),
         separator=(schema_cfgs.get("composition") or {}).get("separator"),
         atcode_strategy=(schema_cfgs.get("composition") or {}).get("atcode_strategy"),
+        compact_prefix_convention=(schema_cfgs.get("composition") or {}).get("compact_prefix_convention", "legacy"),
         code_items=code_items,
     )
     _remember_cached_value(bucket, cache_key, resolver, limit=_SHARED_RESOLVER_CACHE_LIMIT)
@@ -283,6 +286,10 @@ async def build_query_pipeline_from_ast(
         ast_doc,
         pagination_options=pagination_options,
     )
+    if pagination_info.get("tokens"):
+        raise NotImplementedError("Search tokens cannot page expanded AQL rows; use LIMIT/OFFSET.")
+    from .semantics import validate_semantics
+    validate_semantics(ast_doc)
     ASTValidator.validate_ast(ast_doc)
     ehr_alias, comp_alias = ASTValidator.detect_key_aliases(ast_doc)
     ctx_map = ContextMapper().build_context_map(ast_doc)
@@ -295,6 +302,10 @@ async def build_query_pipeline_from_ast(
         compile_cache=compile_cache,
         code_items=code_items,
     )
+    if schema_cfgs['composition'].get('path_instance_mode') != 'chain':
+        from .contains_clause import find_deepest_referenced_alias
+        if find_deepest_referenced_alias(ast_doc, ast_doc.get('contains'), composition_alias=comp_alias):
+            raise NotImplementedError("Exact repeated-instance queries require full pi chains. Rebuild legacy li data into a new chain-enabled collection before changing its configuration.")
     resolved_ehr_id = ehr_id if ehr_id is not None else extract_ehr_id_from_ast(ast_doc)
     scope = "patient" if resolved_ehr_id is not None else "cross_patient"
     prefer_match = (
@@ -325,7 +336,11 @@ async def build_query_pipeline_from_ast(
         archetype_resolver=archetype_resolver,
         compatibility_match=compatibility_match,
     )
-    if scope == "cross_patient" and cfg.get("collections", {}).get("search", {}).get("enabled") and not prefer_match:
+    use_search = scope == "cross_patient" and cfg_model.collections.search.enabled and not prefer_match and cfg_model.collections.search.queryPolicy == "indexed"
+    if use_search:
+        from .search_coverage import require_search_coverage
+        await require_search_coverage(db, cfg_model, ast_doc)
+    if use_search:
         pipeline = await transformer.build_search_pipeline()
         engine = "search_pipeline_builder"
     else:
@@ -338,12 +353,14 @@ async def build_query_pipeline_from_ast(
         raise ValueError(f"Patient scope must start with $match, got {stage0}")
     if scope == "cross_patient" and prefer_match and stage0 != "$match":
         raise ValueError(f"Match-friendly cross-patient scope must start with $match, got {stage0}")
-    if scope == "cross_patient" and not prefer_match and stage0 != "$search":
+    if use_search and stage0 != "$search":
         raise ValueError(f"Cross-patient scope must start with $search, got {stage0}")
     builder_info = {
         "chosen": engine,
         "scope": scope,
-        "reason": builder_reason,
+        "reason": builder_reason if use_search or scope == "patient" or prefer_match else "exact_base_store",
+        "search_policy": cfg_model.collections.search.queryPolicy,
+        "coverage_generation": cfg_model.collections.search.coverageGeneration if use_search else None,
         "has_ehr_id_pred": resolved_ehr_id is not None,
         "prefer_match": prefer_match,
         "search_enabled": cfg.get("collections", {}).get("search", {}).get("enabled"),

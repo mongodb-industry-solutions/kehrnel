@@ -11,8 +11,15 @@ from dataclasses import dataclass, field
 from typing import Mapping, Sequence
 
 from fhir_gen.resolvers.dependency import MQL_SHIPPED_RESOURCES
+from fhir_gen.schema.registry import SchemaRegistry
 
-MQL_84: tuple[str, ...] = MQL_SHIPPED_RESOURCES
+# MQL_SHIPPED_RESOURCES spans every release (it includes R4-only types such as
+# DeviceUseStatement); scenarios run against the default schema, so keep only
+# the types that schema defines.
+_DEFAULT_SCHEMA_RESOURCES = frozenset(SchemaRegistry.get().all_resources())
+MQL_84: tuple[str, ...] = tuple(
+    r for r in MQL_SHIPPED_RESOURCES if r in _DEFAULT_SCHEMA_RESOURCES
+)
 
 
 @dataclass(frozen=True)
