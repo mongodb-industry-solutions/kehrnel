@@ -211,6 +211,7 @@ def test_cdisc_example_catalog_is_small_external_and_checksum_pinned():
         "phuse-nimble-send",
         "phuse-instem-send",
         "phuse-pointcross-send",
+        "phuse-pds-send",
     }
     for example in catalog["examples"]:
         assert example["source"]["distribution"] == "fetch-only"
@@ -220,6 +221,15 @@ def test_cdisc_example_catalog_is_small_external_and_checksum_pinned():
             assert item["url"].startswith("https://raw.githubusercontent.com/")
             assert example["source"]["revision"] in item["url"]
             assert len(item["sha256"]) == 64
+
+    pds = next(item for item in catalog["examples"] if item["id"] == "phuse-pds-send")
+    assert pds["studyId"] == "PDS2014"
+    assert len(pds["files"]) == 26
+    assert {item.get("domain") for item in pds["files"] if item["role"] == "dataset"} == {
+        "BG", "BW", "CL", "CO", "DM", "DS", "EX", "FW", "LB", "MA", "MI",
+        "OM", "PC", "POOLDEF", "PP", "RELREC", "SC", "SE", "SUPPMA", "SUPPMI",
+        "SUPPPP", "TA", "TE", "TS", "TX",
+    }
 
 
 def test_cdisc_pack_matches_the_rps_visualization_contract():
@@ -764,6 +774,33 @@ async def test_validation_gate_blocks_then_allows_publication():
     assert validated["ok"] is True
     assert published["state"] == "published"
     assert ingested["snapshotRef"] in storage.data["cdisc_snapshots"]
+
+
+@pytest.mark.asyncio
+async def test_validation_reports_source_duplicate_keys_without_dropping_rows():
+    storage = MemoryStorage()
+    strategy = CDISCSDRStrategy()
+    ctx = _context(storage, require_validation=True)
+    payload = _payload()
+    payload["publicationState"] = "staged"
+    payload["datasetJSON"]["rows"][1][1] = payload["datasetJSON"]["rows"][0][1]
+
+    ingested = await strategy.ingest(ctx, payload)
+    validated = await strategy.run_op(
+        ctx,
+        "cdisc_validate_snapshot",
+        {"studyId": "STUDY-001", "snapshotId": "snapshot-1"},
+    )
+
+    assert ingested["recordCount"] == 2
+    assert validated["ok"] is True
+    assert validated["run"]["summary"]["warnings"] == 1
+    assert validated["findings"][0]["ruleId"] == "SDR.KEY.DUPLICATE_SOURCE"
+    assert validated["findings"][0]["details"] == {
+        "duplicateDeclaredKeys": 1,
+        "affectedRecords": 2,
+        "identityStrategy": "declared-key-plus-source-row-ordinal",
+    }
 
 
 @pytest.mark.asyncio

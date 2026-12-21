@@ -43,9 +43,10 @@ def _extract_env_id(request: Request) -> str:
 
 
 async def _get_flattener(request: Request) -> CompositionFlattener:
-    context = await resolve_active_openehr_context(request, ensure_ingestion=True)
+    context = await resolve_active_openehr_context(request, ensure_ingestion=False)
     await ensure_active_openehr_dictionaries(request, context=context)
-    flattener = getattr(request.app.state, "flattener", None)
+    context = await resolve_active_openehr_context(request, ensure_ingestion=True)
+    flattener = context.get("flattener")
     if flattener is None:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

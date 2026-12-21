@@ -55,10 +55,12 @@ fhir = [
 
 # Optional API stack
 api = [
+    "PyJWT[crypto]==2.15.1",
     "fastapi>=0.104",
     "uvicorn[standard]>=0.24",
     "motor>=3.3",
-    "certifi>=2024.0.0",
+    "certifi>=2026.10.18",
+    "python-dotenv>=1.0.0",
     "python-multipart>=0.0.6",
     "pydantic-settings>=2.0.0",
     "pydantic>=2.5"
@@ -73,6 +75,7 @@ test = [
 
 # Kitchen-sink install
 all = [
+    "PyJWT[crypto]==2.15.1",
     "typer[all]>=0.9",
     "json5>=0.9",
     "Jinja2>=3.1",
@@ -82,7 +85,7 @@ all = [
     "fastapi>=0.104",
     "uvicorn[standard]>=0.24",
     "motor>=3.3",
-    "certifi>=2024.0.0",
+    "certifi>=2026.10.18",
     "python-multipart>=0.0.6",
     "pydantic-settings>=2.0.0",
     "pydantic>=2.5",
@@ -105,6 +108,7 @@ fhir-search-to-mql = { path = "./src/kehrnel/engine/domains/fhir/libs/fhir-searc
 
 [project.scripts]
 kehrnel-openehr-analytics = "kehrnel.engine.domains.openehr.analytics.cli:main"
+kehrnel-snomed-rf2 = "kehrnel.engine.domains.snomedct.rf2:main"
 kehrnel = "kehrnel.cli.unified:main"
 kehrnel-api      = "kehrnel.api.app:main"
 
@@ -132,9 +136,21 @@ include = ["kehrnel*"]
     "**/*.jsonc",
     "**/*.opt",
     "**/*.ndjson",
+    "**/*.aql",
     "**/specification/NOTICE.md",
 ]
+"kehrnel.engine.strategies.openehr.rps_dual" = [
+    "README.md",
+    "assets/rps-paper.pdf",
+    "query/ast_schema.md",
+    "samples/README.md",
+    "samples/reference/queries/cross_patient_immunization_by_publishing_centre.aql",
+    "samples/reference/queries/cross_patient_immunization_by_template.aql",
+    "samples/reference/queries/cross_patient_laboratory_by_performing_centre.aql",
+    "samples/reference/queries/patient_laboratory_by_ehr.aql",
+]
 "kehrnel.engine.common.mapping" = ["patterns.yaml"]
+"kehrnel.engine.domains.snomedct" = ["samples/**/*.txt", "samples/**/*.md"]
 
 # ---------------------------------------------------------------------------
 # Optional: uvicorn dev settings
@@ -144,3 +160,4 @@ host = "0.0.0.0"
 port = 8000
 reload = true
 log-level = "info"
+

@@ -25,6 +25,8 @@ from kehrnel.engine.domains.fhir import implementation_guides
 from kehrnel.engine.strategies.fhir.resource_store._paths import SPEC_DIR
 from kehrnel.engine.strategies.fhir.resource_store.scripts import (
     bridge,
+    authoritative_write,
+    pinned_stats,
     cohort_blueprints,
     denormalize,
     generation,
@@ -74,6 +76,7 @@ _KNOWN_OPS = frozenset(
         "fhir_capabilities",
         "fhir_support_matrix",
         "fhir_stats",
+        "operational_probe",
         "fhir_import_resources",
         "fhir_migration_start",
         "fhir_migration_import_chunk",
@@ -107,7 +110,7 @@ class FHIRResourceStoreStrategy(StrategyPlugin):
     def __init__(self, manifest: StrategyManifest = MANIFEST):
         from kehrnel.engine.strategies.fhir import features
 
-        self.manifest = manifest
+        self.manifest = manifest.model_copy(deep=True)
         if SCHEMA_PATH.exists():
             self.manifest.config_schema = features.unified_schema(_load_json(SCHEMA_PATH))
         if DEFAULTS_PATH.exists():
@@ -380,6 +383,9 @@ class FHIRResourceStoreStrategy(StrategyPlugin):
         if op == "fhir_support_matrix":
             return fhir_query.fhir_support_matrix(ctx, payload)
 
+        if op == "operational_probe":
+            return await pinned_stats.fhir_operational_probe(ctx, payload)
+
         if op == "fhir_stats":
             return await fhir_stats_mod.fhir_stats(ctx, payload)
 
@@ -454,3 +460,11 @@ class FHIRResourceStoreStrategy(StrategyPlugin):
             return await semantic.fhir_semantic_search(ctx, payload)
 
         raise NotImplementedError(f"fhir.resource_store op '{op}' not implemented")
+
+
+    async def execute_authoritative_write(
+        self,
+        ctx: StrategyContext,
+        request: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        return await authoritative_write.execute_authoritative_write(ctx, request)

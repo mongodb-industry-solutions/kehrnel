@@ -26,3 +26,6 @@ router.include_router(aql_router)
 
 from .tags import router as tags_router
 router.include_router(tags_router)
+
+from .semantics.routes import router as semantics_router
+router.include_router(semantics_router)

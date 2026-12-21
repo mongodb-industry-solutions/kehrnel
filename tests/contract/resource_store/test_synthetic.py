@@ -60,6 +60,12 @@ async def test_synthetic_job_completes_via_manager(api_client, contract_db):
     env_id = "fhir-syn-contract"
 
     await activate_runtime(runtime, env_id=env_id, database=contract_db)
+    # Direct SDK activation does not perform the HTTP route's automatic setup.
+    from kehrnel.engine.core import store_setup
+    activation = runtime.registry.get_activation(env_id, "fhir")
+    assert len(activation.data_stores) == 1
+    for step in store_setup.STEPS:
+        await store_setup.setup_step(runtime, env_id, "fhir", activation.data_stores[0]["id"], step)
 
     job = await manager.create_job(
         env_id=env_id,

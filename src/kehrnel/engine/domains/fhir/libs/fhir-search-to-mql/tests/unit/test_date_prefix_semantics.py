@@ -1,6 +1,6 @@
 """FHIR R5 date prefix semantics over implicit ranges (search [start, end) vs stored target intervals)."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pytest
 
@@ -27,8 +27,8 @@ def _matches(condition, target_start, target_end):
     return all(ops[op](values[key], bound) for key, rule in spec.items() for op, bound in rule.items())
 
 
-DAY = (datetime(1996, 11, 14), datetime(1996, 11, 15))   # target birthDate 1996-11-14
-YEAR = (datetime(1996, 1, 1), datetime(1997, 1, 1))      # target birthDate 1996
+DAY = (datetime(1996, 11, 14, tzinfo=UTC), datetime(1996, 11, 15, tzinfo=UTC))
+YEAR = (datetime(1996, 1, 1, tzinfo=UTC), datetime(1997, 1, 1, tzinfo=UTC))
 
 
 @pytest.mark.parametrize("search, target, expected", [

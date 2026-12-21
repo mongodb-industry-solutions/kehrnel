@@ -5,6 +5,14 @@ from kehrnel.api.app import create_app
 
 def test_activation_idempotent_and_switchable(tmp_path):
     client = TestClient(create_app(str(tmp_path / "reg.json")))
+    # warm up fhir.resource_store in a scratch env: its first activation swaps the
+    # manifest defaults for the pack defaults, so hash later activations against
+    # the same defaults
+    warmup = client.put(
+        "/v1/environments/strategy",
+        json={"envId": "env-warmup", "strategyId": "fhir.resource_store", "domain": "FHIR", "configOverrides": {"database": "fhir_test"}},
+    )
+    assert warmup.status_code == 200
     # first activation
     res1 = client.put(
         "/v1/environments/strategy",

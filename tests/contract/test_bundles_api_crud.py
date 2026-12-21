@@ -27,7 +27,7 @@ def _sample_bundle():
 
 
 def test_bundles_crud(tmp_path):
-    app = create_app(bundle_path=str(tmp_path / "bundles"))
+    app = create_app(str(tmp_path / "registry.json"), bundle_path=str(tmp_path / "bundles"))
     client = TestClient(app)
     bundle = _sample_bundle()
     # create

@@ -18,7 +18,7 @@ from kehrnel.engine.core.synthetic_worker import SpawnJobExecutor, _SnapshotRegi
 def runtime():
     manifest = StrategyManifest(id='test.synthetic', name='Synthetic worker fixture', domain='test', version='1',
         entrypoint='tests.helpers.synthetic_worker_strategy:MemoryStrategy')
-    activation = EnvironmentActivation(env_id='env', domain='test', strategy_id=manifest.id, version='1', bindings={'extras': {'fixture': True}})
+    activation = EnvironmentActivation(env_id='env', domain='test', strategy_id=manifest.id, version='1', activation_id='fixture-activation', bindings={'extras': {'fixture': True}})
     return StrategyRuntime(_SnapshotRegistry(activation, manifest))
 
 
@@ -307,7 +307,9 @@ async def test_recovery_respects_capacity_and_does_not_replay_summaries(monkeypa
     store, executor = MemoryStore(), ControlledExecutor()
     for identifier in ['first', 'second']:
         store.upsert({'job_id': identifier, 'status': 'running', 'env_id': 'env', 'domain': 'test',
-                      'op': 'synthetic_generate_batch', 'payload': {'allocate_mb': 1}})
+                      'op': 'synthetic_generate_batch', 'payload': {'allocate_mb': 1},
+                      'activation_precondition': {key: 'fixture-' + key for key in
+                          ('activationId', 'strategyId', 'configHash', 'manifestDigest', 'dataTargetDigest', 'effectiveConfigHash')}})
     store.upsert({'job_id': 'summary', 'status': 'running', 'env_id': 'env', 'domain': 'test',
                   'op': 'synthetic_generate_batch', 'payload': {'keys': ['models']}, 'request': {'model_count': 2}})
     manager = SyntheticJobManager(runtime(), store, executor=executor)
@@ -319,3 +321,203 @@ async def test_recovery_respects_capacity_and_does_not_replay_summaries(monkeypa
     executor.release.set()
     await manager._tasks['first']
     assert not manager._active
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("field,code", [
+    ("activationId", "ACTIVATION_PRECONDITION_FAILED"),
+    ("configHash", "ACTIVATION_PRECONDITION_FAILED"),
+    ("dataTargetDigest", "DATA_TARGET_PRECONDITION_FAILED"),
+])
+async def test_inline_worker_rejects_stale_authorization_before_admission(monkeypatch, field, code):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    class NeverRun:
+        memory_bytes = 0
+        async def run(self, *args, **kwargs):
+            pytest.fail("Stale authority must be rejected before a worker is admitted")
+    rt = runtime_with_stores()
+    manager = SyntheticJobManager(rt, executor=NeverRun())
+    with pytest.raises(KehrnelError) as caught:
+        await rt.dispatch('env', 'op', {
+            'domain': 'test:evaluation', 'data_store': 'store-2',
+            'op': 'synthetic_generate_batch', 'payload': {},
+            '__activation_precondition': {field: 'stale-reviewed-value'},
+        })
+    assert caught.value.code == code
+    assert not manager._active
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change,code", [
+    ("activation", "ACTIVATION_PRECONDITION_FAILED"),
+    ("target", "DATA_TARGET_PRECONDITION_FAILED"),
+])
+async def test_spawned_worker_rechecks_parent_authority_after_snapshot_race(monkeypatch, change, code):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    class SwitchingExecutor(SpawnJobExecutor):
+        async def run(self, runtime, **options):
+            assert options['activation_precondition']['activationId'] == runtime.registry.activation.activation_id
+            if change == 'activation':
+                runtime.registry.activation.config_hash = 'changed-after-parent-check'
+            else:
+                runtime.registry.activation.data_stores[1]['database'] = 'unreviewed_target'
+            return await super().run(runtime, **options)
+    rt = runtime_with_stores()
+    manager = SyntheticJobManager(rt, executor=SwitchingExecutor(timeout_seconds=20))
+    with pytest.raises(KehrnelError) as caught:
+        await rt.dispatch('env', 'op', {
+            'domain': 'test:evaluation', 'data_store': 'store-2',
+            'op': 'synthetic_generate_batch', 'payload': {},
+        })
+    assert caught.value.code == code
+    assert 'worker' not in (caught.value.details or {})
+    assert not manager._active
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('change,code', [
+    ('activation', 'ACTIVATION_PRECONDITION_FAILED'),
+    ('target', 'DATA_TARGET_PRECONDITION_FAILED'),
+])
+async def test_queued_job_persists_authority_and_rejects_changed_target(monkeypatch, change, code):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    rt, store = runtime_with_stores(), MemoryStore()
+    manager = SyntheticJobManager(rt, store)
+    job = await manager.create_job(env_id='env', domain='test:evaluation', op='synthetic_generate_batch',
+        payload={}, metadata={'data_store': 'store-2'})
+    pin = deepcopy(store.records[job['job_id']]['activation_precondition'])
+    assert pin['activationId'] == rt.registry.activation.activation_id
+    assert pin['dataTargetDigest']
+    assert 'activation_precondition' not in job
+    if change == 'activation':
+        rt.registry.activation.config_hash = 'changed-after-queue'
+    else:
+        rt.registry.activation.data_stores[1]['database'] = 'changed-after-queue'
+    await manager._tasks[job['job_id']]
+    result = await manager.get_job(job['job_id'])
+    assert result['status'] == 'failed'
+    assert result['error']['code'] == code
+    assert store.records[job['job_id']]['activation_precondition'] == pin
+    assert not manager._active
+
+
+@pytest.mark.asyncio
+async def test_recovered_job_keeps_its_original_target_precondition(monkeypatch):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    rt, store = runtime_with_stores(), MemoryStore()
+    prepared = await rt.prepare_synthetic_job(env_id='env', domain='test:evaluation',
+        op='synthetic_generate_batch', payload={}, data_store='store-2')
+    store.upsert({'job_id': 'recover-pinned', 'status': 'running', 'env_id': 'env',
+        'domain': prepared['domain'], 'op': 'synthetic_generate_batch', 'payload': {},
+        'data_store': prepared['data_store'], 'activation_precondition': prepared['activation_precondition']})
+    rt.registry.activation.data_stores[1]['database'] = 'changed-during-restart'
+    manager = SyntheticJobManager(rt, store)
+    assert await manager.recover_incomplete_jobs(retry=True) == {'found': 1, 'retried': 1, 'failed': 0}
+    await manager._tasks['recover-pinned']
+    result = await manager.get_job('recover-pinned')
+    assert result['status'] == 'failed'
+    assert result['error']['code'] == 'DATA_TARGET_PRECONDITION_FAILED'
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('change,code', [
+    ('activation', 'ACTIVATION_PRECONDITION_FAILED'),
+    ('target', 'DATA_TARGET_PRECONDITION_FAILED'),
+])
+async def test_parent_revalidates_after_snapshot_before_admitting_worker(monkeypatch, change, code):
+    from kehrnel.engine.core import synthetic_worker
+    original = synthetic_worker.dispatch_snapshot
+    async def switch_after_snapshot(rt, *args, **kwargs):
+        snapshot = await original(rt, *args, **kwargs)
+        if change == 'activation':
+            rt.registry.activation.config_hash = 'changed-after-snapshot'
+        else:
+            rt.registry.activation.data_stores[1]['database'] = 'changed-after-snapshot'
+        return snapshot
+    monkeypatch.setattr(synthetic_worker, 'dispatch_snapshot', switch_after_snapshot)
+    async def must_not_run(**values):
+        pytest.fail('The child must wait for parent admission before strategy execution')
+    with pytest.raises(KehrnelError) as caught:
+        await SpawnJobExecutor(timeout_seconds=20).run(runtime_with_stores(), env_id='env',
+            domain='test:evaluation', data_store='store-2', op='synthetic_generate_batch', payload={},
+            progress_cb=must_not_run, should_cancel=lambda: False)
+    assert caught.value.code == code
+    assert_reaped(caught.value.details['worker']['worker_pid'])
+
+
+@pytest.mark.asyncio
+async def test_slow_parent_admission_respects_job_deadline(monkeypatch):
+    rt = runtime()
+    original = rt.prepare_synthetic_job
+    calls = 0
+    async def slow_admission(**options):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            await asyncio.sleep(60)
+        return await original(**options)
+    monkeypatch.setattr(rt, 'prepare_synthetic_job', slow_admission)
+    async def must_not_run(**values):
+        pytest.fail('The worker must wait for successful parent admission')
+    with pytest.raises(KehrnelError) as caught:
+        await asyncio.wait_for(SpawnJobExecutor(timeout_seconds=1).run(rt, env_id='env',
+            domain='test', op='synthetic_generate_batch', payload={},
+            progress_cb=must_not_run, should_cancel=lambda: False), timeout=5)
+    assert caught.value.code == 'JOB_TIMEOUT'
+    assert_reaped(caught.value.details['worker']['worker_pid'])
+
+
+def release_runtime(monkeypatch):
+    rt = runtime_with_stores()
+    store = rt.registry.activation.data_stores[1]
+    store.update(release='release-a', release_kind='configuration-release')
+    store['setup']['release'] = store['release']
+    configs = {'release-a': {'database': store['database'], 'batch_size': 10},
+               'release-b': {'database': store['database'], 'batch_size': 20}}
+    async def load_release(env_id, activation, manifest, selected):
+        return deepcopy(configs[selected['release']]), {'digest': selected['release']}
+    monkeypatch.setattr(rt, '_store_config', load_release)
+    return rt, store, configs
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('change', ['release', 'effective_config'])
+async def test_queued_job_rejects_changed_release_config_in_same_database(monkeypatch, change):
+    monkeypatch.setattr('kehrnel.engine.core.synthetic_jobs.available_memory_bytes', lambda: None)
+    rt, store, configs = release_runtime(monkeypatch)
+    manager = SyntheticJobManager(rt)
+    job = await manager.create_job(env_id='env', domain='test:evaluation', op='synthetic_generate_batch',
+        payload={}, metadata={'data_store': 'store-2'})
+    pin = manager._jobs[job['job_id']]['activation_precondition']
+    assert pin['storeRelease'] == 'release-a'
+    assert pin['dataStoreId'] == 'store-2'
+    assert pin['effectiveConfigHash'] == rt._config_hash(configs['release-a'])
+    if change == 'release':
+        store['release'] = store['setup']['release'] = 'release-b'
+    else:
+        configs['release-a']['batch_size'] = 99
+    await manager._tasks[job['job_id']]
+    result = await manager.get_job(job['job_id'])
+    assert result['status'] == 'failed'
+    assert result['error']['code'] == 'DATA_STORE_PRECONDITION_FAILED'
+    assert not manager._active
+
+
+@pytest.mark.asyncio
+async def test_parent_rejects_release_switch_after_snapshot_in_same_database(monkeypatch):
+    from kehrnel.engine.core import synthetic_worker
+    rt, store, _ = release_runtime(monkeypatch)
+    original = synthetic_worker.dispatch_snapshot
+    async def repin_after_snapshot(*args, **kwargs):
+        snapshot = await original(*args, **kwargs)
+        store['release'] = store['setup']['release'] = 'release-b'
+        return snapshot
+    monkeypatch.setattr(synthetic_worker, 'dispatch_snapshot', repin_after_snapshot)
+    async def must_not_run(**values):
+        pytest.fail('An old snapshot must not run after the selected release changes')
+    with pytest.raises(KehrnelError) as caught:
+        await SpawnJobExecutor(timeout_seconds=20).run(rt, env_id='env', domain='test:evaluation',
+            data_store='store-2', op='synthetic_generate_batch', payload={},
+            progress_cb=must_not_run, should_cancel=lambda: False)
+    assert caught.value.code == 'DATA_STORE_PRECONDITION_FAILED'
+    assert_reaped(caught.value.details['worker']['worker_pid'])

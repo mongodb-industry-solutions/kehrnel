@@ -145,7 +145,7 @@ def test_transform_composition_uses_configured_search_comp_id_field_name(monkeyp
 
     _, search_doc = flattener.transform_composition(
         {
-            "_id": "64b64c2e5f6270b5c2c2c2c2",
+            "_id": "comp-1::my-openehr-server::1",
             "ehr_id": "ehr-1",
             "composition_version": "1",
             "time_committed": datetime(2026, 4, 11, 13, 42, 6, tzinfo=timezone.utc),
@@ -154,7 +154,7 @@ def test_transform_composition_uses_configured_search_comp_id_field_name(monkeyp
     )
 
     assert search_doc is not None
-    assert search_doc["composition_uid"] == ObjectId("64b64c2e5f6270b5c2c2c2c2")
+    assert search_doc["composition_uid"] == "comp-1::my-openehr-server::1"
 
 
 def test_flattener_preserves_sidecar_lineage_for_search_nodes():
@@ -365,9 +365,13 @@ async def test_build_query_pipeline_treats_commit_time_as_implicit_value_path():
 
 
 @pytest.mark.asyncio
-async def test_build_query_pipeline_coerces_top_level_comp_id_to_objectid():
-    cfg = normalize_config({})
-    oid = "64b64c2e5f6270b5c2c2c2c2"
+@pytest.mark.parametrize("encoding,oid,expected", [
+    ("string", "comp-1::server::1", "comp-1::server::1"),
+    ("string", "64b64c2e5f6270b5c2c2c2c2", "64b64c2e5f6270b5c2c2c2c2"),
+    ("objectid", "64b64c2e5f6270b5c2c2c2c2", ObjectId("64b64c2e5f6270b5c2c2c2c2")),
+])
+async def test_build_query_pipeline_respects_configured_composition_id_encoding(encoding, oid, expected):
+    cfg = normalize_config({"ids": {"composition_id": encoding}})
     ast = {
         "select": {
             "distinct": False,
@@ -401,7 +405,7 @@ async def test_build_query_pipeline_coerces_top_level_comp_id_to_objectid():
     engine, pipeline, *_ = await build_query_pipeline_from_ast(ast, cfg)
 
     assert engine == "pipeline_builder"
-    assert _conjuncts(pipeline[0]["$match"])["comp_id"] == ObjectId(oid)
+    assert _conjuncts(pipeline[0]["$match"])["comp_id"] == expected
 
 
 @pytest.mark.asyncio

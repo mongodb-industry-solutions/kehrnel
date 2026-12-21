@@ -22,6 +22,7 @@ from urllib.parse import urlparse
 from uuid import uuid4
 
 from kehrnel.engine.core.errors import KehrnelError
+from kehrnel.engine.domains.snomedct.implicit_valuesets import implicit_snomed_valueset
 
 SNOMED_SYSTEM_URI = "http://snomed.info/sct"
 _PROVIDER_TYPES = {"kehrnel-strategy", "fhir-terminology"}
@@ -678,6 +679,12 @@ class TerminologyService:
 
     async def execute(self, operation: str, payload: dict[str, Any]) -> dict[str, Any]:
         operation = str(operation).strip().lower().replace("_", "-")
+        payload = dict(payload)
+        implicit = implicit_snomed_valueset(payload.get("url")) if operation in {"expand", "validate-code"} and payload.get("url") else None
+        if implicit:
+            if payload.get("system") and payload["system"] != SNOMED_SYSTEM_URI:
+                raise KehrnelError(code="TERMINOLOGY_SYSTEM_UNSUPPORTED", status=422, message="An implicit SNOMED ValueSet requires the SNOMED code system.")
+            payload["system"] = SNOMED_SYSTEM_URI
         provider = self._provider(payload, operation)
         correlation_id = str(payload.get("correlation_id") or uuid4())
         started = time.perf_counter()
@@ -745,7 +752,7 @@ class TerminologyService:
         )
         if isinstance(result, dict):
             result.setdefault("system", payload.get("system") or SNOMED_SYSTEM_URI)
-            release_id = result.get("releaseId") or payload.get("release_id")
+            release_id = result.get("releaseId") or (result.get("source") or {}).get("releaseId") or payload.get("release_id")
             if not release_id and isinstance(result.get("concept"), dict):
                 release_id = result["concept"].get("releaseId")
             if release_id:

@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from kehrnel.api.app import create_app
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
@@ -45,6 +46,7 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
     assert hash2 and hash2 != hash1
 
     # compile uses activation config (custom index)
+    mark_fixture_store_ready(client.app.state.strategy_runtime, "env-merge", "openehr")
     res = client.post(
         "/v1/environments/env-merge/compile_query",
         json={

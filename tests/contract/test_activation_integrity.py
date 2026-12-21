@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from kehrnel.api.app import create_app
 from kehrnel.engine.core.runtime import StrategyRuntime
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 @pytest.fixture
@@ -106,6 +107,7 @@ def test_reactivate_same_config_refreshes_digest_when_manifest_changes(client):
     assert act["already_active"] is False
     assert act["manifest_digest"] != before_act["manifest_digest"]
 
+    mark_fixture_store_ready(rt, "envReactivate", "fhir")
     res_query = cl.post(
         "/v1/environments/envReactivate/compile_query",
         json={
@@ -214,6 +216,7 @@ def test_dispatch_auto_heals_digest_drift_without_reactivate(client, monkeypatch
         manifest_digest="legacy-full-model-digest",
     )
 
+    mark_fixture_store_ready(rt, "envHeal", "fhir")
     res = cl.post(
         "/v1/environments/envHeal/compile_query",
         json={

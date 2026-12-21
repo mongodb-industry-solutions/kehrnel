@@ -75,7 +75,7 @@ class _SnapshotRegistry:
         return None
 
 
-async def dispatch_snapshot(runtime, env_id, domain, op, payload, data_store=None, job_id=None):
+async def dispatch_snapshot(runtime, env_id, domain, op, payload, data_store=None, job_id=None, activation_precondition=None):
     """Copy only the selected activation; never pickle a live client or runtime."""
     from kehrnel.engine.core.bindings_resolver import resolve_bindings
     runtime.ensure_environment_enabled(env_id)
@@ -101,6 +101,7 @@ async def dispatch_snapshot(runtime, env_id, domain, op, payload, data_store=Non
         'domain': domain, 'op': op, 'payload': payload,
         'environment': deepcopy(runtime.registry.get_environment(env_id)),
         'data_store': data_store, 'job_id': job_id,
+        'activation_precondition': deepcopy(activation_precondition),
     }
 
 
@@ -111,7 +112,7 @@ def _send(connection, kind, data):
     connection.send_bytes(message)
 
 
-def _worker_entry(snapshot, connection, cancel_event, address_limit, parent_pid):
+def _worker_entry(snapshot, connection, cancel_event, admitted, address_limit, parent_pid):
     # A new interpreter avoids inheriting API threads, sockets and allocator arenas.
     if hasattr(os, 'setsid'):
         os.setsid()
@@ -126,6 +127,10 @@ def _worker_entry(snapshot, connection, cancel_event, address_limit, parent_pid)
                 os._exit(1)
             resource.setrlimit(resource.RLIMIT_AS, (address_limit, address_limit))
         _send(connection, 'ready', {'pid': os.getpid()})
+        # The parent revalidates live authority after spawn, before any plugin runs.
+        while not admitted.wait(.1):
+            if cancel_event.is_set() or os.getppid() != parent_pid:
+                return
 
         async def run():
             from kehrnel.engine.core.runtime import StrategyRuntime
@@ -143,6 +148,7 @@ def _worker_entry(snapshot, connection, cancel_event, address_limit, parent_pid)
                     'domain': snapshot['domain'], 'op': snapshot['op'], 'payload': snapshot['payload'],
                     'data_store': snapshot['data_store'], '__job_id': snapshot['job_id'],
                     '__progress_cb': progress, '__should_cancel': cancel_event.is_set,
+                    '__activation_precondition': snapshot.get('activation_precondition'),
                 })
             finally:
                 for cache in runtime._env_cache.values():
@@ -185,8 +191,14 @@ class SpawnJobExecutor:
         self.memory_bytes = int(memory_mb * 1024 * 1024)
         self.timeout_seconds = timeout_seconds
 
-    async def run(self, runtime, *, env_id, domain, op, payload, progress_cb, should_cancel, data_store=None, job_id=None):
-        snapshot = await dispatch_snapshot(runtime, env_id, domain, op, payload, data_store, job_id)
+    async def run(self, runtime, *, env_id, domain, op, payload, progress_cb, should_cancel, data_store=None, job_id=None, activation_precondition=None):
+        prepared = await runtime.prepare_synthetic_job(
+            env_id=env_id, domain=domain, op=op, payload=payload,
+            data_store=data_store, activation_precondition=activation_precondition,
+        )
+        domain, data_store = prepared['domain'], prepared['data_store']
+        activation_precondition = prepared['activation_precondition']
+        snapshot = await dispatch_snapshot(runtime, env_id, domain, op, payload, data_store, job_id, activation_precondition)
         loop = asyncio.get_running_loop()
 
         def progress(values):
@@ -194,9 +206,23 @@ class SpawnJobExecutor:
             # A dead API loop must not leave its worker running indefinitely.
             future.result(timeout=10)
 
+        def admit(remaining):
+            future = asyncio.run_coroutine_threadsafe(runtime.prepare_synthetic_job(
+                env_id=env_id, domain=domain, op=op, payload=payload, data_store=data_store,
+                activation_precondition=snapshot.get('activation_precondition'),
+            ), loop)
+            try:
+                future.result(timeout=min(10, max(0, remaining)))
+            except TimeoutError as exc:
+                future.cancel()
+                raise KehrnelError(code='JOB_TIMEOUT', status=408, message='Job admission exceeded its deadline; worker stopped') from exc
+            except BaseException:
+                future.cancel()
+                raise
+
         stopped = threading.Event()
         worker = asyncio.create_task(asyncio.to_thread(self._supervise, snapshot, progress,
-            lambda: stopped.is_set() or should_cancel()))
+            lambda: stopped.is_set() or should_cancel(), admit))
         try:
             return await asyncio.shield(worker)
         except asyncio.CancelledError:
@@ -207,11 +233,12 @@ class SpawnJobExecutor:
                 pass
             raise
 
-    def _supervise(self, snapshot, progress, should_cancel):
+    def _supervise(self, snapshot, progress, should_cancel, admit):
         context = multiprocessing.get_context('spawn')
         receiving, sending = context.Pipe(duplex=False)
         canceled = context.Event()
-        process = context.Process(target=_worker_entry, args=(snapshot, sending, canceled, self.memory_bytes * 4, os.getpid()))
+        admitted = context.Event()
+        process = context.Process(target=_worker_entry, args=(snapshot, sending, canceled, admitted, self.memory_bytes * 4, os.getpid()))
         started = time.monotonic()
         peak_rss = 0
         owns_group = False
@@ -237,6 +264,11 @@ class SpawnJobExecutor:
                     kind, data = message['kind'], message['data']
                     if kind == 'ready':
                         owns_group = hasattr(os, 'killpg') and data['pid'] == process.pid
+                        admit(self.timeout_seconds - (time.monotonic() - started))
+                        if should_cancel():
+                            canceled.set()
+                            raise KehrnelError(code='JOB_CANCELED', status=499, message='Job canceled before worker admission')
+                        admitted.set()
                     elif kind == 'progress':
                         progress(data)
                     elif kind == 'result':

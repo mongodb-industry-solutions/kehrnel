@@ -4,6 +4,7 @@ from copy import deepcopy
 
 import pytest
 
+from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.types import StrategyContext
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.archetype_resolver import (
@@ -991,6 +992,37 @@ async def test_compile_query_raw_aql_rejects_order_by_projection_alias():
 
 
 @pytest.mark.asyncio
+async def test_compile_query_raw_aql_orders_by_unselected_clinical_timestamp():
+    db = _build_fake_lab_db()
+    ctx = StrategyContext(
+        environment_id="env-1",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(db)},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        c/uid/value AS compositionId
+    FROM
+        EHR e
+            CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report_result.v1]
+    WHERE
+        c/name/value = 'Report'
+    ORDER BY
+        c/context/start_time/value DESC
+    """
+
+    plan = await RPSDualStrategy().compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True})
+    pipeline = plan.plan["pipeline"]
+    assert plan.explain["builder"]["chosen"] == "pipeline_builder"
+    sort = next(stage["$sort"] for stage in pipeline if "$sort" in stage)
+    assert list(sort.values()) == [-1]
+    assert "st" in repr(pipeline) or "start_time" in repr(pipeline)
+    assert _has(pipeline, {"compositionId": "$comp_id"})
+
+
+@pytest.mark.asyncio
 async def test_compile_query_raw_aql_resolves_content_paths_and_order_by_for_match_pipeline():
     db = _FakeDb(
         {
@@ -1377,6 +1409,40 @@ async def test_compile_query_raw_aql_supports_min_aggregate_on_standard_pipeline
 
 
 @pytest.mark.asyncio
+async def test_compile_query_raw_aql_never_drops_order_by_from_aggregate_pipeline():
+    db = _build_fake_lab_db()
+    ctx = StrategyContext(
+        environment_id="env-aggregate-order",
+        config=MANIFEST.default_config,
+        adapters={"storage": _FakeStorage(db)},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        MIN(c/context/start_time/value) AS minStartTime
+    FROM
+        EHR e
+            CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1]
+    WHERE
+        e/ehr_id/value = 'ehr-1'
+        AND c/archetype_details/template_id/value = 'sample_laboratory_v0.4'
+    ORDER BY
+        c/context/start_time/value DESC
+    """
+
+    with pytest.raises(KehrnelError) as caught:
+        await RPSDualStrategy().compile_query(
+            ctx,
+            "openEHR",
+            {"raw_aql": raw_aql, "debug": True},
+        )
+
+    assert caught.value.code == "AQL_ORDER_BY_UNSUPPORTED"
+    assert caught.value.status == 400
+
+
+@pytest.mark.asyncio
 async def test_compile_query_raw_aql_supports_avg_aggregate_on_cross_patient_pipeline():
     db = _build_fake_lab_db()
 
@@ -1713,3 +1779,142 @@ async def test_compile_query_raw_aql_supports_deterministic_function_projections
             0,
         ]
     }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("query_policy", ["exact", "indexed"])
+async def test_cross_patient_search_correlates_each_aql_path_with_its_value_predicate(monkeypatch, query_policy):
+    db = _build_fake_lab_db()
+    db["_codes"].docs["ar_code"]["openEHR-EHR-EVALUATION"] = {
+        "problem_diagnosis": {"v1": 4}
+    }
+    db["_shortcuts"].docs["shortcuts"]["items"].update(
+        {
+            "defining_code": "df",
+            "code_string": "cs",
+            "terminology_id": "ti",
+        }
+    )
+    from kehrnel.engine.strategies.openehr.rps_dual.query import search_coverage
+    config = deepcopy(MANIFEST.default_config)
+    config["collections"]["search"].update(queryPolicy=query_policy, coverageGeneration="reviewed-snapshot")
+    admitted = []
+    async def coverage(db_arg, cfg, ast):
+        assert db_arg is db
+        assert cfg.collections.search.coverageGeneration == "reviewed-snapshot"
+        admitted.append(ast)
+    async def index_definition(self, context, cfg):
+        return {"mappings": {"fields": {"sn": {"type": "embeddedDocuments", "fields": {
+            "p": {"type": "string", "analyzer": "lucene.keyword"},
+            "data": {"type": "document", "fields": {"v": {"type": "document", "fields": {
+                "v": {"type": "date"}, "df": {"type": "document", "fields": {
+                    "cs": {"type": "token"}, "ti": {"type": "document", "fields": {"v": {"type": "token"}}},
+                }},
+            }}}},
+        }}}}}
+    monkeypatch.setattr(search_coverage, "require_search_coverage", coverage)
+    monkeypatch.setattr(RPSDualStrategy, "_resolve_search_index_definition", index_definition)
+    ctx = StrategyContext(
+        environment_id="env-search-path-correlation",
+        config=config,
+        adapters={"storage": _FakeStorage(db)},
+        manifest=MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    raw_aql = """
+    SELECT
+        e/ehr_id/value AS ehr_id,
+        c/uid/value AS composition_uid
+    FROM
+        EHR e
+            CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report_result.v1]
+                CONTAINS EVALUATION a0[openEHR-EHR-EVALUATION.problem_diagnosis.v1]
+    WHERE
+        c/archetype_details/template_id/value = $templateId
+        AND (
+            a0/data[at0001]/items[at0002]/value/defining_code/terminology_id/value = $terminology0
+            AND a0/data[at0001]/items[at0002]/value/defining_code/code_string
+                MATCHES {'195111005', '84114007'}
+        )
+        AND a0/data[at0001]/items[at0003]/value/value >= $p1
+    LIMIT 50
+    """
+
+    plan = await RPSDualStrategy().compile_query(
+        ctx,
+        "openEHR",
+        {
+            "raw_aql": raw_aql,
+            "params": {
+                "templateId": "sample_laboratory_v0.4",
+                "terminology0": "SNOMED-CT",
+                "p1": "2025-01-01",
+            },
+            "debug": True,
+            "require_exact_path_correlation": True,
+        },
+    )
+
+    assert plan.explain["builder"]["chosen"] == ("search_pipeline_builder" if query_policy == "indexed" else "pipeline_builder")
+    assert bool(admitted) == (query_policy == "indexed")
+    assert plan.explain["builder"]["exact_path_correlation_required"] is True
+    pipeline = plan.plan["pipeline"]
+    if query_policy == "indexed":
+        embedded_clauses = []
+
+        def collect_embedded(value):
+            if isinstance(value, dict):
+                if "embeddedDocument" in value:
+                    embedded_clauses.append(value["embeddedDocument"])
+                    return
+                for child in value.values():
+                    collect_embedded(child)
+            elif isinstance(value, list):
+                for child in value:
+                    collect_embedded(child)
+
+        collect_embedded(pipeline[0]["$search"])
+        assert len(embedded_clauses) == 3
+        correlated = [clause["operator"]["compound"]["must"] for clause in embedded_clauses]
+        assert all(parts[0]["regex"]["path"] == "sn.p" for parts in correlated)
+        code_clause = next(
+            parts[1]
+            for parts in correlated
+            if parts[1].get("in", {}).get("path") == "sn.data.v.df.cs"
+        )
+        assert code_clause == {
+            "in": {
+                "path": "sn.data.v.df.cs",
+                "value": ["195111005", "84114007"],
+            }
+        }
+        terminology_clause = next(
+            parts[1]
+            for parts in correlated
+            if parts[1].get("equals", {}).get("path") == "sn.data.v.df.ti.v"
+        )
+        assert terminology_clause == {
+            "equals": {
+                "path": "sn.data.v.df.ti.v",
+                "value": "SNOMED-CT",
+            }
+        }
+        onset_clause = next(parts[1] for parts in correlated if "range" in parts[1])
+        assert onset_clause["range"]["path"] == "sn.data.v.v"
+        path_patterns = {parts[0]["regex"]["query"] for parts in correlated}
+        assert len(path_patterns) == 2
+        assert all(not pattern.startswith("^") for pattern in path_patterns)
+        assert all(not pattern.endswith("$") for pattern in path_patterns)
+        assert all("(?:" not in pattern for pattern in path_patterns)
+
+    # Both policies share the same exact base-store binding and residual pass.
+    # Search hydrates the original composition before evaluating these stages.
+    if query_policy == "indexed":
+        lookup = next(index for index, stage in enumerate(pipeline) if "$lookup" in stage)
+        assert any("$match" in stage for stage in pipeline[lookup + 1:])
+    exact_match = [stage["$match"] for stage in pipeline if "$match" in stage]
+    rendered = repr(exact_match)
+    assert "pi" in rendered
+    assert "195111005" in rendered and "84114007" in rendered
+    assert "2025-01-01" in rendered
+    assert any("$expr" in stage["$match"] for stage in pipeline if "$match" in stage)

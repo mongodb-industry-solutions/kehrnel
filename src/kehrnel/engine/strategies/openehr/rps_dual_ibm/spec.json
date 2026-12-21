@@ -462,7 +462,27 @@
         "seedFromConfig": "collections.shortcuts.seed",
         "purpose": "Short field keys for slim search payloads"
       }
-    ]
+    ],
+    "indexContract": {
+      "description": "MongoDB B-tree and Atlas Search indexes are declared with logical store fields. Runtime plan/apply resolves collection names and field aliases from the active strategy configuration before creating indexes.",
+      "configResolved": true,
+      "collectionConfigPaths": {
+        "store:compositions": "collections.compositions.name",
+        "store:search": "collections.search.name"
+      },
+      "fieldConfigPaths": {
+        "ehr_id": "fields.document.ehr_id",
+        "tid": "fields.document.tid",
+        "time_c": "fields.document.time_committed",
+        "v": "fields.document.v",
+        "sort_time": "fields.document.sort_time",
+        "cn": "fields.document.cn",
+        "sn": "fields.document.sn",
+        "cn.p": "fields.document.cn + fields.node.p",
+        "cn.data": "fields.document.cn + fields.node.data",
+        "sn.data": "fields.document.sn + fields.node.data"
+      }
+    }
   },
   "transformModel": {
     "pipeline": [

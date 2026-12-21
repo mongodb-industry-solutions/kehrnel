@@ -36,6 +36,8 @@ class EnvironmentActivation:
     # Factory database for configuration authoring; None until the
     # configuration-release runtime creates one.
     factory_database: Optional[str] = None
+    condition_acceptances: list[Dict[str, Any]] = field(default_factory=list)
+    seed: Optional[Dict[str, Any]] = None
 
     def snapshot(self) -> Dict[str, Any]:
         return {
@@ -61,6 +63,8 @@ class EnvironmentActivation:
             "replaced_from": self.replaced_from,
             "data_stores": [dict(store) for store in self.data_stores or []],
             "factory_database": self.factory_database,
+            "condition_acceptances": self.condition_acceptances,
+            "seed": self.seed,
         }
 
 

@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kehrnel.api.app import create_app
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 BASE = "/api/strategies/dicom/tiered_store"
 HEADERS = {"x-active-env": "dicom-api"}
@@ -16,6 +17,7 @@ def client(tmp_path):
         "config": {"database": "dicom_api_contract"}, "bindings": {}, "allow_plaintext_bindings": True,
     })
     assert response.status_code == 200, response.text
+    mark_fixture_store_ready(client.app.state.strategy_runtime, "dicom-api", "dicom")
     return client
 
 
