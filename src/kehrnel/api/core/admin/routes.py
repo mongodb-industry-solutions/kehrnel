@@ -2379,16 +2379,28 @@ async def compile_legacy_semantic_plan(body: SemanticExecutionPlanningRequest):
 
 
 @router.get("/health", include_in_schema=False)
-async def health():
+async def health(request: Request = None):
     try:
         runtime_version = package_version("kehrnel-core")
     except PackageNotFoundError:
         runtime_version = "unknown"
     build_sha = os.getenv("KEHRNEL_BUILD_SHA", "").strip()
+    capabilities = ["activation-reconciliation", "data-stores", "configuration-releases"]
+    if request is not None:
+        mounted_posts = {
+            path for path, methods in request.app.openapi().get("paths", {}).items()
+            if "post" in methods
+        }
+        prepared_routes = {
+            "/api/domains/openehr/query/aql/prepare",
+            "/api/domains/openehr/query/prepared/{query_id}/execute",
+        }
+        if prepared_routes.issubset(mounted_posts):
+            capabilities.append("prepared-queries")
     return {
         "ok": True,
         "service": "kehrnel",
-        "capabilities": ["activation-reconciliation", "data-stores", "configuration-releases"],
+        "capabilities": capabilities,
         "version": runtime_version,
         "build_sha": build_sha if len(build_sha) == 40 and all(c in "0123456789abcdefABCDEF" for c in build_sha) else None,
     }
