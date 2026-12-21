@@ -1,5 +1,6 @@
 """StrategyRuntime data stores: creation, adoption, selection and lifecycle."""
 import textwrap
+from copy import deepcopy
 
 import pytest
 
@@ -177,6 +178,121 @@ async def test_the_last_store_cannot_be_removed(runtime):
     with pytest.raises(KehrnelError) as exc:
         await runtime.drop_data_store("env-1", "test", "store-1")
     assert exc.value.code == "DATA_STORE_LAST"
+
+
+@pytest.mark.asyncio
+async def test_detach_preserves_shared_database_other_tenants_and_remaining_store(runtime, monkeypatch):
+    activation = await _activate(runtime)
+    runtime.create_data_store("env-1", "test", database="acme_store_2")
+    remaining = activation.data_stores[1]
+    remaining["release"] = "sha256:immutable-release"
+    remaining["release_kind"] = "configuration-release"
+    remaining["setup"] = {"status": "ready", "completed": ["storage", "dictionaries", "verify"]}
+    runtime.registry.update_activation_fields("env-1", "test", data_stores=activation.data_stores)
+    other = await runtime.activate("env-2", "test.stores", "1.0.0", {"database": "acme_store_1"},
+        StrategyBindings(**BINDINGS), allow_plaintext_bindings=True)
+    other_before = deepcopy(other)
+    remaining_before = deepcopy(remaining)
+    removed_before = deepcopy(activation.data_stores[0])
+    factory_before = activation.factory_database
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Detaching a registration must not resolve bindings or open a database")
+
+    with monkeypatch.context() as detached:
+        detached.setattr("kehrnel.engine.core.runtime._mongo_get_db", forbidden)
+        detached.setattr(runtime, "_resolve_effective_bindings", forbidden)
+        result = runtime.detach_data_store("env-1", "test", "STORE-1")
+
+    assert result == {"data_store": removed_before, "removed": True, "database_preserved": True}
+    assert result["data_store"]["database"] == "acme_store_1"
+    reloaded = FileActivationRegistry(runtime.registry.path)
+    kept = reloaded.get_activation("env-1", "test")
+    assert kept.data_stores == [remaining_before]
+    assert kept.factory_database == factory_before
+    assert reloaded.get_activation("env-2", "test") == other_before
+    # Re-activation's store carry-over must not recreate the detached default.
+    carried = runtime._data_stores_for_activation(existing=kept, strategy_database="acme_store_1",
+        requested=None, config_hash=kept.config_hash)
+    assert carried == [remaining_before]
+
+
+@pytest.mark.asyncio
+async def test_detach_routes_subsequent_operations_to_the_only_retained_store(runtime):
+    await _activate(runtime)
+    runtime.create_data_store("env-1", "test", database="acme_store_2")
+    runtime.detach_data_store("env-1", "test", "store-1")
+    probe = await _probe(runtime)
+    assert probe["data_store"] == "store-2"
+    assert probe["bindings_database"] == "acme_store_2"
+
+
+@pytest.mark.asyncio
+async def test_detach_materializes_the_original_legacy_factory_database(runtime):
+    activation = await _activate(runtime)
+    runtime.create_data_store("env-1", "test", database="other_evaluation")
+    runtime.registry.update_activation_fields("env-1", "test", factory_database=None)
+    assert runtime.registry.get_activation("env-1", "test").factory_database is None
+    runtime.detach_data_store("env-1", "test", "store-1")
+    assert runtime.registry.get_activation("env-1", "test").factory_database == activation.factory_database
+    assert activation.factory_database == "acme_factory"
+
+
+@pytest.mark.asyncio
+async def test_detach_rejects_a_target_changed_since_review(runtime):
+    await _activate(runtime)
+    runtime.create_data_store("env-1", "test", database="acme_store_2")
+    before = runtime.registry.path.read_bytes()
+    with pytest.raises(KehrnelError) as caught:
+        runtime.detach_data_store("env-1", "test", "store-1", expected_database="old_shared_target")
+    assert caught.value.code == "DATA_STORE_CHANGED"
+    assert runtime.registry.path.read_bytes() == before
+    assert runtime.detach_data_store("env-1", "test", "store-1", expected_database="acme_store_1")["database_preserved"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("case,code", [("missing", "DATA_STORE_NOT_FOUND"), ("last", "DATA_STORE_LAST"),
+    ("disabled", "ENVIRONMENT_DISABLED"), ("wrong-slot", "ACTIVATION_NOT_FOUND")])
+async def test_detach_guards_leave_registration_unchanged(runtime, case, code):
+    await _activate(runtime)
+    if case == "disabled":
+        runtime.create_data_store("env-1", "test", database="acme_store_2")
+        runtime.upsert_environment("env-1", metadata={"status": "disabled"})
+    before = runtime.registry.path.read_bytes()
+    with pytest.raises(KehrnelError) as caught:
+        runtime.detach_data_store("env-1", "test:other" if case == "wrong-slot" else "test",
+            "store-9" if case == "missing" else "store-1")
+    assert caught.value.code == code
+    assert runtime.registry.path.read_bytes() == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("key,env,status", [(None, "env-1", 401), ("reader", "env-1", 403),
+    ("admin", "env-2", 403), ("admin", "env-1", 200)])
+async def test_detach_http_requires_admin_and_matching_environment(runtime, monkeypatch, key, env, status):
+    import json
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from kehrnel.api.core.admin.routes import router
+
+    await _activate(runtime)
+    runtime.create_data_store("env-1", "test", database="acme_store_2")
+    monkeypatch.setenv("KEHRNEL_AUTH_ENABLED", "true")
+    monkeypatch.setenv("KEHRNEL_API_KEYS", "admin,reader")
+    monkeypatch.setenv("KEHRNEL_ADMIN_API_KEYS", "admin")
+    monkeypatch.setenv("KEHRNEL_API_KEY_ENV_SCOPES", json.dumps({"admin": ["env-1"], "reader": ["env-1"]}))
+    app = FastAPI()
+    app.state.strategy_runtime = runtime
+    app.include_router(router)
+    before = runtime.registry.path.read_bytes()
+    response = TestClient(app).post(f"/environments/{env}/activations/test/data-stores/store-1/detach",
+        headers={"X-API-Key": key} if key else {}, json={"expected_database": "acme_store_1"})
+    assert response.status_code == status, response.text
+    if status == 200:
+        assert response.json()["database_preserved"] is True
+        assert runtime.registry.get_activation("env-1", "test").data_stores[0]["id"] == "store-2"
+    else:
+        assert runtime.registry.path.read_bytes() == before
 
 
 @pytest.mark.asyncio
