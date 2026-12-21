@@ -1,0 +1,9 @@
+# Durable runtime metadata. Clinical databases remain on the configured MongoDB server.
+services:
+  kehrnel-api:
+    environment:
+      KEHRNEL_REGISTRY_PATH: /var/lib/kehrnel-state/registry.json
+    volumes:
+      - type: bind
+        source: ${KEHRNEL_STATE_HOST_PATH:-/home/ec2-user/HealthcareDataLab/kehrnel-state}
+        target: /var/lib/kehrnel-state
