@@ -16,7 +16,7 @@ const sidebars = {
       items: [
         'getting-started/installation',
         'getting-started/quickstart',
-        'getting-started/full-workflow-test',
+        'operate/full-workflow-test',
         'getting-started/configuration',
       ],
     },
@@ -89,11 +89,11 @@ const sidebars = {
       label: 'Concepts',
       items: [
         'concepts/overview',
-        'concepts/data-sampling',
-        'concepts/reversed-paths',
-        'concepts/dual-collection',
+        'domains/openehr/concepts/data-sampling',
+        'domains/openehr/concepts/reversed-paths',
+        'domains/openehr/concepts/dual-collection',
         'concepts/aql-to-mql',
-        'concepts/flattening',
+        'domains/openehr/concepts/flattening',
       ],
     },
     {
@@ -109,9 +109,9 @@ const sidebars = {
       type: 'category',
       label: 'Deployment',
       items: [
-        'deployment/docker',
-        'deployment/atlas',
-        'deployment/production',
+        'operate/docker',
+        'operate/atlas',
+        'operate/production',
       ],
     },
   ],
