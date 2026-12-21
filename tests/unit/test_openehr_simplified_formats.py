@@ -57,7 +57,7 @@ def _coding(codes, terminology="local"):
     )
 
 
-def fixture_opt(category="433"):
+def fixture_opt(category="433", *, require_measurement=True):
     quantity = _node(
         "DV_QUANTITY",
         children="<list><units>mm[Hg]</units><magnitude><lower>0</lower><upper>400</upper><lower_included>true</lower_included><upper_included>true</upper_included></magnitude></list>",
@@ -67,7 +67,7 @@ def fixture_opt(category="433"):
         "at0001",
         "Systolic",
         _attribute("value", quantity, required=True),
-        required=True,
+        required=require_measurement,
     )
     diastolic = _node(
         "ELEMENT", "at0002", "Diastolic", _attribute("value", quantity, required=True)
@@ -76,7 +76,7 @@ def fixture_opt(category="433"):
         "ITEM_TREE",
         "at0003",
         "Tree",
-        _attribute("items", systolic + diastolic, multiple=True, required=True),
+        _attribute("items", systolic + diastolic, multiple=True, required=require_measurement),
     )
     event = _node(
         "POINT_EVENT",

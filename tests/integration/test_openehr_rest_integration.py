@@ -424,3 +424,53 @@ async def test_contribution_mixed_update_delete_and_malformed_audit(api):
     )
     assert rejected.status_code == 400, rejected.text
     assert await db.compositions.count_documents({}) == 3
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("format", ["STRUCTURED", "FLAT"])
+async def test_simplified_placeholder_events_and_party_identifier_roundtrip(api, format):
+    from kehrnel.engine.domains.openehr.simplified import SimplifiedCompositionCodec
+    from kehrnel.engine.domains.openehr.simplified.codec import structured_to_flat
+    from tests.unit.test_openehr_simplified_formats import fixture_opt
+
+    http, db, ehr = api
+    xml = fixture_opt(require_measurement=False)
+    await db.templates.replace_one({"_id": "Vitals.test"}, {
+        "_id": "Vitals.test", "template_format": "adl1.4", "content": xml,
+    })
+    codec = SimplifiedCompositionCodec.from_opt(xml)
+    payload = {
+        "ctx": {"language": "en", "territory": "GB", "composer_name": "Test clinician"},
+        "vitals_test": {
+            "context": [{
+                "start_time": [{"|value": "2026-12-23T00:00:00+05:30"}],
+                "health_care_facility": {"|name": "Example clinic", "|id": "ORG-12345",
+                                         "|id_scheme": "regional-code", "|id_namespace": "regional-registry"},
+            }],
+            "physiological_measurements": [{"blood_pressure": [{"any_event": [{
+                "systolic": [{"|magnitude": None, "|unit": "mm[Hg]"}],
+                "time": [{"|value": "2026-12-21T18:04:44.123456+05:30"}],
+            }]}]}],
+        },
+    }
+    wire = structured_to_flat(payload, codec.template) if format == "FLAT" else payload
+    url = f"/openehr/v1/ehr/{ehr}/composition"
+    created = await http.post(url, params={"format": format, "templateId": "Vitals.test"},
+                              json=wire, headers={"Prefer": "return=representation"})
+    assert created.status_code == 201, created.text
+    canonical = created.json()
+    assert canonical["context"]["start_time"]["value"] == "2026-12-23T00:00:00+05:30"
+    assert canonical["context"]["health_care_facility"]["identifiers"] == [{
+        "_type": "DV_IDENTIFIER", "id": "ORG-12345", "issuer": "regional-registry", "type": "regional-code",
+    }]
+    event = canonical["content"][0]["items"][0]["data"]["events"][0]
+    assert event["time"]["value"] == "2026-12-21T18:04:44.123456+05:30"
+    assert event["data"]["_type"] == "ITEM_TREE"
+    assert "items" not in event["data"]
+    version_url = f'{url}/{canonical["uid"]["value"]}'
+    fetched = await http.get(version_url)
+    assert fetched.status_code == 200
+    assert fetched.json() == canonical
+    exported = await http.get(version_url, headers={"Accept": f"application/openehr.wt.{format.lower()}+json"})
+    assert exported.status_code == 200, exported.text
+    assert codec.decode(exported.json(), format=format) == canonical

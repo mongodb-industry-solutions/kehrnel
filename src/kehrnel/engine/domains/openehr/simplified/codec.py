@@ -12,7 +12,7 @@ from dateutil.parser import isoparse
 from xml.etree import ElementTree as ET
 import re
 
-from .template import SimplifiedTemplate, Node, LOCATABLE, ENTRIES
+from .template import SimplifiedTemplate, Node, LOCATABLE, ENTRIES, EVENTS
 from .datatypes import (
     decode_leaf,
     encode_leaf,
@@ -380,6 +380,18 @@ class SimplifiedCompositionCodec:
                 )
             else:
                 result[child.attribute] = decoded[0]
+        # Event.data is mandatory in the RM even when every optional form value
+        # is empty. Keep a supplied event/time and the OPT's actual data node;
+        # never invent an ELEMENT value or choose between polymorphic structures.
+        if node.rm_type in EVENTS and result and "data" not in result:
+            containers = [
+                child for child in node.children
+                if child.attribute == "data" and child.alias is None
+                and child.maximum != 0
+                and child.rm_type in {"ITEM_TREE", "ITEM_LIST", "ITEM_TABLE"}
+            ]
+            if len(containers) == 1:
+                result["data"] = self._base(containers[0])
         return result
 
     def _base(self, node):
