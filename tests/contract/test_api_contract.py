@@ -8,6 +8,7 @@ from kehrnel.api.app import create_app, _load_manifests
 from kehrnel.engine.core.runtime import StrategyRuntime
 from kehrnel.strategy_sdk import StrategyBindings
 from tests.helpers.fixture_storage import FixtureStorage
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 def _pick_rps_manifest(runtime: StrategyRuntime):
@@ -26,6 +27,7 @@ def _activate_with_fixture(runtime: StrategyRuntime, manifest, fixture_dir: Path
         await runtime.activate(env_id, manifest.id, manifest.version, cfg, bindings, allow_plaintext_bindings=True, domain=domain)
 
     asyncio.run(_act())
+    mark_fixture_store_ready(runtime, env_id, manifest.domain)
     storage = FixtureStorage(fixture_dir)
     runtime._build_adapters = lambda _env_id, _bindings: {"storage": storage}
     runtime._env_cache.setdefault(env_id, {})["dict_cache"] = {}

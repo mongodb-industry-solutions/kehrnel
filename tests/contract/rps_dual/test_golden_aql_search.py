@@ -1,23 +1,15 @@
 import pytest
-
-from kehrnel.engine.domains.openehr.aql.parse import parse_aql
-from kehrnel.engine.strategies.openehr.rps_dual.strategy import RPSDualStrategy, MANIFEST, DEFAULTS_PATH, load_json
-from kehrnel.engine.core.types import StrategyContext
+from ._query_fixture import CENTRE, FROM, PREDICATE, compile_query
 
 
 @pytest.mark.asyncio
-@pytest.mark.xfail(reason="Compatibility embeddedDocument grouping not yet restored", strict=False)
-async def test_cross_patient_aql_compiles_to_search_first():
-    cfg = load_json(DEFAULTS_PATH)
-    strat = RPSDualStrategy(MANIFEST)
-    ctx = StrategyContext(environment_id="env", config=cfg)
-    ir = parse_aql("select t as t from compositions where text = 'hello'")
-    plan = await strat.compile_query(ctx, "openehr", ir.to_dict())
-    pipeline = plan.plan.get("pipeline", [])
-    assert pipeline, "pipeline expected"
-    assert "$search" in pipeline[0], "cross-patient should start with $search"
-    # embeddedDocument grouping should appear for predicates
-    search_stage = pipeline[0]["$search"]
-    compound = search_stage.get("compound", {})
-    filters = compound.get("filter", [])
-    assert any("embeddedDocument" in f for f in filters), "embeddedDocument grouping expected"
+@pytest.mark.parametrize("indexed", [False, True])
+async def test_cross_patient_policy_selects_exact_base_or_verified_search(indexed):
+    plan = await compile_query(f"SELECT {CENTRE} AS Centro {FROM} WHERE {PREDICATE}", indexed=indexed)
+    pipeline = plan.plan["pipeline"]
+    assert ("$search" in pipeline[0]) == indexed
+    assert plan.plan["collection"] == ("compositions_search" if indexed else "compositions_rps")
+    assert plan.explain["builder"]["search_policy"] == ("indexed" if indexed else "exact")
+    if not indexed:
+        assert "$match" in pipeline[0]
+        assert not any("$lookup" in stage for stage in pipeline)

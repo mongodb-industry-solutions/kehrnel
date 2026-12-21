@@ -159,6 +159,21 @@ constraints. Unknown templates or invalid compositions return `422` before
 clinical documents are committed. Validation applies to contribution commits too.
 Malformed JSON and nonfinite numbers are rejected.
 
+In FLAT and STRUCTURED forms, optional empty measurement placeholders are omitted.
+An event with a supplied timestamp retains its time and the template's empty data
+container when the OPT permits empty data. Required measurements still produce a
+validation error; conversion never invents clinical values.
+
+Party `|id` values in UUID form become `PARTY_REF` references with
+`HIER_OBJECT_ID` and a default party type of `PARTY`, matching the UUID format
+in the published REST JSON schema. Other IDs (including OIDs, internet IDs and
+extended IDs) become `PARTY_IDENTIFIED.identifiers` entries: `|id` maps to
+`DV_IDENTIFIER.id`, `|id_namespace` to `issuer` (default `local`), and `|id_scheme`
+to `type`. Additional `_identifier` entries are retained. An explicit party
+reference `|type` requires a UUID object ID; it is rejected for a business
+ID rather than silently discarded. Simplified exports may use `|raw` to preserve
+the complete canonical party representation.
+
 The `openehr-item-tag` and `openehr-version-item-tag` headers set object and version
 tags atomically with composition or EHR_STATUS writes. An empty header clears that
 scope's tags. Resource reads return the corresponding headers. ITEM_TAG endpoints

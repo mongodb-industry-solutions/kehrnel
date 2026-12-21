@@ -1,6 +1,10 @@
 """FHIR domain search routes (strategy-backed)."""
 
 from __future__ import annotations
+from kehrnel.api.domains.fhir.terminology_cohort import (
+    FhirTerminologyCohortQueryRequest, FhirTerminologyCohortQueryResult,
+    FhirTerminologyCohortExecutionService,
+)
 
 import asyncio
 import json
@@ -488,7 +492,7 @@ def _terminology_parameters(operation: str, result: dict[str, Any]) -> dict[str,
         ]
         add("name", "SNOMED CT")
         add("version", result.get("version") or concept.get("releaseId"))
-        add("display", displays[0] if displays else None)
+        add("display", displays[0] if displays else concept.get("preferredTerm") or concept.get("fsn"))
         add("inactive", not bool(concept.get("active", True)), "Boolean")
         for description in concept.get("descriptions") or []:
             if not isinstance(description, dict) or not description.get("active", True):
@@ -507,6 +511,7 @@ def _terminology_parameters(operation: str, result: dict[str, Any]) -> dict[str,
         add("result", bool(result.get("matched")), "Boolean")
         add("message", result.get("message"))
     return {"resourceType": "Parameters", "parameter": parameters}
+
 
 
 def _terminology_response(content: dict[str, Any], result: dict[str, Any]) -> JSONResponse:
@@ -542,39 +547,7 @@ async def _execute_fhir_terminology(
         if operation == "expand":
             value_set = result.get("valueSet")
             if not isinstance(value_set, dict):
-                concepts = result.get("concepts") or result.get("matches") or []
-                contains = []
-                for concept in concepts:
-                    if not isinstance(concept, dict):
-                        continue
-                    descriptions = concept.get("descriptions") or []
-                    display = next(
-                        (
-                            item.get("term")
-                            for item in descriptions
-                            if isinstance(item, dict) and item.get("active", True) and item.get("term")
-                        ),
-                        None,
-                    )
-                    contains.append(
-                        {
-                            "system": result.get("system") or payload.get("system"),
-                            "code": concept.get("conceptId") or concept.get("code"),
-                            "display": display,
-                            "inactive": not bool(concept.get("active", True)),
-                        }
-                    )
-                value_set = {
-                    "resourceType": "ValueSet",
-                    "url": payload.get("url"),
-                    "version": payload.get("value_set_version"),
-                    "status": "active",
-                    "expansion": {
-                        "timestamp": datetime.now(UTC).isoformat(),
-                        "total": len(contains),
-                        "contains": contains,
-                    },
-                }
+                value_set = _native_fhir_valueset(result, payload)
             return _terminology_response(value_set, result)
         provider_response = result.get("response")
         if isinstance(provider_response, dict) and provider_response.get("resourceType") == "Parameters":
@@ -582,6 +555,7 @@ async def _execute_fhir_terminology(
         return _terminology_response(_terminology_parameters(operation, result), result)
     except Exception as exc:
         return _operation_outcome_response(exc)
+
 
 
 @router.get("/CodeSystem/$lookup")
@@ -1585,6 +1559,36 @@ async def inspect_fhir_migration_references(
         return _operation_outcome_response(exc)
 
 
+@router.post(
+    "/semantic/terminology-query-executions/pinned",
+    response_model=FhirTerminologyCohortQueryResult,
+    response_model_by_alias=True,
+    summary="Resolve SNOMED and execute a bounded FHIR Condition resource search",
+    description=(
+        "Resolves a pinned SNOMED expansion through the authenticated tenant "
+        "terminology gateway, compiles its exact system-and-code members through "
+        "the active FHIR Resource Store, and executes the bounded query against "
+        "the same activation. This endpoint accepts typed intent only and does "
+        "not perform natural-language interpretation."
+    ),
+)
+async def execute_pinned_fhir_terminology_cohort_query(
+    request: Request,
+    payload: FhirTerminologyCohortQueryRequest = Body(...),
+):
+    try:
+        env_id = resolve_active_env_id(request)
+        runtime, _activation = _require_fhir_activation(request, env_id)
+        service = FhirTerminologyCohortExecutionService(
+            terminology_gateway=TerminologyService(runtime, env_id),
+            runtime=runtime,
+            environment_id=env_id,
+        )
+        return await service.execute_query(payload)
+    except Exception as exc:
+        return _operation_outcome_response(exc)
+
+
 @router.post("/semantic/terminology-query-executions")
 async def execute_fhir_terminology_cohort(
     request: Request, payload: dict[str, Any] = Body(...)
@@ -1864,3 +1868,38 @@ async def read_fhir_resource(request: Request, resource_type: str, resource_id: 
             status_code=404,
         )
     return _fhir_json(_json_safe(match))
+
+
+def _native_fhir_valueset(result: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
+    """Keep native member displays and pagination truthful in FHIR expansions."""
+    native_expansion = result.get("expansion") or {}
+    contains = native_expansion.get("contains")
+    if not isinstance(contains, list):
+        contains = []
+        for concept in result.get("concepts") or result.get("matches") or []:
+            if not isinstance(concept, dict):
+                continue
+            display = next(
+                (item.get("term") for item in concept.get("descriptions") or []
+                 if isinstance(item, dict) and item.get("active", True) and item.get("term")),
+                concept.get("preferredTerm") or concept.get("fsn"),
+            )
+            contains.append({
+                "system": result.get("system") or payload.get("system"),
+                "code": concept.get("conceptId") or concept.get("code"),
+                "display": display,
+                "inactive": not bool(concept.get("active", True)),
+            })
+    page = result.get("page") or {}
+    offset = native_expansion.get("offset", page.get("offset", payload.get("offset", 0)))
+    incomplete = result.get("complete") is False or result.get("truncated") or page.get("hasMore") or bool(offset)
+    expansion = {"timestamp": datetime.now(UTC).isoformat(), "offset": offset, "contains": contains}
+    if not incomplete:
+        expansion["total"] = len(contains)
+    else:
+        expansion["parameter"] = [{"name": "limitedExpansion", "valueBoolean": True}]
+    return {key: value for key, value in {
+        "resourceType": "ValueSet", "url": result.get("url") or payload.get("url"),
+        "version": result.get("valueSetVersion") or payload.get("value_set_version"), "status": "active", "expansion": expansion,
+    }.items() if value is not None}
+

@@ -47,6 +47,11 @@
     }
   },
   "properties": {
+    "database": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required strategy-owned MongoDB database for openEHR records and search projections. Review this value during activation."
+    },
     "sourceReader": {
       "type": "object",
       "title": "Source reader compatibility",
@@ -143,8 +148,20 @@
               "type": "boolean",
               "default": true
             },
-            "queryPolicy": { "type": "string", "enum": ["exact", "indexed"], "default": "exact" },
-            "coverageGeneration": { "type": ["string", "null"] },
+            "queryPolicy": {
+              "type": "string",
+              "enum": [
+                "exact",
+                "indexed"
+              ],
+              "default": "exact"
+            },
+            "coverageGeneration": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "atlasIndex": {
               "type": "object",
               "properties": {

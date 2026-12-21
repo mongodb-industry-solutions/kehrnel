@@ -77,3 +77,9 @@ class ReadinessTests(unittest.TestCase):
         ])
         probe.wait_for_readiness(url, "new", timeout=2, interval=.01)
         self.assertEqual(calls, ["/health", "/openapi.json"] * 2)
+
+
+    def test_accepts_mounted_route_capability_without_public_schema(self):
+        url, calls = self.server([{"ok": True, "build_sha": "new", "capabilities": ["prepared-queries"]}])
+        probe.wait_for_readiness(url, "new", timeout=2, interval=.01)
+        self.assertEqual(calls, ["/health"])

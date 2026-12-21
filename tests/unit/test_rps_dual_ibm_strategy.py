@@ -880,3 +880,179 @@ def test_ibm_reverse_transform_rejects_unresolved_value_shortcuts():
     unflattener = IBMCompositionUnflattener(codec=PathCodec(ar_codes={}, at_codes={}, separator='/'), shortcuts={}, value_shortcuts={})
     with pytest.raises(ValueError, match='Unknown IBM value shortcut'):
         unflattener.unflatten({'cn': [{'p': '1', 'data': {'value': {'value': '$>unknown'}}}]})
+
+
+def _projection_map(expression):
+    """Find the node map through the runtime's null/array projection wrappers."""
+    if isinstance(expression, dict):
+        direct = expression.get("$let")
+        if isinstance(direct, dict):
+            first = (direct.get("vars", {}).get("node") or {}).get("$first", {})
+            if isinstance(first, dict) and "$filter" in first:
+                # Staging projects the first matching node directly rather than
+                # mapping the complete filtered array. Assert identical path/value semantics.
+                return {"in": direct.get("in"), "input": {"$filter": first["$filter"]}}
+        candidate = expression.get("$map")
+        if isinstance(candidate, dict) and isinstance(candidate.get("input"), dict) and "$filter" in candidate["input"]:
+            return candidate
+        for child in expression.values():
+            found = _projection_map(child)
+            if found is not None:
+                return found
+    elif isinstance(expression, list):
+        for child in expression:
+            found = _projection_map(child)
+            if found is not None:
+                return found
+    return None
+
+
+
+@pytest.mark.asyncio
+async def test_ibm_legacy_li_rejects_nested_repeated_instance_queries():
+    shortcuts = _ibm_shortcuts()
+    db = _FakeDb(
+        {
+            "_codes": _FakeCollection(
+                {
+                    "ar_code": {
+                        "_id": "ar_code",
+                        "at": {
+                            "at0001": "D1",
+                            "at0002": "D2",
+                            "at0006": "D6",
+                        },
+                        "openEHR-EHR-COMPOSITION": {
+                            "encounter": {
+                                "v1": "24",
+                            }
+                        },
+                        "openEHR-EHR-SECTION": {
+                            "adverse_reaction_list": {
+                                "v0": "30",
+                            }
+                        },
+                        "openEHR-EHR-EVALUATION": {
+                            "adverse_reaction_risk": {
+                                "v2": "33",
+                            }
+                        },
+                        "openEHR-EHR-CLUSTER": {
+                            "adverse_reaction_event": {
+                                "v1": "31",
+                            }
+                        },
+                    }
+                }
+            ),
+            "_shortcuts": _FakeCollection(
+                {
+                    "shortcuts": {
+                        "_id": "shortcuts",
+                        **shortcuts,
+                    }
+                }
+            ),
+            "compositions_rps_ibm": _FakeCollection({}),
+            "compositions_search_ibm": _FakeCollection({}),
+        }
+    )
+
+    ctx = StrategyContext(
+        environment_id="env-ibm-fanout-no-exact",
+        config=_ibm_defaults(),
+        adapters={"storage": _FakeStorage(db)},
+        manifest=IBM_MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    strategy = RPSDualIBMStrategy()
+    raw_aql = """
+    SELECT
+        c/uid/value AS compositionId,
+        ar/data[at0001]/items[at0002]/value/value AS Substance
+    FROM
+        EHR e
+            CONTAINS VERSION v
+                CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.encounter.v1]
+                    CONTAINS SECTION s[openEHR-EHR-SECTION.adverse_reaction_list.v0]
+                        CONTAINS EVALUATION ar[openEHR-EHR-EVALUATION.adverse_reaction_risk.v2]
+                            CONTAINS CLUSTER ev[openEHR-EHR-CLUSTER.adverse_reaction_event.v1]
+    WHERE
+        e/ehr_id/value = '8bffb50b-990a-45c7-8da1-b56525a536c7'
+        AND c/archetype_details/template_id/value = 'IBM_TEMPLATE'
+        AND ev/items[at0006]/value/value = 'Rash'
+    """
+
+    with pytest.raises(NotImplementedError, match="full pi chains"):
+        await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True})
+
+
+
+@pytest.mark.asyncio
+async def test_ibm_absent_archetyped_projection_never_falls_back_to_root():
+    shortcuts = _ibm_shortcuts()
+    db = _FakeDb(
+        {
+            "_codes": _FakeCollection(
+                {
+                    "ar_code": {
+                        "_id": "ar_code",
+                        "at": {
+                            "at0001": "D1",
+                        },
+                        "openEHR-EHR-COMPOSITION": {
+                            "probs_base_composition": {
+                                "v0": "1"
+                            }
+                        },
+                    }
+                }
+            ),
+            "_shortcuts": _FakeCollection(
+                {
+                    "shortcuts": {
+                        "_id": "shortcuts",
+                        **shortcuts,
+                    }
+                }
+            ),
+            "compositions_rps_ibm": _FakeCollection(
+                {
+                    "sample": {
+                        "_id": "comp-1",
+                        "cn": [{"p": "1", "data": {"ani": "1"}}],
+                    }
+                }
+            ),
+            "compositions_search_ibm": _FakeCollection({}),
+        }
+    )
+
+    ctx = StrategyContext(
+        environment_id="env-ibm-unresolved-path",
+        config=_ibm_defaults(),
+        adapters={"storage": _FakeStorage(db)},
+        manifest=IBM_MANIFEST.model_copy(deep=True),
+        meta={},
+    )
+    strategy = RPSDualIBMStrategy()
+    raw_aql = """
+    SELECT
+        c/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.health_thread.v0]/items[at0003]/value/id AS ProcesId
+    FROM
+        EHR e
+            CONTAINS VERSION v
+                CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.probs_base_composition.v0]
+    WHERE
+        c/archetype_details/template_id/value = 'IBM_TEMPLATE'
+    """
+
+    plan = await strategy.compile_query(ctx, "openEHR", {"raw_aql": raw_aql, "debug": True, "require_exact_path_correlation": True})
+    projection = plan.plan["pipeline"][-1]["$project"]["ProcesId"]
+    pattern = projection["$let"]["vars"]["node"]["$first"]["$filter"]["cond"]["$regexMatch"]["regex"]
+    # An optional unknown archetype is an empty selection, never a root-node
+    # match that could expose a different element's identifier.
+    import re
+    for path in ["1", "D1/1", "D3/D1/1", "health_thread/1"]:
+        assert re.search(pattern, path) is None
+    assert projection["$let"]["in"] == "$$node.data.v.id"

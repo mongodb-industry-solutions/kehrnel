@@ -1,4 +1,12 @@
 """Composition flattener for the rps_dual persistence strategy."""
+from copy import deepcopy
+
+from copy import deepcopy
+
+from .exceptions_g import UnknownCodeError
+
+from kehrnel.engine.strategies.openehr.rps_dual.id_encoding import encode_id
+
 
 from copy import deepcopy, copy
 import asyncio
@@ -42,7 +50,7 @@ LOCATABLE = {
 NON_ARCHETYPED_RM = {"HISTORY", "ISM_TRANSITION", "EVENT_CONTEXT"}
 LOC_HINT = {"archetype_node_id", "archetype_details"}
 SKIP_ATTRS = {}
-_AT_ROOT = re.compile(r"^at0*([1-9][0-9]*)$", re.I)
+_AT_ROOT = re.compile(r"^at([0-9]+)$", re.I)
 _AT_DOTTED = re.compile(r"^at[0-9]+(?:\.[0-9]{1,4})+$", re.I)
 _START_DOTTED = -10_000
 
@@ -151,6 +159,7 @@ class CompositionFlattener:
         self.id_encoding = (config.get("ids") or {}) if isinstance(config.get("ids"), dict) else {}
         self.path_codec = PathCodec(separator=self.path_separator)
         self.template_fields: Dict[str, List[dict]] = {}
+        self.template_provenance: Dict[str, Dict[str, str]] = {}
         self.compiled_template_rules: Dict[str, List[dict]] = {}
         self.catalog_mappings_spec: Optional[Dict[str, Any]] = None
         envelope_cfg = config.get("envelope_fields", {}) if isinstance(config, dict) else {}
@@ -582,6 +591,7 @@ class CompositionFlattener:
         self.raw_rules = {}
         self.simple_fields = {}
         self.template_fields = {}
+        self.template_provenance = {}
         self.compiled_template_rules = {}
         self.catalog_mappings_spec = None
 
@@ -604,6 +614,7 @@ class CompositionFlattener:
             if tmpl:
                 self._register_template_fields(tmpl)
 
+
     def _register_template_fields(self, template_doc: Dict[str, Any]) -> None:
         tid = str(template_doc.get("templateId") or "").strip()
         fields = [
@@ -614,6 +625,14 @@ class CompositionFlattener:
             return
         self.template_fields[tid] = fields
         self.simple_fields[tid] = fields
+        provenance = template_doc.get("provenance")
+        if isinstance(provenance, dict) and provenance:
+            self.template_provenance[tid] = {
+                str(key): str(value)
+                for key, value in provenance.items()
+                if value is not None
+            }
+
 
     def _coerce_template_mapping_doc(self, doc: Any) -> Optional[Dict[str, Any]]:
         if not isinstance(doc, dict):
@@ -640,10 +659,43 @@ class CompositionFlattener:
         if not template_id:
             return None
 
-        return {
+        metadata = doc.get("metadata") if isinstance(doc.get("metadata"), dict) else {}
+        provenance = (
+            candidate.get("provenance")
+            if isinstance(candidate.get("provenance"), dict)
+            else doc.get("provenance")
+            if isinstance(doc.get("provenance"), dict)
+            else metadata.get("provenance")
+            if isinstance(metadata.get("provenance"), dict)
+            else {}
+        )
+        source_digest = (
+            provenance.get("templateSourceDigest")
+            or provenance.get("sourceDigest")
+            or candidate.get("templateSourceDigest")
+            or candidate.get("sourceDigest")
+            or metadata.get("templateSourceDigest")
+            or metadata.get("sourceDigest")
+        )
+        catalog_digest = (
+            provenance.get("catalogDigest")
+            or candidate.get("catalogDigest")
+            or metadata.get("catalogDigest")
+        )
+        normalized_provenance = {}
+        if isinstance(source_digest, str) and source_digest.strip():
+            normalized_provenance["templateSourceDigest"] = source_digest.strip()
+        if isinstance(catalog_digest, str) and catalog_digest.strip():
+            normalized_provenance["catalogDigest"] = catalog_digest.strip()
+
+        result = {
             "templateId": str(template_id).strip(),
             "fields": fields,
         }
+        if normalized_provenance:
+            result["provenance"] = normalized_provenance
+        return result
+
 
     def _extract_catalog_mappings_spec(self, data: Any) -> Optional[Dict[str, Any]]:
         if not isinstance(data, dict):
@@ -1610,21 +1662,12 @@ class CompositionFlattener:
         return self.path_codec.encode_path_from_string(str(path), profile)
 
     def _encode_id(self, value: Any, field: str) -> Any:
-        policy = (self.id_encoding.get(field) or "string").lower()
-        if policy == "string":
-            return str(value)
-        if policy == "objectid":
-            try:
-                return ObjectId(str(value))
-            except Exception:
-                return value
-        if policy in ("uuid", "uuidbin", "uuid_bin"):
-            try:
-                u = uuid.UUID(str(value))
-                return Binary.from_uuid(u)
-            except Exception:
-                return value
-        return value
+        return encode_id(
+            value,
+            self.id_encoding.get(field),
+            field_name=field,
+        )
+
 
     def _refresh_codec(self):
         """Refresh path codec with current dictionaries and shortcuts."""
@@ -1652,3 +1695,123 @@ class CompositionFlattener:
         from kehrnel.engine.domains.openehr.temporal import to_bson
 
         return to_bson(obj)
+
+
+    def _expand_sc_deep(self, value: Any) -> Any:
+        """Reverse configured shortcuts for reprojection of persisted base nodes."""
+        inverse_keys = {short: original for original, short in self.shortcut_keys.items()}
+        inverse_values = {short: original for original, short in self.shortcut_vals.items()}
+
+        def expand(item: Any) -> Any:
+            if isinstance(item, dict):
+                return {inverse_keys.get(key, key): expand(child) for key, child in item.items()}
+            if isinstance(item, list):
+                return [expand(child) for child in item]
+            if isinstance(item, str):
+                return inverse_values.get(item, item)
+            return item
+
+        return expand(value)
+
+
+    def _project_search_nodes(self, template_name: str, nodes: List[dict]) -> List[dict]:
+        """Project flattened composition nodes through the active mapping rules."""
+        rules = self._compiled_rules_for_template(template_name)
+        if not rules:
+            return []
+
+        search_nodes: List[dict] = []
+        ancestors = {}
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+            path_val = node.get(self.cf_path)
+            dblock = node.get(self.cf_data, {})
+            if not path_val or not isinstance(dblock, dict):
+                continue
+            parts = str(path_val).split(self.path_separator)
+            instance_chain = self._instance_chain(node, parts)
+            ancestors[(str(path_val), instance_chain)] = node
+            pc_set = {
+                self.path_separator.join(parts[:i])
+                for i in range(1, len(parts) + 1)
+            }
+
+            for rule in rules:
+                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, instance_chain=instance_chain):
+                    slim = self._apply_rule(rule, node, dblock)
+                    if slim:
+                        search_nodes.append(slim)
+        return search_nodes
+
+
+    def project_search_document(self, base_doc: dict) -> Optional[dict]:
+        """Rebuild one slim-search document from an already flattened base document.
+
+        Persisted base documents have already passed through key/value shortcut
+        encoding.  The projection rules are expressed against canonical openEHR
+        field names, so this method reverses those shortcuts before running the
+        same rule engine used during normal ingest, then reapplies the configured
+        search encoding to produce byte-for-byte compatible sidecars.
+        """
+        if not isinstance(base_doc, dict):
+            raise ValueError("Flattened composition must be a document")
+
+        template_name = base_doc.get(self.cf_tmpl)
+        composition_id = base_doc.get(self.cf_cid, base_doc.get("_id"))
+        ehr_id = base_doc.get(self.cf_ehr)
+        stored_nodes = base_doc.get(self.cf_nodes)
+
+        if not isinstance(template_name, str) or not template_name.strip():
+            raise ValueError(f"Flattened composition {composition_id!r} has no template id")
+        if composition_id is None:
+            raise ValueError("Flattened composition has no composition id")
+        if ehr_id is None:
+            raise ValueError(f"Flattened composition {composition_id!r} has no EHR id")
+        if not isinstance(stored_nodes, list):
+            raise ValueError(f"Flattened composition {composition_id!r} has no node array")
+
+        nodes = []
+        for stored_node in stored_nodes:
+            node = (
+                self._expand_sc_deep(stored_node)
+                if self.apply_shortcuts
+                else deepcopy(stored_node)
+            )
+            if isinstance(node, dict) and "_anc" not in node:
+                path_value = node.get(self.cf_path)
+                if path_value is not None:
+                    parts = str(path_value).split(self.path_separator)
+                    ancestors: list[Any] = []
+                    for part in reversed(parts[1:]):
+                        try:
+                            ancestors.append(int(part))
+                        except (TypeError, ValueError):
+                            ancestors.append(part)
+                    node["_anc"] = tuple(ancestors)
+            nodes.append(node)
+        search_nodes = self._project_search_nodes(template_name, nodes)
+        if not search_nodes:
+            return None
+
+        search_doc = {
+            "_id": composition_id,
+            self.sf_ehr: ehr_id,
+            self.sf_cid: composition_id,
+            self.sf_tmpl: template_name,
+            self.sf_nodes: search_nodes,
+        }
+        committed = base_doc.get(self.cf_time_committed)
+        if committed is not None:
+            search_doc[self.sf_sort_time] = committed
+
+        if self.apply_shortcuts:
+            search_doc = self._apply_sc_deep(search_doc)
+        return self._apply_field_map_to_doc(
+            search_doc,
+            root_map=self.field_map.get("search", {}),
+            node_map=self.field_map.get("search_nodes", {}),
+        )
+
+
+

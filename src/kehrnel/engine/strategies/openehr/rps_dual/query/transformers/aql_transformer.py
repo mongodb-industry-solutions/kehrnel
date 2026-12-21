@@ -40,6 +40,8 @@ class AQLtoMQLTransformer:
         shortcut_map: Optional[Dict[str, str]] = None,
         archetype_resolver: Optional[ArchetypeResolver] = None,
         compatibility_match: bool = False,
+        require_exact_path_correlation: bool = False,
+        search_field_types: Optional[Dict[str, Any]] = None,
     ):
         self.ast = ast
         self.ehr_id = ehr_id
@@ -49,6 +51,8 @@ class AQLtoMQLTransformer:
         self.shortcut_map = shortcut_map or {}
         self.archetype_resolver = archetype_resolver
         self.compatibility_match = compatibility_match
+        self.require_exact_path_correlation = bool(require_exact_path_correlation)
+        self.search_field_types = search_field_types or {}
         
         # Schema field configuration (Point 3 preparation)
         self.schema_config = schema_config or self._build_schema_config_from_strategy(self.strategy)
@@ -179,6 +183,8 @@ class AQLtoMQLTransformer:
             self.let_variables,
             strategy=self.strategy,
             search_index_name=self.search_index_name,
+            require_exact_path_correlation=self.require_exact_path_correlation,
+            search_field_types=self.search_field_types,
             version_alias=self.version_alias,
         )
 
@@ -207,6 +213,7 @@ class AQLtoMQLTransformer:
         Constructs the full MongoDB aggregation pipeline from the AST.
         Uses standard pipeline builder (for flatten_compositions collection).
         """
+        await self.search_pipeline_builder.validate_exact_semantic_paths(self.ast)
         pipeline = []
 
         # 1. Build the $match stage from WHERE and CONTAINS clauses

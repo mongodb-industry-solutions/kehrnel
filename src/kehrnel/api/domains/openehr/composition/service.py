@@ -95,6 +95,40 @@ def _extract_composition_name(payload: Dict[str, Any]) -> str:
     return str((((payload or {}).get("name") or {}).get("value")) or "").strip()
 
 
+async def _find_matching_composition_retry(
+    *,
+    ehr_id: str,
+    version_uid: str,
+    payload: Dict[str, Any],
+    source_metadata: Optional[dict],
+    db: AsyncIOMotorDatabase,
+    config: CompositionCollectionNames,
+) -> Optional[Composition]:
+    """Replay only an identical committed version belonging to this EHR.
+
+    Repository reads restore clinical date strings from BSON, including their
+    original timezone and precision, before comparing the authoritative data.
+    Older documents need their contribution audit to establish EHR ownership.
+    """
+    existing = await find_composition_by_uid(version_uid, db, config)
+    if existing is None:
+        return None
+    owner = existing.get("ehr_id")
+    if owner is None:
+        audit = await find_contribution_by_version_uid(version_uid, db)
+        owner = (audit or {}).get("ehr_id")
+    if owner != ehr_id:
+        raise HTTPException(409, "The composition identity is already in use")
+    if (
+        existing.get("data") != payload
+        or existing.get("source_metadata") != source_metadata
+    ):
+        raise HTTPException(
+            409, "The composition version already exists with different content"
+        )
+    return Composition.model_validate(existing)
+
+
 async def _prepare_new_composition_artifacts(
     ehr_id: str,
     composition_create: CompositionCreate,
@@ -167,6 +201,7 @@ async def add_composition(
     merge_search_docs: bool = False,
     committer_name: str = "System",
     inline_tags: Optional[dict] = None,
+    composition_object_id: Optional[str] = None,
 ) -> Composition:
     """
     Handles the business logic of adding a new, client-provided canonical
@@ -186,6 +221,8 @@ async def add_composition(
         db: The database session
         flattener: The initialized CompositionFlattener instance.
         committer_name: The name of the committer for the audit trail.
+        composition_object_id: Optional deterministic object identity for governed
+            write retries. Ordinary REST creation keeps server-generated identities.
 
     Returns:
         The newly created and persisted Composition object
@@ -206,8 +243,30 @@ async def add_composition(
     await validate_composition_model(composition_create, db)
 
     time_created = milliseconds(datetime.now(timezone.utc))
-    composition_object_id = str(uuid.uuid4())
+    idempotent_identity = composition_object_id is not None
+    if idempotent_identity and (
+        not isinstance(composition_object_id, str)
+        or not composition_object_id.strip()
+        or composition_object_id != composition_object_id.strip()
+        or "::" in composition_object_id
+    ):
+        raise HTTPException(400, "Expected a non-empty composition object identity")
+    composition_object_id = composition_object_id or str(uuid.uuid4())
     composition_uid = f"{composition_object_id}::{creating_system_id()}::1"
+    retry_args = dict(
+        ehr_id=ehr_id,
+        version_uid=composition_uid,
+        payload=_materialize_versioned_composition_payload(
+            composition_create.content, composition_uid
+        ),
+        source_metadata=composition_create.source_metadata,
+        db=db,
+        config=config,
+    )
+    if idempotent_identity:
+        existing = await _find_matching_composition_retry(**retry_args)
+        if existing is not None:
+            return existing
     artifacts = await _prepare_new_composition_artifacts(
         ehr_id=ehr_id,
         composition_create=composition_create,
@@ -236,6 +295,11 @@ async def add_composition(
             inline_tags=inline_tags,
         )
     except PyMongoError as e:
+        # The transaction may have committed on another concurrent attempt.
+        if idempotent_identity:
+            existing = await _find_matching_composition_retry(**retry_args)
+            if existing is not None:
+                return existing
         # The repository re-raises the error, we catch it here to give a user-friendly response
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -613,6 +677,7 @@ async def update_composition(
     merge_search_docs: bool = False,
     committer_name: str = "System",
     inline_tags: Optional[dict] = None,
+    idempotency_key: Optional[str] = None,
 ) -> Composition:
     """
     Updates a composition by creating a new version.
@@ -624,6 +689,9 @@ async def update_composition(
         new_composition_data: The new canonical composition data from the request
         db: The database session
         committer_name: The name of the committer for the audit trail
+        idempotency_key: Enables governed-write retry matching for the fixed
+            successor of preceding_version_uid. Normal REST writes retain 412
+            optimistic-lock behavior.
 
     Returns:
         The newly created composition object (the new version)
@@ -643,6 +711,11 @@ async def update_composition(
         if supplied_uid and supplied_uid.split("::")[0] != preceding_version_uid:
             raise HTTPException(400, "Composition uid does not match the URL")
     preceding_version_uid = expected_uid
+
+    if idempotency_key is not None and (
+        not isinstance(idempotency_key, str) or not idempotency_key.strip()
+    ):
+        raise HTTPException(400, "Expected a non-empty idempotency key")
 
     # Fetch the composition being updated to ensure it exists
     existing_composition = await retrieve_composition(
@@ -674,6 +747,19 @@ async def update_composition(
         new_composition_data.content,
         new_uid,
     )
+
+    retry_args = dict(
+        ehr_id=ehr_id,
+        version_uid=new_uid,
+        payload=normalized_composition_data,
+        source_metadata=new_composition_data.source_metadata,
+        db=db,
+        config=config,
+    )
+    if idempotency_key is not None:
+        existing = await _find_matching_composition_retry(**retry_args)
+        if existing is not None:
+            return existing
 
     new_composition_for_db = Composition(
         uid = new_uid,
@@ -731,10 +817,22 @@ async def update_composition(
             preceding_version_uid=preceding_version_uid,
             inline_tags=inline_tags,
         )
-    except DuplicateKeyError as e:
-        raise HTTPException(412, "The composition was concurrently updated") from e
+    except HTTPException as e:
+        # A competing transaction can advance the audit head before our write.
+        # Only an explicitly opted-in, identical retry may bypass that 412.
+        if e.status_code == 412 and idempotency_key is not None:
+            existing = await _find_matching_composition_retry(**retry_args)
+            if existing is not None:
+                return existing
+        raise
     except PyMongoError as e:
-        if isinstance(e, OperationFailure) and e.has_error_label("TransientTransactionError"):
+        if idempotency_key is not None:
+            existing = await _find_matching_composition_retry(**retry_args)
+            if existing is not None:
+                return existing
+        if isinstance(e, DuplicateKeyError) or (
+            isinstance(e, OperationFailure) and e.has_error_label("TransientTransactionError")
+        ):
             raise HTTPException(412, "The composition was concurrently updated") from e
         raise HTTPException(
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,

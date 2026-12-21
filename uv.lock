@@ -104,11 +104,11 @@ wheels = [
 
 [[package]]
 name = "certifi"
-version = "2026.7.22"
+version = "2026.11.20"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a3/c2/24167ea9858356b47a87a50d39908bfdb72ceeefe0041586e704e5376b3a/certifi-2026.7.22.tar.gz", hash = "sha256:741e2c3b351ddf169a738da9f2c048608ff7f2c5cc02f1ebc6b118bb090d5d55", size = 138112, upload-time = "2026-07-22T03:35:12.644Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz", hash = "sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e", size = 128901, upload-time = "2026-11-20T23:37:49.522Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/a7/71ac2cff56fec219ed242bb11b8efb69fcc4bec75db06fb7bfe35de520e6/certifi-2026.7.22-py3-none-any.whl", hash = "sha256:62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775", size = 136983, upload-time = "2026-07-22T03:35:11.276Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl", hash = "sha256:7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f", size = 127913, upload-time = "2026-11-20T23:37:48.117Z" },
 ]
 
 [[package]]
@@ -820,7 +820,7 @@ wheels = [
 
 [[package]]
 name = "kehrnel-core"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
@@ -850,6 +850,7 @@ all = [
     { name = "pandas" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "pyjwt", extra = ["crypto"] },
     { name = "pymongo" },
     { name = "pyreadstat" },
     { name = "pytest" },
@@ -866,6 +867,8 @@ api = [
     { name = "motor" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "python-dotenv" },
     { name = "python-multipart" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -882,9 +885,13 @@ cli = [
     { name = "json5" },
     { name = "typer" },
 ]
+dicom = [
+    { name = "pydicom" },
+]
 fhir = [
     { name = "fhir-gen" },
     { name = "fhir-search-to-mql" },
+    { name = "pydicom" },
 ]
 mongo = [
     { name = "pymongo" },
@@ -905,8 +912,8 @@ requires-dist = [
     { name = "azure-storage-blob", marker = "extra == 'cdisc-cloud'", specifier = ">=12.20,<13" },
     { name = "boto3", marker = "extra == 'all'", specifier = ">=1.34,<2" },
     { name = "boto3", marker = "extra == 'cdisc-cloud'", specifier = ">=1.34,<2" },
-    { name = "certifi", marker = "extra == 'all'", specifier = ">=2024.0.0" },
-    { name = "certifi", marker = "extra == 'api'", specifier = ">=2024.0.0" },
+    { name = "certifi", marker = "extra == 'all'", specifier = ">=2026.10.18" },
+    { name = "certifi", marker = "extra == 'api'", specifier = ">=2026.10.18" },
     { name = "cryptography", specifier = ">=42.0.0" },
     { name = "cryptography", marker = "extra == 'all'", specifier = ">=42.0.0" },
     { name = "fastapi", marker = "extra == 'all'", specifier = ">=0.104" },
@@ -935,6 +942,10 @@ requires-dist = [
     { name = "pydantic", marker = "extra == 'api'", specifier = ">=2.5" },
     { name = "pydantic-settings", marker = "extra == 'all'", specifier = ">=2.0.0" },
     { name = "pydantic-settings", marker = "extra == 'api'", specifier = ">=2.0.0" },
+    { name = "pydicom", marker = "extra == 'dicom'", specifier = ">=3" },
+    { name = "pydicom", marker = "extra == 'fhir'", specifier = ">=3" },
+    { name = "pyjwt", extras = ["crypto"], marker = "extra == 'all'", specifier = "==2.15.1" },
+    { name = "pyjwt", extras = ["crypto"], marker = "extra == 'api'", specifier = "==2.15.1" },
     { name = "pymongo", marker = "extra == 'all'", specifier = ">=4" },
     { name = "pymongo", marker = "extra == 'mongo'", specifier = ">=4" },
     { name = "pyreadstat", marker = "extra == 'all'", specifier = ">=1.3,<2" },
@@ -946,6 +957,7 @@ requires-dist = [
     { name = "python-dateutil", specifier = ">=2.8.2" },
     { name = "python-dateutil", marker = "extra == 'all'", specifier = ">=2.8.2" },
     { name = "python-dotenv", marker = "extra == 'all'", specifier = ">=1.0.0" },
+    { name = "python-dotenv", marker = "extra == 'api'", specifier = ">=1.0.0" },
     { name = "python-dotenv", marker = "extra == 'translate'", specifier = ">=1.0.0" },
     { name = "python-multipart", marker = "extra == 'all'", specifier = ">=0.0.6" },
     { name = "python-multipart", marker = "extra == 'api'", specifier = ">=0.0.6" },
@@ -956,7 +968,7 @@ requires-dist = [
     { name = "uvicorn", extras = ["standard"], marker = "extra == 'all'", specifier = ">=0.24" },
     { name = "uvicorn", extras = ["standard"], marker = "extra == 'api'", specifier = ">=0.24" },
 ]
-provides-extras = ["cli", "translate", "mongo", "cdisc", "cdisc-cloud", "fhir", "api", "test", "all"]
+provides-extras = ["cli", "translate", "mongo", "dicom", "cdisc", "cdisc-cloud", "fhir", "api", "test", "all"]
 
 [[package]]
 name = "lxml"
@@ -1595,12 +1607,35 @@ wheels = [
 ]
 
 [[package]]
+name = "pydicom"
+version = "3.0.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/de/52aaf905f1f0ae7aba85996e2592ea2c1fe49157f3cfbcd1871965bdb51d/pydicom-3.0.2.tar.gz", hash = "sha256:5942bfc2d72c6fa4b3b5b62c527f54b7f2355f21d6f5d296df6bb30188df6a4f", size = 2886792, upload-time = "2026-03-19T21:46:20.935Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/46/e0/60466c6d712dad2cf807df315e39863e91609ffd1064ecb835994460bbda/pydicom-3.0.2-py3-none-any.whl", hash = "sha256:abf971a5440f84dbaf42c4b6758e30e62480902584f8b270b9a5d146e278a07b", size = 2376822, upload-time = "2026-03-19T21:46:19.042Z" },
+]
+
+[[package]]
 name = "pygments"
 version = "2.21.0"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+]
+
+[[package]]
+name = "pyjwt"
+version = "2.15.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz", hash = "sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8", size = 121252, upload-time = "2026-09-28T18:40:42.598Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl", hash = "sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193", size = 33860, upload-time = "2026-09-28T18:40:41.429Z" },
+]
+
+[package.optional-dependencies]
+crypto = [
+    { name = "cryptography" },
 ]
 
 [[package]]

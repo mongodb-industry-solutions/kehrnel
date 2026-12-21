@@ -19,9 +19,26 @@ class MemoryJobStore:
         self.jobs[job_id] = dict(record)
 
 
+class RecordingExecutor:
+    memory_bytes = 0
+
+    async def run(self, runtime, **options):
+        result = await runtime.dispatch(options["env_id"], "op", {
+            "domain": options["domain"], "op": options["op"],
+            "payload": options["payload"], "__job_id": options.get("job_id"),
+            "data_store": options.get("data_store"),
+            "__activation_precondition": options.get("activation_precondition"),
+        })
+        return result, {}
+
+
 class Runtime:
     def __init__(self):
         self.calls = []
+
+    async def prepare_synthetic_job(self, **options):
+        return {"domain": options["domain"], "data_store": options.get("data_store"),
+                "activation_precondition": {key: "fixture-" + key for key in ("activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest", "effectiveConfigHash")}}
 
     async def dispatch(self, env_id, operation, payload):
         self.calls.append((env_id, operation, payload))
@@ -32,6 +49,7 @@ def interrupted_job(job_id="job-1"):
     return {
         "job_id": job_id, "status": "running", "phase": "generating", "progress": 40,
         "env_id": "env", "domain": "cdisc", "op": "cdisc_generate_synthetic_study",
+        "activation_precondition": {key: "fixture-" + key for key in ("activationId", "strategyId", "configHash", "manifestDigest", "dataTargetDigest", "effectiveConfigHash")},
         "payload": {"recipe": {"studyId": "S"}}, "created_at": "2026-01-01T00:00:00Z",
     }
 
@@ -39,7 +57,7 @@ def interrupted_job(job_id="job-1"):
 @pytest.mark.asyncio
 async def test_job_recovery_marks_interrupted_work_failed_by_default():
     store = MemoryJobStore([interrupted_job()])
-    manager = SyntheticJobManager(Runtime(), store=store)
+    manager = SyntheticJobManager(Runtime(), store=store, executor=RecordingExecutor())
 
     counts = await manager.recover_incomplete_jobs()
 
@@ -50,7 +68,7 @@ async def test_job_recovery_marks_interrupted_work_failed_by_default():
 @pytest.mark.asyncio
 async def test_job_recovery_can_retry_idempotent_strategy_operations():
     store = MemoryJobStore([interrupted_job()])
-    manager = SyntheticJobManager(Runtime(), store=store)
+    manager = SyntheticJobManager(Runtime(), store=store, executor=RecordingExecutor())
 
     counts = await manager.recover_incomplete_jobs(retry=True)
     for _ in range(50):
@@ -60,12 +78,13 @@ async def test_job_recovery_can_retry_idempotent_strategy_operations():
 
     assert counts == {"found": 1, "retried": 1, "failed": 0}
     assert store.jobs["job-1"]["status"] == "completed"
+    assert manager.runtime.calls[0][2]["__activation_precondition"] == interrupted_job()["activation_precondition"]
 
 
 @pytest.mark.asyncio
 async def test_job_dispatch_carries_internal_job_id_for_resource_provenance():
     runtime = Runtime()
-    manager = SyntheticJobManager(runtime)
+    manager = SyntheticJobManager(runtime, executor=RecordingExecutor())
 
     created = await manager.create_job(
         env_id="env",
@@ -80,3 +99,14 @@ async def test_job_dispatch_carries_internal_job_id_for_resource_provenance():
     _, operation, dispatch_payload = runtime.calls[0]
     assert operation == "op"
     assert dispatch_payload["__job_id"] == job_id
+
+
+@pytest.mark.asyncio
+async def test_recovery_never_invents_authority_for_legacy_job():
+    old = interrupted_job()
+    old.pop("activation_precondition")
+    store = MemoryJobStore([old])
+    rt = Runtime()
+    manager = SyntheticJobManager(rt, store=store, executor=RecordingExecutor())
+    assert await manager.recover_incomplete_jobs(retry=True) == {"found": 1, "retried": 0, "failed": 1}
+    assert not rt.calls

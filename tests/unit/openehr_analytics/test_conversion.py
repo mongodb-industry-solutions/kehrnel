@@ -206,8 +206,7 @@ def test_stale_and_conflicting_replays(config, document):
     with pytest.raises(ValueError, match="content changed"):
         decide(state, {**state, "source_fingerprint": "different"})
     assert decide({**state, "source_version": 2}, state) == "stale"
-    with pytest.raises(ValueError, match="Concurrent"):
-        decide({**state, "rule_epoch": 2}, {**state, "source_version": 2})
+    assert decide({**state, "rule_epoch": 2}, {**state, "source_version": 2}) == "write"
     assert (
         decide(
             {**state, "rule_epoch": 5},

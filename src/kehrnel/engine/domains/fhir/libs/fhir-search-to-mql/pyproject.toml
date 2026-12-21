@@ -63,9 +63,10 @@ exclude = ["tests*"]
 
 [tool.setuptools.package-data]
 fhir_search_to_mql = [
-    "configs/r4/*.yaml",
-    "configs/r4-us-core/*.yaml",
-    "configs/r5/*.yaml",
+    "configs/*.yaml",
+    "configs/*.yml",
+    "configs/*/*.yaml",
+    "configs/*/*.yml",
     "compartments/definitions/*.json",
 ]
 

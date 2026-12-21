@@ -4,6 +4,10 @@
 representations into analytical facts, activity, source references and processing
 receipts. The GUI, Kehrnel runtime and Python workers use the same rules and decoder.
 
+For Kafka/Databricks workers, use the stable `kehrnel.analytics.AnalyticsClient`
+Python boundary. See the [event integration guide](openehr-analytics-events.md) for
+CREATE, UPDATE, DELETE, HARD_DELETE, MERGE and wheel distribution.
+
 ## Two environments, two independent strategy configurations
 
 An activation belongs to an environment and domain. The same strategy can be

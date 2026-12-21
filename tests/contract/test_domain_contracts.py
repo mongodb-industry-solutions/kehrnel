@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from kehrnel.api.app import create_app
+from tests.helpers.ready_store import mark_fixture_store_ready
 
 
 @pytest.fixture
@@ -46,6 +47,7 @@ def test_compile_query_domain_dispatch_stage0_strict(client):
             "select": [{"path": "ehr_id", "alias": "ehr_id"}],
         },
     }
+    mark_fixture_store_ready(client.app.state.strategy_runtime, "envB", "openehr")
     res = client.post("/v1/environments/envB/compile_query", json=payload, params={"debug": "true"})
     assert res.status_code == 200
     plan = res.json()["result"]["plan"]

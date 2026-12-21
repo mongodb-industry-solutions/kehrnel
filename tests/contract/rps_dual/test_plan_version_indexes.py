@@ -84,6 +84,7 @@ async def test_plan_resolves_indexes_through_configured_ibm_field_names(tmp_path
     rt.register_manifest(manifest)
 
     cfg = deepcopy(manifest.default_config or {})
+    cfg["database"] = "ibm_index_fixture"
     cfg["collections"]["compositions"]["name"] = "ibm-semiflattened-compositions"
     cfg["collections"]["search"]["name"] = "compositions_search_ibm"
     cfg["fields"]["document"].update(

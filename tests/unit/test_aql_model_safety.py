@@ -94,13 +94,17 @@ async def test_bson_roundtrip_preserves_original_temporal_text(shorten_type):
 async def test_search_candidates_bind_path_and_typed_value_to_same_node():
     class Resolver:
         async def translate_aql_path(self, path): return r"^4(?:\.[^.]+)*\.1$", "payload.value"
-    builder = object.__new__(SearchPipelineBuilder)
-    builder.format_resolver = Resolver()
+    builder = SearchPipelineBuilder(
+        ehr_alias="e", composition_alias="c", schema_config={},
+        format_resolver=Resolver(), context_map={},
+        search_field_types={"leaves.payload.value": "number"},
+    )
     builder.search_config = {"composition_array":"leaves", "path_field":"ancestry"}
     clause = await builder._handle_direct_condition_search({"path":"o/data[at0004]/value/magnitude","operator":">","value":140})
     embedded = clause["embeddedDocument"]
     assert embedded["path"] == "leaves"
-    path, value = embedded["operator"]["compound"]["filter"]
+    compound = embedded["operator"]["compound"]
+    path, value = compound.get("filter") or compound["must"]
     assert path["regex"]["query"] == r"4(\.[^.]+)*\.1"
     assert path["regex"]["path"] == "leaves.ancestry"
     assert value == {"range":{"path":"leaves.payload.value", "gt":140}}

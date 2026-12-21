@@ -356,4 +356,7 @@ async def fhir_stats(
     ctx: StrategyContext, payload: dict[str, Any] | None
 ) -> dict[str, Any]:
     """Keep synchronous collection diagnostics off the API event loop."""
+    if (payload or {}).get("pinned"):
+        from .pinned_stats import fhir_stats as pinned_stats
+        return await pinned_stats(ctx, payload)
     return await asyncio.to_thread(_fhir_stats_sync, ctx, payload)

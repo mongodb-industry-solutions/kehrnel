@@ -2,6 +2,8 @@ from datetime import datetime, timezone
 
 import pytest
 
+from tests.contract.rps_dual.test_rebuild_slim_search_from_bundle import _Database
+
 from kehrnel.engine.core.types import StrategyContext
 from kehrnel.engine.strategies.openehr.rps_dual_ibm.strategy import (
     DEFAULTS_PATH,
@@ -17,6 +19,13 @@ class RecordingStorage:
         self.inserted = []
         self.deleted = []
         self.db = None
+        self.checkpoints = _Database()
+
+    async def find_one(self, coll, flt, projection=None):
+        return await self.checkpoints[coll].find_one(flt, projection)
+
+    async def update_one(self, coll, flt, update, upsert=False):
+        return await self.checkpoints[coll].update_one(flt, update, upsert=upsert)
 
     async def aggregate(self, coll, pipeline, allow_disk_use=True):
         return self.docs
@@ -24,6 +33,16 @@ class RecordingStorage:
     async def insert_one(self, coll, doc):
         self.inserted.append((coll, doc))
         return {"ok": True}
+
+    async def replace_one(self, coll, flt, doc, *, upsert=False):
+        if coll == "_kehrnel_projection_state":
+            return await self.checkpoints[coll].replace_one(flt, doc, upsert=upsert)
+        assert upsert is True
+        assert flt == {"_id": doc["_id"]}
+        self.inserted = [(name, old) for name, old in self.inserted
+                         if name != coll or old["_id"] != doc["_id"]]
+        self.inserted.append((coll, doc))
+        return {"matched_count": 0, "upserted_id": doc["_id"]}
 
     async def delete_many(self, coll, flt):
         self.deleted.append((coll, flt))
@@ -75,19 +94,24 @@ async def test_rebuild_slim_search_uses_analytics_mappings_for_ibm_docs():
         meta={},
     )
 
-    res = await strategy.run_op(ctx, "rebuild_slim_search_collection", {"batch_size": 10, "clear_existing": True})
+    res = await strategy.run_op(ctx, "rebuild_slim_search_collection", {"batch_size": 10})
 
     assert res["ok"] is True
     assert res["inserted"] == 1
-    assert res["cleared"] is True
-    # clear_existing removes stale projections but never the ones just written
-    assert storage.deleted == [("compositions_search_ibm", {"_id": {"$nin": [comp_doc["_id"]]}})]
+    assert res["upserted"] == 1
+    assert res["complete"] is True
+    # Rebuild upserts projections and publishes a fenced checkpoint; it does not
+    # perform the obsolete collection-clearing step.
+    assert storage.deleted == []
+    checkpoint = await storage.find_one(res["state"]["collection"], {"_id": res["state"]["id"]})
+    assert checkpoint["checkpoint"]["upsertedCount"] == 1
+    assert checkpoint["consistency"]["publication"] == "compare-and-set"
     assert storage.inserted, "expected slim search docs from analytics mappings"
 
     _, inserted_doc = storage.inserted[0]
     assert inserted_doc["_id"] == comp_doc["_id"]
     assert inserted_doc["template"] == "IBM_TEMPLATE"
-    assert inserted_doc["template_id"] == "template-1"
+    assert "template_id" not in inserted_doc  # Only the configured template field is projected.
     assert "metrics" not in inserted_doc
     assert inserted_doc["sn"]
     assert inserted_doc["sn"][0]["data"]["n"]["v"] == "Projected root value"

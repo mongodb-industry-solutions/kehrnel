@@ -185,8 +185,8 @@ kehrnel strategy build-search-index \
 
 ## Related
 
-- [Reversed Paths](/docs/concepts/reversed-paths) - Path encoding explained
-- [Flattening](/docs/concepts/flattening) - Transformation process
+- [Reversed Paths](/docs/domains/openehr/concepts/reversed-paths) - Path encoding explained
+- [Flattening](/docs/domains/openehr/concepts/flattening) - Transformation process
 - [Query Translation](/docs/strategies/openehr/rps-dual/query-translation) - How queries use this model
 
 See [model integrity and rollout](https://github.com/mongodb-industry-solutions/kehrnel/blob/codex/aql-integrity/docs/openehr-model-integrity.md) for query boundaries, dictionary coordination, IBM `li` migration and Search coverage.

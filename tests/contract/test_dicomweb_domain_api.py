@@ -125,6 +125,9 @@ def test_wado_metadata_and_negotiation(client, calls):
 
 
 def test_wado_object_and_frames_are_multipart(client, calls):
+    # Skip at the test boundary when the optional DICOM extra is absent.
+    # Raising pytest's skip inside an ASGI task instead becomes an exception group.
+    pytest.importorskip("pydicom")
     obj = client.get(f"{BASE}/studies/{STUDY}/series/{SERIES}/instances/{SOP}")
     assert obj.status_code == 200, obj.text
     assert 'type="application/dicom"' in obj.headers["content-type"]

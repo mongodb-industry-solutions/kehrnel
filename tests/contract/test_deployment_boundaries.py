@@ -35,12 +35,12 @@ def prepare_external_package(root, profile, monkeypatch, tag):
     monkeypatch.syspath_prepend(str(root))
 
 def test_compiler_requires_admin_auth_before_reading_or_compiling(tmp_path, monkeypatch):
-    monkeypatch.setenv('KEHRNEL_AUTH_ENABLED', 'true')
-    monkeypatch.setenv('KEHRNEL_API_KEYS', 'reader-key,admin-key')
-    monkeypatch.setenv('KEHRNEL_ADMIN_API_KEYS', 'admin-key')
-    with TestClient(create_app(str(tmp_path / 'registry.json'))) as client:
+    from tests.contract.test_strategy_retrieval_authorization import KEY, OTHER_KEY, make_app
+    monkeypatch.setenv('KEHRNEL_INIT_INGESTION_RUNTIME', 'false')
+    app, _, _, _, _ = make_app(tmp_path, monkeypatch)
+    with TestClient(app) as client:
         url='/strategies/openehr.rps_dual/deployment-config/compile'
-        for headers, status in [({},401), ({'x-api-key':'invalid'},401), ({'x-api-key':'reader-key'},403), ({'x-api-key':'admin-key'},200)]:
+        for headers, status in [({},401), ({'x-api-key':'invalid'},401), ({'x-api-key':OTHER_KEY},403), ({'x-api-key':KEY},200)]:
             response=client.post(url, json=request().model_dump(), headers=headers)
             assert response.status_code == status, response.text
             if status == 200:

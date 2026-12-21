@@ -12,6 +12,7 @@ from ..contains_clause import (
 from .value_formatter import ValueFormatter
 from .format_resolver import FormatResolver
 from ..pagination import DEFAULT_PAGE_LIMIT
+from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.persistence import PersistenceStrategy, get_default_strategy
 from kehrnel.api.bridge.app.core.config import settings
 import logging
@@ -20,6 +21,8 @@ from ..scalar_functions import is_function_condition
 
 logger = logging.getLogger(__name__)
 
+_MAX_EXACT_TOKEN_MATCH_VALUES = 1024
+
 
 class SearchPipelineBuilder:
     """
@@ -27,12 +30,14 @@ class SearchPipelineBuilder:
     Designed specifically for the search collection (sm_search3) with 'sn' array structure.
     """
 
-    def __init__(self, ehr_alias: str, composition_alias: str, schema_config: Dict[str, str], 
-                 format_resolver: FormatResolver, context_map: Dict[str, Dict], 
+    def __init__(self, ehr_alias: str, composition_alias: str, schema_config: Dict[str, str],
+                 format_resolver: FormatResolver, context_map: Dict[str, Dict],
                  let_variables: Dict[str, Any] = None,
                  strategy: Optional[PersistenceStrategy] = None,
                  search_index_name: Optional[str] = None,
-                 version_alias: str | None = None):
+                 version_alias: str | None = None,
+                 require_exact_path_correlation: bool = False,
+                 search_field_types: Optional[Dict[str, Any]] = None):
         self.ehr_alias = ehr_alias
         self.composition_alias = composition_alias
         self.version_alias = version_alias
@@ -41,7 +46,17 @@ class SearchPipelineBuilder:
         self.context_map = context_map
         self.let_variables = let_variables or {}
         self.strategy = strategy or get_default_strategy()
-        
+        self.require_exact_path_correlation = bool(require_exact_path_correlation)
+        self.search_field_types = {
+            str(path): (
+                {str(field_type) for field_type in raw_types}
+                if isinstance(raw_types, (list, tuple, set))
+                else {str(raw_types)}
+            )
+            for path, raw_types in (search_field_types or {}).items()
+            if raw_types is not None
+        }
+
         # Use centralized configuration like repository.py does
         self.search_index_name = (
             search_index_name
@@ -49,10 +64,10 @@ class SearchPipelineBuilder:
             or settings.search_config.search_index_name
         )
         self.full_compositions_collection = self.schema_config.get("collection") or settings.search_config.flatten_collection
-        
+
         # For search collection, we use 'sn' instead of 'cn'
         self.search_config = self._build_search_schema_config()
-        
+
         self.condition_processor = ConditionProcessor(
             ehr_alias,
             composition_alias,
@@ -81,6 +96,229 @@ class SearchPipelineBuilder:
             'sort_time': search_fields.sort_time if search_fields and search_fields.sort_time else 'sort_time',
             'separator': self.schema_config.get("separator", ":"),
         }
+
+    @staticmethod
+    def _atlas_search_regex_pattern(pattern: Any) -> str:
+        """Translate the path resolver's PCRE anchors to Lucene regex syntax.
+
+        MongoDB's ``$regexMatch`` accepts the resolver pattern unchanged, but
+        Atlas Search's ``regex`` operator uses Lucene regular expressions:
+        matching is against the whole term and ``^``/``$`` anchors plus PCRE
+        non-capturing groups are not supported.
+        """
+        normalized = str(pattern)
+        if normalized.startswith("^"):
+            normalized = normalized[1:]
+        if normalized.endswith("$") and not normalized.endswith(r"\$"):
+            normalized = normalized[:-1]
+        return normalized.replace("(?:", "(")
+
+    def _is_exact_token_search_path(self, search_path: str) -> bool:
+        """Return whether a projected field is mapped as an Atlas Search token.
+
+        RPS Dual keeps codes and terminology identifiers as exact values in the
+        generated index.  Atlas Search's ``text`` and ``regex`` operators only
+        target string mappings; token mappings must use ``equals`` (or an exact
+        compound of ``equals`` clauses for AQL ``MATCHES`` sets).
+
+        Generated or declared index metadata is authoritative when supplied,
+        including for tenant-specific shortcuts.  The suffix check is retained
+        only for legacy callers that do not provide index metadata.
+        """
+        normalized_path = str(search_path)
+        if self.search_field_types:
+            return "token" in self.search_field_types.get(normalized_path, set())
+        return str(search_path).endswith(
+            (
+                ".cs",
+                ".code_string",
+                ".id",
+                ".units",
+                ".tid.v",
+                ".ti.v",
+                ".terminology_id.value",
+            )
+        )
+
+    @staticmethod
+    def _matches_values(value: Any) -> List[Any]:
+        """Normalize the parser's numeric-key object representation of a set."""
+        if isinstance(value, dict):
+            numeric_keys = sorted(
+                (key for key in value if str(key).isdigit()),
+                key=lambda key: int(key),
+            )
+            return [value[key] for key in numeric_keys if value[key] is not None]
+        if isinstance(value, (list, tuple)):
+            return [item for item in value if item is not None]
+        return [] if value is None else [value]
+
+    @staticmethod
+    def _build_exact_token_matches_query(
+        search_path: str,
+        value: Any,
+    ) -> Optional[Dict[str, Any]]:
+        values: List[Any] = []
+        for item in SearchPipelineBuilder._matches_values(value):
+            # MATCHES values are identifier literals.  Preserve their lexical
+            # form (notably numeric-looking SNOMED CT codes) for token equality.
+            candidate = item if isinstance(item, str) else str(item)
+            if candidate not in values:
+                values.append(candidate)
+
+        if len(values) > _MAX_EXACT_TOKEN_MATCH_VALUES:
+            raise KehrnelError(
+                code="AQL_MATCHES_TOO_MANY_VALUES",
+                status=422,
+                message=(
+                    "AQL MATCHES permits at most "
+                    f"{_MAX_EXACT_TOKEN_MATCH_VALUES} distinct exact values."
+                ),
+                details={
+                    "valueCount": len(values),
+                    "maximum": _MAX_EXACT_TOKEN_MATCH_VALUES,
+                    "path": search_path,
+                },
+            )
+
+        if not values:
+            return None
+        if len(values) == 1:
+            return {"equals": {"path": search_path, "value": values[0]}}
+        # Atlas Search's `in` operator preserves exact token membership without
+        # generating one Boolean clause per terminology code.  This keeps the
+        # governed 1,024-code execution ceiling below Lucene clause limits.
+        return {"in": {"path": search_path, "value": values}}
+
+    def _require_resolved_semantic_path(
+        self,
+        *,
+        aql_path: str,
+        path_regex_pattern: Any,
+        data_path: str,
+    ) -> None:
+        if not self.require_exact_path_correlation or path_regex_pattern is not None:
+            return
+
+        root_fields = {
+            self.search_config.get("ehr_id"),
+            self.search_config.get("comp_id"),
+            self.search_config.get("template_id"),
+            self.search_config.get("sort_time"),
+        }
+        if data_path in root_fields:
+            return
+
+        raise KehrnelError(
+            code="OPENEHR_SEMANTIC_PATH_UNRESOLVED",
+            status=422,
+            message=(
+                "Exact openEHR path correlation was requested, but an AQL path could not be resolved "
+                "to the active coded-path dictionary."
+            ),
+            details={
+                "aqlPath": aql_path,
+                "resolvedDataPath": data_path,
+                "requiredDictionary": self.schema_config.get("codes_collection") or "_codes",
+            },
+        )
+
+    def _raise_exact_correlation_error(
+        self,
+        code: str,
+        message: str,
+        **details: Any,
+    ) -> None:
+        raise KehrnelError(
+            code=code,
+            status=422,
+            message=message,
+            details=details,
+        )
+
+    def _build_embedded_document_path_value_query(
+        self,
+        search_path: str,
+        path_regex_pattern: Any,
+        value_query: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Bind a semantic path and its value predicate to the same search node.
+
+        ``sn`` is an array of flattened semantic nodes.  Querying only
+        ``sn.data.*`` can match a value carried by a different node whose AQL
+        path is unrelated to the predicate being compiled.  Atlas Search's
+        ``embeddedDocument`` operator provides the required per-node
+        correlation, so the path discriminator and value operator must be
+        siblings inside one embedded compound.
+
+        Some compatibility paths resolve directly to a document field and do
+        not have a path discriminator.  Those retain their existing query
+        shape.
+        """
+        nodes_field = self._search_nodes_array_field()
+        if not search_path.startswith(f"{nodes_field}."):
+            return value_query
+        if not path_regex_pattern:
+            return {
+                "embeddedDocument": {
+                    "path": nodes_field,
+                    "operator": value_query,
+                }
+            }
+
+        return {
+            "embeddedDocument": {
+                "path": nodes_field,
+                "operator": {
+                    "compound": {
+                        "must": [
+                            {
+                                "regex": {
+                                    "path": f"{nodes_field}.{self.search_config.get('path_field', 'p')}",
+                                    "query": self._atlas_search_regex_pattern(path_regex_pattern),
+                                }
+                            },
+                            value_query,
+                        ]
+                    }
+                },
+            }
+        }
+
+    async def validate_exact_semantic_paths(self, ast):
+        """Require coded semantic operands even when the exact base store is used."""
+        if not self.require_exact_path_correlation:
+            return
+        paths = set()
+        def collect(node):
+            if isinstance(node, dict):
+                path = node.get("path")
+                if isinstance(path, str) and "/" in path:
+                    paths.add(path)
+                for value in node.values():
+                    collect(value)
+            elif isinstance(node, list):
+                for value in node:
+                    collect(value)
+        collect(ast.get("where"))
+        for path in sorted(paths):
+            await self._resolve_candidate_path(path)
+
+    async def _resolve_candidate_path(self, path):
+        try:
+            pattern, data_path = await self.format_resolver.translate_aql_path(path)
+        except Exception as exc:
+            if self.require_exact_path_correlation:
+                raise KehrnelError(
+                    code="OPENEHR_SEMANTIC_PATH_UNRESOLVED", status=422,
+                    message="Exact path correlation requires a resolved coded semantic path.",
+                    details={"aqlPath": path, "requiredDictionary": self.schema_config.get("codes_collection") or "_codes",
+                             "resolverError": getattr(exc, "code", type(exc).__name__)},
+                ) from exc
+            raise
+        self._require_resolved_semantic_path(aql_path=path, path_regex_pattern=pattern, data_path=data_path)
+        return pattern, data_path
+
 
     def _root_path_regex(self) -> str:
         separator = self.search_config.get("separator", ":") or ":"
@@ -1680,37 +1918,30 @@ class SearchPipelineBuilder:
 
     async def _handle_direct_condition_search(self, condition: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if is_function_condition(condition):
-            return None  # Hydrate candidates and evaluate the exact expression.
-        op = str(condition.get("operator") or "").upper()
-        # Negation must run against the bound RM instance, not the entire array.
-        if op in {"NOT", "NOT EXISTS", "!=", "<>"}:
-            return None
-        raw_value = condition.get("value")
-        # Only typed scalar comparisons are safe candidate exclusions here.
-        # Text analyzers, LIKE/MATCHES and path comparisons need a broader
-        # candidate set followed by the exact base-store predicate.
-        if op not in {"=", ">", ">=", "<", "<="} or not isinstance(raw_value, (int, float, bool)):
             return None
         path = condition.get("path")
         if not path:
-            raise NotImplementedError("Search condition has no clinical path")
-        pattern, data_path = await self.format_resolver.translate_aql_path(path)
-        if pattern is None:
             return None
-        search_path = self.search_config["composition_array"] + "." + data_path
-        if op == "=":
-            value = {"equals": {"path": search_path, "value": raw_value}}
-        else:
-            if isinstance(raw_value, bool):
+        pattern, data_path = await self._resolve_candidate_path(path)
+        op = str(condition.get("operator") or "").upper()
+        # Negation belongs to the bound RM instance, not the entire Search array.
+        if op in {"NOT", "NOT EXISTS", "!=", "<>"}:
+            return None
+        raw_value = condition.get("value")
+        search_path = f"{self._search_nodes_array_field()}.{data_path}" if pattern is not None else data_path
+        is_token = self._is_exact_token_search_path(search_path)
+        if op in {"=", "MATCHES"} and is_token:
+            return await self._handle_value_condition_search(condition)
+        if op in {"=", ">", ">=", "<", "<="} and isinstance(raw_value, (int, float, bool)):
+            if op != "=" and isinstance(raw_value, bool):
                 return None
-            value = {"range": {"path": search_path, {">":"gt", ">=":"gte", "<":"lt", "<=":"lte"}[op]: raw_value}}
-        from ..search_regex import lucene_path_regex
-        return {"embeddedDocument": {"path": self.search_config["composition_array"],
-            "operator": {"compound": {"filter": [
-                {"regex": {"path": self.search_config["composition_array"] + "." + self.search_config["path_field"],
-                           "query": lucene_path_regex(pattern), "allowAnalyzedField": True}}, value,
-            ]}}}}
-
+            return await self._handle_value_condition_search(condition)
+        # A lexical date is safe to coerce only when the active index declares it.
+        if op in {">", ">=", "<", "<="} and "date" in self.search_field_types.get(search_path, set()):
+            return await self._handle_value_condition_search(condition)
+        # Text/pattern expressions and path comparisons retain the broad candidate
+        # set; the released base-store pipeline evaluates their exact semantics.
+        return None
     async def _handle_value_condition_search(self, condition: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """
         Handles direct condition format from AQL parser: {"path": "...", "operator": "...", "value": "..."}
@@ -1718,43 +1949,75 @@ class SearchPipelineBuilder:
         aql_path = condition.get("path")
         operator = condition.get("operator")
         value = condition.get("value")
-        
+
         if not aql_path or not operator:
             logger.warning(f"Invalid direct condition format: {condition}")
             return None
-        
+
         # Translate AQL path to search collection path
         try:
             path_regex_pattern, data_path = await self.format_resolver.translate_aql_path(aql_path)
-            # Top-level metadata fields stay at document root; node data lives under sn.
-            if path_regex_pattern is None:
-                search_path = data_path
-            else:
-                search_path = f"sn.{data_path}" if data_path else "sn.data"
         except Exception as e:
+            if self.require_exact_path_correlation:
+                raise KehrnelError(
+                    code="OPENEHR_SEMANTIC_PATH_UNRESOLVED",
+                    status=422,
+                    message=(
+                        "Exact openEHR path correlation was requested, but an AQL path could not be "
+                        "resolved to the active coded-path dictionary."
+                    ),
+                    details={
+                        "aqlPath": aql_path,
+                        "requiredDictionary": self.schema_config.get("codes_collection") or "_codes",
+                        "resolverError": getattr(e, "code", type(e).__name__),
+                    },
+                ) from e
             logger.warning(f"Could not resolve path {aql_path}: {e}")
             return None
+
+        # Keep this check outside the resolver exception handler: the strict
+        # failure itself must reach the caller instead of being converted to a
+        # missing search clause.
+        self._require_resolved_semantic_path(
+            aql_path=aql_path,
+            path_regex_pattern=path_regex_pattern,
+            data_path=data_path,
+        )
+
+        # Top-level metadata fields stay at document root; node data lives under
+        # the configured search-node array.
+        if path_regex_pattern is None:
+            search_path = data_path
+        else:
+            nodes_field = self._search_nodes_array_field()
+            search_path = f"{nodes_field}.{data_path}" if data_path else f"{nodes_field}.data"
 
         rhs_path = self._path_operand_path(value)
         if rhs_path and str(operator or "").upper() in {"=", "!=", "<>", ">", ">=", "<", "<="}:
             return await self._build_path_to_path_candidate_search(aql_path, rhs_path)
-        
+
         # Handle special operators
         if operator == "EXISTS":
             # Use embedded document exists query for sn paths
-            if search_path.startswith("sn."):
-                return self._build_embedded_document_exists_query(search_path)
+            if search_path.startswith(f"{self._search_nodes_array_field()}."):
+                return self._build_embedded_document_path_exists_query(
+                    search_path,
+                    path_regex_pattern,
+                )
             else:
                 return {
                     "exists": {
                         "path": search_path
                     }
                 }
-        
+
         if operator == "NOT EXISTS":
             # Use embedded document exists query wrapped in mustNot for sn paths
-            if search_path.startswith("sn."):
-                exists_query = self._build_embedded_document_exists_query(search_path)
+            if search_path.startswith(f"{self._search_nodes_array_field()}."):
+                exists_query = self._build_embedded_document_path_exists_query(
+                    search_path,
+                    path_regex_pattern,
+                )
                 return {
                     "compound": {
                         "mustNot": [exists_query]
@@ -1770,41 +2033,60 @@ class SearchPipelineBuilder:
                         }]
                     }
                 }
-        
+
         if operator == "MATCHES":
-            # Handle MATCHES with array values
-            if isinstance(value, dict):
+            if self._is_exact_token_search_path(search_path):
+                value_query = self._build_exact_token_matches_query(search_path, value)
+                if value_query is None:
+                    logger.warning("MATCHES set is empty for token path: %s", search_path)
+                    return None
+            # Keep regular-expression semantics for analyzed string fields.
+            elif isinstance(value, dict):
                 # Convert object with numeric keys back to array
                 value_array = [value.get(str(i)) for i in range(len(value))]
                 # Use regex with alternation for multiple values
                 regex_pattern = "|".join(f"({re.escape(str(v))})" for v in value_array if v is not None)
-                return {
+                value_query = {
                     "regex": {
                         "path": search_path,
                         "query": regex_pattern
                     }
                 }
             else:
-                return {
+                value_query = {
                     "regex": {
                         "path": search_path,
                         "query": str(value)
                     }
                 }
-        
+            return self._build_embedded_document_path_value_query(
+                search_path,
+                path_regex_pattern,
+                value_query,
+            )
+
         if operator == "LIKE":
             regex_pattern = self._build_aql_like_pattern(value)
-            return {
+            value_query = {
                 "regex": {
                     "path": search_path,
                     "query": regex_pattern
                 }
             }
-        
+            return self._build_embedded_document_path_value_query(
+                search_path,
+                path_regex_pattern,
+                value_query,
+            )
+
         # Handle comparison operators
         if operator == "=":
-            if search_path.startswith("sn."):
-                return self._build_embedded_document_equals_query(search_path, value)
+            if search_path.startswith(f"{self._search_nodes_array_field()}."):
+                return self._build_embedded_document_equals_query(
+                    search_path,
+                    value,
+                    path_regex_pattern=path_regex_pattern,
+                )
             else:
                 exact_metadata_fields = {
                     self.search_config.get("ehr_id"),
@@ -1850,10 +2132,15 @@ class SearchPipelineBuilder:
         elif operator in [">=", ">", "<=", "<"]:
             # For date/time values, ensure proper formatting and use embedded document queries
             formatted_value = self._format_date_value_for_search(value)
-            
+
             # Check if this is an embedded document query (sn array)
-            if search_path.startswith("sn."):
-                return self._build_embedded_document_range_query(search_path, operator, formatted_value)
+            if search_path.startswith(f"{self._search_nodes_array_field()}."):
+                return self._build_embedded_document_range_query(
+                    search_path,
+                    operator,
+                    formatted_value,
+                    path_regex_pattern=path_regex_pattern,
+                )
             else:
                 # Non-embedded document range query (fallback)
                 range_condition = {}
@@ -1865,7 +2152,7 @@ class SearchPipelineBuilder:
                     range_condition["lte"] = formatted_value
                 elif operator == "<":
                     range_condition["lt"] = formatted_value
-                    
+
                 return {
                     "range": {
                         "path": search_path,
@@ -1874,17 +2161,23 @@ class SearchPipelineBuilder:
                 }
 
         elif operator in ["!=", "<>"]:
-            return {
-                "compound": {
-                    "mustNot": [{
-                        "equals": {
-                            "path": search_path,
-                            "value": value
-                        }
-                    }]
+            value_query = {
+                "equals": {
+                    "path": search_path,
+                    "value": value
                 }
             }
-        
+            value_query = self._build_embedded_document_path_value_query(
+                search_path,
+                path_regex_pattern,
+                value_query,
+            )
+            return {
+                "compound": {
+                    "mustNot": [value_query]
+                }
+            }
+
         logger.warning(f"Unsupported operator in search condition: {operator}")
         return None
 
@@ -2821,32 +3114,40 @@ class SearchPipelineBuilder:
             # For non-string values (numbers, etc.), return as-is
             return value
 
-    def _build_embedded_document_range_query(self, search_path: str, operator: str, value: Any) -> Dict[str, Any]:
+    def _build_embedded_document_range_query(
+        self,
+        search_path: str,
+        operator: str,
+        value: Any,
+        *,
+        path_regex_pattern: Any = None,
+    ) -> Dict[str, Any]:
         """
         Builds an embedded document range query for Atlas Search.
         Converts paths like 'sn.data.time.value' into proper embeddedDocument queries.
-        
+
         For Atlas Search embedded documents, we need:
         - embeddedDocument.path: The context path to the embedded document level
         - operator.range.path: The full absolute path from document root
-        
+
         Generic logic for determining embedded document context:
         - For paths ending in .value: Use parent path as embedded context
         - For direct data fields: Use sn.data as embedded context
         - Handle arbitrary nesting levels (sn.data.a.b.c.value -> sn.data.a.b.c)
-        
+
         Args:
             search_path: The full path like 'sn.data.time.value'
             operator: The comparison operator (>, <, >=, <=)
             value: The value to compare against
-            
+
         Returns:
             Atlas Search embeddedDocument query structure
         """
-        if not search_path.startswith("sn."):
-            logger.warning(f"Expected sn. prefix in search path: {search_path}")
+        nodes_field = self._search_nodes_array_field()
+        if not search_path.startswith(f"{nodes_field}."):
+            logger.warning(f"Expected {nodes_field}. prefix in search path: {search_path}")
             return None
-        
+
         # Build the range condition
         range_condition = {}
         if operator == ">=":
@@ -2857,34 +3158,34 @@ class SearchPipelineBuilder:
             range_condition["lte"] = value
         elif operator == "<":
             range_condition["lt"] = value
-        
-        return {
-            "embeddedDocument": {
-                "path": "sn",
-                "operator": {
-                    "range": {
-                        "path": search_path,
-                        **range_condition
-                    }
+
+        return self._build_embedded_document_path_value_query(
+            search_path,
+            path_regex_pattern,
+            {
+                "range": {
+                    "path": search_path,
+                    **range_condition,
                 }
-            }
-        }
+            },
+        )
 
     def _build_embedded_document_exists_query(self, search_path: str) -> Dict[str, Any]:
         """
         Builds an embedded document exists query for Atlas Search.
         Uses the same intelligent path resolution logic as range queries.
         """
-        if not search_path.startswith("sn."):
+        nodes_field = self._search_nodes_array_field()
+        if not search_path.startswith(f"{nodes_field}."):
             return {
                 "exists": {
                     "path": search_path
                 }
             }
-        
+
         return {
             "embeddedDocument": {
-                "path": "sn",
+                "path": nodes_field,
                 "operator": {
                     "exists": {
                         "path": search_path
@@ -2911,7 +3212,7 @@ class SearchPipelineBuilder:
                             {
                                 "regex": {
                                     "path": f"{nodes_field}.{self.search_config.get('path_field', 'p')}",
-                                    "query": path_regex_pattern,
+                                    "query": self._atlas_search_regex_pattern(path_regex_pattern),
                                 }
                             },
                             {
@@ -2953,15 +3254,20 @@ class SearchPipelineBuilder:
             return clauses[0]
         return {"compound": {"must": clauses}}
 
-    def _build_embedded_document_equals_query(self, search_path: str, value: Any) -> Dict[str, Any]:
+    def _build_embedded_document_equals_query(
+        self,
+        search_path: str,
+        value: Any,
+        *,
+        path_regex_pattern: Any = None,
+    ) -> Dict[str, Any]:
         """
         Builds an embedded document equals query for Atlas Search.
         Uses the same intelligent path resolution logic as range queries.
         """
-        exact_token_suffixes = (".cs", ".id", ".units")
-        prefer_exact = isinstance(value, str) and search_path.endswith(exact_token_suffixes)
+        prefer_exact = isinstance(value, str) and self._is_exact_token_search_path(search_path)
 
-        if not search_path.startswith("sn."):
+        if not search_path.startswith(f"{self._search_nodes_array_field()}."):
             if isinstance(value, str) and not prefer_exact:
                 return {
                     "text": {
@@ -2976,7 +3282,7 @@ class SearchPipelineBuilder:
                         "value": value
                     }
                 }
-        
+
         # Determine the operator query based on value type
         if isinstance(value, str) and not prefer_exact:
             operator_query = {
@@ -2992,10 +3298,9 @@ class SearchPipelineBuilder:
                     "value": value
                 }
             }
-        
-        return {
-            "embeddedDocument": {
-                "path": "sn",
-                "operator": operator_query
-            }
-        }
+
+        return self._build_embedded_document_path_value_query(
+            search_path,
+            path_regex_pattern,
+            operator_query,
+        )

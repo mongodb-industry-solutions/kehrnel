@@ -14,6 +14,13 @@ from .template import NS, PRIMITIVES, Node, text
 from .terminology import OPENEHR_GROUPS, OPENEHR_TERMS
 
 
+def _uuid_party_id(value, scheme):
+    """Use UUID references to satisfy the published REST JSON format contract."""
+    return scheme.upper() in {"", "UUID"} and bool(re.fullmatch(
+        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value
+    ))
+
+
 def code_phrase(code, terminology):
     return {
         "_type": "CODE_PHRASE",
@@ -479,24 +486,41 @@ def _decode(rm, p, spec, node, path):
         if "name" in p:
             result["name"] = _string(p["name"], path)
         if "id" in p:
-            result["external_ref"] = {
-                "_type": "PARTY_REF",
-                "id": {
-                    "_type": "GENERIC_ID",
-                    "value": _string(p["id"], path),
-                    "scheme": p.get("id_scheme", ""),
-                },
-                "namespace": p.get("id_namespace", "local"),
-                "type": p.get("type", "ANY"),
-            }
+            identifier = _string(p["id"], path + "/|id")
+            if not identifier:
+                raise SimplifiedFormatError(path + "/|id", "Party identifier must not be empty")
+            scheme = _string(p.get("id_scheme", ""), path + "/|id_scheme")
+            namespace = _string(p.get("id_namespace", "local"), path + "/|id_namespace")
+            if _uuid_party_id(identifier, scheme):
+                kind = _string(p.get("type", "PARTY"), path + "/|type")
+                if kind not in {"PERSON", "ORGANISATION", "GROUP", "AGENT", "ROLE", "PARTY", "ACTOR"}:
+                    raise SimplifiedFormatError(path + "/|type", "Invalid party reference type")
+                result["external_ref"] = {
+                    "_type": "PARTY_REF",
+                    "id": {"_type": "HIER_OBJECT_ID", "value": identifier},
+                    "namespace": namespace,
+                    "type": kind,
+                }
+            else:
+                if "type" in p:
+                    raise SimplifiedFormatError(path + "/|type", "A party reference type requires a UUID object ID; use _identifier for business identifiers")
+                # A namespaced business identifier belongs on the party itself,
+                # not in PARTY_REF.id (which requires HIER_OBJECT_ID). Preserve
+                # the supplied namespace as issuer and scheme as identifier type.
+                result["identifiers"] = [{
+                    "_type": "DV_IDENTIFIER", "id": identifier,
+                    "issuer": namespace, "type": scheme,
+                }]
+        elif any(key in p for key in ("id_scheme", "id_namespace", "type")):
+            raise SimplifiedFormatError(path, "Party reference attributes require |id")
         if "_identifier" in p:
             entries = p["_identifier"]
             if not isinstance(entries, list):
                 raise SimplifiedFormatError(path, "Identifiers must be an array")
-            result["identifiers"] = [
+            result.setdefault("identifiers", []).extend([
                 _decode("DV_IDENTIFIER", properties(x, path), None, node, path)
                 for x in entries
-            ]
+            ])
         if "relationship" in p:
             relationship = p["relationship"]
             if isinstance(relationship, list) and len(relationship) == 1:

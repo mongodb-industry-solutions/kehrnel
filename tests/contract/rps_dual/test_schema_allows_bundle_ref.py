@@ -3,8 +3,8 @@ from fastapi.testclient import TestClient
 from kehrnel.api.app import create_app
 
 
-def test_rps_dual_schema_includes_bundle_ref():
-    client = TestClient(create_app())
+def test_rps_dual_schema_includes_bundle_ref(tmp_path):
+    client = TestClient(create_app(str(tmp_path / "registry.json")))
     res = client.get("/v1/strategies")
     assert res.status_code == 200
     strat = next((s for s in res.json().get("strategies") or [] if s.get("id") == "openehr.rps_dual"), None)

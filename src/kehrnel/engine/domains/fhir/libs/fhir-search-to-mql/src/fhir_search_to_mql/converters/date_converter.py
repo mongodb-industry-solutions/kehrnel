@@ -18,7 +18,7 @@ from dateutil import parser as date_parser
 from fhir_search_to_mql.converters.base_converter import BaseConverter
 from fhir_search_to_mql.core.exceptions import ConversionError
 from fhir_search_to_mql.core.constants import PREFIXES
-from fhir_search_to_mql.temporal import date_projection_field
+from fhir_search_to_mql.temporal import date_projection_field, parse_fhir_temporal_range
 
 
 class DateConverter(BaseConverter):
@@ -67,22 +67,26 @@ class DateConverter(BaseConverter):
             prefix, value = value[:2], value[2:]
         self._validate_prefix(prefix, self.ALLOWED_PREFIXES)
         
-        # Parse date value
+        # Normal FHIRSearchConverter calls carry the search-parameter name.
+        # Query the BSON-date interval shadow rather than the canonical FHIR
+        # string, using the same precision ranges as the stored projection.
+        parameter_name = self.param_config.get('_parameter_name')
+        if parameter_name:
+            try:
+                start, end = parse_fhir_temporal_range(value)
+            except (TypeError, ValueError, OverflowError) as e:
+                raise ConversionError(f"Invalid date format '{value}': {str(e)}")
+            return self._build_interval_query(
+                date_projection_field(str(parameter_name)),
+                {'start': start, 'end': end},
+                prefix or 'eq',
+            )
+
+        # Direct DateConverter users retain legacy field behavior.
         try:
             date_range = self._parse_date_range(value)
         except Exception as e:
             raise ConversionError(f"Invalid date format '{value}': {str(e)}")
-
-        # Normal FHIRSearchConverter calls carry the search-parameter name.
-        # Query the BSON-date interval shadow rather than the canonical FHIR
-        # string. Direct DateConverter users retain legacy field behavior.
-        parameter_name = self.param_config.get('_parameter_name')
-        if parameter_name:
-            return self._build_interval_query(
-                date_projection_field(str(parameter_name)),
-                date_range,
-                prefix or 'eq',
-            )
         
         # Get fields to query
         fields = self._get_fields_for_modifier(modifier)
@@ -126,12 +130,7 @@ class DateConverter(BaseConverter):
         """Build a query over half-open BSON date intervals."""
 
         start = date_range['start']
-        inclusive_end = date_range['end']
-        end = (
-            inclusive_end + timedelta(microseconds=1)
-            if inclusive_end > start
-            else inclusive_end + timedelta(milliseconds=1)
-        )
+        end = date_range['end']
         overlap = {
             "$elemMatch": {
                 "start": {"$lt": end},

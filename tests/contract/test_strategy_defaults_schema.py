@@ -3,8 +3,8 @@ from fastapi.testclient import TestClient
 from kehrnel.api.app import create_app
 
 
-def test_strategies_include_defaults_and_schema():
-    client = TestClient(create_app())
+def test_strategies_include_defaults_and_schema(tmp_path):
+    client = TestClient(create_app(str(tmp_path / "registry.json")))
     res = client.get("/v1/strategies")
     assert res.status_code == 200
     strategies = res.json().get("strategies") or []
@@ -25,8 +25,8 @@ def test_strategies_include_defaults_and_schema():
     assert schema_single.get("properties"), "config_schema.properties should not be empty for rps_single"
 
 
-def test_rps_dual_ibm_compat_strategy_endpoint():
-    client = TestClient(create_app())
+def test_rps_dual_ibm_compat_strategy_endpoint(tmp_path):
+    client = TestClient(create_app(str(tmp_path / "registry.json")))
 
     res = client.get("/api/persistence-strategies/openehr.rps_dual_ibm")
 

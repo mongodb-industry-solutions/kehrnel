@@ -191,6 +191,10 @@ def run_backfill(
 
             try:
                 results = store.write_bounded(converted())
+                conflicts = [r for r in results if r["decision"] == "conflict"]
+                if conflicts:
+                    raise ValueError("Backfill has composition conflicts; resolve before checkpointing: "
+                                     + ", ".join(r["composition_id"] for r in conflicts))
             except (ValueError, SourceError) as exc:
                 issue = {
                     "job": job.job_id,

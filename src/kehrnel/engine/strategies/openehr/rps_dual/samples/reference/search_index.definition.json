@@ -2,18 +2,13 @@
   "mappings": {
     "dynamic": false,
     "fields": {
-      "_id": [
-        {
-          "type": "objectId"
-        },
-        {
-          "type": "token"
-        }
-      ],
-      "comp_id": {
-        "type": "objectId"
+      "_id": {
+        "type": "token"
       },
       "ehr_id": {
+        "type": "token"
+      },
+      "comp_id": {
         "type": "token"
       },
       "tid": {
@@ -40,6 +35,14 @@
                     "fields": {
                       "cs": {
                         "type": "token"
+                      },
+                      "tid": {
+                        "type": "document",
+                        "fields": {
+                          "v": {
+                            "type": "token"
+                          }
+                        }
                       }
                     }
                   },
@@ -71,6 +74,9 @@
                     }
                   }
                 }
+              },
+              "ani": {
+                "type": "number"
               }
             }
           }

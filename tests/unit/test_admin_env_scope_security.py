@@ -3,10 +3,28 @@ import json
 
 from fastapi.testclient import TestClient
 
-from kehrnel.api.app import create_app
+from kehrnel.api.app import create_app as _create_runtime_app
+from kehrnel.engine.core.activation import EnvironmentActivation
+from kehrnel.engine.core.strategy_access import StrategyAccessPolicy
 
 TENANT_KEY = "tenant-a-key"
 GLOBAL_KEY = "platform-key"
+
+
+def create_app(*args, **kwargs):
+    app = _create_runtime_app(*args, **kwargs)
+    registry = app.state.strategy_runtime.registry
+    manifest = registry.get_manifest("openehr.rps_dual")
+    # These tests isolate environment/global-admin gates. Package admission is
+    # explicit so the package-privacy gate does not mask the control under test.
+    app.state.strategy_access_policy = StrategyAccessPolicy([{
+        "ref": app.state.strategy_access_policy.reference(manifest).as_dict(),
+        "publication": {"visibility": "public", "approved": True},
+    }])
+    registry.activations["tenant-a"] = {"openehr": EnvironmentActivation(
+        "tenant-a", "openehr", manifest.id, manifest.version,
+    )}
+    return app
 
 
 def _scoped_auth(monkeypatch, rate_limit="1000"):
@@ -33,6 +51,7 @@ def _client_with_runtime(tmp_path):
     app = create_app(str(tmp_path / "registry.json"))
     client = TestClient(app)
     runtime = _RecordingRuntime()
+    runtime.registry = app.state.strategy_runtime.registry
     app.state.strategy_runtime = runtime
     return client, runtime
 
