@@ -1122,8 +1122,19 @@ class RPSDualStrategy(StrategyPlugin):
         started = perf_counter()
         artifacts, scope, metadata, metadata_status = await self._query_environment(ctx)
         metadata_ms = (perf_counter() - started) * 1000
+        # Measure this request's transformation, including parsing and plan-cache
+        # lookup, separately from metadata loading and compiler-only work.
+        transform_started = perf_counter()
         if not isinstance(query, dict) or not isinstance(query.get("raw_aql"), str):
-            return await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata)
+            plan = await self._compile_query_uncached(ctx, domain, query, query_metadata=metadata)
+            explain = plan.explain if plan.explain is not None else plan.plan.setdefault("explain", {})
+            explain.setdefault("timings", {}).update({
+                "kehrnel_metadata_ms": round(metadata_ms, 3),
+                "kehrnel_transform_ms": round((perf_counter() - transform_started) * 1000, 3),
+                "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3),
+            })
+            plan.explain = plan.plan["explain"] = explain
+            return plan
         raw = query["raw_aql"]
         try:
             ast = artifacts.parse(raw, lambda text: AQLToASTParser(text).parse(), "rps_dual")
@@ -1145,6 +1156,7 @@ class RPSDualStrategy(StrategyPlugin):
         explain = plan.setdefault("explain", {})
         explain["query_cache"] = {"plan": status, "metadata": metadata_status}
         explain.setdefault("timings", {}).update({"kehrnel_metadata_ms": round(metadata_ms, 3),
+            "kehrnel_transform_ms": round((perf_counter() - transform_started) * 1000, 3),
             "kehrnel_compile_ms": round(compile_ms, 3), "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
         return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
 
@@ -1172,6 +1184,8 @@ class RPSDualStrategy(StrategyPlugin):
         from kehrnel.engine.domains.openehr.query_cache.parameters import PreparedQueryError
         started = perf_counter()
         artifacts, scope, metadata, status = await self._query_environment(ctx)
+        metadata_ms = (perf_counter() - started) * 1000
+        transform_started = perf_counter()
         try:
             plan, _ = artifacts.bind(payload.get("preparedQueryId"), scope=scope,
                                      revision=metadata["revision"], parameters=payload.get("parameters", {}))
@@ -1180,6 +1194,8 @@ class RPSDualStrategy(StrategyPlugin):
         explain = plan.setdefault("explain", {})
         explain["query_cache"] = {"plan": "prepared", "metadata": status}
         explain.setdefault("timings", {}).update({"kehrnel_compile_ms": 0.0,
+            "kehrnel_metadata_ms": round(metadata_ms, 3),
+            "kehrnel_transform_ms": round((perf_counter() - transform_started) * 1000, 3),
             "kehrnel_query_setup_ms": round((perf_counter() - started) * 1000, 3)})
         return QueryPlan(engine=plan["engine"], plan=plan, explain=explain)
 
