@@ -21,6 +21,7 @@ async def test_canonical_roundtrip_and_uid_matches_with_default_id_policy(
 ):
     from kehrnel.api.app import create_app
     from kehrnel.strategy_sdk import StrategyBindings
+    from kehrnel.engine.core.store_setup import setup_step
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("KEHRNEL_AUTH_ENABLED", "false")
@@ -60,6 +61,14 @@ async def test_canonical_roundtrip_and_uid_matches_with_default_id_policy(
                 .replace("POINT_EVENT", "EVENT"),
             }
         )
+        stores = runtime.list_data_stores("reference-test", "openehr")["data_stores"]
+        assert len(stores) == 1
+        assert stores[0]["database"] == db.name
+        for step in ("storage", "dictionaries", "verify"):
+            setup = await setup_step(runtime, "reference-test", "openehr", stores[0]["id"], step)
+            assert setup["ok"] is True
+        assert setup["data_store"]["setup"]["status"] == "ready"
+
         value = json.loads((fixtures / "composition.json").read_text())
         history = value["content"][0]["items"][0]["data"]
         del history["_type"]
