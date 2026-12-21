@@ -923,28 +923,20 @@ def _ordinal_options(value_node: ET.Element) -> list[OrdinalOption]:
 def _normalize_ordinal_options(
     options: Sequence[OrdinalOption],
 ) -> list[OrdinalOption]:
-    """Deduplicate exact options and reject an ambiguous ordinal scale."""
+    """Retain tied ranks; each coded symbol must identify one ordinal value."""
 
-    by_ordinal: dict[int, OrdinalOption] = {}
     by_symbol: dict[tuple[str, str], OrdinalOption] = {}
     for option in options:
         symbol = (option.terminology_id, option.code)
-        existing_ordinal = by_ordinal.get(option.ordinal)
-        if existing_ordinal is not None:
-            if existing_ordinal != option:
-                raise OptSemanticCatalogError(
-                    f"Conflicting DV_ORDINAL value {option.ordinal!r}"
-                )
-            continue
-        if symbol in by_symbol:
+        previous = by_symbol.get(symbol)
+        if previous is not None and previous.ordinal != option.ordinal:
             raise OptSemanticCatalogError(
                 "Conflicting DV_ORDINAL coded symbol "
                 f"{option.terminology_id!r}::{option.code!r}"
             )
-        by_ordinal[option.ordinal] = option
         by_symbol[symbol] = option
     return sorted(
-        by_ordinal.values(),
+        by_symbol.values(),
         key=lambda item: (item.ordinal, item.terminology_id, item.code),
     )
 

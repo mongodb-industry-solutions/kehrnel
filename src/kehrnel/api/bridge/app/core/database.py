@@ -96,6 +96,7 @@ def _dictionary_readiness_signature(context: dict, strategy_cfg, modes: dict[str
         context.get("domain") or "openehr",
         getattr(activation, "activation_id", None),
         getattr(activation, "config_hash", None),
+        context.get("store_release"),
         context.get("database_name"),
         strategy_cfg.collections.codes.name,
         strategy_cfg.collections.shortcuts.name,
@@ -195,8 +196,9 @@ def _is_rps_dual_activation(activation) -> bool:
     return domain == "openehr" and strategy_id in {"openehr.rps_dual", "openehr.rps_dual_ibm"}
 
 
-def _dictionary_bootstrap_payload(activation) -> dict[str, str]:
-    cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
+def _dictionary_bootstrap_payload(activation, config: dict | None = None) -> dict[str, str]:
+    stored_config = getattr(activation, "config", None)
+    cfg = config if isinstance(config, dict) else (stored_config if isinstance(stored_config, dict) else {})
     transform_cfg = cfg.get("transform") if isinstance(cfg, dict) else {}
     transform_cfg = transform_cfg if isinstance(transform_cfg, dict) else {}
     bootstrap_cfg = ((cfg.get("bootstrap") or {}).get("dictionariesOnActivate") if isinstance(cfg, dict) else {}) or {}
@@ -239,8 +241,15 @@ async def _needs_dictionary_bootstrap(target_db: AsyncIOMotorDatabase, strategy_
     return False
 
 
-def _sync_legacy_openehr_settings(activation, database_name: str | None = None, *, update_global: bool = True) -> dict[str, str | bool | None]:
-    cfg = activation.config if isinstance(getattr(activation, "config", None), dict) else {}
+def _sync_legacy_openehr_settings(
+    activation,
+    database_name: str | None = None,
+    *,
+    update_global: bool = True,
+    config: dict | None = None,
+) -> dict[str, str | bool | None]:
+    stored_config = getattr(activation, "config", None)
+    cfg = config if isinstance(config, dict) else (stored_config if isinstance(stored_config, dict) else {})
     collections = cfg.get("collections") if isinstance(cfg, dict) else {}
     collections = collections if isinstance(collections, dict) else {}
 
@@ -305,6 +314,8 @@ async def _ensure_legacy_openehr_ingestion_runtime(
     target_db: AsyncIOMotorDatabase,
     database_name: str,
     synced: dict[str, str | bool | None],
+    config: dict | None = None,
+    store_release: str | None = None,
 ) -> None:
     if not _is_rps_dual_activation(activation):
         return
@@ -313,6 +324,7 @@ async def _ensure_legacy_openehr_ingestion_runtime(
         "env_id": getattr(activation, "env_id", None),
         "activation_id": getattr(activation, "activation_id", None),
         "config_hash": getattr(activation, "config_hash", None),
+        "store_release": store_release,
         "database_name": database_name,
         "canonical_collection": synced.get("canonical_collection"),
         "flat_collection": synced.get("flat_collection"),
@@ -333,7 +345,8 @@ async def _ensure_legacy_openehr_ingestion_runtime(
         return
     state = SimpleNamespace()
 
-    strategy_cfg = normalize_config(activation.config or {})
+    effective_config = config if isinstance(config, dict) else (activation.config or {})
+    strategy_cfg = normalize_config(effective_config)
     mappings_content = None
     mappings_ref = strategy_cfg.transform.mappings
     if mappings_ref:
@@ -373,12 +386,12 @@ async def _ensure_legacy_openehr_ingestion_runtime(
     }
     state.mappings_path = str(_DEFAULT_MAPPINGS_PATH)
     state.ingest_options = {
-        "store_canonical": bool((activation.config or {}).get("store_canonical", False)),
+        "store_canonical": bool(effective_config.get("store_canonical", False)),
         "canonical_collection": synced.get("canonical_collection"),
         "search_enabled": bool(synced.get("search_enabled", True)),
         "atlas_index_name": synced.get("search_index_name"),
     }
-    state.strategy_raw = activation.config or {}
+    state.strategy_raw = effective_config
     state.legacy_openehr_runtime = signature
 
     request.state.openehr_ingestion = state
@@ -406,8 +419,9 @@ async def ensure_active_openehr_dictionaries(
     if activation is None or not _is_rps_dual_activation(activation):
         return False
 
-    strategy_cfg = normalize_config(activation.config or {})
-    bootstrap_payload = _dictionary_bootstrap_payload(activation)
+    effective_config = context.get("config") or activation.config or {}
+    strategy_cfg = normalize_config(effective_config)
+    bootstrap_payload = _dictionary_bootstrap_payload(activation, effective_config)
     if all(mode == "none" for mode in bootstrap_payload.values()):
         return False
     readiness_signature = _dictionary_readiness_signature(context, strategy_cfg, bootstrap_payload)
@@ -432,7 +446,12 @@ async def ensure_active_openehr_dictionaries(
         result = await runtime.dispatch(
             env_id,
             "op",
-            {"domain": domain, "op": "ensure_dictionaries", "payload": bootstrap_payload},
+            {
+                "domain": domain,
+                "data_store": (context.get("store") or {}).get("id"),
+                "op": "ensure_dictionaries",
+                "payload": bootstrap_payload,
+            },
         )
     except Exception as exc:
         raise HTTPException(
@@ -493,6 +512,8 @@ async def resolve_active_openehr_context(
                 target_db=cached["db"],
                 database_name=cached["database_name"],
                 synced=cached["synced"],
+                config=cached.get("config"),
+                store_release=cached.get("store_release"),
             )
             cached["ingestion_ready"] = True
         return cached
@@ -555,11 +576,18 @@ async def resolve_active_openehr_context(
     strategy_database = activation_cfg.get("database")
     # The request's data store (x-kehrnel-data-store, else the only one) holds
     # the records and their dictionaries.
+    manifest = runtime.registry.get_manifest(activation.strategy_id)
     try:
         store = select_data_store(
-            runtime._activation_data_stores(env_id, activation, runtime.registry.get_manifest(activation.strategy_id)),
+            runtime._activation_data_stores(env_id, activation, manifest),
             request_context.current_scope().data_store_for(activation.domain),
         )
+        if store:
+            effective_config, _ = await runtime._store_config(
+                env_id, activation, manifest, store
+            )
+        else:
+            effective_config = activation_cfg
     except KehrnelError as exc:
         raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
     if store:
@@ -575,13 +603,18 @@ async def resolve_active_openehr_context(
 
     client = _get_client_for_uri(str(uri))
     target_db = client[str(database_name)]
-    synced = _sync_legacy_openehr_settings(activation, str(database_name), update_global=False)
+    synced = _sync_legacy_openehr_settings(
+        activation, str(database_name), update_global=False, config=effective_config
+    )
 
     context = {
         "domain": domain,
         "env_id": env_id,
         "runtime": runtime,
         "activation": activation,
+        "config": effective_config,
+        "store": store,
+        "store_release": store.get("release") if store else None,
         "bindings": resolved,
         "database_name": str(database_name),
         "db": target_db,
@@ -596,6 +629,8 @@ async def resolve_active_openehr_context(
             target_db=target_db,
             database_name=str(database_name),
             synced=synced,
+            config=effective_config,
+            store_release=context["store_release"],
         )
         context["ingestion_ready"] = True
 

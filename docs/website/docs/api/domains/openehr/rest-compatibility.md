@@ -63,6 +63,16 @@ Canonical clinical timestamps such as `2026-10-14T09:20:10.904016839Z` and
 offset. The server assigns a separate audit commit timestamp. MongoDB date values
 used for query comparisons have millisecond precision; these are not a replacement
 for the original clinical timestamp in the canonical composition.
+For newly projected compositions, AQL selection of `c/context/start_time/value`
+returns the original timestamp text, including its offset and precision, when
+the RPS temporal marker is present. `SELECT DISTINCT` retains the BSON date for
+instant-based grouping. Older projections also fall back to the BSON date;
+rebuild them from canonical compositions to restore the original text.
+
+When an activation has multiple data stores, `x-kehrnel-data-store` selects both
+the database and that store's effective configuration release. AQL and composition
+ingestion use its path separator, collections and dictionaries. Pinning a release
+does not rewrite existing RPS documents; project them with the pinned separator.
 
 Version identifiers have three parts: `object_id::creating_system_id::version`.
 For example, `uuid::cdr.example.org::1`. A value such as `default` belongs in the
