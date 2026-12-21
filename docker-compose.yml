@@ -1,5 +1,11 @@
 services:
   kehrnel-api:
+    restart: unless-stopped
+    init: true
+    mem_limit: ${KEHRNEL_CONTAINER_MEMORY_LIMIT:-1536m}
+    memswap_limit: ${KEHRNEL_CONTAINER_MEMORY_LIMIT:-1536m}
+    cpus: ${KEHRNEL_CONTAINER_CPUS:-1.0}
+    pids_limit: 256
     profiles: [api]
     build:
       context: .
@@ -20,6 +26,12 @@ services:
       - .env
 
   kehrnel-all:
+    restart: unless-stopped
+    init: true
+    mem_limit: ${KEHRNEL_CONTAINER_MEMORY_LIMIT:-1536m}
+    memswap_limit: ${KEHRNEL_CONTAINER_MEMORY_LIMIT:-1536m}
+    cpus: ${KEHRNEL_CONTAINER_CPUS:-1.0}
+    pids_limit: 256
     profiles: [all]
     build:
       context: .

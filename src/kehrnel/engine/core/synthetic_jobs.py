@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
+import logging
+import os
+from collections import OrderedDict
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -10,6 +14,9 @@ from typing import Any, Dict
 
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.runtime import StrategyRuntime
+from kehrnel.engine.core.synthetic_worker import SpawnJobExecutor, available_memory_bytes
+
+logger = logging.getLogger("kehrnel.jobs")
 
 
 def _now_iso() -> str:
@@ -17,21 +24,94 @@ def _now_iso() -> str:
 
 
 class SyntheticJobManager:
-    """Async in-process job manager.
+    """Bounded job control plane with disposable spawned execution processes.
 
     The manager is generic and delegates generation logic to strategy ops.
     Job work runs off the API event loop so ``POST /synthetic/jobs`` can
     return HTTP 202 immediately with a ``job_id`` for polling.
     """
 
-    def __init__(self, runtime: StrategyRuntime, store: Any | None = None):
+    def __init__(self, runtime: StrategyRuntime, store: Any | None = None, *, executor=None, max_running=1, history_limit=50):
         self.runtime = runtime
         self.store = store
-        self._jobs: Dict[str, Dict[str, Any]] = {}
+        if not isinstance(max_running, int) or max_running < 1 or not isinstance(history_limit, int) or history_limit < 1:
+            raise ValueError("Job concurrency and history limits must be positive integers")
+        self.executor = executor or SpawnJobExecutor()
+        self.max_running = max_running
+        self.history_limit = history_limit
+        self._active: set[str] = set()
+        self._closing = False
+        self._owner = str(uuid.uuid4())
+        self._jobs: Dict[str, Dict[str, Any]] = OrderedDict()
         self._tasks: Dict[str, asyncio.Task] = {}
         self._cancel_events: Dict[str, threading.Event] = {}
         self._lock = asyncio.Lock()
         self._main_loop: asyncio.AbstractEventLoop | None = None
+        runtime.synthetic_job_runner = self.run_inline
+
+    @classmethod
+    def from_environment(cls, runtime, store=None):
+        return cls(runtime, store, executor=SpawnJobExecutor(
+            memory_mb=int(os.getenv("KEHRNEL_JOB_MEMORY_MB", "512")),
+            timeout_seconds=int(os.getenv("KEHRNEL_JOB_TIMEOUT_SECONDS", "900")),
+        ), max_running=int(os.getenv("KEHRNEL_JOB_MAX_RUNNING", "1")),
+            history_limit=int(os.getenv("KEHRNEL_JOB_HISTORY_LIMIT", "50")))
+
+    async def _reserve(self, identifier, payload):
+        if len(json.dumps(payload, allow_nan=False).encode()) > 1024 * 1024:
+            raise KehrnelError(code="JOB_PAYLOAD_TOO_LARGE", status=413, message="Job input exceeds 1 MiB")
+        async with self._lock:
+            if self._closing or len(self._active) >= self.max_running:
+                raise KehrnelError(code="JOBS_BUSY", status=429, message="Job capacity is busy; retry later")
+            available = available_memory_bytes()
+            required = (len(self._active) + 1) * getattr(self.executor, "memory_bytes", 0) + 256 * 1024 * 1024
+            if available is not None and available < required:
+                raise KehrnelError(code="JOB_MEMORY_PRESSURE", status=503, message="Insufficient memory headroom to start a job")
+            self._active.add(identifier)
+
+    async def _release(self, identifier):
+        async with self._lock:
+            self._active.discard(identifier)
+            self._tasks.pop(identifier, None)
+            self._cancel_events.pop(identifier, None)
+            completed = [key for key, rec in self._jobs.items() if rec.get("status") in ("completed", "failed", "canceled")]
+            sizes = {key: len(json.dumps(self._jobs[key], default=str).encode()) for key in completed}
+            total = sum(sizes.values())
+            # Count limits alone do not bound histories containing large results.
+            while len(completed) > self.history_limit or (total > 4 * 1024 * 1024 and len(completed) > 1):
+                oldest = completed.pop(0)
+                total -= sizes[oldest]
+                self._jobs.pop(oldest, None)
+
+    def _invalidate_after_job(self, env_id):
+        invalidate = getattr(self.runtime, "invalidate_env_cache", None)
+        if invalidate:
+            # The worker can have persisted dictionary changes even on partial failure.
+            invalidate(env_id, dict_only=True)
+
+    async def run_inline(self, *, env_id, domain, op, payload, data_store=None):
+        identifier = str(uuid.uuid4())
+        await self._reserve(identifier, payload)
+        try:
+            async def ignore_progress(**values):
+                pass
+            result, stats = await self.executor.run(self.runtime, env_id=env_id, domain=domain, op=op,
+                payload=payload, data_store=data_store, progress_cb=ignore_progress, should_cancel=lambda: self._closing)
+            logger.info("synthetic_job %s", json.dumps({"event": "inline_finished", "job_id": identifier, **stats}))
+            return result
+        finally:
+            self._invalidate_after_job(env_id)
+            await self._release(identifier)
+
+    async def shutdown(self):
+        self._closing = True
+        for event in tuple(self._cancel_events.values()):
+            event.set()
+        await asyncio.gather(*tuple(self._tasks.values()), return_exceptions=True)
+        close = getattr(self.store, "close", None)
+        if close:
+            await asyncio.to_thread(close)
+
 
     async def recover_incomplete_jobs(self, *, retry: bool = False) -> Dict[str, int]:
         """Recover persisted work after process restart.
@@ -56,7 +136,7 @@ class SyntheticJobManager:
             job_id = str(record.get("job_id") or "")
             if not job_id:
                 continue
-            if not retry or not isinstance(record.get("payload"), dict):
+            if not retry or not isinstance(record.get("payload"), dict) or isinstance(record.get("request"), dict):
                 now = _now_iso()
                 record.update(
                     status="failed",
@@ -71,7 +151,18 @@ class SyntheticJobManager:
                 await asyncio.to_thread(self.store.upsert, record)
                 counts["failed"] += 1
                 continue
+            payload = record["payload"]
+            try:
+                await self._reserve(job_id, payload)
+            except KehrnelError as error:
+                record.update(status="failed", phase="interrupted", updated_at=_now_iso(),
+                    completed_at=_now_iso(), error={"code": error.code, "message": str(error)})
+                await asyncio.to_thread(self.store.upsert, record)
+                counts["failed"] += 1
+                continue
             record.update(status="queued", phase="recovered", progress=0, updated_at=_now_iso())
+            public = self._public(record)
+            record["payload"], record["request"] = public["payload"], public["request"]
             async with self._lock:
                 self._jobs[job_id] = record
                 self._cancel_events[job_id] = threading.Event()
@@ -83,7 +174,7 @@ class SyntheticJobManager:
                         env_id=str(record.get("env_id") or ""),
                         domain=str(record.get("domain") or ""),
                         op=str(record.get("op") or ""),
-                        payload=record["payload"],
+                        payload=payload,
                     )
                 )
             counts["retried"] += 1
@@ -102,10 +193,12 @@ class SyntheticJobManager:
         team_id: str | None = None,
     ) -> Dict[str, Any]:
         job_id = str(uuid.uuid4())
+        await self._reserve(job_id, payload)
         now = _now_iso()
         rec = {
             "job_id": job_id,
             "type": "synthetic",
+            "worker_owner": self._owner,
             "env_id": env_id,
             "domain": domain,
             "op": op,
@@ -136,6 +229,9 @@ class SyntheticJobManager:
             "started_at": None,
             "completed_at": None,
         }
+        public = self._public(rec)
+        # Persist and retain summaries, never the submitted models/compositions.
+        rec["payload"], rec["request"] = public["payload"], public["request"]
         loop = asyncio.get_running_loop()
         self._main_loop = loop
         async with self._lock:
@@ -143,7 +239,12 @@ class SyntheticJobManager:
             cancel_event = threading.Event()
             self._cancel_events[job_id] = cancel_event
         # Persist queued state before a worker can publish a newer status.
-        await self._persist_upsert(rec)
+        try:
+            await self._persist_upsert(rec)
+        except BaseException:
+            await self._release(job_id)
+            self._jobs.pop(job_id, None)
+            raise
         async with self._lock:
             self._tasks[job_id] = loop.create_task(
                 self._run_job_wrapper(
@@ -166,12 +267,22 @@ class SyntheticJobManager:
         payload: Dict[str, Any],
     ) -> None:
         # Yield so create_job can finish and the HTTP 202 response is sent first.
-        await asyncio.sleep(0)
-        await self._run_job(job_id=job_id, env_id=env_id, domain=domain, op=op, payload=payload)
+        try:
+            await asyncio.sleep(0)
+            await self._run_job(job_id=job_id, env_id=env_id, domain=domain, op=op, payload=payload)
+        except asyncio.CancelledError:
+            event = self._cancel_events.get(job_id)
+            if event:
+                event.set()
+            await self._patch(job_id, status="canceled", phase="canceled", progress=100,
+                completed_at=_now_iso(), error={"code": "JOB_CANCELED", "message": "Job canceled; worker stopped"})
+            raise
+        finally:
+            self._invalidate_after_job(env_id)
+            await self._release(job_id)
 
     async def _run_job(self, *, job_id: str, env_id: str, domain: str, op: str, payload: Dict[str, Any]) -> None:
         main_loop = self._main_loop or asyncio.get_running_loop()
-        await self._patch(job_id, status="running", phase="starting", progress=1, started_at=_now_iso())
         cancel_event = self._cancel_events.get(job_id) or threading.Event()
 
         async def progress_cb(
@@ -198,30 +309,14 @@ class SyntheticJobManager:
             return cancel_event.is_set()
 
         data_store = (self._jobs.get(job_id) or {}).get("data_store")
-
-        def _dispatch_in_worker() -> Any:
-            worker_loop = asyncio.new_event_loop()
-            try:
-                return worker_loop.run_until_complete(
-                    self.runtime.dispatch(
-                        env_id,
-                        "op",
-                        {
-                            "domain": domain,
-                            "op": op,
-                            "payload": payload,
-                            "data_store": data_store,
-                            "__job_id": job_id,
-                            "__progress_cb": progress_cb,
-                            "__should_cancel": should_cancel,
-                        },
-                    )
-                )
-            finally:
-                worker_loop.close()
-
+        logger.info("synthetic_job %s", json.dumps({"event": "started", "job_id": job_id}))
         try:
-            result = await asyncio.to_thread(_dispatch_in_worker)
+            if cancel_event.is_set():
+                raise KehrnelError(code="JOB_CANCELED", status=499, message="Queued job canceled before execution")
+            await self._patch(job_id, status="running", phase="starting", progress=1, started_at=_now_iso())
+            result, worker_stats = await self.executor.run(self.runtime, env_id=env_id, domain=domain, op=op,
+                payload=payload, data_store=data_store, job_id=job_id, progress_cb=progress_cb, should_cancel=should_cancel)
+            await self._patch(job_id, stats={**(self._jobs[job_id].get("stats") or {}), **worker_stats})
             if cancel_event.is_set():
                 await self._patch(
                     job_id,
@@ -261,6 +356,7 @@ class SyntheticJobManager:
                 completed_at=_now_iso(),
                 updated_at=_now_iso(),
                 error={"code": exc.code, "message": str(exc), "details": exc.details},
+                stats={**(self._jobs[job_id].get("stats") or {}), **((exc.details or {}).get("worker") or {})},
             )
         except Exception as exc:
             await self._patch(
@@ -269,8 +365,15 @@ class SyntheticJobManager:
                 phase="failed",
                 completed_at=_now_iso(),
                 updated_at=_now_iso(),
-                error={"code": "INTERNAL_ERROR", "message": str(exc)},
+                error={"code": "INTERNAL_ERROR", "message": f"Job failed ({type(exc).__name__})"},
             )
+
+        finally:
+            rec = self._jobs.get(job_id) or {}
+            logger.info("synthetic_job %s", json.dumps({"event": "finished", "job_id": job_id,
+                "status": rec.get("status"), "error_code": (rec.get("error") or {}).get("code") if isinstance(rec.get("error"), dict) else None,
+                "worker_peak_rss_bytes": (rec.get("stats") or {}).get("worker_peak_rss_bytes"),
+                "duration_seconds": (rec.get("stats") or {}).get("duration_seconds")}))
 
     async def _patch(self, job_id: str, **patch: Any) -> None:
         async with self._lock:
@@ -291,8 +394,6 @@ class SyntheticJobManager:
             try:
                 persisted = await asyncio.to_thread(self.store.get, job_id)
                 if persisted:
-                    async with self._lock:
-                        self._jobs[job_id] = persisted
                     return self._public(persisted)
             except Exception:
                 return None
@@ -319,17 +420,20 @@ class SyntheticJobManager:
         if domain:
             items = [j for j in items if str(j.get("domain") or "").lower() == str(domain).lower()]
         items.sort(key=lambda j: j.get("created_at") or "", reverse=True)
-        return [self._public(j) for j in items]
+        summaries = [self._public(j) for j in items[:100]]
+        for summary in summaries:
+            summary["result"] = None  # Fetch the individual job for its bounded result.
+        return summaries
 
     async def cancel_job(self, job_id: str) -> Dict[str, Any]:
-        # NOTE: Cancellation is currently in-process (asyncio task + cancel Event).
-        # If the API process restarts, jobs loaded from the persistent store will not
-        # have an in-memory task/event. In that case, we must not leave jobs stuck in
-        # "canceling" forever; instead, finalize immediately as "canceled".
+        # Never claim that another API worker's process has been stopped.
+        persisted = await asyncio.to_thread(self.store.get, job_id) if self.store and job_id not in self._jobs else None
         async with self._lock:
-            rec = self._jobs.get(job_id)
+            rec = self._jobs.get(job_id) or persisted
             if not rec:
                 raise KehrnelError(code="JOB_NOT_FOUND", status=404, message=f"Job {job_id} not found")
+            if rec.get("status") not in ("completed", "failed", "canceled") and rec.get("worker_owner") != self._owner:
+                raise KehrnelError(code="JOB_OWNER_UNAVAILABLE", status=409, message="Cancellation must reach the API worker that owns this job")
 
             status = rec.get("status")
             if status in ("completed", "failed", "canceled"):
@@ -388,37 +492,39 @@ class SyntheticJobManager:
         data["id"] = data.get("job_id")
         # Do not expose requester metadata to API consumers.
         data.pop("requested_by", None)
+        data.pop("worker_owner", None)
         data["requester_id"] = rec.get("requester_id")
         data["team_id"] = rec.get("team_id")
-        payload = (rec.get("payload") or {}) if isinstance(rec.get("payload"), dict) else {}
-        recipe_summary = payload.get("recipe") if isinstance(payload.get("recipe"), dict) else {}
-        # Do not echo full payload back for large jobs unless needed by caller.
-        data["payload"] = {"keys": sorted(list(payload.keys()))}
-        # Expose minimal request summary for UI traceability.
-        data["request"] = {
-            "patient_count": payload.get("patient_count"),
-            "model_count": len(payload.get("models") or []) if isinstance(payload.get("models"), list) else None,
-            "plan_only": payload.get("plan_only"),
-            "dry_run": payload.get("dry_run"),
-            "source_collection": payload.get("source_collection"),
-            "model_source": payload.get("model_source") if isinstance(payload.get("model_source"), dict) else None,
-            "study_id": payload.get("studyId") or recipe_summary.get("studyId"),
-            "profile": payload.get("profile") or recipe_summary.get("profile"),
-            "subjects": payload.get("subjects") or recipe_summary.get("subjects"),
-            "persist": payload.get("persist"),
-            "publish": payload.get("publish"),
-        }
-        has_models = isinstance(payload.get("models"), list) and len(payload.get("models")) > 0
-        has_templates = isinstance(payload.get("templates"), list) and len(payload.get("templates")) > 0
-        has_source = bool(payload.get("source_collection"))
-        if has_models:
-            data["request"]["input_mode"] = "model_catalog"
-        elif has_templates:
-            data["request"]["input_mode"] = "template_list"
-        elif has_source:
-            data["request"]["input_mode"] = "source_collection"
-        else:
-            data["request"]["input_mode"] = "auto"
+        if not isinstance(rec.get("request"), dict):
+            payload = (rec.get("payload") or {}) if isinstance(rec.get("payload"), dict) else {}
+            recipe_summary = payload.get("recipe") if isinstance(payload.get("recipe"), dict) else {}
+            # Do not echo full payload back for large jobs unless needed by caller.
+            data["payload"] = {"keys": sorted(list(payload.keys()))}
+            # Expose minimal request summary for UI traceability.
+            data["request"] = {
+                "patient_count": payload.get("patient_count"),
+                "model_count": len(payload.get("models") or []) if isinstance(payload.get("models"), list) else None,
+                "plan_only": payload.get("plan_only"),
+                "dry_run": payload.get("dry_run"),
+                "source_collection": payload.get("source_collection"),
+                "model_source": payload.get("model_source") if isinstance(payload.get("model_source"), dict) else None,
+                "study_id": payload.get("studyId") or recipe_summary.get("studyId"),
+                "profile": payload.get("profile") or recipe_summary.get("profile"),
+                "subjects": payload.get("subjects") or recipe_summary.get("subjects"),
+                "persist": payload.get("persist"),
+                "publish": payload.get("publish"),
+            }
+            has_models = isinstance(payload.get("models"), list) and len(payload.get("models")) > 0
+            has_templates = isinstance(payload.get("templates"), list) and len(payload.get("templates")) > 0
+            has_source = bool(payload.get("source_collection"))
+            if has_models:
+                data["request"]["input_mode"] = "model_catalog"
+            elif has_templates:
+                data["request"]["input_mode"] = "template_list"
+            elif has_source:
+                data["request"]["input_mode"] = "source_collection"
+            else:
+                data["request"]["input_mode"] = "auto"
         if data["request"].get("patient_count") is not None and data.get("patient_count") is None:
             data["patient_count"] = data["request"]["patient_count"]
         result = rec.get("result") if isinstance(rec.get("result"), dict) else {}

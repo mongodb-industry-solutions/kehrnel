@@ -122,13 +122,14 @@ def _error_response(exc: Exception) -> JSONResponse:
             status=status,
             message="The AQL query uses a feature this Kehrnel build does not support.",
         )
-    if debug_enabled or status < 500:
+    if debug_enabled or status < 500 or code == "JOB_MEMORY_PRESSURE":
         message = str(exc)
     else:
         message = "Internal server error"
     # Avoid leaking secrets or filesystem internals (absolute paths) via error strings.
     message = redact_sensitive(message) or message
-    return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, "details": details}})
+    headers = {"Retry-After": "30"} if code in {"JOBS_BUSY", "JOB_MEMORY_PRESSURE"} else None
+    return JSONResponse(status_code=status, headers=headers, content={"error": {"code": code, "message": message, "details": details}})
 
 
 def _json_safe_binary(value: bytes) -> Dict[str, str]:
