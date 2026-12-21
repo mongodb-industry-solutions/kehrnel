@@ -4,14 +4,15 @@ String parameter converter.
 Converts FHIR string searches to MongoDB queries using optimized patterns:
 - Default: Case-insensitive PREFIX match using range query
 - :exact: Case-sensitive exact match
-- :contains: Substring match using token array or text index
+- :contains: Escaped substring regex or configured text index
 
-IMPORTANT: NO REGEX - uses _lower fields + range queries for performance.
+Default prefix searches avoid regex and use indexed lowercase ranges.
 """
 
+import re
 from typing import Dict, Any, Optional
 
-from fhir_search_to_mql.converters.base_converter import BaseConverter
+from fhir_search_to_mql.converters.base_converter import BaseConverter, regex_literal
 from fhir_search_to_mql.core.exceptions import ConversionError
 from fhir_search_to_mql.core.constants import STRING_MODIFIERS
 
@@ -22,16 +23,15 @@ class StringConverter(BaseConverter):
     
     Strategy:
     - Default (no modifier): Case-insensitive PREFIX match
-      - Query: {"field_lower": {"$gte": "value", "$lt": "value\\uffff"}}
+      - Query: {"field_lower": {"$regex": "^value"}} (anchored prefix, evaluated per array element)
       - Performance: 5ms (index-backed)
     
     - :exact modifier: Case-sensitive exact match
       - Query: {"field": "value"}
       - Performance: 5ms (index-backed)
     
-    - :contains modifier: Substring match
-      - Query: {"field_tokens": "value"} or {"$text": {"$search": "value"}}
-      - Performance: 3-8ms (index-backed)
+    - :contains modifier: Correct substring match
+      - Query: escaped regex on a normalized field, or a configured text index
     """
     
     def convert(
@@ -86,18 +86,24 @@ class StringConverter(BaseConverter):
                     # Text index search
                     field_queries.append({"$text": {"$search": value}})
                 else:
-                    # Token array search
-                    field_queries.append({field_name: value.lower()})
+                    # Equality against the scalar lowercase projections only
+                    # matched a whole value. Escape client input so it remains
+                    # a literal substring rather than executable regex syntax.
+                    field_queries.append({
+                        field_name: {
+                            "$regex": re.escape(value.lower()),
+                            "$options": "i",
+                        }
+                    })
             
             else:
-                # Default: PREFIX match using range query
-                # This matches FHIR specification for default string search
-                lower_value = value.lower()
+                # Default: PREFIX match. The lowercase projections are arrays (one
+                # entry per name part); a $gte/$lt range on an array matches when
+                # *different* elements satisfy each bound (["esparza", "madden"]
+                # matched family=lu). An anchored, escaped regex is evaluated per
+                # element and still uses the index as a prefix scan.
                 field_queries.append({
-                    field_name: {
-                        "$gte": lower_value,
-                        "$lt": lower_value + "\uffff"
-                    }
+                    field_name: {"$regex": "^" + regex_literal(value.lower())}
                 })
         
         # Combine with OR if multiple fields

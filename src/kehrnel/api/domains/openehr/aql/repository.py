@@ -1,3 +1,5 @@
+from kehrnel.engine.domains.openehr.temporal import milliseconds
+from kehrnel.api.bridge.app.core.scoped_database import collection_name as scoped_collection_name
 # src/kehrnel/api/compatibility/v1/aql/repository.py
 
 from motor.motor_asyncio import AsyncIOMotorDatabase
@@ -34,20 +36,20 @@ def _max_stored_query_list() -> int:
         return 500
 
 
-def _ehr_coll() -> str:
-    return settings.EHR_COLL_NAME
+def _ehr_coll(db) -> str:
+    return scoped_collection_name(db, 'ehr_collection', settings.EHR_COLL_NAME)
 
 
-def _composition_coll() -> str:
-    return settings.COMPOSITIONS_COLL_NAME
+def _composition_coll(db) -> str:
+    return scoped_collection_name(db, 'canonical_collection', settings.COMPOSITIONS_COLL_NAME)
 
 
-def _flatten_coll() -> str:
-    return settings.FLAT_COMPOSITIONS_COLL_NAME
+def _flatten_coll(db) -> str:
+    return scoped_collection_name(db, 'flat_collection', settings.FLAT_COMPOSITIONS_COLL_NAME)
 
 
-def _codes_coll() -> str:
-    return settings.search_config.codes_collection
+def _codes_coll(db) -> str:
+    return scoped_collection_name(db, 'codes_collection', settings.search_config.codes_collection)
 
 
 async def detect_collection_format(
@@ -59,7 +61,7 @@ async def detect_collection_format(
     Returns either 'shortened' or 'full' based on the format found.
     """
     try:
-        sample = await db[collection_name or _flatten_coll()].find_one({})
+        sample = await db[collection_name or _flatten_coll(db)].find_one({})
         if sample and "cn" in sample:
             first = sample["cn"][0] if sample["cn"] else {}
             path = str(first.get("p", ""))
@@ -95,7 +97,7 @@ async def execute_aql_query(
         elif use_search_collection:
             # Use search collection for Atlas Search queries
             from kehrnel.api.bridge.app.core.config import settings
-            collection_name = settings.search_config.search_collection
+            collection_name = scoped_collection_name(db, 'search_collection', settings.search_config.search_collection)
             logger.info(f"Executing search query against collection: {collection_name}")
         else:
             # Use standard collection selection logic
@@ -103,7 +105,7 @@ async def execute_aql_query(
             if collection_format is None:
                 collection_format = await detect_collection_format(db)
 
-            collection_name = _flatten_coll()
+            collection_name = _flatten_coll(db)
 
         safe_max_results = min(max_results or _max_query_results(), _max_query_results())
         cursor = db[collection_name].aggregate(pipeline, maxTimeMS=_max_query_time_ms())
@@ -115,7 +117,10 @@ async def execute_aql_query(
 
 
 async def save_stored_query(name: str, aql_query: str, db: AsyncIOMotorDatabase) -> None:
-    query_doc = {"query": aql_query, "created_timestamp": datetime.now(timezone.utc)}
+    query_doc = {
+        "query": aql_query,
+        "created_timestamp": milliseconds(datetime.now(timezone.utc)),
+    }
     try:
         await db[STORED_QUERY_COLL_NAME].update_one({"_id": name}, {"$set": query_doc, "$setOnInsert": {"_id": name}}, upsert=True)
     except PyMongoError as e:
@@ -139,3 +144,22 @@ async def delete_stored_query_by_name(name: str, db: AsyncIOMotorDatabase) -> in
         return result.deleted_count
     except PyMongoError as e:
         raise e
+
+
+async def find_latest_stored_query(name: str, version: str | None, db):
+    """Resolve a released semantic version by numeric components, not text order."""
+    import re
+    parts=version.split(".") if version else []
+    if parts and (len(parts)>3 or any(not re.fullmatch(r"0|[1-9][0-9]*", part) for part in parts)):
+        return None
+    prefix=re.escape(name)+"/"
+    regex="^"+prefix+(re.escape(version)+r"\." if version else "")+r"[0-9]+"+(r"\.[0-9]+"*(2-len(parts)))+"$"
+    # Full versions use an exact lookup in the caller. This path is for 0-2
+    # supplied components, with matching release IDs of the form name/1.2.3.
+    pipeline=[{"$match":{"_id":{"$regex":regex}}},
+        {"$set":{"_version_parts":{"$split":[{"$arrayElemAt":[{"$split":["$_id","/"]},-1]},"."]}}},
+        {"$set":{f"_v{i}":{"$convert":{"input":{"$arrayElemAt":["$_version_parts",i]},"to":"long","onError":-1,"onNull":-1}} for i in range(3)}},
+        {"$sort":{"_v0":-1,"_v1":-1,"_v2":-1}}, {"$limit":1},
+        {"$project":{"_version_parts":0,"_v0":0,"_v1":0,"_v2":0}}]
+    rows=await db[STORED_QUERY_COLL_NAME].aggregate(pipeline,maxTimeMS=_max_query_time_ms()).to_list(1)
+    return rows[0] if rows else None

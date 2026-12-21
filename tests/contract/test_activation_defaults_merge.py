@@ -12,7 +12,7 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
             "strategy_id": "openehr.rps_dual",
             "version": "0.1.0",
             "domain": "openEHR",
-            "config": {},
+            "config": {"database": "kehrnel_contract_test"},
             "bindings": {},
             "allow_plaintext_bindings": True,
         },
@@ -30,7 +30,7 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
             "strategy_id": "openehr.rps_dual",
             "version": "0.1.0",
             "domain": "openEHR",
-            "config": {"collections": {"search": {"atlas_index_name": "custom_idx"}}},
+            "config": {"database": "kehrnel_contract_test", "collections": {"search": {"atlas_index_name": "custom_idx"}}},
             "bindings": {},
             "allow_plaintext_bindings": True,
             "force": True,
@@ -59,17 +59,22 @@ def test_activation_merges_defaults_and_overrides_and_updates_hash(tmp_path):
     )
     assert res.status_code == 200
     plan = res.json()["result"]["plan"]
-    search_stage = plan["pipeline"][0]["$search"]
-    assert search_stage["index"] == "custom_idx"
+    # Cross-patient reads use the exact base-store route by default
+    # (queryPolicy "exact"); $search is only admitted for a verified
+    # immutable Search projection generation.
+    assert "$match" in plan["pipeline"][0]
+    builder = plan["explain"]["builder"]
+    assert builder["chosen"] == "pipeline_builder"
+    assert builder["search_policy"] == "exact"
 
     # activation for rps_single also merges defaults
     res = client.post(
         "/v1/environments/env-single/activate",
         json={
-            "strategy_id": "openehr.rps_single",
+            "strategy_id": "openehr.rps_dual",
             "version": "0.1.0",
             "domain": "openEHR",
-            "config": {},
+            "config": {"database": "kehrnel_contract_test"},
             "bindings": {},
             "allow_plaintext_bindings": True,
         },

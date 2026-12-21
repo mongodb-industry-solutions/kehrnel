@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, status, Query, Response, Header
+from ..inline_tags import read_inline_tags, response_tag_headers
+from .repository import _contrib_coll
+from fastapi import APIRouter, Depends, status, Query, Response, Header, Request
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from typing import Optional
 from email.utils import formatdate
@@ -28,7 +30,10 @@ from kehrnel.api.domains.openehr.ehr_status.api_responses import (
 )
 
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     prefix="/ehr/{ehr_id}",
     tags=["EHR_STATUS"]
 )
@@ -188,6 +193,11 @@ async def get_ehr_status_by_version_id_endpoint(
     last_modified_gmt = formatdate(time_committed.timestamp(), usegmt=True)
     response.headers["Last-Modified"] = last_modified_gmt
 
+    response.headers.update(
+        await response_tag_headers(
+            db, _contrib_coll(db), ehr_id, "EHR_STATUS", ehr_status.uid.value
+        )
+    )
     return ehr_status
 
 
@@ -229,6 +239,11 @@ async def get_ehr_status_endpoint(
     last_modified_gmt = formatdate(time_committed.timestamp(), usegmt = True)
     response.headers["Last-Modified"] = last_modified_gmt
 
+    response.headers.update(
+        await response_tag_headers(
+            db, _contrib_coll(db), ehr_id, "EHR_STATUS", ehr_status.uid.value
+        )
+    )
     return ehr_status
 
 
@@ -244,9 +259,14 @@ async def update_ehr_status_endpoint(
     ehr_id: str,
     response: Response,
     status_update: EHRStatus,
+    request: Request,
     # The If-Match header is mandatory for safe, concurrent updates
-    if_match: str = Header(..., alias = "If-Match", description = "The ETag of the concurrent EHR_STATUS version. Required for optimistic locking"),
-    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db)
+    if_match: str = Header(
+        ...,
+        alias="If-Match",
+        description="The ETag of the concurrent EHR_STATUS version. Required for optimistic locking",
+    ),
+    db: AsyncIOMotorDatabase = Depends(get_mongodb_ehr_db),
 ):
     """
     Updates the mutable status of a specific EHR (e.g., to make it no longer modifiable).
@@ -259,10 +279,11 @@ async def update_ehr_status_endpoint(
     """
 
     new_status, time_committed = await update_ehr_status(
-        ehr_id = ehr_id,
-        status_update_request = status_update,
-        if_match = if_match,
-        db = db
+        ehr_id=ehr_id,
+        status_update_request=status_update,
+        inline_tags=read_inline_tags(request),
+        if_match=if_match,
+        db=db,
     )
 
     # Set the response headers with the new version's details

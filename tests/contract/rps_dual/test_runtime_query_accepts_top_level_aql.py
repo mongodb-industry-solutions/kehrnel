@@ -10,18 +10,19 @@ def client(tmp_path):
     return TestClient(app)
 
 
-def test_compile_query_accepts_top_level_aql_payload(client):
+def test_compile_query_accepts_top_level_aql_payload(client, ready_store):
     client.post(
         "/v1/environments/envAql/activate",
         json={
             "strategy_id": "openehr.rps_dual",
             "version": "0.1.0",
-            "config": {},
+            "config": {"database": "kehrnel_test_openehr"},
             "bindings": {},
             "allow_plaintext_bindings": True,
             "domain": "openEHR",
         },
     )
+    ready_store(client.app.state.strategy_runtime, "envAql")
     res = client.post(
         "/v1/environments/envAql/compile_query",
         json={

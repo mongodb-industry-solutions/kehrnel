@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 
 class FhirSearchRequest(BaseModel):
-    """FHIR search parameters routed to fhir.clinical_cdr compile + execute."""
+    """FHIR search parameters routed to fhir.resource_store compile + execute."""
 
     resource_type: str = Field(
         default="Patient",
@@ -18,11 +18,14 @@ class FhirSearchRequest(BaseModel):
         default_factory=dict,
         description="FHIR search criteria as param → value map.",
     )
-    limit: int = Field(
-        default=20,
+    limit: int | None = Field(
+        default=None,
         ge=1,
         le=1000,
-        description="Maximum number of results (maps to FHIR _count).",
+        description=(
+            "Maximum number of results (maps to FHIR _count). When omitted, the "
+            "activation's query.default_count applies."
+        ),
     )
     offset: int = Field(
         default=0,
@@ -36,3 +39,5 @@ class FhirSearchRequest(BaseModel):
             "Patient/{id}/Observation?params."
         ),
     )
+    # Error-handling leniency is controlled via the FHIR `Prefer: handling=` HTTP
+    # header (strict|lenient), not a body field — see the search route.

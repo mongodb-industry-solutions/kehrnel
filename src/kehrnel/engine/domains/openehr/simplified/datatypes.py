@@ -303,20 +303,12 @@ def _decode(rm, p, spec, node, path):
             value = _number(value, path, rm == "INTEGER")
         else:
             _string(value, path)
-            try:
-                if rm in {"DV_DATE_TIME", "DATE_TIME"}:
-                    isoparse(value)
-                if rm in {"DV_DATE", "DATE"}:
-                    date.fromisoformat(value)
-                if rm in {"DV_TIME", "TIME"}:
-                    time.fromisoformat(value)
-            except ValueError as exc:
-                raise SimplifiedFormatError(path, "Invalid ISO date or time") from exc
-            if rm in {"DV_DURATION", "DURATION"} and not re.fullmatch(
-                r"-?P(?=\d|T\d)(?:\d+(?:\.\d+)?Y)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?W)?(?:\d+(?:\.\d+)?D)?(?:T(?=\d)(?:\d+(?:\.\d+)?H)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?S)?)?",
-                value,
-            ):
-                raise SimplifiedFormatError(path, "Invalid ISO duration")
+            temporal_kind = rm if rm.startswith("DV_") else "DV_" + rm
+            if temporal_kind in {"DV_DATE", "DV_DATE_TIME", "DV_TIME", "DV_DURATION"}:
+                from kehrnel.engine.domains.openehr.temporal import valid_temporal_value
+
+                if not valid_temporal_value(temporal_kind, value):
+                    raise SimplifiedFormatError(path, "Invalid ISO temporal value")
         return value if rm in PRIMITIVES else dv(rm, value)
     if rm in {"DV_CODED_TEXT", "CODE_PHRASE", "DV_ORDINAL"}:
         _check_keys(p, {"code", "value", "terminology", "ordinal", ""}, path)

@@ -1,3 +1,5 @@
+from kehrnel.engine.domains.openehr.temporal import milliseconds
+
 # src/kehrnel/api/compatibility/v1/aql/models.py
 
 from pydantic import BaseModel, Field
@@ -10,7 +12,10 @@ class StoredQuery(BaseModel):
     """
     name: str = Field(..., alias="_id", description="The unique name/identifier for the stored query, like 'com.example.org::my_query/v1'.")
     query: str = Field(..., description="The AQL query string.")
-    created_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), description="Timestamp of when the query was stored.")
+    created_timestamp: datetime = Field(
+        default_factory=lambda: milliseconds(datetime.now(timezone.utc)),
+        description="Timestamp of when the query was stored.",
+    )
 
     class Config:
         populate_by_name = True
@@ -36,7 +41,10 @@ class MetaData(BaseModel):
     href: str = Field(..., description="Reference to the executed query endpoint.")
     type: str = Field(default="RESULTSET", description="Type of the result.")
     schema_version: str = Field(default="1.0.4", description="Version of the openEHR REST API.")
-    created: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), description="Timestamp when the result was created.")
+    created: datetime = Field(
+        default_factory=lambda: milliseconds(datetime.now(timezone.utc)),
+        description="Timestamp when the result was created.",
+    )
     generator: str = Field(default="PythonEHRBase/1.0.0", description="Software that generated this result.")
     executed_aql: str = Field(..., description="The AQL query that was actually executed.")
 

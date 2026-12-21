@@ -23,12 +23,13 @@ def setup_test_app(registry_path: Path, fixture_dir: Path):
         cfg = dict(manifest.default_config or {})
         # ensure search is enabled for cross-patient branch
         cfg.setdefault("collections", {}).setdefault("search", {}).setdefault("enabled", True)
+        cfg.setdefault("database", "kehrnel_test_contract")
         domain = getattr(manifest, "domain", "default")
         await runtime.activate(env_id, manifest.id, manifest.version, cfg, bindings, allow_plaintext_bindings=True, domain=domain)
-        runtime._env_cache[env_id] = {
-            "adapters": {"storage": FixtureStorage(fixture_dir), "index_admin": FixtureStorage(fixture_dir)},
-            "dict_cache": {},
-        }
+        storage = FixtureStorage(fixture_dir)
+        # Adapters are cached per event loop; replace the builder so every loop gets the fixtures.
+        runtime._build_adapters = lambda _env_id, _bindings: {"storage": storage, "index_admin": storage}
+        runtime._env_cache.setdefault(env_id, {})["dict_cache"] = {}
 
-    asyncio.get_event_loop().run_until_complete(_activate())
+    asyncio.run(_activate())  # Python 3.12: no implicit event loop
     return app, client, runtime, manifest, env_id

@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Any
 from bson import Binary
 from bson import ObjectId
+from bson.errors import InvalidId
 
 
 class ValueFormatter:
@@ -55,6 +56,14 @@ class ValueFormatter:
         from kehrnel.engine.domains.openehr.query_cache.parameters import _Marker, format_marker
         if isinstance(value, _Marker):
             return format_marker(value, encoding=encoding or "string")
+        # MATCHES carries a set (a list or an indexed AST dictionary). Preserve
+        # its shape and encode each member just as an equality operand would be.
+        if value is None:
+            return None
+        if isinstance(value, list):
+            return [ValueFormatter.format_id_value(item, encoding) for item in value]
+        if isinstance(value, dict):
+            return {key: ValueFormatter.format_id_value(item, encoding) for key, item in value.items()}
         policy = str(encoding or "string").strip().lower()
 
         if policy == "string":
@@ -65,7 +74,7 @@ class ValueFormatter:
                 return value
             try:
                 return ObjectId(str(value))
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, InvalidId):
                 return value
 
         if policy in ("uuid", "uuidbin", "uuid_bin"):

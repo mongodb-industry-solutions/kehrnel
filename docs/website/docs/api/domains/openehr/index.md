@@ -24,6 +24,8 @@ This is the current most mature domain implementation in \{kehrnel\}.
 
 Detailed endpoint groups:
 
+- [openEHR REST integration and coverage](/docs/api/domains/openehr/rest-compatibility)
+
 - [openEHR Templates](/docs/api/endpoints/openehr-templates)
 - [openEHR EHR](/docs/api/endpoints/openehr-ehr)
 - [openEHR Composition & Directory](/docs/api/endpoints/openehr-composition-directory)

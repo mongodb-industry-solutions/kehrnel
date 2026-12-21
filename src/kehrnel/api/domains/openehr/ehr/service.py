@@ -1,3 +1,5 @@
+from kehrnel.engine.domains.openehr.temporal import milliseconds
+from kehrnel.api.domains.openehr.identity import system_id as creating_system_id
 #ehr/service.py
 
 import uuid
@@ -140,11 +142,11 @@ async def _create_ehr_logic(
     """
     Shared business logic for creating an EHR.
     """
-    time_created = datetime.now(timezone.utc)
-    system_id = "my-openehr-server"
+    time_created = milliseconds(datetime.now(timezone.utc))
+    system_id = creating_system_id()
 
-    if initial_status:
-        # Check for conflic by subject ID
+    if initial_status and initial_status.subject.external_ref:
+        # Check for conflict by subject ID
         subject_id = initial_status.subject.external_ref["id"]["value"]
         subject_namespace = initial_status.subject.external_ref["namespace"]
 
@@ -154,15 +156,15 @@ async def _create_ehr_logic(
                 detail = f"An EHR with subjectId '{subject_id}' already exists"
             )
         subject = initial_status.subject
+    elif initial_status:
+        subject = initial_status.subject
     else:
         # Create default subject
         subject = PartySelf(
             external_ref={
-                "id": {
-                    "value": str(uuid.uuid4())
-                },
+                "id": {"_type": "HIER_OBJECT_ID", "value": str(uuid.uuid4())},
                 "namespace": "patients",
-                "type": "PERSON"
+                "type": "PERSON",
             }
         )
 
@@ -173,6 +175,7 @@ async def _create_ehr_logic(
     ehr_status = EHRStatus(
         uid=ObjectVersionID(value=ehr_status_uid_val),
         subject=subject,
+        **({key: getattr(initial_status, key) for key in ("name", "archetype_node_id", "other_details", "links", "archetype_details", "feeder_audit")} if initial_status else {}),
         is_modifiable=initial_status.is_modifiable if initial_status else True,
         is_queryable=initial_status.is_queryable if initial_status else True,
     )
@@ -196,13 +199,11 @@ async def _create_ehr_logic(
         time_created=DvDateTime(value=time_created),
         ehr_status=ehr_status,
         ehr_access=ObjectRef(
-            id=HierObjectID(value=str(uuid.uuid4())), type="EHR_ACCESS"
+            id=HierObjectID(value=f"{uuid.uuid4()}::{system_id}::1"), type="EHR_ACCESS"
         ),
         contributions=[
-            ObjectRef(
-                id=HierObjectID(value=contribution_id), type="CONTRIBUTION"
-            )
-        ]
+            ObjectRef(id=HierObjectID(value=contribution_id), type="CONTRIBUTION")
+        ],
     )
 
     try:
@@ -212,6 +213,10 @@ async def _create_ehr_logic(
             db
         )
     except PyMongoError as e:
+        if getattr(e, "code", None) in {11000, 112}:
+            raise HTTPException(
+                409, "An EHR with this identifier or subject already exists"
+            ) from e
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Could not create EHR due to a database error: {e}"

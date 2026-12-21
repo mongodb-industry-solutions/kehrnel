@@ -135,7 +135,7 @@ async def _resolve_transformer_inputs_uncached(
         # resolved. Falling back to mutable process settings could select a
         # different tenant's collections.
         context = context or await resolve_active_openehr_context(request, ensure_ingestion=False)
-        raw_cfg = getattr(context.get("activation"), "config", {}) or {}
+        raw_cfg = context.get("config") or getattr(context.get("activation"), "config", {}) or {}
         synced = context.get("synced") or {}
 
     if raw_cfg or request_scoped:
@@ -259,11 +259,13 @@ async def _resolve_transformer_inputs_uncached(
     search_schema_config["codes_doc_id"] = codes_doc_id
     search_schema_config["shortcuts_doc_id"] = shortcuts_doc_id
 
-    shortcut_map = await _load_shortcut_map(
-        db,
-        collection=schema_config["shortcuts_collection"],
-        doc_id=shortcuts_doc_id,
-    )
+    shortcut_map = {}
+    if not request_scoped or strategy_cfg.transform.apply_shortcuts:
+        shortcut_map = await _load_shortcut_map(
+            db,
+            collection=schema_config["shortcuts_collection"],
+            doc_id=shortcuts_doc_id,
+        )
     runtime_strategy = build_runtime_strategy(strategy_cfg)
     search_schema_config["query_policy"] = strategy_cfg.collections.search.queryPolicy
     search_schema_config["coverage_config"] = strategy_cfg.model_dump()
@@ -413,10 +415,19 @@ def _extract_columns_from_ast(ast_query: Dict[str, Any]) -> List[Dict[str, Any]]
 
 
 def _convert_datetime_objects(obj: Any) -> Any:
+    from kehrnel.engine.domains.openehr.temporal import from_bson
+
+    return _aware_datetimes(from_bson(obj))
+
+
+def _aware_datetimes(obj: Any) -> Any:
+    from datetime import datetime, timezone
+    if isinstance(obj, datetime) and obj.tzinfo is None:
+        obj = obj.replace(tzinfo=timezone.utc)
     if isinstance(obj, dict):
-        return {k: _convert_datetime_objects(v) for k, v in obj.items()}
+        return {k: _aware_datetimes(v) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [_convert_datetime_objects(item) for item in obj]
+        return [_aware_datetimes(item) for item in obj]
     if isinstance(obj, float):
         if math.isfinite(obj):
             return float(format(obj, ".15g"))

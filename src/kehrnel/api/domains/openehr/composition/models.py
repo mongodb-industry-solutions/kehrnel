@@ -13,6 +13,7 @@ class CompositionCreate(RootModel[Dict[str, Any]]):
     to be a valid openEHR canonical COMPOSITION object.
     """
     _source_metadata: Optional[Dict[str, Any]] = PrivateAttr(default=None)
+    _validation_receipt: Optional[tuple] = PrivateAttr(default=None)
 
     @property
     def source_metadata(self) -> Optional[Dict[str, Any]]:
@@ -28,15 +29,15 @@ class CompositionCreate(RootModel[Dict[str, Any]]):
         if not isinstance(template, dict) or not isinstance(template.get("value"), str) or not template["value"].strip():
             raise ValueError("COMPOSITION must have archetype_details with a template_id")
         return self
-    
+
     @property
     def template_id(self) -> str:
         return self.root["archetype_details"]["template_id"]["value"]
-    
+
     @property
     def content(self) -> Dict[str, Any]:
         return self.root
-    
+
 
 class Composition(BaseModel):
     uid: str = Field(..., alias="_id")

@@ -54,7 +54,8 @@ def test_compile_query_contract(tmp_path: Path):
             "query": {
                 "scope": "patient",
                 "predicates": [{"path": "ehr_id", "op": "eq", "value": "p1"}],
-                "select": [{"path": "admin_salut/items[at0007]/items[at0014]/value/defining_code/code_string", "alias": "Centro", "agg": "first"}],
+                # clinical aliases need a CONTAINS tree to bind; a flat query IR must use alias-free paths
+                "select": [{"path": "ehr_id", "alias": "ehr_id"}],
                 "projection": None,
                 "limit": None,
                 "sort": None,

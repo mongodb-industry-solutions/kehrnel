@@ -23,7 +23,10 @@ from kehrnel.api.domains.openehr.directory.api_responses import (
 )
 from kehrnel.api.bridge.app.core.database import get_mongodb_ehr_db
 
+from kehrnel.api.domains.openehr.rest import ResourceRoute
+
 router = APIRouter(
+    route_class=ResourceRoute,
     tags = ["Directory"]
 )
 
