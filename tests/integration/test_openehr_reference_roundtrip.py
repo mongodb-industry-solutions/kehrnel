@@ -1,6 +1,5 @@
 """Regressions found by comparing canonical REST responses with EHRbase."""
 
-from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -43,6 +42,7 @@ async def test_canonical_roundtrip_and_uid_matches_with_default_id_policy(
             version=manifest.version,
             domain="openehr",
             config={
+                "database": db.name,
                 "collections": {"search": {"enabled": False}},
                 "transform": {"apply_shortcuts": False},
             },
@@ -105,9 +105,9 @@ async def test_canonical_roundtrip_and_uid_matches_with_default_id_policy(
                 assert result.status_code == 200, result.text
                 row = result.json()["rows"][0]
                 assert row[0] == uid
-                instant = datetime.fromisoformat(row[1]).astimezone(timezone.utc)
-                expected = datetime.fromisoformat(timestamp).astimezone(timezone.utc)
-                assert instant == expected.replace(microsecond=123000)
+                # Selection exports the original clinical timestamp; BSON dates
+                # remain available internally for millisecond comparisons.
+                assert row[1] == timestamp
     finally:
         await client.drop_database(db.name)
         client.close()
