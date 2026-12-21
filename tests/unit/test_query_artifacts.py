@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException, Request
 
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.types import StrategyContext
+from kehrnel.engine.core.runtime import _add_query_transform_timing
 from kehrnel.engine.domains.openehr.query_cache.cache import (
     ArtifactCache,
     QueryArtifacts,
@@ -443,6 +444,7 @@ async def test_transform_timing_includes_parse_and_cache_lookup_per_request(runt
     monkeypatch.setattr(artifacts.plans, "get_or_build", lookup_plan)
     query = {"raw_aql": AQL, "params": {"ehr": "p1"}}
     first = await strategy.compile_query(ctx, "openehr", query)
+    _add_query_transform_timing(first)
     assert first.explain["timings"] == {
         "kehrnel_metadata_ms": 5.0,
         "kehrnel_compile_ms": 11.0,
@@ -450,6 +452,7 @@ async def test_transform_timing_includes_parse_and_cache_lookup_per_request(runt
         "kehrnel_query_setup_ms": 26.0,
     }
     second = await strategy.compile_query(ctx, "openehr", query)
+    _add_query_transform_timing(second)
     assert second.explain["query_cache"]["plan"] == "hit"
     assert second.explain["timings"] == {
         "kehrnel_metadata_ms": 5.0,
@@ -468,7 +471,7 @@ async def test_transform_timing_includes_parse_and_cache_lookup_per_request(runt
 
 
 @pytest.mark.asyncio
-async def test_prepared_transform_timing_measures_binding_without_recompiling(runtime_case, monkeypatch):
+async def test_prepared_transform_timing_is_not_invented_without_a_metadata_span(runtime_case, monkeypatch):
     import time
 
     strategy, ctx, storage = runtime_case
@@ -498,18 +501,17 @@ async def test_prepared_transform_timing_measures_binding_without_recompiling(ru
     plan = await strategy.compile_prepared_query(ctx, {
         "preparedQueryId": prepared["preparedQueryId"], "parameters": {"ehr": "p1"},
     })
+    _add_query_transform_timing(plan)
     assert plan.explain["query_cache"]["plan"] == "prepared"
     assert plan.explain["timings"] == {
-        "kehrnel_metadata_ms": 5.0,
         "kehrnel_compile_ms": 0.0,
-        "kehrnel_transform_ms": 4.0,
         "kehrnel_query_setup_ms": 9.0,
     }
     assert not storage.calls
 
 
 @pytest.mark.asyncio
-async def test_ast_transform_timing_is_preserved_in_executable_plan(runtime_case, monkeypatch):
+async def test_ast_transform_timing_is_not_invented_without_measured_spans(runtime_case, monkeypatch):
     import time
     from kehrnel.engine.core.types import QueryPlan
 
@@ -530,14 +532,47 @@ async def test_ast_transform_timing_is_preserved_in_executable_plan(runtime_case
     monkeypatch.setattr(strategy, "_query_environment", load_metadata)
     monkeypatch.setattr(strategy, "_compile_query_uncached", compile_plan)
     plan = await strategy.compile_query(ctx, "openehr", {"ast": {}})
-    assert plan.explain["timings"] == {
-        "kehrnel_metadata_ms": 5.0,
-        "kehrnel_transform_ms": 11.0,
-        "kehrnel_query_setup_ms": 16.0,
-    }
+    _add_query_transform_timing(plan)
+    assert plan.explain is None
     result = await strategy.execute_query(ctx, plan)
-    assert result.explain["timings"]["kehrnel_transform_ms"] == 11.0
+    assert "kehrnel_transform_ms" not in result.explain["timings"]
     assert len(storage.calls) == 1
+
+
+@pytest.mark.parametrize("setup,metadata", [(None, 1), (2, None), ("2", 1), (True, 0),
+    (float("inf"), 1), (2, float("nan")), (-1, 0), (1, 2)])
+def test_invalid_or_negative_transform_difference_is_not_reported(setup, metadata):
+    from kehrnel.engine.core.types import QueryPlan
+    explain = {"query_cache": {"plan": "hit"}, "timings": {
+        "kehrnel_query_setup_ms": setup, "kehrnel_metadata_ms": metadata}}
+    plan = QueryPlan(engine="mongo_pipeline", explain=explain)
+    _add_query_transform_timing(plan)
+    assert "kehrnel_transform_ms" not in explain["timings"]
+
+
+def test_zero_and_explicit_strategy_transform_measurements_remain_valid():
+    from kehrnel.engine.core.types import QueryPlan
+    explain = {"query_cache": {"plan": "hit"}, "timings": {
+        "kehrnel_query_setup_ms": 5.0, "kehrnel_metadata_ms": 5.0}}
+    plan = QueryPlan(engine="mongo_pipeline", explain=explain)
+    _add_query_transform_timing(plan)
+    assert explain["timings"]["kehrnel_transform_ms"] == 0.0
+    explain["timings"]["kehrnel_transform_ms"] = 2.5
+    _add_query_transform_timing(plan)
+    assert explain["timings"]["kehrnel_transform_ms"] == 2.5
+
+
+def test_timing_enrichment_keeps_the_deployed_strategy_package_identity():
+    from pathlib import Path
+    from kehrnel.contracts.package_digest import compute_package_digest
+    from kehrnel.engine.strategies.openehr.rps_dual import strategy
+    assert compute_package_digest(Path(strategy.__file__).parent) == "sha256:fab8d61e19cf5a6513307765175a51ded3ed3d4c98030501e4c0a7aaa15bb7a4"
+
+
+def test_timing_enrichment_preserves_legacy_dictionary_plans():
+    plan = {"engine": "mongo_pipeline", "pipeline": []}
+    _add_query_transform_timing(plan)
+    assert plan == {"engine": "mongo_pipeline", "pipeline": []}
 
 
 @pytest.mark.asyncio
@@ -573,7 +608,7 @@ def test_runtime_http_prepare_then_execute_reuses_compiler(tmp_path, monkeypatch
 
     async def execute(self, ctx, plan):
         return QueryResult(
-            engine_used=plan.engine, rows=[{"pipeline": plan.plan["pipeline"]}]
+            engine_used=plan.engine, rows=[{"pipeline": plan.plan["pipeline"]}], explain=plan.explain
         )
 
     monkeypatch.setattr(RPSDualStrategy, "_compile_query_uncached", compile)
@@ -633,6 +668,12 @@ def test_runtime_http_prepare_then_execute_reuses_compiler(tmp_path, monkeypatch
             rows.append(response.json()["result"]["rows"])
         assert len(compiled) == 1
         assert rows[0] != rows[1]
+        ordinary = client.post("/v1/environments/perf/run", json={"operation": "query", "payload": {
+            "domain": "openehr", "aql": AQL, "parameters": {"ehr": "p1"}}})
+        assert ordinary.status_code == 200, ordinary.text
+        timings = ordinary.json()["result"]["explain"]["timings"]
+        assert timings["kehrnel_transform_ms"] == round(timings["kehrnel_query_setup_ms"] - timings["kehrnel_metadata_ms"], 3)
+        assert timings["kehrnel_transform_ms"] >= 0
         rt = app.state.strategy_runtime
         rt.invalidate_env_cache("perf", dict_only=True)
         response = client.post(

@@ -68,7 +68,7 @@ RPS Dual returns these measurements in the same query response's
 
 | Field | Measured work |
 | --- | --- |
-| `kehrnel_transform_ms` | Parsing AQL and obtaining its executable MQL plan, including parse/plan cache lookup and any wait for a shared compilation. For prepared execution, validating and binding the prepared plan. Excludes metadata loading. |
+| `kehrnel_transform_ms` | Parsing raw AQL and obtaining its executable MQL plan, including parse/plan cache lookup and any wait for a shared compilation. The core runtime derives this from the same request's measured query setup minus metadata loading. |
 | `kehrnel_compile_ms` | Compiler work after parsing, only when this request builds the plan. Remains zero on a cached or prepared plan. |
 | `kehrnel_metadata_ms` | Loading or looking up the active configuration and query dictionaries. |
 | `kehrnel_query_setup_ms` | Complete strategy query setup, including metadata and transformation. |
@@ -77,7 +77,10 @@ RPS Dual returns these measurements in the same query response's
 
 `explain.query_cache.plan` distinguishes a cache hit, miss, shared compilation,
 or prepared plan. Transformation is measured for each request even when the
-plan is reused. These timings do not include the browser or Data Lab proxy,
+plan is reused. Prepared and legacy AST execution currently lack the separate
+metadata span and do not report a transformation time; clients should display
+"Not reported". Missing or invalid spans are never replaced by compiler-only
+time or a fabricated zero. These timings do not include the browser or Data Lab proxy,
 and their sum is not the complete request duration: setup overlaps its component
 timings, while runtime admission and HTTP serialization are outside these spans.
 Inspecting the returned MQL pipeline does not execute another query. Running
