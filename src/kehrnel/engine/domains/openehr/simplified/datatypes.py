@@ -14,22 +14,11 @@ from .template import NS, PRIMITIVES, Node, text
 from .terminology import OPENEHR_GROUPS, OPENEHR_TERMS
 
 
-def _hierarchical_party_id(value, scheme):
-    """Recognize UID roots, rather than relabel an arbitrary business ID as one."""
-    root, separator, extension = value.partition("::")
-    if separator and not extension:
-        return False
-    uuid = bool(re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", root))
-    oid = bool(re.fullmatch(r"[0-2](?:\.(?:0|[1-9][0-9]*))+", root))
-    if oid and root[0] != "2":
-        second = root.split(".")[1]
-        oid = len(second) <= 2 and int(second) <= 39
-    internet = len(root) <= 253 and bool(re.fullmatch(
-        r"(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+"
-        r"[a-zA-Z](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", root
+def _uuid_party_id(value, scheme):
+    """Use UUID references to satisfy the published REST JSON format contract."""
+    return scheme.upper() in {"", "UUID"} and bool(re.fullmatch(
+        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value
     ))
-    kind = scheme.upper()
-    return (uuid and kind in {"", "UUID"}) or (oid and kind in {"", "OID", "ISO_OID"}) or (internet and kind in {"", "INTERNET_ID"})
 
 
 def code_phrase(code, terminology):
@@ -502,7 +491,7 @@ def _decode(rm, p, spec, node, path):
                 raise SimplifiedFormatError(path + "/|id", "Party identifier must not be empty")
             scheme = _string(p.get("id_scheme", ""), path + "/|id_scheme")
             namespace = _string(p.get("id_namespace", "local"), path + "/|id_namespace")
-            if _hierarchical_party_id(identifier, scheme):
+            if _uuid_party_id(identifier, scheme):
                 kind = _string(p.get("type", "PARTY"), path + "/|type")
                 if kind not in {"PERSON", "ORGANISATION", "GROUP", "AGENT", "ROLE", "PARTY", "ACTOR"}:
                     raise SimplifiedFormatError(path + "/|type", "Invalid party reference type")
@@ -514,7 +503,7 @@ def _decode(rm, p, spec, node, path):
                 }
             else:
                 if "type" in p:
-                    raise SimplifiedFormatError(path + "/|type", "A party reference type requires a hierarchical object ID; use _identifier for business identifiers")
+                    raise SimplifiedFormatError(path + "/|type", "A party reference type requires a UUID object ID; use _identifier for business identifiers")
                 # A namespaced business identifier belongs on the party itself,
                 # not in PARTY_REF.id (which requires HIER_OBJECT_ID). Preserve
                 # the supplied namespace as issuer and scheme as identifier type.
