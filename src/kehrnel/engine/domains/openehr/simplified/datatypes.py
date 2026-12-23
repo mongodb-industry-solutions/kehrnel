@@ -517,10 +517,25 @@ def _decode(rm, p, spec, node, path):
             entries = p["_identifier"]
             if not isinstance(entries, list):
                 raise SimplifiedFormatError(path, "Identifiers must be an array")
-            result.setdefault("identifiers", []).extend([
-                _decode("DV_IDENTIFIER", properties(x, path), None, node, path)
-                for x in entries
-            ])
+            identifiers = []
+            for index, entry in enumerate(entries):
+                identifier_path = f"{path}/_identifier:{index}"
+                attrs = properties(entry, identifier_path)
+                # The party boundary uses the same business-ID convention as
+                # party-level |id: namespace -> issuer and scheme -> type.
+                # These are wire aliases, not additional DV_IDENTIFIER fields.
+                for alias, canonical in (("id_namespace", "issuer"), ("id_scheme", "type")):
+                    if alias not in attrs:
+                        continue
+                    value = _string(attrs.pop(alias), identifier_path + "/|" + alias)
+                    if canonical in attrs and attrs[canonical] != value:
+                        raise SimplifiedFormatError(
+                            identifier_path,
+                            f"Conflicting identifier attributes: {alias} and {canonical}",
+                        )
+                    attrs[canonical] = value
+                identifiers.append(_decode("DV_IDENTIFIER", attrs, None, node, identifier_path))
+            result.setdefault("identifiers", []).extend(identifiers)
         if "relationship" in p:
             relationship = p["relationship"]
             if isinstance(relationship, list) and len(relationship) == 1:

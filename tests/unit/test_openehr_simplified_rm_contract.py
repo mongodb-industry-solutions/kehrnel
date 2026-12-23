@@ -125,3 +125,81 @@ def test_other_party_ids_are_preserved_without_violating_uuid_format(identifier,
         "_type": "DV_IDENTIFIER", "id": identifier, "issuer": "registry", "type": scheme,
     }]
     schema_validator("UPartyProxy").evolve(format_checker=FormatChecker()).validate(result)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("format", ["STRUCTURED", "FLAT"])
+async def test_party_identifier_aliases_in_body_and_context_preserve_values(monkeypatch, structured, format):
+    codec = SimplifiedCompositionCodec.from_opt(fixture_opt())
+
+    async def load(*args):
+        return codec
+
+    monkeypatch.setattr(serialization, "load_codec", load)
+    composer = {
+        "|name": "Example User",
+        "_identifier": [
+            {"|id": "example-user", "|id_scheme": "USER_ID", "|type": "USER_ID", "|id_namespace": "APP_USER", "|assigner": "registration-service"},
+            {"|id": "user@example.invalid", "|type": "EMAIL"},
+        ],
+    }
+    structured.pop("ctx/composer_name")
+    structured["vitals_test"]["composer"] = deepcopy(composer)
+    structured["ctx"] = {"composer": deepcopy(composer)}
+    original = deepcopy(structured)
+    if format == "FLAT":
+        wire = structured_to_flat({k: v for k, v in structured.items() if k != "ctx"}, codec.template)
+        wire["ctx/composer"] = deepcopy(composer)
+    else:
+        wire = structured
+    model = await serialization.canonicalize(wire, db=object(), format=format, template_id="Vitals.test")
+    canonical = model.content
+    assert canonical["composer"]["identifiers"] == [
+        {"_type": "DV_IDENTIFIER", "id": "example-user", "type": "USER_ID", "issuer": "APP_USER", "assigner": "registration-service"},
+        {"_type": "DV_IDENTIFIER", "id": "user@example.invalid", "type": "EMAIL"},
+    ]
+    assert structured == original
+    validate_rm(canonical, "Composition")
+    encoded = codec.encode(canonical, format=format)
+    assert codec.decode(encoded, format=format) == canonical
+
+
+@pytest.mark.parametrize("attrs,expected", [
+    ({"|id_scheme": "USER_ID", "|id_namespace": "APP_USER"}, {"type": "USER_ID", "issuer": "APP_USER"}),
+    ({"id_scheme": "USER_ID", "type": "USER_ID", "id_namespace": "APP_USER", "issuer": "APP_USER"}, {"type": "USER_ID", "issuer": "APP_USER"}),
+])
+def test_party_identifier_aliases_are_optional_and_accept_equal_canonical_values(attrs, expected):
+    result = party({"_identifier": [{"|id": "example-user", **attrs}]})
+    assert result["identifiers"] == [{"_type": "DV_IDENTIFIER", "id": "example-user", **expected}]
+
+
+@pytest.mark.parametrize("attrs", [
+    {"|id_scheme": "USER_ID", "|type": "OTHER_ID"},
+    {"|id_namespace": "APP_USER", "|issuer": "another-issuer"},
+    {"|id_scheme": None},
+    {"|id_namespace": []},
+    {"|id_scheme": "USER_ID", "|unknown": "must not disappear"},
+    {"id_scheme": "USER_ID", "|id_scheme": "USER_ID"},
+])
+def test_party_identifier_alias_conflicts_and_invalid_attributes_fail_explicitly(attrs):
+    with pytest.raises(SimplifiedFormatError) as failure:
+        party({"_identifier": [{"|id": "example-user", **attrs}]})
+    assert "_identifier:0" in str(failure.value)
+
+
+def test_identifier_aliases_do_not_weaken_standalone_dv_identifier_validation():
+    with pytest.raises(SimplifiedFormatError, match="Unknown value attributes"):
+        decode_leaf(Node("DV_IDENTIFIER", "identifier", "identifier"),
+                    {"|id": "example-user", "|id_scheme": "USER_ID"}, "identifier")
+
+
+def test_conflicting_context_identifier_is_rejected_even_with_explicit_composer(structured):
+    codec = SimplifiedCompositionCodec.from_opt(fixture_opt())
+    structured.pop("ctx/composer_name")
+    structured["vitals_test"]["composer"] = {"|name": "Example User"}
+    structured["ctx"] = {"composer": {"_identifier": [
+        {"|id": "example-user", "|id_scheme": "USER_ID", "|type": "OTHER_ID"},
+    ]}}
+    with pytest.raises(SimplifiedFormatError, match="Conflicting identifier attributes") as failure:
+        codec.decode(structured, format="STRUCTURED")
+    assert "ctx/composer/_identifier:0" in str(failure.value)
