@@ -160,3 +160,124 @@ def test_symlinked_manifest_is_rejected_before_external_metadata_read(tmp_path, 
     manifests, diagnostics, _ = app_module._load_manifests()
     assert manifests == [] and diagnostics
     assert "External metadata" not in str(diagnostics)
+
+
+@pytest.mark.parametrize("change", ["content", "version"])
+def test_bundled_release_restart_refreshes_cache_preserving_sandbox_state(tmp_path, monkeypatch, change):
+    from fastapi.testclient import TestClient
+    from kehrnel.api import app as app_module
+    bundled = tmp_path / "bundled"
+    bundled.mkdir()
+    manifest = pack(bundled / "pack")
+    registry = FileActivationRegistry(tmp_path / "registry.json")
+    registry.register_manifest(manifest)
+    registry.activate(EnvironmentActivation("runtime", "synthetic", manifest.id, manifest.version,
+        data_stores=[{"id": "store-2", "database": "synthetic_sandbox"}], config={"setting": "preserved"}))
+    registry.activate(EnvironmentActivation("runtime", "synthetic", manifest.id, manifest.version,
+        data_stores=[{"id": "store-2", "database": "synthetic_sandbox"}], config={"setting": "updated"}))
+    before = json.loads(registry.path.read_text())
+    candidate = pack(bundled / "pack", version="2" if change == "version" else "1.0.0", payload="new release")
+    monkeypatch.setenv("KEHRNEL_AUTH_ENABLED", "false")
+    monkeypatch.delenv("CORE_MONGODB_URL", raising=False)
+    monkeypatch.setattr(app_module, "_bundled_strategy_root", lambda: bundled)
+    monkeypatch.setattr(app_module, "_load_manifests", lambda: ([candidate], [], {}))
+    app = app_module.create_app(str(registry.path), str(tmp_path / "bundles"))
+    assert TestClient(app).get("/health").status_code == 200
+    after = json.loads(registry.path.read_text())
+    for key in ("environments", "activations", "history"):
+        assert after[key] == before[key]
+    assert after["manifest_identities"][manifest.id] == package_reference(candidate)
+    assert after["manifest_identities"] != before["manifest_identities"]
+    # Repeat restart is stable; dynamic registration still cannot replace it.
+    app_module.create_app(str(registry.path), str(tmp_path / "bundles"))
+    assert json.loads(registry.path.read_text()) == after
+    with pytest.raises(KehrnelError):
+        app.state.strategy_runtime.registry.register_manifest(pack(tmp_path / "external", payload="conflict"))
+
+
+@pytest.mark.parametrize("replacement", ["external", "different_bundle", "duplicate", "invalid"])
+def test_bundled_refresh_rejects_untrusted_or_invalid_replacement_without_mutation(tmp_path, monkeypatch, replacement):
+    from kehrnel.api import app as app_module
+    bundled = tmp_path / "bundled"
+    bundled.mkdir()
+    original_root = tmp_path / "external" if replacement == "external" else bundled / "pack"
+    original = pack(original_root)
+    registry = FileActivationRegistry(tmp_path / "registry.json")
+    registry.register_manifest(original)
+    before = registry.path.read_bytes()
+    candidate_root = bundled / ("other" if replacement == "different_bundle" else "pack")
+    candidate = pack(candidate_root, payload="updated")
+    candidates = [candidate]
+    if replacement == "duplicate":
+        candidates.append(pack(bundled / "other", payload="conflicting duplicate"))
+    elif replacement == "invalid":
+        candidates = [candidate.model_copy(update={"version": "not-the-package-version"})]
+    monkeypatch.setattr(app_module, "_bundled_strategy_root", lambda: bundled)
+    monkeypatch.setattr(app_module, "_load_manifests", lambda: (candidates, [], {}))
+    with pytest.raises(KehrnelError):
+        app_module.create_app(str(registry.path), str(tmp_path / "bundles"))
+    assert registry.path.read_bytes() == before
+
+
+
+def test_filesystem_discovery_conflict_blocks_startup_before_registry_mutation(tmp_path, monkeypatch):
+    from kehrnel.api import app as app_module
+    for name in ("first_pack", "second_pack"):
+        root = tmp_path / name
+        manifest = pack(root, payload=name)
+        (root / "__init__.py").write_text("")
+        (root / "strategy.py").write_text("class Strategy: pass\n")
+        data = json.loads((root / "manifest.json").read_text())
+        data["entrypoint"] = f"{name}.strategy:Strategy"
+        data["ops"] = []
+        (root / "manifest.json").write_text(json.dumps(data))
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(app_module, "_strategy_paths", lambda: [tmp_path])
+    manifests, diagnostics, _ = app_module._load_manifests()
+    assert len(manifests) == 2
+    assert any("Duplicate strategy id" in str(d["validation_errors"]) for d in diagnostics)
+    registry = FileActivationRegistry(tmp_path / "registry.json")
+    registry.register_manifest(manifests[0])
+    before = registry.path.read_bytes()
+    with pytest.raises(KehrnelError, match="conflicting immutable identities"):
+        app_module.create_app(str(registry.path), str(tmp_path / "bundles"))
+    assert registry.path.read_bytes() == before
+
+
+def test_mongo_backed_app_startup_and_dynamic_registration_remain_strict(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from kehrnel.api import app as app_module
+    from kehrnel.persistence.registry_mongo import MongoActivationRegistry
+    import pymongo
+
+    class EmptyCollection:
+        def estimated_document_count(self): return 0
+        def find(self, query): return []
+
+    class EmptyDatabase:
+        def __getitem__(self, name): return EmptyCollection()
+        def __getattr__(self, name): return EmptyCollection()
+
+    class EmptyClient:
+        def __getitem__(self, name): return EmptyDatabase()
+
+    monkeypatch.setattr(pymongo, "MongoClient", lambda *args, **kwargs: EmptyClient())
+    monkeypatch.setenv("KEHRNEL_REGISTRY_BACKEND", "mongodb")
+    monkeypatch.setenv("KEHRNEL_REGISTRY_MONGODB_URI", "mongodb://unused.invalid")
+    monkeypatch.setenv("KEHRNEL_REGISTRY_PATH", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("KEHRNEL_AUTH_ENABLED", "false")
+    monkeypatch.delenv("CORE_MONGODB_URL", raising=False)
+    manifest = pack(tmp_path / "pack")
+    monkeypatch.setattr(app_module, "_load_manifests", lambda: ([manifest], [], {}))
+    app = app_module.create_app(bundle_path=str(tmp_path / "bundles"))
+    registry = app.state.strategy_runtime.registry
+    assert isinstance(registry, MongoActivationRegistry)
+    assert TestClient(app).get("/health").status_code == 200
+    identity = package_reference(manifest)
+    assert registry.manifest_identities == {manifest.id: identity}
+    registry.register_manifest(manifest.model_copy())
+    (Path(manifest.pack_root) / "code.py").write_text("changed after registration")
+    with pytest.raises(KehrnelError):
+        registry.register_manifest(manifest.model_copy())
+    assert registry.manifest_identities == {manifest.id: identity}
+    assert registry.get_manifest(manifest.id) is manifest
