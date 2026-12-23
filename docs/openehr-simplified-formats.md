@@ -272,3 +272,26 @@ The release branch is based on current `main` and includes only the simplified-f
 ### Main release verification
 
 On 2026-12-16 the isolated release based on main `6ae2fa78` passed 210 relevant tests (7 expected failures, 1 unexpected pass), with two known failures excluded after reproducing them on untouched main: the packaged search-index definition and a legacy request-context fixture. The selected CI suite passed 150 tests locally. FHIR integration contracts require a MongoDB instance and were not validated here. The supplied compatibility pairs were checked again: 26 passed, 8 rejected, 0 unexpected failures. The release workflow checks Python 3.12 and 3.14 and builds/exercises the .NET 8 client.
+
+
+### Party identifier wire aliases
+
+Inside a party's `_identifier` array (including composition `composer` and
+`ctx.composer`), the simplified decoder accepts `|id_namespace` as an alias for
+`|issuer` and `|id_scheme` as an alias for `|type`. This follows the existing
+non-UUID party business-identifier convention. It is a wire compatibility mapping,
+not an extension of the openEHR `DV_IDENTIFIER` model or a general equivalence of
+namespace and issuer.
+
+For example, `{"|id":"example-user","|id_scheme":"USER_ID","|type":"USER_ID","|id_namespace":"APP_USER"}`
+normalizes to `{"_type":"DV_IDENTIFIER","id":"example-user","type":"USER_ID","issuer":"APP_USER"}`.
+Additional identifiers and `assigner` remain intact. Canonical reads and simplified
+re-encoding use the canonical `type`/`issuer` fields; the original alias spellings
+are not retained.
+
+When an alias and its canonical field are both supplied, their string values must
+match. Conflicting values produce `OPENEHR_SIMPLIFIED_INVALID` at the identifier
+entry rather than losing either value. Non-string aliases and unknown attributes
+remain invalid. Standalone clinical `DV_IDENTIFIER` values still accept only their
+standard attributes. Both an explicit body composer and any supplied context
+composer are validated.
