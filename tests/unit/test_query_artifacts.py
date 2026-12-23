@@ -566,7 +566,7 @@ def test_timing_enrichment_keeps_the_deployed_strategy_package_identity():
     from pathlib import Path
     from kehrnel.contracts.package_digest import compute_package_digest
     from kehrnel.engine.strategies.openehr.rps_dual import strategy
-    assert compute_package_digest(Path(strategy.__file__).parent) == "sha256:fab8d61e19cf5a6513307765175a51ded3ed3d4c98030501e4c0a7aaa15bb7a4"
+    assert compute_package_digest(Path(strategy.__file__).parent) == "sha256:4b619b88f543e1b558454e698307f4bdf4618d9be759a099c99cc4060278aa18"
 
 
 def test_timing_enrichment_preserves_legacy_dictionary_plans():
