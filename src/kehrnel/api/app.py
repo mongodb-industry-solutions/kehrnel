@@ -46,6 +46,7 @@ def _load_local_environment() -> None:
 # Load environment before importing modules that instantiate settings at import time.
 _load_local_environment()
 
+from kehrnel import __version__
 from kehrnel.engine.core.runtime import StrategyRuntime
 from kehrnel.engine.core.manifest import StrategyManifest
 from kehrnel.engine.core.registry import FileActivationRegistry
@@ -508,7 +509,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
 
     app = FastAPI(
         title="Kehrnel Runtime",
-        version="0.0.0",
+        version=__version__,
         root_path=os.getenv("KEHRNEL_ROOT_PATH", ""),
         docs_url=None,
         redoc_url=None,
