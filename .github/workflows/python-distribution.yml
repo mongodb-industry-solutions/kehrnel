@@ -2,7 +2,7 @@ name: Python distribution
 
 on:
   pull_request:
-    paths: ['src/**', 'tests/**', 'pyproject.toml', '.github/workflows/python-distribution.yml']
+    paths: ['src/**', 'tests/**', 'pyproject.toml', 'scripts/test_installed_distribution.py', '.github/workflows/python-distribution.yml']
   workflow_dispatch:
   release:
     types: [published]
@@ -63,6 +63,11 @@ jobs:
           ANALYTICS_SOURCE_NAMESPACE=synthetic-validation
           EOF
           ANALYTICS_TEST_ENV_FILE=/tmp/analytics-test.env python -m pytest tests/integration/openehr_analytics -q
+      - name: Validate installed openEHR API and patient queries
+        env:
+          AQL_TEST_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=analytics-test
+          OPENEHR_REST_TEST_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=analytics-test
+        run: python scripts/test_installed_distribution.py
       - name: Record checksums
         run: |
           cd dist

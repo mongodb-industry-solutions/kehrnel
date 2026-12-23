@@ -13,7 +13,8 @@ async def test_health_reports_deployed_build_sha(monkeypatch):
     result = await health()
 
     assert result["ok"] is True
-    assert result["version"]
+    from importlib.metadata import version
+    assert result["version"] == version("kehrnel-core")
     assert result["build_sha"] == build_sha
 
 

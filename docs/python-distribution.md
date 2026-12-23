@@ -1,0 +1,68 @@
+# Official Python distribution
+
+Kehrnel 0.3.0 is distributed as `kehrnel-core` through GitHub Releases.
+Use Python 3.11 or newer. This release supplies a wheel, source archive and
+`SHA256SUMS`. It is not a PyPI publication. The openEHR API requires the
+`api,cli` extras; MongoDB remains an external service.
+
+## Install the release
+
+Run these commands in a download directory on Linux or macOS after the
+0.3.0 release has been published:
+
+```sh
+release_url=https://github.com/mongodb-industry-solutions/kehrnel/releases/download/v0.3.0
+curl --fail --location --remote-name "$release_url/kehrnel_core-0.3.0-py3-none-any.whl"
+curl --fail --location --remote-name "$release_url/kehrnel_core-0.3.0.tar.gz"
+curl --fail --location --remote-name "$release_url/SHA256SUMS"
+shasum -a 256 -c SHA256SUMS
+python3 -m venv "$HOME/kehrnel-0.3.0"
+"$HOME/kehrnel-0.3.0/bin/python" -m pip install './kehrnel_core-0.3.0-py3-none-any.whl[api,cli]'
+"$HOME/kehrnel-0.3.0/bin/python" -c 'import kehrnel; print(kehrnel.__version__)'
+```
+
+Do not continue if a checksum fails. Keep the previous environment until the
+upgrade passes your smoke checks. On Windows, use the virtual environment's
+`Scripts/python.exe` instead of `bin/python`.
+
+## Upgrade an existing local API
+
+Stop the existing API process, then run the new executable from the **same
+service working directory**, with its existing environment variables and
+configuration file. For a local API listening on port 8082:
+
+```sh
+"$HOME/kehrnel-0.3.0/bin/python" -m uvicorn kehrnel.api.app:app \
+  --host 127.0.0.1 --port 8082 --env-file .env.local
+```
+
+Use your actual configuration filename if different. Retain the existing
+registry path/backend, MongoDB connections, API keys, environment selection
+and data-store selection. The configuration database and each sandbox data
+store are separate; installing a wheel does not create or migrate them.
+Relative registry and bundle paths depend on the working directory. For a
+service manager, change its executable to the new environment and retain its
+working directory and configuration.
+
+Verify `GET /health` reports `version: "0.3.0"` using your existing authentication.
+Repeat a composition save/read and the patient queries against the intended
+data store. Requests with several stores must retain the same
+`x-kehrnel-env` and `x-kehrnel-data-store` headers used before the upgrade.
+To roll back, stop the new process and restart the previous executable with
+the same configuration; retain the old environment and registry throughout.
+
+## Release validation
+
+The distribution workflow builds the wheel and source archive, checks their
+metadata, and installs the wheel with API dependencies. It exercises API
+startup, health/OpenAPI version consistency, simplified ingestion, full RM
+result reconstruction, sibling occurrence handling and five stored-query
+fixtures against disposable MongoDB. These tests run outside the checkout
+and assert imports come from the installed environment.
+
+Version is declared in `pyproject.toml`; `kehrnel.__version__`, `/health` and
+the API OpenAPI document read the installed package metadata. A release tag
+must match that version. Publish a new version when code changes; never
+replace an existing release's wheel. Runtime dependency ranges are resolved
+at installation time; the wheel is versioned but is not an offline dependency
+bundle or a fully locked environment.

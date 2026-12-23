@@ -8,7 +8,7 @@ import secrets
 import logging
 import ipaddress
 import base64
-from importlib.metadata import PackageNotFoundError, version as package_version
+from kehrnel import __version__
 from traceback import extract_tb
 from pathlib import Path
 from fastapi import APIRouter, Request, Body, Query, Response
@@ -2380,10 +2380,6 @@ async def compile_legacy_semantic_plan(body: SemanticExecutionPlanningRequest):
 
 @router.get("/health", include_in_schema=False)
 async def health(request: Request = None):
-    try:
-        runtime_version = package_version("kehrnel-core")
-    except PackageNotFoundError:
-        runtime_version = "unknown"
     build_sha = os.getenv("KEHRNEL_BUILD_SHA", "").strip()
     capabilities = ["activation-reconciliation", "data-stores", "configuration-releases"]
     if request is not None:
@@ -2401,7 +2397,7 @@ async def health(request: Request = None):
         "ok": True,
         "service": "kehrnel",
         "capabilities": capabilities,
-        "version": runtime_version,
+        "version": __version__,
         "build_sha": build_sha if len(build_sha) == 40 and all(c in "0123456789abcdefABCDEF" for c in build_sha) else None,
     }
 
