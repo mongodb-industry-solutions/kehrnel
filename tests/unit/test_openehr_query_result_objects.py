@@ -118,3 +118,20 @@ def test_empty_result_keeps_select_columns():
     result=result_set(q=q,executed_aql=q,columns=result_columns(AQLToASTParser(q).parse()),rows=[])
     assert result["rows"] == []
     assert result["columns"] == [{"name":"id","path":"c/uid/value"},{"name":"composition","path":"c"}]
+
+
+
+def test_generated_column_names_reserve_explicit_aliases_and_do_not_mutate_input():
+    from kehrnel.engine.domains.openehr.query_result import with_projection_aliases
+    ast = AQLToASTParser("SELECT c/name, c/name/value, c/uid/value AS c_name_2, 1, 2 FROM EHR e CONTAINS COMPOSITION c").parse()
+    original = deepcopy(ast)
+    assert [c["name"] for c in result_columns(ast)] == ["c_name", "c_name_3", "c_name_2", "literal", "literal_2"]
+    normalized = with_projection_aliases(ast)
+    assert result_columns(normalized) == result_columns(ast)
+    assert ast == original
+
+
+def test_explicit_duplicate_output_names_are_rejected_instead_of_overwriting():
+    ast = AQLToASTParser("SELECT c/name AS duplicate, c/uid AS duplicate FROM EHR e CONTAINS COMPOSITION c").parse()
+    with pytest.raises(ValueError, match="aliases must be unique"):
+        result_columns(ast)

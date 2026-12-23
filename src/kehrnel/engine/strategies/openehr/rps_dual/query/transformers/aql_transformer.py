@@ -44,7 +44,9 @@ class AQLtoMQLTransformer:
         require_exact_path_correlation: bool = False,
         search_field_types: Optional[Dict[str, Any]] = None,
     ):
-        self.ast = ast
+        from kehrnel.engine.domains.openehr.aql.aliases import with_ehr_alias
+        from kehrnel.engine.domains.openehr.query_result import with_projection_aliases
+        self.ast = with_projection_aliases(with_ehr_alias(ast))
         self.ehr_id = ehr_id
         self.db = db
         self.search_index_name = search_index_name

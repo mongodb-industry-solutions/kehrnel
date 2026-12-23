@@ -338,7 +338,8 @@ async def build_query_pipeline_from_ast(
     from .semantics import validate_semantics
     validate_semantics(ast_doc)
     from kehrnel.engine.domains.openehr.aql.aliases import with_ehr_alias
-    ast_doc = with_ehr_alias(ast_doc)
+    from kehrnel.engine.domains.openehr.query_result import with_projection_aliases
+    ast_doc = with_projection_aliases(with_ehr_alias(ast_doc))
     ASTValidator.validate_ast(ast_doc)
     ehr_alias, comp_alias = ASTValidator.detect_key_aliases(ast_doc)
     ctx_map = ContextMapper().build_context_map(ast_doc)

@@ -51,3 +51,10 @@ No database cleanup or schema migration is performed by these changes.
 Some checks overlap. The broader cross-strategy run was stopped after detecting
 merge-integration failures; the affected openEHR failures were corrected and the
 complete openEHR subsets above rerun. Full cross-strategy CI remains a merge gate.
+
+
+The canonical RESULTSET applies to AQL-backed requests. Generic runtime IR requests
+retain their rows and column metadata; they do not invent an AQL query string or a
+standard AQL response. Search candidates are hydrated into source compositions
+before the shared base pipeline applies exact projections, DISTINCT, scalar sort
+and pagination. Local hydration tests do not certify live Search candidate coverage.

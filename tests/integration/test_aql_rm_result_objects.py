@@ -106,3 +106,49 @@ async def test_object_operations_without_canonical_comparison_fail_explicitly(fi
     _,_,ctx = fixture
     with pytest.raises(NotImplementedError, match="RM object"):
         await RPSDualStrategy().compile_query(ctx,"openehr",{"raw_aql":query})
+
+
+
+@pytest.mark.asyncio
+async def test_unaliased_object_and_scalar_cells_survive_public_unnamed_ehr_query(fixture):
+    original, db, ctx = fixture
+    strategy = RPSDualStrategy()
+    q = "SELECT c/name, c/name/value, c/context/start_time/value FROM EHR[ehr_id/value='ehr'] CONTAINS COMPOSITION c"
+    ast = AQLToASTParser(q).parse()
+    before = deepcopy(ast)
+    plan = await strategy.compile_query(ctx, "openehr", {"raw_aql": q})
+    result = await strategy.execute_query(ctx, plan)
+    assert [c["name"] for c in result.result_set["columns"]] == ["c_name", "c_name_2", "c_context"]
+    assert result.result_set["rows"] == [[original["name"], "Test", original["context"]["start_time"]["value"]]]
+    schema = plan.explain["schema"]
+    schema["composition"]["value_shortcuts"] = plan.plan["result_contract"]["value_shortcuts"]
+    payload = await execute_aql_query_payload(ast_query=ast, request_url="http://test/query/aql", db=db,
+        _resolved_inputs=("shortened", schema["composition"], schema["search"], plan.plan["result_contract"]["shortcuts"], build_runtime_strategy(normalize_config(ctx.config))))
+    assert payload["rows"] == result.rows
+    assert ast == before
+
+
+@pytest.mark.asyncio
+async def test_search_hydration_keeps_unaliased_distinct_and_unselected_sort_paths(fixture, monkeypatch):
+    from kehrnel.api.domains.openehr.aql import service
+    from kehrnel.engine.strategies.openehr.rps_dual.query.transformers.search_pipeline_builder import SearchPipelineBuilder
+    original, db, ctx = fixture
+    stored = await db.compositions_rps.find_one({})
+    # Keep the fixture's indexed identity consistent with its canonical UID.
+    stored["comp_id"] = original["uid"]["value"]
+    await db.compositions_rps.update_one({}, {"$set": {"comp_id": stored["comp_id"]}})
+    await db.compositions_search.insert_one({"_id": stored["comp_id"]})
+    async def admit(*args, **kwargs): return True
+    async def candidates(*args, **kwargs): return {"$match": {}}
+    monkeypatch.setattr(service, "_admit_search", admit)
+    monkeypatch.setattr(SearchPipelineBuilder, "build_search_stage", candidates)
+    for q, expected in [
+        ("SELECT DISTINCT c/uid/value FROM EHR e CONTAINS COMPOSITION c", [{"c_uid": original["uid"]["value"]}]),
+        ("SELECT o/name/value AS label FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.test.v1] ORDER BY o/data[at0001]/items[at0002]/value/magnitude DESC LIMIT 1", [{"label": "Observation 1"}]),
+    ]:
+        plan = await RPSDualStrategy().compile_query(ctx, "openehr", {"raw_aql": q})
+        schema = plan.explain["schema"]
+        schema["composition"]["value_shortcuts"] = plan.plan["result_contract"]["value_shortcuts"]
+        payload = await execute_aql_query_payload(ast_query=AQLToASTParser(q).parse(), request_url="http://test/query/aql", db=db, force_search=True,
+            _resolved_inputs=("shortened", schema["composition"], schema["search"], plan.plan["result_contract"]["shortcuts"], build_runtime_strategy(normalize_config(ctx.config))))
+        assert payload["rows"] == expected
