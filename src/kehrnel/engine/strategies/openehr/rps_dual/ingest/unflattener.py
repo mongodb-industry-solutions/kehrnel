@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone
 
 from .encoding import PathCodec
+from .identity import node_identity
 from .flattener import CompositionFlattener
 
 
@@ -105,7 +106,7 @@ class CompositionUnflattener:
                 return None
         return None
 
-    def unflatten(self, base_doc: Dict[str, Any]) -> Dict[str, Any]:
+    def unflatten(self, base_doc: Dict[str, Any], *, node_path=None, node_instance=None) -> Dict[str, Any]:
         nodes = base_doc.get(self.nodes_field) or []
         if not isinstance(nodes, list):
             return {}
@@ -119,7 +120,7 @@ class CompositionUnflattener:
             if not isinstance(path_val, str):
                 continue
 
-            parts = path_val.split(self.separator)
+            parts, indices = node_identity(node, separator=self.separator, path_field=self.path_field, pi_field=self.pi_field)
 
             data = node.get(self.data_field) or {}
             if isinstance(data, dict):
@@ -137,7 +138,7 @@ class CompositionUnflattener:
                     "parts": parts,
                     "data": data,
                     "kp": node.get(self.kp_field) or [],
-                    "pi": node.get(self.pi_field),  # may be missing
+                    "pi": indices,
                 }
             )
 
@@ -149,6 +150,7 @@ class CompositionUnflattener:
         # ancestry to select their parent.
         obj_by_instance: Dict[tuple, Any] = {}
         root_obj: Optional[Dict[str, Any]] = None
+        attachment_positions = set()
 
         for n in normalized:
             parts = tuple(n["parts"])
@@ -182,6 +184,10 @@ class CompositionUnflattener:
                     raise ValueError("Stored key path conflicts with a scalar or collection")
             attr_name = self._expand_key(key_path[-1])
             idx = self._direct_list_index(indices)
+            position = (id(parent_obj), attr_name, idx)
+            if position in attachment_positions:
+                raise ValueError("Stored nodes overwrite the same canonical attribute occurrence")
+            attachment_positions.add(position)
             if idx is not None:
                 container = parent_obj.setdefault(attr_name, [])
                 if not isinstance(container, list):
@@ -192,6 +198,14 @@ class CompositionUnflattener:
             else:
                 parent_obj[attr_name] = data_obj
 
+        if node_path is not None:
+            parts, indices = node_identity(
+                {self.path_field: node_path, self.pi_field: node_instance},
+                separator=self.separator, path_field=self.path_field, pi_field=self.pi_field,
+            )
+            if (parts, indices) not in obj_by_instance:
+                raise ValueError("Selected RM node is missing from the query snapshot")
+            root_obj = obj_by_instance[(parts, indices)]
         return self._restore_rm_values(root_obj) if root_obj is not None else {}
 
     def _expand_stored_values(self, value: Any) -> Any:

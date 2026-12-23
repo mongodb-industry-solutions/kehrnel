@@ -10,7 +10,8 @@ async def test_patient_root_path_uses_single_elem_match():
     assert list(find_parts(match, "ehr_id")) == ["p1", "p1"]
     nodes = list(find_parts(match, "$elemMatch"))
     assert len(nodes) == 1
-    assert nodes[0]["data.name.value"] == "Visit"
+    # This fixture explicitly maps canonical value to the stored key v.
+    assert nodes[0]["data.name.v"] == "Visit"
     pattern = nodes[0]["p"]["$regex"]
     assert pattern == "^[^:]+$"
     assert re.fullmatch(pattern, "13")

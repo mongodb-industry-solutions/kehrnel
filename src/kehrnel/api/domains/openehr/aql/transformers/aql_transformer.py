@@ -35,7 +35,9 @@ class AQLtoMQLTransformer:
         search_index_name: str = "search_compositions_index",
         strategy: Optional[PersistenceStrategy] = None,
     ):
-        self.ast = ast
+        from kehrnel.engine.domains.openehr.aql.aliases import with_ehr_alias
+        from kehrnel.engine.domains.openehr.query_result import with_projection_aliases
+        self.ast = with_projection_aliases(with_ehr_alias(ast))
         self.ehr_id = ehr_id
         self.db = db
         self.search_index_name = search_index_name
@@ -53,6 +55,8 @@ class AQLtoMQLTransformer:
     def _initialize_components(self):
         """Initialize all transformer components with proper dependencies."""
         # 1. Validate AST structure
+        from kehrnel.engine.domains.openehr.aql.aliases import with_ehr_alias
+        self.ast = with_ehr_alias(self.ast)
         ASTValidator.validate_ast(self.ast)
         
         # 2. Detect key aliases

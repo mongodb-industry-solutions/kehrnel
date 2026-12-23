@@ -83,16 +83,18 @@ async def get_shortcuts(ctx) -> Dict[str, Any]:
     cache = (ctx.meta or {}).get("dict_cache") if ctx else {}
     cached = cache.get("shortcuts") if cache else None
     if cached is not None:
-        return {"items": cached, "source": "cache", "missing": False}
+        return {"items": cached, "values": cache.get("shortcut_values", {}), "source": "cache", "missing": False}
     storage = (ctx.adapters or {}).get("storage") if ctx else None
     missing = False
     items: Dict[str, str] = {}
+    values = {}
     if storage:
         collection, doc_id = _resolve_shortcuts_source(ctx)
         doc = await storage.find_one(collection, {"_id": doc_id}) or {}
         items = doc.get("items") or {}
         items.update(doc.get("keys") or {})
-        items.update(doc.get("values") or {})
+        values = doc.get("values") or {}
+        items.update(values)
         if not items:
             missing = True
     else:
@@ -100,4 +102,5 @@ async def get_shortcuts(ctx) -> Dict[str, Any]:
         missing = True
     if cache is not None:
         cache["shortcuts"] = items
-    return {"items": items, "source": "storage" if not missing else "defaults", "missing": missing}
+        cache["shortcut_values"] = values
+    return {"items": items, "values": values, "source": "storage" if not missing else "defaults", "missing": missing}
