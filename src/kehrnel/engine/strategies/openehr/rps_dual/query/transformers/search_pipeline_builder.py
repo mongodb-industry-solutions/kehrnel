@@ -2840,7 +2840,7 @@ class SearchPipelineBuilder:
                     aql_path = path.get("path")
                     if aql_path:
                         # Generate alias from path: c/uid/value -> c_uid_value
-                        alias = aql_path.replace("/", "_")
+                        alias = "_".join(aql_path.split("/")[:2])
                     else:
                         continue
                 elif value_type == "functionCall":
@@ -2862,11 +2862,16 @@ class SearchPipelineBuilder:
                     fanout_spec,
                     alias_hint=alias,
                 )
+                if value_type == "dataMatchPath":
+                    from ..result_objects import object_projection
+                    projection[alias] = await object_projection(self, path["path"], projection[alias], fanout_spec, ast)
                 continue
 
         if self._build_search_sort_spec(ast):
             projection["__searchSequenceToken"] = "$__searchSequenceToken"
         
+        from ..result_objects import share_object_source
+        share_object_source(projection)
         return {"$project": projection}
 
     def build_sort_stage(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:

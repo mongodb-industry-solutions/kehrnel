@@ -56,6 +56,13 @@ jobs:
           tests/unit/test_admin_env_scope_security.py
           tests/unit/test_query_artifacts.py
           tests/integration/test_aql_integrity.py
+          tests/integration/test_aql_rm_result_objects.py
+          tests/integration/test_rps_occurrence_end_to_end.py
+          tests/integration/test_stored_query_acceptance.py
+          tests/unit/test_openehr_query_result_objects.py
+          tests/unit/test_aql_optional_ehr_alias.py
+          tests/unit/test_rps_occurrence_contract.py
+          tests/unit/test_rps_inline_path.py
           tests/integration/test_synthetic_worker_mongo.py
           tests/unit/test_aql_model_safety.py
           tests/unit/test_aql_boolean_semantics.py

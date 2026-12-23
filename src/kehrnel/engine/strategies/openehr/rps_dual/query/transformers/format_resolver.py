@@ -313,13 +313,13 @@ class FormatResolver:
             # For composition-level paths like c/uid/value, c/name/value
             # In shortened format, some fields are at document root, others in cn array
             if len(parts) >= 1:
-                if parts[0] == "uid":
+                if parts == ["uid", "value"]:
                     # Composition UID is stored as comp_id at document root level
                     return None, "comp_id"  # Direct field access from document root
                 elif parts[0] == "name":
                     # Get dynamic composition p-pattern
                     comp_pattern = await self._get_composition_p_pattern()
-                    return comp_pattern, "data.name.value"  # Still in cn array at composition root
+                    return comp_pattern, self._data_path(parts)
                 elif parts[0] == "archetype_node_id":
                     comp_pattern = await self._get_composition_p_pattern()
                     return comp_pattern, self._data_path(["archetype_node_id"])
@@ -336,7 +336,7 @@ class FormatResolver:
             # Generic path handling for all other variables
             if len(parts) > 0:
                 if parts[0] == "time":
-                    data_path = self._data_path(["time", "value"])
+                    data_path = self._data_path(parts)
                 elif parts[0] == "other_participations":
                     data_path = self._data_path(parts)
                 elif parts[0] == "description":
@@ -369,6 +369,12 @@ class FormatResolver:
                     variable_alias, self.context_map
                 )
 
+                # A property of the bound locatable belongs to the node whose
+                # leaf-first path STARTS with its whole code. An unanchored code
+                # also matches descendants (and e.g. code 14 for code 4), making
+                # negative/name predicates true on the wrong RM object.
+                if p_pattern is not None:
+                    p_pattern = f"^{re.escape(p_pattern)}{self._path_suffix_regex()}"
                 return p_pattern, data_path
             else:
                 # Fallback if no archetype resolver available
@@ -444,7 +450,7 @@ class FormatResolver:
             # We need to find the root composition element in cn array
             # The root composition typically has p matching the template archetype ID
             if len(parts) >= 1:
-                if parts[0] == "uid":
+                if parts == ["uid", "value"]:
                     # Look for root composition in cn array - match any composition p-value
                     return "^\\d+$", "data.uid.value"
                 elif parts[0] == "name":

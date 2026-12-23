@@ -1720,6 +1720,10 @@ class PipelineBuilder:
                         data_path_override=data_path.rsplit(".", 1)[0] + "._rps_original_value",
                     )
                     self._original_temporal_columns[alias] = hidden
+            from ..result_objects import object_projection
+            projection[alias] = await object_projection(self, aql_path, projection[alias], fanout_spec, ast)
+        from ..result_objects import share_object_source
+        share_object_source(projection)
         return {"$project": projection}
 
     def original_temporal_result_stages(self) -> List[Dict[str, Any]]:
