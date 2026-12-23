@@ -1140,6 +1140,13 @@ class RPSDualStrategy(StrategyPlugin):
                     "scope": scope,
                     "collection": collection,
                 }
+                plan_dict["result_contract"] = {
+                    "ast": ast_doc, "q": raw_aql,
+                    "executed_aql": render_effective_aql(raw_aql, pagination_info),
+                    "schema": schema_cfgs["composition"],
+                    "shortcuts": shortcuts_res.get("items") or {}, "value_shortcuts": shortcuts_res.get("values") or {},
+                    "codes": codes_res.get("items") or {},
+                }
                 plan_dict["pagination"] = {
                     key: value for key, value in pagination_info.items() if key != "warnings"
                 }
@@ -1206,6 +1213,10 @@ class RPSDualStrategy(StrategyPlugin):
             "engine": execution_engine,
             "pipeline": pipeline,
             "collection": collection,
+        }
+        plan_dict["result_contract"] = {
+            "ast": ast_doc, "schema": schema_cfgs["composition"],
+            "shortcuts": shortcuts_res.get("items") or {}, "value_shortcuts": shortcuts_res.get("values") or {}, "codes": codes_res.get("items") or {},
         }
         plan_dict["pagination"] = {
             key: value for key, value in pagination_info.items() if key != "warnings"

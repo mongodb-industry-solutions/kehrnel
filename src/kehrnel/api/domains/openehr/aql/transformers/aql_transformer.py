@@ -53,6 +53,8 @@ class AQLtoMQLTransformer:
     def _initialize_components(self):
         """Initialize all transformer components with proper dependencies."""
         # 1. Validate AST structure
+        from kehrnel.engine.domains.openehr.aql.aliases import with_ehr_alias
+        self.ast = with_ehr_alias(self.ast)
         ASTValidator.validate_ast(self.ast)
         
         # 2. Detect key aliases

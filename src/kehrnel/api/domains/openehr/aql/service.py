@@ -93,8 +93,11 @@ async def _load_shortcut_map(
     *,
     collection: str,
     doc_id: str,
+    value_target=None,
 ) -> Dict[str, str]:
     doc = await db[collection].find_one({"_id": doc_id}) or {}
+    if value_target is not None:
+        value_target.update(doc.get("values") or {})
     merged: Dict[str, str] = {}
     for key in ("items", "keys", "values"):
         value = doc.get(key)
@@ -263,6 +266,7 @@ async def _resolve_transformer_inputs_uncached(
         db,
         collection=schema_config["shortcuts_collection"],
         doc_id=shortcuts_doc_id,
+        value_target=schema_config.setdefault("value_shortcuts", {}),
     )
     runtime_strategy = build_runtime_strategy(strategy_cfg)
     search_schema_config["query_policy"] = strategy_cfg.collections.search.queryPolicy
@@ -373,43 +377,9 @@ async def build_aql_pipeline(
     return pipeline
 
 
-def _extract_columns_from_ast(ast_query: Dict[str, Any]) -> List[Dict[str, Any]]:
-    columns = ast_query.get("select", {}).get("columns", {})
-    extracted: List[Dict[str, Any]] = []
-
-    for col_data in columns.values():
-        if not isinstance(col_data, dict):
-            continue
-
-        value_spec = col_data.get("value", {}) if isinstance(col_data.get("value"), dict) else {}
-        alias = col_data.get("alias")
-        value_type = value_spec.get("type")
-        path: Optional[str] = None
-
-        if value_type == "dataMatchPath":
-            path = value_spec.get("path")
-        elif value_type == "variable":
-            variable_name = value_spec.get("name")
-            path = variable_name if isinstance(variable_name, str) and variable_name.strip() else None
-        elif value_type in {"aggregateFunctionCall", "functionCall"}:
-            path = None
-
-        if not alias:
-            if value_type == "variable":
-                alias = str(value_spec.get("name", "")).lstrip("$")
-            elif path:
-                alias = path.split("/")[-1] or path.replace("/", "_")
-            elif value_type in {"aggregateFunctionCall", "functionCall"}:
-                function = value_spec.get("function") if isinstance(value_spec.get("function"), dict) else {}
-                function_name = str(function.get("name", "result")).strip().lower() or "result"
-                alias = f"{function_name}Result"
-
-        if not alias:
-            continue
-
-        extracted.append({"name": alias, "path": path})
-
-    return extracted
+def _extract_columns_from_ast(ast_query):
+    from kehrnel.engine.domains.openehr.query_result import result_columns
+    return result_columns(ast_query)
 
 
 def _convert_datetime_objects(obj: Any) -> Any:
@@ -659,6 +629,14 @@ async def execute_aql_query_payload(
 
     db_ms = (perf_counter() - db_started) * 1000
     rows = results if isinstance(results, list) else ([results] if results else [])
+    from kehrnel.engine.strategies.openehr.rps_dual.query.result_objects import decode_object_rows, MARKER
+    if any(isinstance(cell, dict) and cell.get(MARKER) is True for row in rows for cell in row.values()):
+        resolver = transformer.archetype_resolver
+        if resolver is None:
+            raise ValueError("RM object reconstruction requires the active code dictionary")
+        await resolver._load_codes_if_needed()
+        codes = {**resolver._archetype_to_code_cache, **resolver._at_code_to_int_cache}
+        rows = decode_object_rows(rows, schema_config, shortcut_map, codes, schema_config.get("value_shortcuts"))
     serializable_rows = [_convert_datetime_objects(result) for result in rows]
     columns = _extract_columns_from_ast(effective_ast)
 

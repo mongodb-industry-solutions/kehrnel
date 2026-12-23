@@ -26,6 +26,7 @@ def derive_composition_id(canonical: Any, ehr_id: Optional[str] = None) -> str:
     material = json.dumps({"ehr_id": ehr_id, "composition": canonical}, sort_keys=True, default=str)
     return "comp-" + hashlib.sha256(material.encode("utf-8")).hexdigest()[:24]
 from .encoding import PathCodec
+from .identity import index_nodes, node_identity
 import jsonschema
 from bson import Binary, ObjectId
 import uuid
@@ -214,6 +215,9 @@ class CompositionFlattener:
         cn: List[dict] = []
         self._walk(comp, anc_codes=(), anc_pi=(), cn=cn, kp_chain=[], list_index=None)
 
+        # Full occurrence identities must be unique before any projection/persistence.
+        ancestors = self._projection_ancestor_index(cn)
+
         # STEP 2: Apply mapping rules only for search document generation.
         # Important: if no analytics/mappings exist for this template, do not produce a search document.
         collections_cfg = (self.config.get("collections") or {}) if isinstance(self.config, dict) else {}
@@ -221,18 +225,18 @@ class CompositionFlattener:
         rules = self._compiled_rules_for_template(template_name)
         sn: List[dict] = []
         if search_enabled and rules:
-            ancestors = {}
             for node in cn:
                 path_val = node.get(self.cf_path)
                 dblock = node.get(self.cf_data, {})
                 if not path_val:
                     continue
                 parts = str(path_val).split(self.path_separator)
-                ancestors[str(path_val)] = node
+                if self.cf_pi.lower() == "li":
+                    ancestors[str(path_val)] = node
                 pc_set = {self.path_separator.join(parts[:i]) for i in range(1, len(parts) + 1)}
 
                 for rule in rules:
-                    if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors):
+                    if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, node=node):
                         slim = self._apply_rule(rule, node, dblock)
                         if slim:
                             sn.append(slim)
@@ -338,7 +342,7 @@ class CompositionFlattener:
             return None
 
         sn: List[dict] = []
-        ancestors = {}
+        ancestors = self._projection_ancestor_index(nodes)
         for node in nodes:
             if not isinstance(node, dict):
                 continue
@@ -351,11 +355,12 @@ class CompositionFlattener:
                 dblock = {}
 
             parts = str(path_val).split(self.path_separator)
-            ancestors[str(path_val)] = node
+            if self.cf_pi.lower() == "li":
+                ancestors[str(path_val)] = node
             pc_set = {self.path_separator.join(parts[:i]) for i in range(1, len(parts) + 1)}
 
             for rule in rules:
-                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors):
+                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, node=node):
                     slim = self._apply_rule_to_flattened_node(rule, node, dblock)
                     if slim:
                         sn.append(slim)
@@ -1361,7 +1366,14 @@ class CompositionFlattener:
             cur = cur.setdefault(part, {})
         cur[parts[-1]] = value
         
-    def _rule_matches(self, rule, pc_set, parts, dblock, *, ancestors=None) -> bool:
+    def _projection_ancestor_index(self, nodes):
+        if self.cf_pi.lower() == "li":
+            # Legacy local-index profiles lack full ancestry. Retain their
+            # existing compatibility behavior; they are not exact-chain stores.
+            return {}
+        return index_nodes(nodes, separator=self.path_separator, path_field=self.cf_path, pi_field=self.cf_pi)
+
+    def _rule_matches(self, rule, pc_set, parts, dblock, *, ancestors=None, node=None) -> bool:
         if rule.get("_root_only") and len(parts) != 1:
             return False
         if rule["_path"] and self.path_separator.join(str(x) for x in rule["_path"]) not in pc_set:
@@ -1380,7 +1392,11 @@ class CompositionFlattener:
             for index in range(len(parts) - len(pattern) + 1):
                 if parts[index:index + len(pattern)] != pattern:
                     continue
-                ancestor = (ancestors or {}).get(self.path_separator.join(parts[index:]))
+                if self.cf_pi.lower() != "li" and node is not None:
+                    _, instances = node_identity(node, separator=self.path_separator, path_field=self.cf_path, pi_field=self.cf_pi)
+                    ancestor = (ancestors or {}).get((tuple(parts[index:]), instances[index:]))
+                else:
+                    ancestor = (ancestors or {}).get(self.path_separator.join(parts[index:]))
                 data = dblock if index == 0 else (ancestor or {}).get(self.cf_data, {})
                 name = self._dpath_get(data, "name.value")
                 if name is None:

@@ -1696,6 +1696,10 @@ class PipelineBuilder:
                 fanout_spec,
                 projection_cache_plan=projection_cache_plan,
             )
+            from ..result_objects import object_projection
+            projection[alias] = await object_projection(self, aql_path, projection[alias], fanout_spec, ast)
+        from ..result_objects import share_object_source
+        share_object_source(projection)
         return {"$project": projection}
 
     def build_sort_stage(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:

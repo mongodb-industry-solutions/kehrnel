@@ -256,19 +256,9 @@ def query_representation(result, request: Request, *, resultset=False):
             "resultSet": rows,
             "meta": {"href": str(request.url)},
         }
-    return {
-        "meta": {
-            "_href": str(request.url),
-            "_type": "RESULTSET",
-            "_schema_version": "1.0.3",
-            "_created": datetime.now(timezone.utc).isoformat(),
-            "_generator": "Kehrnel",
-            "_executed_aql": result.meta.executed_aql,
-        },
-        "q": result.q,
-        "columns": columns,
-        "rows": [[row[name] for name in names] for row in rows],
-    }
+    from kehrnel.engine.domains.openehr.query_result import result_set
+    return result_set(q=result.q, executed_aql=result.meta.executed_aql,
+                      columns=columns, rows=rows, href=str(request.url))
 
 
 async def _execute(payload, request, response, db, feature_mode, *, resultset=False):

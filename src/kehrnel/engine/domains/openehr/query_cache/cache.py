@@ -22,7 +22,7 @@ from .parameters import (
     validate_preparable,
 )
 
-COMPILER_REVISION = "openehr-prepared-v7-nullable-expressions"
+COMPILER_REVISION = "openehr-prepared-v10-occurrence-ordering"
 _owners = WeakSet()
 _owners_lock = RLock()
 
