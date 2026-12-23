@@ -422,10 +422,12 @@ def _load_manifests() -> tuple[list[StrategyManifest], list[dict[str, object]], 
                 errors: list[str] = []
                 if manifest.id in seen:
                     errors.append(f"Duplicate strategy id detected during discovery: {manifest.id}")
+                # Retain loaded duplicates for batch identity validation. A
+                # diagnostic alone must not hide a conflicting package at boot.
+                manifest.pack_root = str(strategy_pack_root(manifest_path).resolve())
+                manifests.append(manifest)
                 if not errors:
                     seen.add(manifest.id)
-                    manifest.pack_root = str(strategy_pack_root(manifest_path).resolve())
-                    manifests.append(manifest)
                     asset_dirs[manifest.id] = str(strategy_pack_root(manifest_path))
                 diagnostics.append(
                     {

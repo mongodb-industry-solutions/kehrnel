@@ -217,3 +217,67 @@ def test_bundled_refresh_rejects_untrusted_or_invalid_replacement_without_mutati
     with pytest.raises(KehrnelError):
         app_module.create_app(str(registry.path), str(tmp_path / "bundles"))
     assert registry.path.read_bytes() == before
+
+
+
+def test_filesystem_discovery_conflict_blocks_startup_before_registry_mutation(tmp_path, monkeypatch):
+    from kehrnel.api import app as app_module
+    for name in ("first_pack", "second_pack"):
+        root = tmp_path / name
+        manifest = pack(root, payload=name)
+        (root / "__init__.py").write_text("")
+        (root / "strategy.py").write_text("class Strategy: pass\n")
+        data = json.loads((root / "manifest.json").read_text())
+        data["entrypoint"] = f"{name}.strategy:Strategy"
+        data["ops"] = []
+        (root / "manifest.json").write_text(json.dumps(data))
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(app_module, "_strategy_paths", lambda: [tmp_path])
+    manifests, diagnostics, _ = app_module._load_manifests()
+    assert len(manifests) == 2
+    assert any("Duplicate strategy id" in str(d["validation_errors"]) for d in diagnostics)
+    registry = FileActivationRegistry(tmp_path / "registry.json")
+    registry.register_manifest(manifests[0])
+    before = registry.path.read_bytes()
+    with pytest.raises(KehrnelError, match="conflicting immutable identities"):
+        app_module.create_app(str(registry.path), str(tmp_path / "bundles"))
+    assert registry.path.read_bytes() == before
+
+
+def test_mongo_backed_app_startup_and_dynamic_registration_remain_strict(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from kehrnel.api import app as app_module
+    from kehrnel.persistence.registry_mongo import MongoActivationRegistry
+    import pymongo
+
+    class EmptyCollection:
+        def estimated_document_count(self): return 0
+        def find(self, query): return []
+
+    class EmptyDatabase:
+        def __getitem__(self, name): return EmptyCollection()
+        def __getattr__(self, name): return EmptyCollection()
+
+    class EmptyClient:
+        def __getitem__(self, name): return EmptyDatabase()
+
+    monkeypatch.setattr(pymongo, "MongoClient", lambda *args, **kwargs: EmptyClient())
+    monkeypatch.setenv("KEHRNEL_REGISTRY_BACKEND", "mongodb")
+    monkeypatch.setenv("KEHRNEL_REGISTRY_MONGODB_URI", "mongodb://unused.invalid")
+    monkeypatch.setenv("KEHRNEL_REGISTRY_PATH", str(tmp_path / "absent.json"))
+    monkeypatch.setenv("KEHRNEL_AUTH_ENABLED", "false")
+    monkeypatch.delenv("CORE_MONGODB_URL", raising=False)
+    manifest = pack(tmp_path / "pack")
+    monkeypatch.setattr(app_module, "_load_manifests", lambda: ([manifest], [], {}))
+    app = app_module.create_app(bundle_path=str(tmp_path / "bundles"))
+    registry = app.state.strategy_runtime.registry
+    assert isinstance(registry, MongoActivationRegistry)
+    assert TestClient(app).get("/health").status_code == 200
+    identity = package_reference(manifest)
+    assert registry.manifest_identities == {manifest.id: identity}
+    registry.register_manifest(manifest.model_copy())
+    (Path(manifest.pack_root) / "code.py").write_text("changed after registration")
+    with pytest.raises(KehrnelError):
+        registry.register_manifest(manifest.model_copy())
+    assert registry.manifest_identities == {manifest.id: identity}
+    assert registry.get_manifest(manifest.id) is manifest
