@@ -1,23 +1,8 @@
 # Kehrnel 0.3.0
 
-This release packages the merged openEHR ingestion, patient-query and runtime
-startup fixes into an installable Python wheel.
+Kehrnel 0.3.0 is available as a versioned Python distribution, with improved openEHR interoperability.
 
-- Accept identifier scheme/namespace aliases in simplified party identifiers,
-  including composition and context composers; preserve supported identifier
-  values and reject conflicting canonical/alias values.
-- Return the canonical openEHR query result envelope, separating runtime
-  diagnostics from query results. Reconstruct selected locatables and full
-  compositions, preserving sibling occurrence identity.
-- Validate five stored-query patterns with synthetic records, including
-  ordering, limits, patient isolation and both supported path separators.
-- Safely refresh trusted bundled strategy identities during startup while
-  retaining external registration conflict checks.
-- Report one installed package version in Python, health and OpenAPI.
-- Test the installed wheel outside the source checkout before distribution.
+- STRUCTURED compositions accept `|id_scheme` and `|id_namespace` in party identifiers, including both composer locations, while preserving their values.
+- AQL responses use the canonical openEHR RESULTSET. Selected full compositions and locatables retain their nested structure and distinct sibling occurrences.
 
-Patient queries use MongoDB aggregation. Multi-patient Search validation and
-full RM-object DISTINCT/grouping/sorting are outside this release's acceptance
-scope. No database deletion or data migration is part of installing this wheel.
-
-See [installation instructions](python-distribution.md).
+Download the wheel, source archive and `SHA256SUMS` from the [release](https://github.com/mongodb-industry-solutions/kehrnel/releases/tag/v0.3.0). See the [installation and upgrade instructions](python-distribution.md).
