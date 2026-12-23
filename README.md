@@ -21,12 +21,31 @@ Removed from active scope:
 - old non-package API tree (`src/api`)
 - old app entrypoint tree (`src/app`)
 
-## Quick Start
+## Installation options
+
+### Published Python wheel
+
+For an existing openEHR deployment, install the [0.3.0 release](https://github.com/mongodb-industry-solutions/kehrnel/releases/tag/v0.3.0) with Python 3.11 or newer:
+
+```bash
+python3 -m venv "$HOME/kehrnel-0.3.0"
+"$HOME/kehrnel-0.3.0/bin/python" -m pip install \
+  'kehrnel-core[api,cli] @ https://github.com/mongodb-industry-solutions/kehrnel/releases/download/v0.3.0/kehrnel_core-0.3.0-py3-none-any.whl'
+"$HOME/kehrnel-0.3.0/bin/python" -c 'import kehrnel; print(kehrnel.__version__)'
+```
+
+The package is distributed through GitHub Releases, not PyPI. MongoDB and your
+registry, environment and data-store configuration remain external to the wheel.
+See the [distribution guide](docs/python-distribution.md) for checksum verification,
+API startup, upgrading an existing service and rollback. On Windows, use
+`$HOME\kehrnel-0.3.0\Scripts\python.exe` in place of the `bin/python` path.
+
+### Source checkout
 
 Recommended one-command startup from a fresh clone:
 
 ```bash
-git clone <repo>
+git clone https://github.com/mongodb-industry-solutions/kehrnel.git
 cd kehrnel
 ./startKehrnel
 ```
@@ -34,7 +53,7 @@ cd kehrnel
 On Windows, use the PowerShell wrapper (requires [Git for Windows](https://git-scm.com/download/win)):
 
 ```powershell
-git clone <repo>
+git clone https://github.com/mongodb-industry-solutions/kehrnel.git
 cd kehrnel
 .\startKehrnel.ps1
 ```
@@ -48,7 +67,7 @@ cd kehrnel
 Manual setup, useful when you want to control the virtual environment yourself:
 
 ```bash
-git clone <repo>
+git clone https://github.com/mongodb-industry-solutions/kehrnel.git
 cd kehrnel
 python3 -m venv .venv
 source .venv/bin/activate
@@ -72,16 +91,16 @@ ERROR: Can not perform a '--user' install. User site-packages are not visible in
 Troubleshooting stale checkouts:
 
 ```bash
-git fetch origin
-git checkout fix/normalize-bson-uuid-results
-git pull --ff-only origin fix/normalize-bson-uuid-results
+git fetch origin main
+git switch main
+git pull --ff-only origin main
 ./startKehrnel
 ```
 
 On startup the script prints its branch and commit, for example:
 
 ```text
-[startKehrnel] Using startKehrnel 2026-07-01.2 from fix/normalize-bson-uuid-results@<commit>
+[startKehrnel] Using startKehrnel <version> from main@<commit>
 ```
 
 If the log says `Installing uv via python3 -m pip`, you are running an old copy of `startKehrnel`; pull the branch again.
@@ -102,6 +121,22 @@ Useful flags:
 ./startKehrnel --port 8080
 ./startKehrnel --no-reload
 ```
+
+### Docker Compose
+
+To run the API from a source checkout in a container, provide your `.env` file
+and build the API profile:
+
+```bash
+git clone https://github.com/mongodb-industry-solutions/kehrnel.git
+cd kehrnel
+cp .env.example .env
+# Edit .env for your MongoDB connection and environment.
+docker compose --profile api up --build kehrnel-api
+```
+
+Compose builds from the checked-out source and exposes the API on
+`http://localhost:8000`.
 
 ## Documentation Serving Model
 
