@@ -244,6 +244,10 @@ async def build_shortened_contains_condition(
     regex = build_shortened_ancestry_regex(codes, separator)
     if not regex:
         return None
+    # An unqualified COMPOSITION is omitted from the coded chain. Its root
+    # (and any unnamed ancestors) still follow the last coded descendant.
+    if chain[0].get("rmType") != "COMPOSITION":
+        regex = regex[:-1] + rf"(?:{re.escape(separator)}[^{re.escape(separator)}]+)*$"
 
     return {
         "$elemMatch": {
