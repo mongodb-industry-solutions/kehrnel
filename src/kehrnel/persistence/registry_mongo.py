@@ -19,9 +19,9 @@ from dataclasses import fields as dataclass_fields
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .activation import EnvironmentActivation
-from .environment import EnvironmentRecord
-from .registry import FileActivationRegistry
+from kehrnel.engine.core.activation import EnvironmentActivation
+from kehrnel.engine.core.environment import EnvironmentRecord
+from kehrnel.engine.core.registry import FileActivationRegistry
 
 log = logging.getLogger(__name__)
 

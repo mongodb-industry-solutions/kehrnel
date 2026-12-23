@@ -49,6 +49,7 @@ _load_local_environment()
 from kehrnel.engine.core.runtime import StrategyRuntime
 from kehrnel.engine.core.manifest import StrategyManifest
 from kehrnel.engine.core.registry import FileActivationRegistry
+from kehrnel.engine.core.strategy_identity import registration_identity
 from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.bundle_store import BundleStore
 from kehrnel.engine.core.pack_validator import StrategyPackValidator
@@ -329,8 +330,12 @@ def _get_rate_limit_clients() -> int:
 # Strategy Discovery
 # ============================================================================
 
+def _bundled_strategy_root() -> Path:
+    return Path(__file__).resolve().parents[1] / "engine" / "strategies"
+
+
 def _strategy_paths() -> list[Path]:
-    paths = [Path(__file__).resolve().parents[1] / "engine" / "strategies"]
+    paths = [_bundled_strategy_root()]
     extra = os.getenv("KEHRNEL_STRATEGY_PATHS")
     if extra:
         # os.pathsep (";" on Windows, ":" elsewhere) so drive letters such as D:\ survive.
@@ -344,6 +349,40 @@ def _strategy_paths() -> list[Path]:
             if part:
                 paths.append(Path(part))
     return paths
+
+
+def _validate_startup_manifests(registry, manifests: list[StrategyManifest]) -> None:
+    """Validate discovery before refreshing the release's bundled manifest cache.
+
+    Bundled code is replaced by an application deployment. Persisted identities
+    describe the previous release; they must not prevent that release upgrade.
+    External registrations and replacements across package roots remain strict.
+    This validation never modifies activations, history or package access rules.
+    """
+    bundled_root = _bundled_strategy_root().resolve()
+    seen = {}
+
+    def bundled_location(manifest):
+        if not manifest or not manifest.pack_root:
+            return None
+        root = Path(manifest.pack_root)
+        if root.name == "specification":
+            root = root.parent
+        root = root.resolve()
+        return root if root.is_relative_to(bundled_root) else None
+
+    for manifest in manifests:
+        # Validate package contents even when refreshing a bundled identity.
+        identity = registration_identity(manifest)
+        if manifest.id in seen and seen[manifest.id] != identity:
+            raise KehrnelError("STRATEGY_REGISTRATION_CONFLICT", 409,
+                               "Discovered strategy id has conflicting immutable identities")
+        seen[manifest.id] = identity
+        existing = registry.get_manifest(manifest.id)
+        location = bundled_location(manifest)
+        if location is not None and location == bundled_location(existing):
+            continue
+        registry.validate_manifest_registration(manifest)
 
 
 def validate_strategy_pack(manifest_data: dict, base_path: Path) -> list[str]:
@@ -546,8 +585,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
     )
     manifests, diagnostics, asset_dirs = _load_manifests()
     # Validate the entire discovery batch before changing registry state.
-    for manifest in manifests:
-        runtime.registry.validate_manifest_registration(manifest)
+    _validate_startup_manifests(runtime.registry, manifests)
     policy_path = os.getenv("KEHRNEL_STRATEGY_ACCESS_FILE")
     if policy_path:
         resolved_policy = Path(policy_path).resolve()
