@@ -24,5 +24,8 @@ export KEHRNEL_SKIP_DOTENV=true
   tests/contract/test_strategy_portfolio.py \
   tests/contract/test_source_aware_strategy_compiler.py \
   tests/contract/test_strategy_pack_loader.py \
+  tests/contract/test_strategy_registration_integrity.py \
+  tests/contract/test_environment_domain_and_mongo_registry.py \
+  tests/unit/test_strategy_identity_package_roots.py \
   tests/contract/test_strategy_pack_validation.py \
   tests/contract/test_strategy_packs_portable.py

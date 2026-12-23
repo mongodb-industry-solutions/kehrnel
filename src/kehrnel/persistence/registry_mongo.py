@@ -19,9 +19,9 @@ from dataclasses import fields as dataclass_fields
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .activation import EnvironmentActivation
-from .environment import EnvironmentRecord
-from .registry import FileActivationRegistry
+from kehrnel.engine.core.activation import EnvironmentActivation
+from kehrnel.engine.core.environment import EnvironmentRecord
+from kehrnel.engine.core.registry import FileActivationRegistry
 
 log = logging.getLogger(__name__)
 
@@ -117,8 +117,13 @@ class MongoActivationRegistry(FileActivationRegistry):
         del env_ids
 
     def register_manifest(self, manifest) -> None:
-        # Manifests come from disk at every startup; they are not persisted.
+        # Keep the shared immutable-registration checks, but do not persist
+        # disk-discovered manifests or rewrite environment state in MongoDB.
+        identity = self.validate_manifest_registration(manifest)
+        if self.manifest_identities.get(manifest.id) == identity:
+            return
         self.manifests[manifest.id] = manifest
+        self.manifest_identities[manifest.id] = identity
 
     def list_history(self, env_id: str, domain: str) -> List[Dict[str, Any]]:
         return super().list_history(env_id, domain)

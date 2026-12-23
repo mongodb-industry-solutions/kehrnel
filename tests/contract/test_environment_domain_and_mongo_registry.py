@@ -9,6 +9,7 @@ import uuid
 import pytest
 
 from kehrnel.engine.core.environment import EnvironmentRecord
+from kehrnel.persistence.registry_mongo import MongoActivationRegistry
 
 MONGO_URI = os.getenv("FHIR_TEST_MONGODB_URI") or os.getenv("MONGODB_URI")
 
@@ -29,7 +30,6 @@ def test_mongo_registry_round_trip_and_file_import(tmp_path):
     import pymongo
 
     from kehrnel.engine.core.activation import EnvironmentActivation
-    from kehrnel.persistence.registry_mongo import MongoActivationRegistry
 
     database = f"kehrnel_registry_test_{uuid.uuid4().hex[:6]}"
     legacy = tmp_path / "reg.json"
