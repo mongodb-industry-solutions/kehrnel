@@ -1,0 +1,35 @@
+{
+  "mongo_version": "8.0.17",
+  "compositions": 120,
+  "base_nodes_each": 46,
+  "mirror_nodes_each": 4,
+  "query_rows": 100,
+  "repetitions": 10,
+  "warmups": 3,
+  "bson_bytes": {
+    "compositions_rps": 1199880,
+    "compositions_search": 116160,
+    "inline_base": 1000800,
+    "inline_search": 97320
+  },
+  "combined_bytes_saved_pct": 16.56,
+  "latency_ms": {
+    "base": {
+      "median": 122.591,
+      "max": 126.251
+    },
+    "inline_base": {
+      "median": 157.086,
+      "max": 161.272
+    },
+    "mirror_read": {
+      "median": 1.115,
+      "max": 1.261
+    },
+    "inline_mirror_read": {
+      "median": 4.619,
+      "max": 6.351
+    }
+  },
+  "scope": "Synthetic localhost, uncompressed BSON, native decode compatibility stage; excludes Atlas Search and production index/compression cost."
+}

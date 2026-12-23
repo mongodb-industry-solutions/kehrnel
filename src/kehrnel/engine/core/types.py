@@ -17,6 +17,8 @@ class QueryResult:
     engine_used: str
     rows: List[Dict[str, Any]] = field(default_factory=list)
     explain: Optional[Dict[str, Any]] = None
+    columns: Optional[List[Dict[str, Any]]] = None
+    result_set: Optional[Dict[str, Any]] = None
 
 
 @dataclass

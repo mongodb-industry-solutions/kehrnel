@@ -171,6 +171,15 @@ async def execute(ctx: StrategyContext, plan: QueryPlan) -> QueryResult:
             message="The openEHR storage adapter returned an invalid query result.",
             details={"engine": plan.engine, "collection": collection},
         )
+    contract = plan.plan.get("result_contract") or {}
+    if contract:
+        from .result_objects import decode_object_rows
+        try:
+            rows = decode_object_rows(rows, contract["schema"], contract["shortcuts"], contract["codes"], contract.get("value_shortcuts"))
+        except (ValueError, KeyError, TypeError) as exc:
+            raise KehrnelError(code="OPENEHR_QUERY_RECONSTRUCTION_FAILED", status=502,
+                message="The selected RM object could not be reconstructed from its stored snapshot.",
+                details={"errorType": type(exc).__name__}) from exc
     if rows:
         normalize_binary_uuid = _uses_uuid_binary_ids(ctx.config)
         rows = [
@@ -195,4 +204,7 @@ async def execute(ctx: StrategyContext, plan: QueryPlan) -> QueryResult:
         explain_timings["kehrnel_db_ms"] = db_duration_ms
         explain_timings["kehrnel_result_ms"] = round((perf_counter() - result_started) * 1000, 3)
         explain["timings"] = explain_timings
-    return QueryResult(engine_used=plan.engine, rows=rows, explain=explain)
+    from kehrnel.engine.domains.openehr.query_result import result_columns, result_set
+    columns = result_columns(contract["ast"]) if contract else None
+    public = result_set(q=contract["q"], executed_aql=contract["executed_aql"], columns=columns, rows=rows) if contract.get("q") else None
+    return QueryResult(engine_used=plan.engine, rows=rows, explain=explain, columns=columns, result_set=public)

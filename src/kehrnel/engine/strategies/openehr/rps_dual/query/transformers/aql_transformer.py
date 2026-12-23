@@ -1,4 +1,5 @@
 # src/kehrnel/api/compatibility/v1/aql/transformers/aql_transformer.py
+from copy import deepcopy
 from typing import Any, Dict, List, Optional
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from .ast_validator import ASTValidator
@@ -43,7 +44,9 @@ class AQLtoMQLTransformer:
         require_exact_path_correlation: bool = False,
         search_field_types: Optional[Dict[str, Any]] = None,
     ):
-        self.ast = ast
+        from kehrnel.engine.domains.openehr.aql.aliases import with_ehr_alias
+        from kehrnel.engine.domains.openehr.query_result import with_projection_aliases
+        self.ast = with_projection_aliases(with_ehr_alias(ast))
         self.ehr_id = ehr_id
         self.db = db
         self.search_index_name = search_index_name
@@ -274,9 +277,31 @@ class AQLtoMQLTransformer:
                 fanout_stages[0] = {"$addFields": {**fanout_fields, **lookup_fields}}
                 projection_path_lookup_stage = None
 
-        # 6. Build the $project stage from the SELECT clause
+        # ORDER BY can refer to a scalar path absent from SELECT (including
+        # SELECT of a full RM object). Preserve that exact row-bound value
+        # through projection, then remove it after sorting/pagination.
+        projection_ast = deepcopy(self.ast)
+        selected = projection_ast.get("select", {}).get("columns", {})
+        selected_paths = {col.get("value", {}).get("path") for col in selected.values()}
+        selected_aliases = {col.get("alias") for col in selected.values()}
+        order = self.ast.get("orderBy", {})
+        order_columns = order.get("columns", order)
+        hidden_sort_fields = []
+        for column in order_columns.values():
+            path = column.get("path")
+            if not path or path in selected_paths or path in selected_aliases:
+                continue
+            if self.ast.get("select", {}).get("distinct") or has_mixed_aggregate_projection:
+                raise ValueError("ORDER BY paths must be selected when DISTINCT or mixed aggregates are used")
+            field = f"__aql_order_{len(hidden_sort_fields)}"
+            while field in selected_aliases:
+                field += "_"
+            selected[field] = {"alias": field, "value": {"type": "path", "path": path}}
+            selected_aliases.add(field)
+            selected_paths.add(path)
+            hidden_sort_fields.append(field)
         project_stage = await self.pipeline_builder.build_project_stage(
-            self.ast,
+            projection_ast,
             projection_cache_plan=projection_cache_plan,
         )
 
@@ -286,7 +311,7 @@ class AQLtoMQLTransformer:
         distinct_stages = self.pipeline_builder.build_distinct_stages(self.ast, projected_fields)
 
         # 8. Build the $sort stage from ORDER BY clause
-        sort_stage = self.pipeline_builder.build_sort_stage(self.ast)
+        sort_stage = self.pipeline_builder.build_sort_stage(projection_ast)
 
         pre_projection_sort = None
         if not distinct_stages:
@@ -357,6 +382,8 @@ class AQLtoMQLTransformer:
 
         pipeline.extend(self.pipeline_builder.original_temporal_result_stages())
         
+        if hidden_sort_fields:
+            pipeline.append({"$unset": hidden_sort_fields})
         return pipeline
 
     async def build_search_pipeline(self) -> List[Dict[str, Any]]:
