@@ -350,6 +350,7 @@ def _load_manifests() -> tuple[list[StrategyManifest], list[dict[str, object]], 
 
 def create_app(registry_path: str | None = None, bundle_path: str | None = None) -> FastAPI:
     load_dotenv(find_dotenv(".env.local", usecwd=True), override=False)
+    from kehrnel.api.core.admin.acceptance_routes import router as acceptance_router
     from kehrnel.api.core.admin.activation_routes import router as activation_router
     from kehrnel.api.core.admin.ops_by_domain import router as ops_domain_router
     from kehrnel.api.core.admin.routes import router as admin_router
@@ -483,6 +484,9 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         )
         jobs_store = None
     app.state.synthetic_job_manager = SyntheticJobManager(runtime, store=jobs_store)
+    from kehrnel.engine.core.acceptance.service import AcceptanceService
+
+    app.state.acceptance = AcceptanceService(runtime, app)
     app.state.strategy_diagnostics = diagnostics
     app.state.bundle_store = bundle_store
     app.state.strategy_asset_dirs = asset_dirs
@@ -766,6 +770,7 @@ def create_app(registry_path: str | None = None, bundle_path: str | None = None)
         admin_router,
         ops_domain_router,
         activation_router,
+        acceptance_router,
         fhir_domain_router,
         openehr_domain_router,
         snomedct_domain_router,

@@ -1,0 +1,105 @@
+"""Reference evaluators over canonical compositions and the judgement of answers."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from kehrnel.engine.core.acceptance.corpus import CorpusInventory, evaluate_reference, resolve_corpus_placeholder, rm_path_values
+from kehrnel.engine.core.acceptance.drivers.base import DriverAnswer
+from kehrnel.engine.core.acceptance.expectations import compare_rows, fragment_mismatch, judge
+from kehrnel.engine.core.acceptance.models import Expectation, Outcome, Scenario
+
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLES = ROOT / "src/kehrnel/engine/strategies/openehr/rps_dual/samples/reference/canonical"
+
+
+def _composition(template_dir: str, index: int = 0) -> dict:
+    files = sorted((SAMPLES / template_dir).glob("*.json"))
+    return json.loads(files[index].read_text(encoding="utf-8"))
+
+
+def _inventory() -> CorpusInventory:
+    documents = []
+    for i in range(3):
+        documents.append({"ehr_id": "ehr-a", "template_id": "sample_laboratory_v0.4", "canonicalJSON": _composition("sample_laboratory_v0_4", i)})
+    documents.append({"ehr_id": "ehr-b", "template_id": "sample_laboratory_v0.4", "canonicalJSON": _composition("sample_laboratory_v0_4", 3)})
+    documents.append({"ehr_id": "ehr-b", "template_id": "sample_immunization_list_v0.5", "canonicalJSON": _composition("sample_immunization_list_v0_5", 0)})
+    return CorpusInventory.from_documents(documents)
+
+
+def test_rm_path_walker_handles_attributes_lists_and_predicates():
+    composition = _composition("sample_laboratory_v0_4")
+    assert rm_path_values(composition, "archetype_details/template_id/value") == ["sample_laboratory_v0.4"]
+    assert len(rm_path_values(composition, "context/start_time/value")) == 1
+    centre = rm_path_values(composition, "context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]/value/defining_code/code_string")
+    assert len(centre) == 1 and isinstance(centre[0], str)
+    assert rm_path_values(composition, "context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0,'Administrative context']") != []
+    assert rm_path_values(composition, "context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0,'Nope']") == []
+    assert rm_path_values(composition, "nowhere/at_all") == []
+
+
+def test_reference_evaluators_derive_expected_rows_from_the_corpus():
+    inventory = _inventory()
+    assert inventory.describe() == {"compositions": 5, "patients": 2, "templates": {"sample_laboratory_v0.4": 4, "sample_immunization_list_v0.5": 1}}
+    assert evaluate_reference(inventory, "count_compositions", {})["rows"] == [[5]]
+    assert evaluate_reference(inventory, "count_compositions", {"template_id": "sample_laboratory_v0.4"})["rows"] == [[4]]
+    assert evaluate_reference(inventory, "count_compositions", {"ehr_id": "ehr-b"})["rows"] == [[2]]
+    assert evaluate_reference(inventory, "distinct_ehr_count", {})["rows"] == [[2]]
+    assert evaluate_reference(inventory, "distinct_ehr_ids", {"template_id": "sample_immunization_list_v0.5"})["rows"] == [["ehr-b"]]
+    ordered = evaluate_reference(inventory, "compositions_ordered", {"template_id": "sample_laboratory_v0.4", "limit": 2, "descending": True})
+    assert ordered["ordered"] is True and len(ordered["rows"]) == 2
+    assert ordered["rows"][0][1] >= ordered["rows"][1][1]
+    settings = evaluate_reference(inventory, "distinct_values", {"path": "context/setting/defining_code/code_string"})
+    assert settings["rows"] and all(len(row) == 1 for row in settings["rows"])
+    assert resolve_corpus_placeholder(inventory, "corpus:ehr_id:0") == "ehr-a"
+    assert resolve_corpus_placeholder(inventory, "corpus:ehr_id:9") is None
+
+
+def test_compare_rows_is_order_insensitive_unless_asked():
+    assert compare_rows([[1], [2]], [[2], [1]]) is None
+    assert compare_rows([[1]], [[1.0]]) is None
+    assert "Expected 2 rows, got 1" in compare_rows([[1], [2]], [[1]])
+    assert "differ" in compare_rows([["a"]], [["b"]])
+    assert compare_rows([["e1", "2024"], ["e2", "2023"]], [["e2", "2023"], ["e1", "2024"]], ordered=True, order_column=1, descending=True).startswith("Rows are right but not")
+    assert compare_rows([["e1", "2024"], ["e2", "2023"]], [["e1", "2024"], ["e2", "2023"]], ordered=True, order_column=1, descending=True) is None
+
+
+def test_fragment_mismatch_reports_the_first_difference():
+    assert fragment_mismatch({"a": {"b": 1}, "c": [1, 2]}, {"a": {"b": 1}}) is None
+    assert fragment_mismatch([{"id": "x"}, {"id": "y"}], [{"id": "y"}]) is None
+    assert fragment_mismatch({"a": {"b": 1}}, {"a": {"b": 2}}) == "$.a.b is 1, expected 2"
+    assert fragment_mismatch({"a": {}}, {"a": {"b": 2}}) == "$.a.b is missing"
+
+
+def _scenario(expected: dict, request: dict | None = None) -> Scenario:
+    return Scenario(id="s", category="AQL", name="s", driver="openehr_rest", request=request or {"method": "POST", "path": "/query/aql"}, expected=Expectation(**expected))
+
+
+def test_judge_maps_answers_to_outcomes():
+    inventory = _inventory()
+    aql = _scenario({"source": "evaluator", "ref": "count_compositions", "columns": ["compositions"]})
+    ok = DriverAnswer(status=200, body={"columns": [{"name": "compositions"}], "rows": [[5]]}, elapsed_ms=3, bytes=40)
+    assert judge(aql, ok, inventory)[0] == Outcome.passed
+    wrong = DriverAnswer(status=200, body={"columns": [{"name": "compositions"}], "rows": [[4]]})
+    outcome, message, artifact = judge(aql, wrong, inventory)
+    assert outcome == Outcome.failed and "Rows differ" in message and artifact["expected"] == {"rows": [[5]]}
+    renamed = DriverAnswer(status=200, body={"columns": [{"name": "n"}], "rows": [[5]]})
+    assert judge(aql, renamed, inventory)[0] == Outcome.partial
+    assert judge(aql, DriverAnswer(status=0, error="ConnectError: refused"), inventory)[0] == Outcome.blocked
+    assert judge(aql, DriverAnswer(status=422, body={"error": {"code": "AQL_FEATURE_UNSUPPORTED", "message": "no"}}), inventory)[0] == Outcome.unsupported
+    assert judge(aql, DriverAnswer(status=500, body={"error": {"code": "INTERNAL_ERROR", "message": "boom"}}), inventory)[0] == Outcome.failed
+
+    rejection = _scenario({"source": "rejection", "status": 400})
+    assert judge(rejection, DriverAnswer(status=400, body={"error": {"code": "INVALID_AQL"}}), inventory)[0] == Outcome.passed
+    assert judge(rejection, DriverAnswer(status=200, body={"rows": []}), inventory)[0] == Outcome.failed
+    coded = _scenario({"source": "rejection", "status": 409, "error_code": "EHR_EXISTS"})
+    assert judge(coded, DriverAnswer(status=409, body={"error": {"code": "CONFLICT"}}), inventory)[0] == Outcome.partial
+
+    lifecycle = _scenario({"source": "lifecycle", "status": 201, "value": {"ehr_id": {"value": "abc"}}}, {"method": "PUT", "path": "/ehr/abc"})
+    assert judge(lifecycle, DriverAnswer(status=201, body={"ehr_id": {"value": "abc"}, "time_created": {}}), inventory)[0] == Outcome.passed
+    outcome, message, _ = judge(lifecycle, DriverAnswer(status=201, body={"_id": {"value": "abc"}}), inventory)
+    assert outcome == Outcome.partial and "ehr_id is missing" in message
+
+    rule = _scenario({"source": "rule", "ref": "row_count", "row_count": 0})
+    assert judge(rule, DriverAnswer(status=200, body={"rows": []}), inventory)[0] == Outcome.passed
+    assert judge(rule, DriverAnswer(status=200, body={"rows": [[1]]}), inventory)[0] == Outcome.failed

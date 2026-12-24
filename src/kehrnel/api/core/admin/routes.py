@@ -667,7 +667,7 @@ async def health():
     return {
         "ok": True,
         "service": "kehrnel",
-        "capabilities": ["activation-reconciliation", "data-stores", "configuration-releases"],
+        "capabilities": ["activation-reconciliation", "data-stores", "configuration-releases", "acceptance"],
         "version": runtime_version,
         "build_sha": build_sha if len(build_sha) == 40 and all(c in "0123456789abcdefABCDEF" for c in build_sha) else None,
     }

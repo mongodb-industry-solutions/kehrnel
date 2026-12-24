@@ -187,6 +187,8 @@ app.add_typer(mcp_app, name="mcp")
 app.add_typer(terminology_app, name="terminology")
 app.add_typer(fhir_app, name="fhir")
 app.add_typer(dicom_app, name="dicom")
+acceptance_app = typer.Typer(help="Strategy acceptance: conformance suites and operation packs on a test sandbox", rich_markup_mode="rich")
+app.add_typer(acceptance_app, name="acceptance")
 
 
 @app.callback(invoke_without_command=True)
@@ -3662,6 +3664,170 @@ def common_map_skeleton(ctx: typer.Context):
 def common_convert_openehr(ctx: typer.Context):
     """Convert canonical, FLAT, or STRUCTURED compositions with an exact OPT."""
     _run_module("kehrnel.engine.domains.openehr.simplified", ctx.args)
+
+
+# ---------------------------------------------------------------------------
+# Strategy acceptance (docs/strategy-acceptance.md)
+# ---------------------------------------------------------------------------
+
+
+def _acceptance_base(runtime_url: Optional[str], env: Optional[str], slot: Optional[str]) -> tuple[str, str, str]:
+    base = _resolve_runtime_url(runtime_url)
+    if not base:
+        raise typer.BadParameter("No runtime URL configured. Use `kehrnel context set --runtime-url ...` or pass --runtime-url.")
+    env_id = _require_env(env)
+    slot_value = _require_strategy(slot)
+    return base.rstrip("/"), env_id, slot_value
+
+
+def _acceptance_call(method: str, url: str, api_key: Optional[str], payload: Optional[dict] = None, *, expect: int = 200) -> dict:
+    status, data = _http_json(method, url, _resolve_api_key(api_key), payload)
+    if status >= 400 or (expect and status != expect and status >= 300):
+        _emit_json({"status": status, **(data if isinstance(data, dict) else {"response": data})})
+        raise typer.Exit(1)
+    return data if isinstance(data, dict) else {"response": data}
+
+
+@acceptance_app.command("suites")
+def acceptance_suites(
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot", help="Activation slot, e.g. openehr or openehr:rps_dual_ibm"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """Suites that apply to the activation's interaction contracts."""
+    base, env_id, slot_value = _acceptance_base(runtime_url, env, slot)
+    _emit_json(_acceptance_call("GET", f"{base}/environments/{env_id}/activations/{slot_value}/acceptance/suites", api_key))
+
+
+@acceptance_app.command("plan")
+def acceptance_plan(
+    suite: str = typer.Option(..., "--suite", help="Suite id, e.g. openehr.rest-aql"),
+    data_store: str = typer.Option(..., "--data-store", help="A test sandbox of the activation, e.g. store-2"),
+    seed: Optional[int] = typer.Option(None, "--seed", help="Corpus seed override"),
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """Plan a run without starting it: store checks, release, scenarios that will not run."""
+    base, env_id, slot_value = _acceptance_base(runtime_url, env, slot)
+    body: Dict[str, Any] = {"suite_id": suite, "data_store": data_store}
+    if seed is not None:
+        body["corpus"] = {"seed": seed}
+    _emit_json(_acceptance_call("POST", f"{base}/environments/{env_id}/activations/{slot_value}/acceptance/plan", api_key, body))
+
+
+@acceptance_app.command("run")
+def acceptance_run(
+    suite: str = typer.Option(..., "--suite"),
+    data_store: str = typer.Option(..., "--data-store"),
+    seed: Optional[int] = typer.Option(None, "--seed"),
+    wait: bool = typer.Option(False, "--wait", help="Poll until the run ends and print the final run"),
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """Plan and start a run on a test sandbox."""
+    import time as _time
+
+    base, env_id, slot_value = _acceptance_base(runtime_url, env, slot)
+    prefix = f"{base}/environments/{env_id}/activations/{slot_value}/acceptance"
+    body: Dict[str, Any] = {"suite_id": suite, "data_store": data_store}
+    if seed is not None:
+        body["corpus"] = {"seed": seed}
+    plan = _acceptance_call("POST", f"{prefix}/plan", api_key, body).get("plan") or {}
+    started = _acceptance_call("POST", f"{prefix}/runs", api_key, {"plan_id": plan.get("plan_id")}, expect=202)
+    run = started.get("run") or {}
+    if not wait:
+        _emit_json({"plan": plan, "run": run})
+        return
+    run_id = run.get("run_id")
+    while run.get("status") in ("queued", "running"):
+        _time.sleep(2)
+        run = _acceptance_call("GET", f"{prefix}/runs/{run_id}", api_key).get("run") or run
+    _emit_json({"run": run})
+    raise typer.Exit(0 if run.get("status") == "completed" else 1)
+
+
+@acceptance_app.command("runs")
+def acceptance_runs(
+    suite: Optional[str] = typer.Option(None, "--suite"),
+    limit: int = typer.Option(20, "--limit"),
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """Past and active runs of the activation, newest first."""
+    base, env_id, slot_value = _acceptance_base(runtime_url, env, slot)
+    query = urllib.parse.urlencode({k: v for k, v in (("suite_id", suite), ("limit", limit)) if v is not None})
+    _emit_json(_acceptance_call("GET", f"{base}/environments/{env_id}/activations/{slot_value}/acceptance/runs?{query}", api_key))
+
+
+@acceptance_app.command("status")
+def acceptance_status(
+    run_id: str = typer.Argument(...),
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """One run with its phases, outcomes and summary."""
+    base, env_id, slot_value = _acceptance_base(runtime_url, env, slot)
+    _emit_json(_acceptance_call("GET", f"{base}/environments/{env_id}/activations/{slot_value}/acceptance/runs/{urllib.parse.quote(run_id)}", api_key))
+
+
+@acceptance_app.command("cancel")
+def acceptance_cancel(
+    run_id: str = typer.Argument(...),
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """Cancel an active run. Scenarios not yet executed are recorded as not run."""
+    base, env_id, slot_value = _acceptance_base(runtime_url, env, slot)
+    _emit_json(_acceptance_call("POST", f"{base}/environments/{env_id}/activations/{slot_value}/acceptance/runs/{urllib.parse.quote(run_id)}/cancel", api_key, {}))
+
+
+@acceptance_app.command("report")
+def acceptance_report(
+    run_id: str = typer.Argument(...),
+    fmt: str = typer.Option("markdown", "--format", help="markdown or json"),
+    out: Optional[Path] = typer.Option(None, "--out", help="Write the report to this file instead of stdout"),
+    env: Optional[str] = typer.Option(None, "--env"),
+    slot: Optional[str] = typer.Option(None, "--slot"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """The run report. Markdown is the shareable form; JSON is the full public run record."""
+    base, env_id, slot_value = _acceptance_base(runtime_url, env, slot)
+    data = _acceptance_call("GET", f"{base}/environments/{env_id}/activations/{slot_value}/acceptance/runs/{urllib.parse.quote(run_id)}/report?format={urllib.parse.quote(fmt)}", api_key)
+    content = str(data.get("content") or "")
+    if out:
+        out.write_text(content, encoding="utf-8")
+        typer.echo(f"wrote {out}")
+    else:
+        typer.echo(content)
+
+
+@acceptance_app.command("compare")
+def acceptance_compare(
+    first: str = typer.Argument(..., help="Run id"),
+    second: str = typer.Argument(..., help="Run id"),
+    env: Optional[str] = typer.Option(None, "--env"),
+    runtime_url: Optional[str] = typer.Option(None),
+    api_key: Optional[str] = typer.Option(None),
+):
+    """Changed outcomes between two comparable runs (same suite, version and corpus)."""
+    base = _resolve_runtime_url(runtime_url)
+    if not base:
+        raise typer.BadParameter("No runtime URL configured.")
+    env_id = _require_env(env)
+    query = urllib.parse.urlencode({"runs": f"{first},{second}"})
+    _emit_json(_acceptance_call("GET", f"{base.rstrip('/')}/environments/{env_id}/acceptance/compare?{query}", api_key))
 
 
 @app.command("version")

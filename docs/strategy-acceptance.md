@@ -128,11 +128,12 @@ live configuration record the digest of that configuration at run start.
 
 Runs are documents in the activation's factory database
 (`factory_database`, [strategy-factory-and-targets.md](strategy-factory-and-targets.md)),
-collection `acceptance_runs`, keyed by `run_id`, indexed on the comparison
-key. They are never written to the data store under test. Scenario outcomes
-large enough to matter (full reconstructed objects, row dumps) go to
-`acceptance_run_artifacts` with a size cap and a retention setting; the run
-document keeps digests.
+collection `_kehrnel_acceptance_runs`, keyed by `run_id`, indexed on the
+comparison key (plans wait in `_kehrnel_acceptance_plans` for fifteen
+minutes). They are never written to the data store under test. Scenario
+outcomes large enough to matter (full reconstructed objects, row dumps) go to
+`_kehrnel_acceptance_run_artifacts` with a size cap of 256 KiB per scenario;
+the run document keeps the reference.
 
 Dropping or recreating a data store does not delete its runs; the run keeps
 the store id and the store's database name at run time.
@@ -165,9 +166,16 @@ the store id and the store's database name at run time.
 
 ### Corpus
 
-Reuse the synthetic job manager (`POST /environments/{env}/synthetic/jobs`)
-with a fixed seed, so acceptance data is generated the way customers
-generate data. The conformance corpus is small and deliberately shaped:
+Reuse the strategy's own generator op (`synthetic_generate_batch`, the one
+behind `POST /environments/{env}/synthetic/jobs`) with a fixed seed, so
+acceptance data is generated the way customers generate data. Release 1
+uploads the suite's templates through the native API, generates the corpus in
+model mode into the test sandbox, reads the canonical compositions back and
+derives expected AQL answers from them with a reference evaluator that is
+not the query engine. The sandbox must be empty when the run is planned and
+keeps the corpus afterwards; emptying it is the sandbox's own action
+([release 1 design](strategy-acceptance-release-1-design.md)). The
+conformance corpus is small and deliberately shaped:
 short, typical and long histories; several templates sharing concepts;
 repeated siblings with distinct occurrence identity; optional paths present
 in only some records; empty optional fields, zero and false values; Unicode,
@@ -215,8 +223,10 @@ remaining scenarios; it is never deleted silently.
 ### CLI
 
 `kehrnel acceptance suites`, `kehrnel acceptance plan`, `kehrnel acceptance
-run`, `kehrnel acceptance runs`, `kehrnel acceptance report`, `kehrnel
-acceptance compare`. Same options as the API; the wheel must be able to run
+run [--wait]`, `kehrnel acceptance runs`, `kehrnel acceptance status`,
+`kehrnel acceptance cancel`, `kehrnel acceptance report [--format markdown|json]
+[--out file]`, `kehrnel acceptance compare`. Same options as the API
+(`--env`, `--slot`, `--data-store`, `--seed`); the wheel must be able to run
 the openEHR suites against a local MongoDB with no Healthcare Data Lab.
 Migrate `terminology benchmark-retrieval` into this model when SNOMED gets an
 operation pack; until then leave it.

@@ -1,0 +1,37 @@
+[
+  {
+    "q": "SELECT d/data[at0001]/items[at0002]/value/defining_code/code_string AS diagnosisCode, d/data[at0001]/items[at0002]/value/value AS diagnosisName, d/name/value AS diagnosisType, d/data[at0001]/items[at0003]/value/value AS clinicallyRecognizedDatetime, c/context/start_time/value AS datetime, q/items[at0004]/value/defining_code/code_string AS diagnosticStatus, q/items[at0060]/value/defining_code/code_string AS currentPast, q/items[at0083]/value/defining_code/code_string AS ResolutionPhase FROM EHR[ehr_id/value=$ehrId] CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.adhoc.v1,'Consulta'] CONTAINS EVALUATION d[openEHR-EHR-EVALUATION.problem_diagnosis.v1] CONTAINS CLUSTER q[openEHR-EHR-CLUSTER.problem_qualifier.v2] ORDER BY c/context/start_time/value DESC",
+    "name": "pos::get_all_diagnoses",
+    "type": "AQL",
+    "version": "1.0.0",
+    "saved": "2026-05-25T12:08:29.530752Z"
+  },
+  {
+    "q": "SELECT c/uid/value AS composition_uid, c/archetype_details/template_id/value AS template_id, c/name/value AS composition_name, c/context/start_time/value AS composition_start_time, c/context/end_time/value AS composition_end_time, c/context/location AS location, c/composer/name AS composer, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0007]/items[at0002]/value/value AS care_process_type, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0007]/items[at0005]/items[at0016]/value/value AS care_process_status,  c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0007]/items[at0005]/items[at0017]/value/value AS care_process_start, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0007]/items[at0005]/items[at0018]/value/value AS care_process_end, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0028]/value/value AS process_orchestration_type, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0009]/items[at0010]/value/value AS bpmn_process_definition, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0009]/items[at0011]/value/value AS bpmn_process_instance, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0012]/value/value AS care_setting, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0013]/items[at0019]/value/value AS orchestration_status, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0013]/items[at0020]/value/value AS orchestration_start, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0013]/items[at0021]/value/value AS orchestration_end, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0014]/items[at0022]/value/value AS active_phase_status, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0014]/items[at0023]/value/value AS active_phase_start, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0014]/items[at0024]/value/value AS active_phase_end, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0015]/items[at0025]/value/value AS phase_history_status, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0015]/items[at0026]/value/value AS phase_history_start, c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0015]/items[at0027]/value/value AS phase_history_end,  c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0007]/items[at0005]/items[at0016]/value/defining_code/code_string AS care_process_status_code FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value = $ehr_id AND c/archetype_details/template_id/value = $template_id AND c/content[openEHR-EHR-ADMIN_ENTRY.care_process_orchestration.v0]/data[at0001]/items[at0008]/items[at0013]/items[at0019]/value/defining_code/code_string = '300000004' ORDER BY c/context/start_time/value DESC",
+    "name": "pos::get_compositions_by_template",
+    "type": "AQL",
+    "version": "1.0.0",
+    "saved": "2026-06-05T00:00:00.000000Z"
+  },
+  {
+    "q": "SELECT c/uid/value AS compositionId, c/context/start_time/value AS entryTimeStamp, c/context/other_context/items[openEHR-EHR-CLUSTER.metadata.v0]/items[openEHR-EHR-CLUSTER.composition_state.v0]/items[at0001]/value/value AS compositionState, c/context/location AS careUnitName, c/composer/name AS mainProviderName, c/composer/external_ref/id/value AS userId, c/archetype_details/template_id/value AS templateId FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value = $ehrId ORDER BY c/context/start_time/value DESC",
+    "name": "pos::get_journalview_entries",
+    "type": "AQL",
+    "version": "1.0.0",
+    "saved": "2026-06-09T00:00:00.000000Z"
+  },
+  {
+    "name": "pos::get_latest_composition_by_template",
+    "type": "AQL",
+    "version": "1.0.0",
+    "saved": "2026-05-14T00:00:00.000000Z",
+    "q": "SELECT c/uid/value, c/context/start_time/value AS start_time FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value = $ehr_id AND c/archetype_details/template_id/value = $template_id ORDER BY c/context/start_time/value DESC LIMIT 1"
+  },
+  {
+    "q": "SELECT c/content[openEHR-EHR-INSTRUCTION.service_request.v1]/protocol[at0008]/items[at0010]/value/value AS ProductId, c/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]/value/value AS prescriptionDate, c/composer/name AS prescriptionClinition, c/content[openEHR-EHR-INSTRUCTION.service_request.v1]/activities[at0001]/description[at0009]/items[openEHR-EHR-CLUSTER.device.v1]/items[at0007]/value/value AS prescriptionExpiryDate, c/uid/value AS compositionId, c/context/start_time/value AS startTime FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value = $ehr_id AND c/archetype_details/template_id/value = $template_id ORDER BY c/context/start_time/value DESC",
+    "name": "pos::get_prescribed_applications_1",
+    "type": "AQL",
+    "version": "1.0.0",
+    "saved": "2026-09-15T06:11:49.55073Z"
+  }
+]

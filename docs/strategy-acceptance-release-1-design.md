@@ -134,9 +134,19 @@ Error codes: `ACCEPTANCE_SUITE_NOT_FOUND`, `ACCEPTANCE_STORE_REFUSED`
   runs or scores these values; `report.compare` ignores them.
 - A scenario the strategy does not advertise (its manifest lacks the
   capability or op) is `unsupported` and stays in the required denominator.
-- The corpus is loaded into the test store under a run-specific tag, and the
-  `report` phase removes exactly the records with that tag; the store's other
-  data is untouched. A cancelled run still removes its corpus.
+- A run needs an empty test sandbox: `planner` asks the native API for the
+  composition count and refuses (`ACCEPTANCE_STORE_REFUSED`) when it is not
+  zero, so the reference evaluator and the strategy see the same corpus. The
+  corpus stays in the sandbox after the run (its canonical form in
+  `_kehrnel_acceptance_corpus`) so people can inspect what was asked; the
+  sandbox's own "Empty" action removes it. Nothing in the run deletes data.
+- The `generate` phase uploads the suite's OPTs through the native template
+  endpoint, then calls the strategy's `synthetic_generate_batch` in model
+  mode with the suite seed (the op seeds its generator when `seed` is given).
+  The `load` phase reads the canonical corpus back; AQL expectations are
+  computed from it by `corpus.EVALUATORS`, never by the query engine.
+- Scenario order inside a suite matters: AQL scenarios run before the
+  COMPOSITION lifecycle writes, so corpus counts stay exact.
 - `store` writes runs once at completion plus phase updates; outcomes are
   appended as phases finish. Artifacts over 256 KiB per scenario are
   truncated with a note. Runs are never deleted by store drop or recreate.
@@ -198,15 +208,20 @@ Everything in the specification's "Deferred" list, plus: FHIR suite
 implementation-guide registry), per-scenario re-run from HDL, run retention
 policy UI, suite authoring tools for customers.
 
-## Open points to decide during M1
+## Open points, decided in M1 (2026-12-24)
 
-1. **Where expected results for the five stored queries come from.** Authored
-   by hand from the corpus generation rules (preferred, auditable) versus a
-   one-time independent evaluator over the generated compositions. Either way
-   they are checked in as fixtures with the corpus digest.
-2. **Corpus size for conformance.** Proposal: 48 patients, about 600
-   compositions, 4 templates, generated in under a minute. Large enough for
-   selectivity and pagination cases, small enough for CI.
-3. **One run per store at a time**, or allow concurrent runs on distinct
-   stores of the same activation. Proposal: one per store, any number per
-   activation.
+1. **Expected results.** A reference evaluator (`corpus.EVALUATORS`) computes
+   them per run from the canonical corpus the generator wrote. The suite
+   names the evaluator and its arguments; nothing is hand-authored against a
+   particular generator output, so a generator change cannot silently make
+   the fixtures stale. The five stored queries reference archetypes that the
+   two reference templates do not contain, so they are optional "executes
+   with HTTP 200" scenarios until the corpus gains matching templates.
+2. **Corpus size.** 48 patients, two templates (the RPS Dual reference OPTs),
+   about 288 compositions. Two more templates come with M2's corpus shaping.
+3. **One run per store at a time**, any number per activation
+   (`ACCEPTANCE_RUN_ACTIVE`). The sandbox must be empty when the run is planned.
+4. **Seed.** `synthetic_generate_batch` accepts `seed` and seeds the process
+   generator; identifiers stay random, which is why expectations are computed
+   from the corpus rather than fixed. The corpus digest covers op, seed,
+   payload and OPT digests: the recipe, not the bytes.

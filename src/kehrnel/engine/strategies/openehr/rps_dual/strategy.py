@@ -1858,6 +1858,10 @@ class RPSDualStrategy(StrategyPlugin):
                 )
             source_collection = payload.get("source_collection") or "samples"
             source_database = payload.get("source_database") or payload.get("source_db")
+            if payload.get("seed") is not None:
+                # Reproducible corpora (strategy acceptance). Seeds the process-wide
+                # generator used by this op and the template generators; test stores only.
+                random.seed(int(payload["seed"]))
             dry_run = bool(payload.get("dry_run", False))
             plan_only = bool(payload.get("plan_only", False))
             generation_mode = str(payload.get("generation_mode") or "auto").strip().lower()
