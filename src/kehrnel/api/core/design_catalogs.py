@@ -32,7 +32,7 @@ PRIVATE_HEADERS = {
 PROFILE_PACKAGE_REQUIREMENTS = MappingProxyType({
     ('source-profile', 'exchange.openehr-json.rps-dual-design', '0.1.0', 'sha256:0f114ef59dc24eb964cf7eb862645eae53cdea44fa6f93c5e2ba12781eaf8061'): (PackageRef(
         "openehr.rps_dual", "0.2.0",
-        "sha256:6b2dd0383062c8a70cce33f76174a6068d2b5a0b89f171de61217de28021d06a",
+        "sha256:1ec4c88c1b958f9e1e272f1d49734c40ca95e5d0b33b5950e0553af0fd362201",
     ),),
 })
 

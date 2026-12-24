@@ -5,6 +5,7 @@ The specification is local: validating a request cannot fetch remote references.
 """
 
 from functools import lru_cache
+from copy import deepcopy
 from itertools import islice
 from pathlib import Path
 import re
@@ -27,13 +28,29 @@ def specification():
 
 @lru_cache(maxsize=128)
 def schema_validator(name):
-    document = specification()
+    document = validation_specification()
     resource = Resource.from_contents(document, default_specification=DRAFT4)
     registry = Registry().with_resource(SPECIFICATION_URI, resource)
     return Draft4Validator(
         {"$ref": SPECIFICATION_URI + "#/components/schemas/" + name},
         registry=registry,
     )
+
+
+@lru_cache(maxsize=1)
+def validation_specification():
+    """Correct a pinned REST schema omission without changing the source file.
+
+    UDataValue declares DV_TIME in its discriminator and defines UMDvTime, but
+    omits that reference from oneOf. RM DV_TIME is a concrete DATA_VALUE.
+    Keep this correction local to validation; all other constraints are retained.
+    """
+    document = deepcopy(specification())
+    data_value = document["components"]["schemas"]["UDataValue"]
+    reference = {"$ref": "#/components/schemas/UMDvTime"}
+    if reference not in data_value["oneOf"]:
+        data_value["oneOf"].append(reference)
+    return document
 
 
 def validate_rm(value, name, *, status_code=422):
