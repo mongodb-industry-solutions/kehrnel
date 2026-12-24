@@ -20,10 +20,16 @@ def _validate_generated(builder: str):
     return kehrnelValidator(tpl).validate(comp), comp
 
 
-def test_sample_laboratory_minimal_generation_validates_cleanly():
+def test_sample_laboratory_minimal_generation_retains_blank_mapping_placeholders():
     issues, comp = _validate_generated("generate_minimal")
 
-    assert issues == []
+    # Minimal generation deliberately nulls primitive leaves for mapping. Its
+    # blank constrained CODE_PHRASE is not a valid populated clinical value.
+    assert {issue.code for issue in issues} == {"VAL_CODE", "VAL_TERMINOLOGY"}
+    assert len(issues) == 2
+    value = comp["content"][0]["items"][0]["data"]["events"][0]["data"]["items"][0]["value"]
+    assert value["defining_code"]["code_string"] is None
+    assert value["defining_code"]["terminology_id"]["value"] is None
     assert comp["context"]["other_context"]["items"][0]["items"][5]["value"]["_type"] == "DV_CODED_TEXT"
     assert comp["content"][0]["name"]["value"] == "Laboratory test results list"
     assert comp["content"][0]["items"][0]["name"]["value"] == "Laboratory test results"

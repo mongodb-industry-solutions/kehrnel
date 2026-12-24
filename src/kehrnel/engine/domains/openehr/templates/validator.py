@@ -226,6 +226,28 @@ class kehrnelValidator:
                     )
                 )
 
+        # Evaluate terminology constraints inside their own alternative branch.
+        # A global union would allow a state from one ISM transition to pair
+        # with the careflow step of another transition.
+        if rm_type == "CODE_PHRASE" and isinstance(data, dict):
+            codes = [c.text.strip() for c in constraint.findall("opt:code_list", self.tpl.NS)
+                     if c.text and c.text.strip()]
+            code = data.get("code_string")
+            if codes and code not in codes:
+                issues.append(ValidationIssue(
+                    f"{path}/code_string", "Code is not allowed by this OPT alternative",
+                    Severity.ERROR, "VAL_CODE", expected=", ".join(codes), found=str(code),
+                ))
+            terminology = constraint.findtext("opt:terminology_id/opt:value", "", self.tpl.NS)
+            if not terminology:
+                terminology = constraint.findtext("opt:terminology_id", "", self.tpl.NS).strip()
+            actual_terminology = (data.get("terminology_id") or {}).get("value")
+            if terminology and actual_terminology != terminology:
+                issues.append(ValidationIssue(
+                    f"{path}/terminology_id/value", "Terminology does not match this OPT alternative",
+                    Severity.ERROR, "VAL_TERMINOLOGY", expected=terminology, found=str(actual_terminology),
+                ))
+
         # Check occurrences for this node
         node_id = constraint.findtext("opt:node_id", "", self.tpl.NS)
         occurrences = constraint.find("opt:occurrences", self.tpl.NS)

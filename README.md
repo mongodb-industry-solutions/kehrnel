@@ -25,20 +25,20 @@ Removed from active scope:
 
 ### Published Python wheel
 
-For an existing openEHR deployment, install the [0.3.0 release](https://github.com/mongodb-industry-solutions/kehrnel/releases/tag/v0.3.0) with Python 3.11 or newer:
+For an existing openEHR deployment, install the [0.3.1 release](https://github.com/mongodb-industry-solutions/kehrnel/releases/tag/v0.3.1) with Python 3.11 or newer:
 
 ```bash
-python3 -m venv "$HOME/kehrnel-0.3.0"
-"$HOME/kehrnel-0.3.0/bin/python" -m pip install \
-  'kehrnel-core[api,cli] @ https://github.com/mongodb-industry-solutions/kehrnel/releases/download/v0.3.0/kehrnel_core-0.3.0-py3-none-any.whl'
-"$HOME/kehrnel-0.3.0/bin/python" -c 'import kehrnel; print(kehrnel.__version__)'
+python3 -m venv "$HOME/kehrnel-0.3.1"
+"$HOME/kehrnel-0.3.1/bin/python" -m pip install \
+  'kehrnel-core[api,cli] @ https://github.com/mongodb-industry-solutions/kehrnel/releases/download/v0.3.1/kehrnel_core-0.3.1-py3-none-any.whl'
+"$HOME/kehrnel-0.3.1/bin/python" -c 'import kehrnel; print(kehrnel.__version__)'
 ```
 
 The package is distributed through GitHub Releases, not PyPI. MongoDB and your
 registry, environment and data-store configuration remain external to the wheel.
 See the [distribution guide](docs/python-distribution.md) for checksum verification,
 API startup, upgrading an existing service and rollback. On Windows, use
-`$HOME\kehrnel-0.3.0\Scripts\python.exe` in place of the `bin/python` path.
+`$HOME\kehrnel-0.3.1\Scripts\python.exe` in place of the `bin/python` path.
 
 ### Source checkout
 

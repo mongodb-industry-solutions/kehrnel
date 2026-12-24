@@ -21,6 +21,7 @@ from .datatypes import (
     coded,
     dv,
     code_constraints,
+    locatable_name,
     OPENEHR_TERMS,
 )
 from .errors import SimplifiedFormatError
@@ -292,7 +293,7 @@ class SimplifiedCompositionCodec:
         if _empty(value):
             return None
         if node.leaf:
-            if empty_leaf(node, value):
+            if empty_leaf(node, value, path):
                 return None
             leaf = decode_leaf(node, value, path)
             return (
@@ -328,6 +329,10 @@ class SimplifiedCompositionCodec:
                 "Unknown field for this template location",
                 "OPENEHR_SIMPLIFIED_UNKNOWN_PATH",
             )
+        # Containers populated only by form placeholders have no authored data.
+        # Required occurrences still fail registered OPT validation afterwards.
+        if not result and node.rm_type in {"CLUSTER", "SECTION"}:
+            return None
         return {**self._base(node), **result}
 
     def _decode_children(self, node, value, path, used):
@@ -404,7 +409,7 @@ class SimplifiedCompositionCodec:
             )
         result = {"_type": rm}
         if node.rm_type in LOCATABLE:
-            result["name"] = dv("DV_TEXT", node.name)
+            result["name"] = locatable_name(node)
             if node.node_id or node.archetype_id:
                 result["archetype_node_id"] = node.archetype_id or node.node_id
         if node.archetype_id:
@@ -680,7 +685,7 @@ class SimplifiedCompositionCodec:
                 == (child.archetype_id or child.node_id)
             ]
             for index, entry in enumerate(entries):
-                if child.node_id and isinstance(entry, dict):
+                if child.rm_type in LOCATABLE and child.node_id and isinstance(entry, dict):
                     if entry.get("archetype_node_id") != (
                         child.archetype_id or child.node_id
                     ):
@@ -764,6 +769,7 @@ class SimplifiedCompositionCodec:
                 if (
                     set(value) - {"_type", "name", "archetype_node_id", "value"}
                     or "value" not in value
+                    or value.get("name") != locatable_name(node)
                 ):
                     raise SimplifiedFormatError(
                         path,
@@ -789,7 +795,7 @@ class SimplifiedCompositionCodec:
                 == (child.archetype_id or child.node_id)
             ]
             for index, item in enumerate(items):
-                if child.node_id:
+                if child.rm_type in LOCATABLE and child.node_id:
                     if not isinstance(item, dict) or item.get("archetype_node_id") != (
                         child.archetype_id or child.node_id
                     ):

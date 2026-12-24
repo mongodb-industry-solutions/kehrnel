@@ -207,7 +207,9 @@ def _compile(xml, attribute, multiple, inherited_terms, siblings):
                     if not multi
                     and v.attribute == attr
                     and v.rm_type == child.rm_type
-                    and v.node_id == child.node_id
+                    # ISM_TRANSITION is not LOCATABLE: its OPT node IDs mark
+                    # alternatives of one RM attribute, not separate wire fields.
+                    and (v.node_id == child.node_id or child.rm_type == "ISM_TRANSITION")
                 ),
                 None,
             )

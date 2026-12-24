@@ -1,0 +1,385 @@
+{
+  "format": "openehr-structured-conformance/v1",
+  "profile": {
+    "template": "OPT 1.4",
+    "rm": "1.0.4",
+    "dialect": "Kehrnel template-derived STRUCTURED"
+  },
+  "cases": [
+    {
+      "id": "dv_text",
+      "rmType": "DV_TEXT",
+      "alias": "dv_text",
+      "input": {
+        "|value": "Zero: 0; false; caf\u00e9 \u4e2d\u6587"
+      },
+      "canonical": {
+        "_type": "DV_TEXT",
+        "value": "Zero: 0; false; caf\u00e9 \u4e2d\u6587"
+      },
+      "mode": "native",
+      "nodeId": "at0001"
+    },
+    {
+      "id": "dv_boolean",
+      "rmType": "DV_BOOLEAN",
+      "alias": "dv_boolean",
+      "input": {
+        "|value": false
+      },
+      "canonical": {
+        "_type": "DV_BOOLEAN",
+        "value": false
+      },
+      "mode": "native",
+      "nodeId": "at0002"
+    },
+    {
+      "id": "dv_count",
+      "rmType": "DV_COUNT",
+      "alias": "dv_count",
+      "input": {
+        "|magnitude": 0
+      },
+      "canonical": {
+        "_type": "DV_COUNT",
+        "magnitude": 0
+      },
+      "mode": "native",
+      "nodeId": "at0003"
+    },
+    {
+      "id": "dv_quantity",
+      "rmType": "DV_QUANTITY",
+      "alias": "dv_quantity",
+      "input": {
+        "|magnitude": 0,
+        "|unit": "mL/h",
+        "|precision": 2
+      },
+      "canonical": {
+        "_type": "DV_QUANTITY",
+        "magnitude": 0,
+        "units": "mL/h",
+        "precision": 2
+      },
+      "mode": "native",
+      "nodeId": "at0004"
+    },
+    {
+      "id": "dv_proportion",
+      "rmType": "DV_PROPORTION",
+      "alias": "dv_proportion",
+      "input": {
+        "|numerator": 25,
+        "|denominator": 100,
+        "|type": 2
+      },
+      "canonical": {
+        "_type": "DV_PROPORTION",
+        "numerator": 25,
+        "denominator": 100,
+        "type": 2
+      },
+      "mode": "native",
+      "nodeId": "at0005"
+    },
+    {
+      "id": "dv_date",
+      "rmType": "DV_DATE",
+      "alias": "dv_date",
+      "input": {
+        "|value": "2024-02-29"
+      },
+      "canonical": {
+        "_type": "DV_DATE",
+        "value": "2024-02-29"
+      },
+      "mode": "native",
+      "nodeId": "at0006"
+    },
+    {
+      "id": "dv_date_time",
+      "rmType": "DV_DATE_TIME",
+      "alias": "dv_date_time",
+      "input": {
+        "|value": "2026-09-09T12:34:56.123456789+05:30"
+      },
+      "canonical": {
+        "_type": "DV_DATE_TIME",
+        "value": "2026-09-09T12:34:56.123456789+05:30"
+      },
+      "mode": "native",
+      "nodeId": "at0007"
+    },
+    {
+      "id": "dv_time",
+      "rmType": "DV_TIME",
+      "alias": "dv_time",
+      "input": {
+        "|value": "12:34:56.125"
+      },
+      "canonical": {
+        "_type": "DV_TIME",
+        "value": "12:34:56.125"
+      },
+      "mode": "native",
+      "nodeId": "at0008"
+    },
+    {
+      "id": "dv_duration",
+      "rmType": "DV_DURATION",
+      "alias": "dv_duration",
+      "input": {
+        "day": 1,
+        "hour": null,
+        "second": 0.125
+      },
+      "canonical": {
+        "_type": "DV_DURATION",
+        "value": "P1DT0.125S"
+      },
+      "mode": "native",
+      "nodeId": "at0009"
+    },
+    {
+      "id": "dv_uri",
+      "rmType": "DV_URI",
+      "alias": "dv_uri",
+      "input": {
+        "|value": "https://example.invalid/resource"
+      },
+      "canonical": {
+        "_type": "DV_URI",
+        "value": "https://example.invalid/resource"
+      },
+      "mode": "native",
+      "nodeId": "at0010"
+    },
+    {
+      "id": "dv_ehr_uri",
+      "rmType": "DV_EHR_URI",
+      "alias": "dv_ehr_uri",
+      "input": {
+        "|value": "ehr://example.invalid/composition"
+      },
+      "canonical": {
+        "_type": "DV_EHR_URI",
+        "value": "ehr://example.invalid/composition"
+      },
+      "mode": "native",
+      "nodeId": "at0011"
+    },
+    {
+      "id": "dv_identifier",
+      "rmType": "DV_IDENTIFIER",
+      "alias": "dv_identifier",
+      "input": {
+        "|id": "example-42",
+        "|issuer": "example-registry",
+        "|assigner": "example-service",
+        "|type": "local-id"
+      },
+      "canonical": {
+        "_type": "DV_IDENTIFIER",
+        "id": "example-42",
+        "issuer": "example-registry",
+        "assigner": "example-service",
+        "type": "local-id"
+      },
+      "mode": "native",
+      "nodeId": "at0012"
+    },
+    {
+      "id": "dv_coded_text",
+      "rmType": "DV_CODED_TEXT",
+      "alias": "dv_coded_text",
+      "input": {
+        "|code": "at0010",
+        "|value": "Present",
+        "|terminology": "local"
+      },
+      "canonical": {
+        "_type": "DV_CODED_TEXT",
+        "value": "Present",
+        "defining_code": {
+          "_type": "CODE_PHRASE",
+          "code_string": "at0010",
+          "terminology_id": {
+            "_type": "TERMINOLOGY_ID",
+            "value": "local"
+          }
+        }
+      },
+      "mode": "native",
+      "nodeId": "at0013"
+    },
+    {
+      "id": "dv_ordinal",
+      "rmType": "DV_ORDINAL",
+      "alias": "dv_ordinal",
+      "input": {
+        "|ordinal": 2,
+        "|code": "at0010",
+        "|value": "Present"
+      },
+      "canonical": {
+        "_type": "DV_ORDINAL",
+        "value": 2,
+        "symbol": {
+          "_type": "DV_CODED_TEXT",
+          "value": "Present",
+          "defining_code": {
+            "_type": "CODE_PHRASE",
+            "code_string": "at0010",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "local"
+            }
+          }
+        }
+      },
+      "mode": "native",
+      "nodeId": "at0014"
+    },
+    {
+      "id": "dv_parsable",
+      "rmType": "DV_PARSABLE",
+      "alias": "dv_parsable",
+      "input": {
+        "|value": "R2/2026-09-09T12:00:00Z/P1D",
+        "|formalism": "timing"
+      },
+      "canonical": {
+        "_type": "DV_PARSABLE",
+        "value": "R2/2026-09-09T12:00:00Z/P1D",
+        "formalism": "timing"
+      },
+      "mode": "native",
+      "nodeId": "at0015"
+    },
+    {
+      "id": "dv_multimedia",
+      "rmType": "DV_MULTIMEDIA",
+      "alias": "dv_multimedia",
+      "input": {
+        "|raw": {
+          "_type": "DV_MULTIMEDIA",
+          "uri": {
+            "_type": "DV_URI",
+            "value": "https://example.invalid/image.png"
+          },
+          "media_type": {
+            "_type": "CODE_PHRASE",
+            "code_string": "image/png",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "IANA_media-types"
+            }
+          },
+          "size": 0
+        }
+      },
+      "canonical": {
+        "_type": "DV_MULTIMEDIA",
+        "uri": {
+          "_type": "DV_URI",
+          "value": "https://example.invalid/image.png"
+        },
+        "media_type": {
+          "_type": "CODE_PHRASE",
+          "code_string": "image/png",
+          "terminology_id": {
+            "_type": "TERMINOLOGY_ID",
+            "value": "IANA_media-types"
+          }
+        },
+        "size": 0
+      },
+      "mode": "raw-only",
+      "nodeId": "at0016"
+    },
+    {
+      "id": "dv_scale",
+      "rmType": "DV_SCALE",
+      "alias": "dv_scale",
+      "input": {
+        "|raw": {
+          "_type": "DV_SCALE",
+          "value": 2.5,
+          "symbol": {
+            "_type": "DV_CODED_TEXT",
+            "value": "Present",
+            "defining_code": {
+              "_type": "CODE_PHRASE",
+              "code_string": "at0010",
+              "terminology_id": {
+                "_type": "TERMINOLOGY_ID",
+                "value": "local"
+              }
+            }
+          }
+        }
+      },
+      "canonical": {
+        "_type": "DV_SCALE",
+        "value": 2.5,
+        "symbol": {
+          "_type": "DV_CODED_TEXT",
+          "value": "Present",
+          "defining_code": {
+            "_type": "CODE_PHRASE",
+            "code_string": "at0010",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "local"
+            }
+          }
+        }
+      },
+      "mode": "raw-only",
+      "nodeId": "at0017"
+    },
+    {
+      "id": "dv_state",
+      "rmType": "DV_STATE",
+      "alias": "dv_state",
+      "input": {
+        "|raw": {
+          "_type": "DV_STATE",
+          "value": {
+            "_type": "DV_CODED_TEXT",
+            "value": "Present",
+            "defining_code": {
+              "_type": "CODE_PHRASE",
+              "code_string": "at0010",
+              "terminology_id": {
+                "_type": "TERMINOLOGY_ID",
+                "value": "local"
+              }
+            }
+          },
+          "is_terminal": false
+        }
+      },
+      "canonical": {
+        "_type": "DV_STATE",
+        "value": {
+          "_type": "DV_CODED_TEXT",
+          "value": "Present",
+          "defining_code": {
+            "_type": "CODE_PHRASE",
+            "code_string": "at0010",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "local"
+            }
+          }
+        },
+        "is_terminal": false
+      },
+      "mode": "raw-only",
+      "nodeId": "at0018"
+    }
+  ]
+}

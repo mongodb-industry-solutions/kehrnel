@@ -66,7 +66,7 @@ The current default activation baseline is:
   },
   "ids": {
     "ehr_id": "string",
-    "composition_id": "objectid"
+    "composition_id": "string"
   },
   "paths": {
     "separator": ":"
@@ -134,6 +134,13 @@ The main supported override areas are:
 - `collections.search.atlasIndex.name` if your Atlas Search index needs a
   different name.
 - `ids.*` if you want to change how `ehr_id` or `composition_id` are encoded.
+
+For the canonical openEHR API, keep `ids.composition_id` as `string`: version IDs
+include `root::creating-system::version`. The native `uuidbin` option accepts a
+bare UUID, and `objectid` accepts a native ObjectId; neither converts a complete
+version ID. Already activated settings are persisted, so correcting a default does
+not migrate an existing store. See `docs/openehr-identity-storage.md` in the
+repository for compatibility guidance and the proposed hybrid profile.
 - `fields.document.*` and `fields.node.*` if you want different field labels in
   stored MongoDB documents.
 - `transform.apply_shortcuts` if you want the slim search payload to preserve

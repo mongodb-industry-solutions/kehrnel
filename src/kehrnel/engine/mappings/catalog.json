@@ -7,7 +7,7 @@
         "kind": "mapping",
         "id": "mapping.openmrs-to-openehr.lab-observation",
         "version": "1.0.0",
-        "digest": "sha256:4efb6f7984926918fa2efa251445147fe0d2270b0f489c9fe57aa46e1a5f9f65"
+        "digest": "sha256:ca8f902e1c534578dee1da94b4ae1c09dae7c4e16e88d35fb63956a05d13721a"
       },
       "catalog": {
         "role": "mapping",
@@ -135,11 +135,11 @@
         {"ruleId": "observation.test-name.name.type", "constant": "DV_TEXT", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/name/_type"}},
         {"ruleId": "observation.test-name.name.value", "constant": "Test name", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/name/value"}},
         {"ruleId": "observation.test-name.value.type", "constant": "DV_CODED_TEXT", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/_type"}},
-        {"ruleId": "observation.test-name.value", "source": {"path": "concept_name.name"}, "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/value"}, "semanticConceptId": "healthcare.observation.concept", "terminologyRef": "OpenMRS concept dictionary"},
+        {"ruleId": "observation.test-name.value", "constant": "LABE", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/value"}, "terminologyRef": "Target OPT fixed laboratory panel"},
         {"ruleId": "observation.test-name.code.type", "constant": "CODE_PHRASE", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/defining_code/_type"}},
         {"ruleId": "observation.test-name.terminology.type", "constant": "TERMINOLOGY_ID", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/defining_code/terminology_id/_type"}},
-        {"ruleId": "observation.test-name.terminology.value", "constant": "OpenMRS", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/defining_code/terminology_id/value"}},
-        {"ruleId": "observation.test-name.code", "source": {"path": "obs.concept_id"}, "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/defining_code/code_string"}, "transforms": [{"operation": "to_string"}], "semanticConceptId": "healthcare.observation.concept", "terminologyRef": "OpenMRS concept dictionary"},
+        {"ruleId": "observation.test-name.terminology.value", "constant": "local_terms", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/defining_code/terminology_id/value"}},
+        {"ruleId": "observation.test-name.code", "constant": "LABE", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/0/value/defining_code/code_string"}, "terminologyRef": "Target OPT fixed laboratory panel"},
         {"ruleId": "observation.analyte.type", "constant": "CLUSTER", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/1/_type"}},
         {"ruleId": "observation.analyte.name.type", "constant": "DV_TEXT", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/1/name/_type"}},
         {"ruleId": "observation.analyte.name.value", "constant": "Laboratory analyte result", "target": {"dialect": "json_pointer", "path": "/content/0/items/0/data/events/0/data/items/1/name/value"}},

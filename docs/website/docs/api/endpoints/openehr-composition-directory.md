@@ -31,6 +31,23 @@ not a template identifier. Unknown fields, bad values and occurrence violations
 are rejected rather than guessed. Conversion is checked before persistence;
 existing versioning and `If-Match` update requirements remain in force.
 
+ACTION state alternatives declared by the OPT share the `ism_transition` field.
+The supplied current state and careflow step must belong to one valid alternative;
+conversion never substitutes another clinical state. Empty quantity placeholders
+inside a choice branch are omitted, as are clusters and sections whose fields all
+decode to empty. Zero and false remain values, and mandatory OPT constraints still
+apply to the resulting composition.
+
+Duration fields accept ISO strings or component objects such as
+`{"day": 1, "hour": 2, "second": 0.5}`, which becomes `P1DT2H0.5S`.
+The supported component keys are `year`, `month`, `week`, `day`, `hour`, `minute`
+and `second`, optionally prefixed with `|`. Null components are omitted. Components
+must be nonnegative finite numbers; only seconds may be fractional. A supplied
+zero duration becomes `PT0S`. Mixing components with an ISO `value` is rejected.
+
+The repository's `docs/openehr-structured-conformance.md` describes the executable
+compatibility matrix, native versus canonical-value forms, and acceptance limits.
+
 The normalized canonical composition uses the existing RPS model and AQL paths.
 Better form tags and generic fields remain version-specific source metadata,
 outside clinical AQL. If the OPT content changes under the same ID, simplified
