@@ -174,7 +174,7 @@ understands:
   },
   "ids": {
     "ehr_id": "string",
-    "composition_id": "objectid"
+    "composition_id": "string"
   },
   "paths": {
     "separator": ":"

@@ -53,6 +53,7 @@ def test_defaults_json_matches_schema_and_python_config_builders():
     assert flattener_cfg["target"]["shortcuts_collection"] == defaults["collections"]["shortcuts"]["name"]
     assert flattener_cfg["envelope_fields"] == defaults["transform"]["envelope"]
     assert defaults["ids"]["composition_id"] == "string"
+    assert schema["properties"]["ids"]["default"] == defaults["ids"]
 
     assert schema_cfg["composition"]["collection"] == defaults["collections"]["compositions"]["name"]
     assert schema_cfg["search"]["collection"] == defaults["collections"]["search"]["name"]

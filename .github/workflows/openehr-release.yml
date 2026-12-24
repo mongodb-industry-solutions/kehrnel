@@ -44,6 +44,7 @@ jobs:
           python -m pytest
           tests/unit/test_openehr_rest.py
           tests/integration/test_openehr_rest_integration.py
+          tests/integration/test_openehr_structured_form_integration.py
           tests/integration/test_openehr_ehr_operation_contracts.py
           tests/integration/test_openehr_json_conformance_integration.py
           tests/integration/test_openehr_reference_roundtrip.py
@@ -76,6 +77,8 @@ jobs:
           tests/unit/test_rps_dual_ibm_strategy.py
           tests/unit/test_openehr_simplified_formats.py
           tests/unit/test_openehr_simplified_rm_contract.py
+          tests/unit/test_openehr_simplified_form_compatibility.py
+          tests/unit/test_openehr_structured_conformance.py
           tests/unit/test_openehr_template_generation_validation.py
           tests/unit/openehr_analytics/test_generation.py
           tests/unit/test_rps_generation_plan_size.py
@@ -96,6 +99,18 @@ jobs:
           tests/unit/test_composition_service_version_uid.py
           tests/contract/rps_dual
           -q --disable-warnings
+      - name: Report the packaged STRUCTURED compatibility matrix
+        if: always()
+        env:
+          PYTHONPATH: src
+          KEHRNEL_SKIP_DOTENV: "true"
+        run: python -m kehrnel.engine.domains.openehr.testing --structured --output structured-conformance.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: structured-conformance-python-${{ matrix.python }}
+          path: structured-conformance.json
+          if-no-files-found: warn
 
   dotnet-client:
     runs-on: ubuntu-latest

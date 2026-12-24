@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from datetime import date, time
+from decimal import Decimal
 import math
 import re
 from dateutil.parser import isoparse
@@ -116,7 +117,7 @@ def choice_alias(rm):
     return base + "_value"
 
 
-def decode_leaf(node, value, path):
+def _choice_value(node, value, path):
     specs = node.values or [None]
     types = [
         text(s, "o:rm_type_name") if s is not None else node.rm_type for s in specs
@@ -145,6 +146,11 @@ def decode_leaf(node, value, path):
             specs = [s for s, t in zip(specs, types) if t == branches[key]]
             types = [branches[key]] * len(specs)
             value = raw
+    return specs, types, value
+
+
+def decode_leaf(node, value, path):
+    specs, types, value = _choice_value(node, value, path)
     p = properties(value, path)
     if "raw" in p:
         if len(p) != 1 or not isinstance(p["raw"], dict):
@@ -188,12 +194,17 @@ def decode_leaf(node, value, path):
     )
 
 
-def empty_leaf(node, value):
+def empty_leaf(node, value, path=""):
     """Recognize Better form placeholders without treating zero/false as empty."""
     if not isinstance(value, dict):
         return False
-    p = properties(value, "")
-    types = {text(s, "o:rm_type_name") for s in node.values} or {node.rm_type}
+    _, choices, value = _choice_value(node, value, path)
+    if not isinstance(value, dict):
+        return False
+    p = properties(value, path)
+    types = set(choices)
+    if types & {"DV_DURATION", "DURATION"} and set(p) <= DURATION_COMPONENTS:
+        return all(v is None for v in p.values())
     if (
         "DV_QUANTITY" in types
         and p.get("magnitude") is None
@@ -210,6 +221,31 @@ def empty_leaf(node, value):
     ):
         return True
     return False
+
+
+DURATION_COMPONENTS = {"year", "month", "week", "day", "hour", "minute", "second"}
+
+
+def _duration_components(p, path):
+    """Normalize form components without approximating calendar months or years."""
+    _check_keys(p, DURATION_COMPONENTS, path)
+    parts = {}
+    for component, value in p.items():
+        if value is None:
+            continue
+        value = _number(value, path + "/" + component, integral=component != "second")
+        if value < 0:
+            raise SimplifiedFormatError(path + "/" + component, "Duration components must be nonnegative")
+        parts[component] = format(Decimal(str(value)), "f")
+    if not parts:
+        raise SimplifiedFormatError(path, "Supply a duration value")
+    date_part = "".join(parts[k] + suffix for k, suffix in
+                        (("year", "Y"), ("month", "M"), ("week", "W"), ("day", "D"))
+                        if k in parts and Decimal(parts[k]) != 0)
+    time_part = "".join(parts[k] + suffix for k, suffix in
+                        (("hour", "H"), ("minute", "M"), ("second", "S"))
+                        if k in parts and Decimal(parts[k]) != 0)
+    return "P" + date_part + ("T" + time_part if time_part else "") if date_part or time_part else "PT0S"
 
 
 def validate_raw_value(node, value, path):
@@ -283,6 +319,8 @@ def validate_raw_value(node, value, path):
 
 
 def _decode(rm, p, spec, node, path):
+    if rm in {"DV_DURATION", "DURATION"} and set(p) & DURATION_COMPONENTS:
+        p = {"value": _duration_components(p, path)}
     if (
         rm
         in {
