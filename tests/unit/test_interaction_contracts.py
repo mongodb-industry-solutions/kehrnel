@@ -76,3 +76,39 @@ def test_unmatched_engine_does_not_invent_interaction_provenance():
     explain = enrich_explain({}, ctx, domain="cdisc", engine="unknown")
 
     assert "interaction" not in explain
+
+
+def _published_manifests_with_storage():
+    root = ROOT / "src/kehrnel/engine/strategies"
+    for path in sorted(root.rglob("manifest.json")):
+        if "samples" in path.parts or "reference" in path.parts:
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("maturity") != "published":
+            continue
+        storage = (payload.get("adapters") or {}).get("storage") or []
+        if not storage and payload.get("id") != "openehr.rps_dual_ibm":
+            continue
+        yield path, StrategyManifest.model_validate(payload)
+
+
+def test_every_published_mongodb_strategy_declares_an_interaction_contract():
+    """Acceptance suites attach to interaction contracts (docs/strategy-acceptance.md).
+
+    A published strategy that stores data must say which interactions it
+    implements and who defines them; otherwise nothing can be assessed.
+    """
+    missing = [str(path.relative_to(ROOT)) for path, manifest in _published_manifests_with_storage() if not manifest.interaction_contracts]
+    assert missing == [], f"published strategies without interaction contracts: {missing}"
+
+
+def test_openehr_strategies_declare_native_rest_and_aql_contracts():
+    for pack in ("rps_dual", "rps_dual_ibm"):
+        manifest = _manifest(f"src/kehrnel/engine/strategies/openehr/{pack}/manifest.json")
+        modes = {contract.id: (contract.mode, contract.authority) for contract in manifest.interaction_contracts}
+        assert modes == {"openehr.rest": ("native", "openEHR"), "openehr.aql": ("native", "openEHR")}
+
+    analytics = _manifest("src/kehrnel/engine/strategies/openehr/analytics/manifest.json")
+    [contract] = analytics.interaction_contracts
+    assert (contract.id, contract.mode, contract.authority) == ("openehr.analytics.operations", "compiled", "Kehrnel")
+    assert "analytics_ingest" in contract.operations

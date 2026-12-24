@@ -24,6 +24,25 @@
     "plan",
     "apply"
   ],
+  "interaction_contracts": [
+    {
+      "id": "openehr.analytics.operations",
+      "name": "openEHR analytics operations",
+      "mode": "compiled",
+      "kind": "query",
+      "authority": "Kehrnel",
+      "standard": "openEHR compositions and templates",
+      "contract": "openehr-analytics/0.1",
+      "description": "Kehrnel-defined analytics projections over canonical compositions: ingestion, preview, coverage and rules. Rebuildable and traceable to the source compositions.",
+      "operations": [
+        "analytics_ingest",
+        "analytics_preview",
+        "analytics_coverage",
+        "analytics_rules",
+        "analytics_reprocessing_plan"
+      ]
+    }
+  ],
   "adapters": {
     "storage": [
       "mongodb"
@@ -999,7 +1018,7 @@
     {
       "name": "analytics_sequence",
       "kind": "utility",
-      "summary": "Bounded 2\u20135 step clinical sequences using qualified subject and encounter identities",
+      "summary": "Bounded 2–5 step clinical sequences using qualified subject and encounter identities",
       "input_schema": {
         "type": "object",
         "properties": {

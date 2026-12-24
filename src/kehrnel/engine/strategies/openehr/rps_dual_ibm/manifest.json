@@ -36,6 +36,39 @@
     "plan",
     "apply"
   ],
+  "interaction_contracts": [
+    {
+      "id": "openehr.rest",
+      "name": "openEHR REST API",
+      "mode": "native",
+      "kind": "api",
+      "authority": "openEHR",
+      "standard": "openEHR REST API 1.0.4",
+      "contract": "openehr-rest/1.0.4",
+      "description": "EHR, EHR_STATUS, COMPOSITION, DIRECTORY, CONTRIBUTION, template and stored-query interactions in canonical, FLAT and STRUCTURED formats.",
+      "operations": [
+        "list_native_ehrs",
+        "list_native_compositions",
+        "fetch_native_composition"
+      ]
+    },
+    {
+      "id": "openehr.aql",
+      "name": "AQL",
+      "mode": "native",
+      "kind": "query",
+      "authority": "openEHR",
+      "standard": "AQL 1.1.0",
+      "contract": "openehr-aql/1.1.0",
+      "description": "Archetype Query Language over the stored compositions, including prepared-query execution as a Kehrnel extension.",
+      "engines": [
+        "rps_dual"
+      ],
+      "builders": [
+        "rps_dual"
+      ]
+    }
+  ],
   "entrypoint": "kehrnel.engine.strategies.openehr.rps_dual_ibm.strategy:RPSDualIBMStrategy",
   "ui": {
     "docs": "/guide/docs/strategies/openehr/rps-dual-ibm",
@@ -155,19 +188,28 @@
       "name": "list_native_ehrs",
       "kind": "read",
       "summary": "List distinct EHR ids represented in the configured composition collection",
-      "input_schema": { "type": "object", "additionalProperties": true }
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      }
     },
     {
       "name": "list_native_compositions",
       "kind": "read",
       "summary": "List native composition summaries for an EHR",
-      "input_schema": { "type": "object", "additionalProperties": true }
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      }
     },
     {
       "name": "fetch_native_composition",
       "kind": "read",
       "summary": "Fetch one stored native composition document",
-      "input_schema": { "type": "object", "additionalProperties": true }
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      }
     },
     {
       "name": "ensure_dictionaries",

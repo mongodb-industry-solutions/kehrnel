@@ -10,6 +10,7 @@ FHIR Resource Store**. Start at [the guide introduction](website/docs/intro.md).
 - [Analytics integration](openehr-analytics-integration.md)
 - [Analytics serving](openehr-analytics-serving.md)
 - [Analytics rules](openehr-analytics-rule-reference.md)
+- [Strategy acceptance: conformance and performance evidence](strategy-acceptance.md) and its [release 1 design](strategy-acceptance-release-1-design.md)
 
 Run `python scripts/generate_strategy_reference.py --check` to detect drift from
 the four pack manifests, schemas and defaults. Build the guide with

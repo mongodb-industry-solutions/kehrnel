@@ -658,6 +658,39 @@
      "plan",
      "apply"
     ],
+    "interaction_contracts": [
+     {
+      "id": "openehr.rest",
+      "name": "openEHR REST API",
+      "mode": "native",
+      "kind": "api",
+      "authority": "openEHR",
+      "standard": "openEHR REST API 1.0.4",
+      "contract": "openehr-rest/1.0.4",
+      "description": "EHR, EHR_STATUS, COMPOSITION, DIRECTORY, CONTRIBUTION, template and stored-query interactions in canonical, FLAT and STRUCTURED formats.",
+      "operations": [
+       "list_native_ehrs",
+       "list_native_compositions",
+       "fetch_native_composition"
+      ]
+     },
+     {
+      "id": "openehr.aql",
+      "name": "AQL",
+      "mode": "native",
+      "kind": "query",
+      "authority": "openEHR",
+      "standard": "AQL 1.1.0",
+      "contract": "openehr-aql/1.1.0",
+      "description": "Archetype Query Language over the stored compositions, including prepared-query execution as a Kehrnel extension.",
+      "engines": [
+       "rps_dual"
+      ],
+      "builders": [
+       "rps_dual"
+      ]
+     }
+    ],
     "entrypoint": "kehrnel.engine.strategies.openehr.rps_dual.strategy:RPSDualStrategy",
     "ui": {
      "tags": [
@@ -3052,6 +3085,25 @@
      "ingest",
      "plan",
      "apply"
+    ],
+    "interaction_contracts": [
+     {
+      "id": "openehr.analytics.operations",
+      "name": "openEHR analytics operations",
+      "mode": "compiled",
+      "kind": "query",
+      "authority": "Kehrnel",
+      "standard": "openEHR compositions and templates",
+      "contract": "openehr-analytics/0.1",
+      "description": "Kehrnel-defined analytics projections over canonical compositions: ingestion, preview, coverage and rules. Rebuildable and traceable to the source compositions.",
+      "operations": [
+       "analytics_ingest",
+       "analytics_preview",
+       "analytics_coverage",
+       "analytics_rules",
+       "analytics_reprocessing_plan"
+      ]
+     }
     ],
     "adapters": {
      "storage": [
@@ -10686,5 +10738,5 @@
    }
   }
  },
- "digest": "d17b61f77b773a65643078e130f2feeb4bb054ab36310856bf6712eab0bcab64"
+ "digest": "d82413923fadb927d8caeda73aabcca1c94948b958d11562997f4ec3d134e9fc"
 }

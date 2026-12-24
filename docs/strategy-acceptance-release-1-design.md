@@ -1,0 +1,212 @@
+# Strategy acceptance, release 1: design and milestones
+
+Status: **design for implementation, 2026-12-24.** Implements release 1 of
+[strategy-acceptance.md](strategy-acceptance.md): conformance outcomes with
+diagnostic timing, no performance measurements. This note maps the
+specification onto Kehrnel's existing modules and fixes the order of work.
+Healthcare Data Lab's client is already merged (HDL PR #129) and hides
+itself until `GET /health` advertises `acceptance`; its mocked Kehrnel in
+`tests/e2e/strategy-acceptance.spec.mjs` is the payload fixture to match.
+
+## Findings that shape the design
+
+- **No openEHR manifest declares interaction contracts yet.** `rps_dual`,
+  `rps_dual_ibm` and `analytics` all have `interaction_contracts: []`. Suites
+  attach to contracts, so step one is to declare them.
+- **Releases already show how to write to the factory.** `runtime.compile_release`
+  and `runtime.list_releases` open the activation's factory database and use
+  `config_releases.RELEASES_COLLECTION`. Acceptance runs follow the same path
+  with their own collections.
+- **The synthetic job manager is generic.** `SyntheticJobManager.create_job`
+  runs any strategy op off the API loop with queued/running/cancel states and
+  a persistent store (`synthetic_jobs_store`). Acceptance runs reuse it with
+  `type: "acceptance"` rather than a second job system.
+- **Existing fixtures carry queries, not expected results.**
+  `tests/fixtures/tieto-stored-queries.json` holds five AQL queries (customer-named;
+  the inventory copy is renamed `openehr-stored-queries.json`) and
+  `kehrnel-aql-contract.json` holds AQL cases with ASTs. Expected *results*
+  for the conformance corpus must be authored against the generated corpus;
+  nothing can be derived from running the strategy.
+- **The native openEHR REST surface lives in `api/domains/openehr/`** (ehr,
+  ehr_status, composition, contribution, directory, template, aql). Native
+  conformance scenarios call these routes in-process through the FastAPI test
+  client, so what is measured is the customer-facing contract, not an internal
+  shortcut.
+
+## Modules
+
+```
+src/kehrnel/engine/core/acceptance/
+├─ __init__.py
+├─ models.py        Suite, Scenario, Plan, Run, Outcome (pydantic); outcome enum;
+│                   comparison key; diagnostic record
+├─ registry.py      loads suites: built-in (kehrnel/acceptance/suites/*.json) and
+│                   strategy packs (<pack>/acceptance/*.json); resolves which apply
+│                   to an activation from its manifest's interaction_contracts
+├─ corpus.py        deterministic corpus description: generator op, seed, definition
+│                   digests → corpus_digest; drives synthetic_generate_batch
+├─ planner.py       plan(): store checks (test purpose, ready), release digest at run
+│                   start, scenario applicability (blocked/not_applicable with reasons),
+│                   estimate from the suite's recorded durations
+├─ executor.py      run(): phases generate → load → execute → verify → report;
+│                   per-scenario driver dispatch; cancellation; diagnostic timing
+├─ drivers/
+│   ├─ openehr_rest.py   native: EHR, EHR_STATUS, COMPOSITION, DIRECTORY,
+│   │                    CONTRIBUTION, template, stored query, AQL over the domain router
+│   └─ strategy_op.py    compiled: dispatch a manifest op with parameters
+├─ expectations.py  compares meaning: row multiplicity, null vs absent, ordering,
+│                   occurrence identity, version identity, temporal precision,
+│                   reconstructed-object equality; sampled vs exhaustive
+├─ store.py         factory collections acceptance_runs, acceptance_run_artifacts;
+│                   immutable writes; size cap and retention for artifacts
+└─ report.py        summary, markdown and json report, redaction, compare()
+```
+
+API: `src/kehrnel/api/core/admin/acceptance_routes.py`, included from the
+admin router. CLI: `acceptance_app` in `cli/unified.py` (`kehrnel acceptance
+suites|plan|run|runs|report|compare`).
+
+Suites: `src/kehrnel/acceptance/suites/openehr.rest-aql/1.0.4/` holds
+`suite.json` (inventory and scenarios), `fixtures/` (expected results keyed by
+scenario and corpus digest) and `README.md` naming the spec sections covered.
+The analytics operation pack lives with the strategy:
+`engine/strategies/openehr/analytics/acceptance/operation-pack.json`.
+
+## Data shapes
+
+The shapes HDL already consumes (field names are the contract):
+
+```jsonc
+// GET .../activations/{slot}/acceptance/suites
+{ "suites": [ { "id": "openehr.rest-aql", "version": "1.0.4", "name": "openehr.rest-aql",
+                "kind": "conformance" | "operation-pack",
+                "contract_ids": ["openehr.rest", "openehr.aql"], "contract_name": "openEHR REST API · AQL",
+                "standard": "openEHR REST API 1.0.4 / AQL 1.1.0" } ] }
+
+// POST .../acceptance/plan  { "suite_id", "data_store", "corpus": { "seed" }? }
+{ "plan": { "plan_id", "suite_id", "suite_version",
+            "data_store": { "id", "database", "purpose": "test" },
+            "configuration_release": { "version": 4, "digest": "sha256:…" } | { "digest": "sha256:…" } /* live */,
+            "corpus": { "seed": 20261224, "digest": "sha256:…", "description": "synthetic, seed 20261224 · 48 patients · 612 compositions" },
+            "scenarios": { "total": 184, "required": 171, "optional": 13 },
+            "will_not_run": [ { "count": 6, "reason": "Atlas Search unavailable in this environment (blocked)" } ],
+            "estimated_duration": "about 4 minutes", "expires_at": "…" } }
+
+// POST .../acceptance/runs { "plan_id" }  → 202
+{ "run": { "run_id", "status": "queued", "key": { …comparison key… }, "phases": [], "started_at" } }
+
+// GET .../acceptance/runs/{run_id}
+{ "run": { "run_id", "status": "queued|running|completed|failed|cancelled",
+           "key": { "suite_id", "suite_version", "corpus_digest", "strategy_id", "strategy_name",
+                    "strategy_version", "configuration_release_digest", "configuration_release_version"?,
+                    "data_store_id", "environment_id" },
+           "phases": [ { "name": "execute", "status": "running", "progress": { "done": 97, "total": 184 } } ],
+           "outcomes": [ { "id", "category", "name", "requirement_ref", "required": true,
+                           "outcome": "passed|partial|failed|unsupported|blocked|not_run|not_applicable",
+                           "check_mode": "exhaustive|sampled", "message"?, "artifact_ref"?,
+                           "diagnostic": { "elapsed_ms": 412, "rows": 4, "bytes": 1229 }? } ],
+           "summary": { "outcomes": { "passed": 158, … }, "required": { "total": 171, "passed": 160 },
+                        "by_category": { "AQL": { "passed": 83, … } } },
+           "manifest": { "kehrnel_version", "strategy": {…}, "mongodb_version", "python", "host": "…", "corpus": {…} } } }
+
+// GET .../acceptance/runs/{run_id}/report?format=json|markdown
+{ "format": "markdown", "content": "# …", "filename": "acceptance-<run_id>.md" }
+
+// GET /environments/{env}/acceptance/compare?runs=a,b
+{ "comparison": { "runs": ["a","b"], "changed": [ { "id", "category", "name", "from", "to" } ], "unchanged": 176 } }
+// 409 { "error": { "code": "RUNS_NOT_COMPARABLE", "message", "details": { "differs": ["corpus_digest"] } } }
+```
+
+Error codes: `ACCEPTANCE_SUITE_NOT_FOUND`, `ACCEPTANCE_STORE_REFUSED`
+(production or not ready), `ACCEPTANCE_PLAN_EXPIRED`, `ACCEPTANCE_RUN_NOT_FOUND`,
+`ACCEPTANCE_RUN_ACTIVE` (one run per store at a time), `RUNS_NOT_COMPARABLE`.
+
+## Rules, as code
+
+- `planner` refuses a store unless `purpose == "test"` and `ready`. It records
+  the configuration release digest of the store, or the digest of the live
+  configuration (`config_releases.build_content` without writing a release).
+- `executor` never derives an expectation from the strategy. `expectations`
+  only receives fixture data and the strategy's answer.
+- Each executed scenario records `diagnostic` from a monotonic clock around
+  the driver call, plus rows and bytes of the answer. Blocked, unsupported and
+  not-run scenarios carry no `diagnostic`. The report never sums, ranks across
+  runs or scores these values; `report.compare` ignores them.
+- A scenario the strategy does not advertise (its manifest lacks the
+  capability or op) is `unsupported` and stays in the required denominator.
+- The corpus is loaded into the test store under a run-specific tag, and the
+  `report` phase removes exactly the records with that tag; the store's other
+  data is untouched. A cancelled run still removes its corpus.
+- `store` writes runs once at completion plus phase updates; outcomes are
+  appended as phases finish. Artifacts over 256 KiB per scenario are
+  truncated with a note. Runs are never deleted by store drop or recreate.
+- Reports redact with `engine/core/redaction.py` and additionally drop
+  environment ids, database names and hosts; the store id and names of
+  strategies, suites and scenarios remain.
+
+## Interaction contracts to declare (step 1)
+
+```jsonc
+// rps_dual, rps_dual_ibm
+{ "id": "openehr.rest", "name": "openEHR REST API", "mode": "native", "kind": "api",
+  "authority": "openEHR", "standard": "openEHR REST API 1.0.4", "contract": "openehr-rest/1.0.4" },
+{ "id": "openehr.aql", "name": "AQL", "mode": "native", "kind": "query",
+  "authority": "openEHR", "standard": "AQL 1.1.0", "contract": "openehr-aql/1.1.0" }
+// analytics
+{ "id": "openehr.analytics.operations", "name": "openEHR analytics operations", "mode": "compiled",
+  "kind": "query", "authority": "kehrnel", "contract": "openehr-analytics/0.1",
+  "operations": ["analytics_ingest", "analytics_preview", "analytics_coverage", "analytics_rules"] }
+```
+
+Add a contract test that every published strategy with MongoDB storage
+declares at least one interaction contract.
+
+## Milestones
+
+**M1, skeleton with one real scenario family (target: first working `plan` and `run`).**
+Models, registry, store, planner, executor with the `openehr_rest` driver for
+the AQL family only; the `openehr.rest-aql` suite with the five stored
+queries (renamed, with authored expected results for the deterministic
+corpus) plus the `kehrnel-aql-contract.json` cases as `passed`/`failed`
+operator checks; `/health` capability; the six admin routes; CLI `suites`,
+`plan`, `run`, `runs`. Acceptance: HDL's e2e fixture shapes are produced by a
+real Kehrnel against a local MongoDB.
+
+**M2, the openEHR inventory.** EHR, EHR_STATUS, COMPOSITION (create, read,
+update, delete, versions), DIRECTORY, CONTRIBUTION, templates, stored queries;
+canonical, FLAT and STRUCTURED format rows; negative cases; `partial` for
+formats accepted only through canonical escape. Corpus shaped per the
+specification (short/typical/long histories, repeated siblings, optional
+paths, time zones, versions and deletions). Report and markdown. Acceptance:
+running against `rps_dual` and `rps_dual_ibm` on the same corpus produces two
+comparable runs; `compare` works.
+
+**M3, the analytics operation pack and the CI gate.** `strategy_op` driver;
+pack with promoted queries and projection agreement with authoritative
+compositions; `compare`; the contract test running the openEHR suite against
+the deterministic corpus and failing on any `failed` required scenario; MCP
+read-only tools (`acceptance_suites`, `acceptance_runs`, `acceptance_report`)
+and the documentation bundle entry.
+
+Order within each milestone: models and fixtures first, then the driver, then
+the routes. No route is added before its payload is produced by a unit test.
+
+## Deferred
+
+Everything in the specification's "Deferred" list, plus: FHIR suite
+(`fhir.rest-search`, reusing `fhir_gen` schema conformance and the
+implementation-guide registry), per-scenario re-run from HDL, run retention
+policy UI, suite authoring tools for customers.
+
+## Open points to decide during M1
+
+1. **Where expected results for the five stored queries come from.** Authored
+   by hand from the corpus generation rules (preferred, auditable) versus a
+   one-time independent evaluator over the generated compositions. Either way
+   they are checked in as fixtures with the corpus digest.
+2. **Corpus size for conformance.** Proposal: 48 patients, about 600
+   compositions, 4 templates, generated in under a minute. Large enough for
+   selectivity and pagination cases, small enough for CI.
+3. **One run per store at a time**, or allow concurrent runs on distinct
+   stores of the same activation. Proposal: one per store, any number per
+   activation.
