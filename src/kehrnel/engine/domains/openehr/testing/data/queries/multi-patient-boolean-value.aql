@@ -1,0 +1,1 @@
+SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE c/context/other_context[at0099]/items[at0098]/value/value=false

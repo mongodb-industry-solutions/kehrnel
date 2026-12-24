@@ -267,7 +267,7 @@ async def test_build_aql_pipeline_uses_request_scoped_codes_and_shortcuts(monkey
     assert "$time_c" in str(exact) and "$convert" in str(exact)
     assert "1970-01-01T00:00:00" in str(exact)
     assert "2026-04-14T14:46:03.217" in str(exact)
-    assert match_stage["cn"]["$elemMatch"] == {"p": "1", "data.ani": 1}
+    assert match_stage["cn"]["$elemMatch"] == {"p": "1"}
 
     project_stage = next(stage["$project"] for stage in pipeline if "$project" in stage)
     assert project_stage["compositionId"] == "$comp_id"

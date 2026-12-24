@@ -1,0 +1,1 @@
+SELECT c/uid/value AS id, c/context/start_time/value AS start FROM EHR e CONTAINS COMPOSITION c ORDER BY c/context/start_time/value DESC

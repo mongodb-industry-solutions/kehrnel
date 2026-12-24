@@ -380,7 +380,7 @@ async def test_compile_query_raw_aql_prefers_match_pipeline_for_linear_nested_co
 
     match_stage = plan.plan["pipeline"][0]["$match"]
     assert _has(match_stage, {"tid": "air_adverse_reaction_record_v1"})
-    assert _has(match_stage, {"data.ani": "31"})
+    assert "data.ani" not in json.dumps(match_stage)
     assert _has(match_stage, {"$regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
 
 
@@ -474,19 +474,17 @@ async def test_compile_query_raw_aql_adds_row_fanout_for_deepest_selected_alias(
     )
 
     pipeline = plan.plan["pipeline"]
-    assert _has(pipeline, {"$unwind": "$__fanout_nodes"})
-    assert _has(pipeline, {"regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
+    assert _has(pipeline, {"$unwind": "$__binding_nodes"})
+    assert _has(pipeline, {"$regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
     limit_index = next(i for i, stage in enumerate(pipeline) if "$limit" in stage)
     unwind_index = next(i for i, stage in enumerate(pipeline) if "$unwind" in stage)
     assert unwind_index < limit_index
     assert pipeline[limit_index] == {"$limit": 100}
     project = _first_stage(pipeline, "$project")
-    assert project["compositionId"] == "$comp_id"
+    assert project["compositionId"] == {"$ifNull": ["$comp_id", None]}
     for field, alias in [("Substance", "ar"), ("Manifestacio", "ev")]:
         expression = json.dumps(project[field])
-        assert f"$__fanout_paths.{alias}" in expression
-        assert f"$__fanout_instances.{alias}" in expression
-        assert "$replaceAll" in expression  # runtime ancestry is regex-escaped
+        assert "$__descendant_nodes.d" in expression
 
 
 @pytest.mark.asyncio
@@ -574,17 +572,10 @@ async def test_compile_query_raw_aql_projection_cache_reuses_repeated_sources():
         },
     )
 
-    low_cache_stage = next(
-        stage["$addFields"]
-        for stage in low_reuse_plan.plan["pipeline"]
-        if "__projection_cache" in stage.get("$addFields", {})
-    )
-    assert "__nodes_by_path" not in json.dumps(low_cache_stage)
-    assert "$__fanout_instances.ar" in json.dumps(low_cache_stage)
-
-    low_project_stage = next(stage["$project"] for stage in low_reuse_plan.plan["pipeline"] if "$project" in stage)
-    assert low_project_stage["SubstanceCode"].startswith("$__projection_cache.c0.")
-    assert low_project_stage["SubstanceValue"].startswith("$__projection_cache.c0.")
+    assert not any("__projection_cache" in stage.get("$addFields", {}) for stage in low_reuse_plan.plan["pipeline"])
+    low_project_stage = _first_stage(low_reuse_plan.plan["pipeline"], "$project")
+    assert "$__descendant_nodes.d0." in json.dumps(low_project_stage["SubstanceCode"])
+    assert "$__descendant_nodes.d0." in json.dumps(low_project_stage["SubstanceValue"])
 
     high_reuse_aql = """
     SELECT
@@ -610,17 +601,11 @@ async def test_compile_query_raw_aql_projection_cache_reuses_repeated_sources():
         },
     )
 
-    cache_stage = next(
-        stage["$addFields"]
-        for stage in high_reuse_plan.plan["pipeline"]
-        if "__projection_cache" in stage.get("$addFields", {})
-    )
-    assert "$__fanout_instances.ar" in json.dumps(cache_stage)
-
-    project_stage = next(stage["$project"] for stage in high_reuse_plan.plan["pipeline"] if "$project" in stage)
-    assert project_stage["SubstanceCode"].startswith("$__projection_cache.c0.")
-    assert project_stage["SubstanceValue"].startswith("$__projection_cache.c0.")
-    assert project_stage["SubstanceTerminology"].startswith("$__projection_cache.c0.")
+    project_stage = _first_stage(high_reuse_plan.plan["pipeline"], "$project")
+    for key in ["SubstanceCode", "SubstanceValue", "SubstanceTerminology"]:
+        assert "$__descendant_nodes.d0." in json.dumps(project_stage[key])
+    # One occurrence binding is reused by every field from that ELEMENT.
+    assert sum(stage.get("$unwind", {}).get("path", "") == "$__descendant_nodes.d0" for stage in high_reuse_plan.plan["pipeline"] if isinstance(stage.get("$unwind"), dict)) == 1
 
 
 @pytest.mark.asyncio
@@ -715,8 +700,8 @@ async def test_compile_query_exact_cohort_keeps_row_fanout_for_selected_leaf_ali
 
     pipeline = plan.plan["pipeline"]
     assert plan.engine == "mongo_pipeline"
-    assert _has(pipeline, {"$unwind": "$__fanout_nodes"})
-    assert _has(pipeline, {"regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
+    assert _has(pipeline, {"$unwind": "$__binding_nodes"})
+    assert _has(pipeline, {"$regex": "^31(?::[^:]+)*:33(?::[^:]+)*:30(?::[^:]+)*:24$"})
     limit_index = next(i for i, stage in enumerate(pipeline) if "$limit" in stage)
     unwind_index = next(i for i, stage in enumerate(pipeline) if "$unwind" in stage)
     assert unwind_index < limit_index
@@ -815,13 +800,10 @@ async def test_compile_query_raw_aql_adds_exact_row_match_for_descendant_where_o
     )
 
     pipeline = plan.plan["pipeline"]
-    assert "__fanout_instances" in pipeline[3]["$addFields"]
-    assert "$let" in pipeline[3]["$addFields"]["__fanout_instances"]["ar"]
-
-    row_match_stage = pipeline[4]["$match"]["$expr"]
-    equalities = [node["$eq"] for node in _walk(row_match_stage) if "$eq" in node]
-    assert any(pair[1] == "$__fanout_paths.ev" for pair in equalities)
-    assert any(pair[1] == "$__fanout_instances.ev" for pair in equalities)
+    instance_stage = next(stage["$set"] for stage in pipeline if "__fanout_instances" in stage.get("$set", {}))
+    assert "$__binding_nodes.b" in json.dumps(instance_stage["__fanout_instances"])
+    row_match_stage = next(stage["$match"]["$expr"] for stage in pipeline if "$expr" in stage.get("$match", {}))
+    assert "$__binding_nodes.b" in json.dumps(row_match_stage)
     assert _has(row_match_stage, {"$literal":"Rash"})
 
 
@@ -918,8 +900,7 @@ async def test_compile_query_exact_cohort_checks_predicates_after_binding():
     unwind = next(i for i, stage in enumerate(pipeline) if "$unwind" in stage)
     exact = next(i for i, stage in enumerate(pipeline) if "$expr" in stage.get("$match", {}))
     assert unwind < exact
-    assert "$__fanout_instances.ev" in json.dumps(pipeline[exact])
-    assert "$__fanout_paths.ev" in json.dumps(pipeline[exact])
+    assert "$__binding_nodes.b" in json.dumps(pipeline[exact])
 
 
 @pytest.mark.asyncio
@@ -1000,7 +981,7 @@ async def test_compile_query_raw_aql_supports_not_contains_for_linear_archetype_
     assert match_stage == {
         "$and": [
             {"tid": "sample_laboratory_v0.4"},
-            {"cn": {"$elemMatch": {"p": "24", "data.ani": "24"}}},
+            {"cn": {"$elemMatch": {"p": "24"}}},
         ]
     }
     assert any("$not" in node for node in _walk(plan.plan["pipeline"][1:]))

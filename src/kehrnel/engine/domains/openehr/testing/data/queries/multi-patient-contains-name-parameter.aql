@@ -1,0 +1,1 @@
+SELECT o/name/value AS observation FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value=$name]

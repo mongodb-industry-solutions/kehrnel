@@ -1,0 +1,1 @@
+SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] AND OBSERVATION other[openEHR-EHR-OBSERVATION.identity_test.v1]) WHERE o/name/value='Other' AND other/name/value='Target'

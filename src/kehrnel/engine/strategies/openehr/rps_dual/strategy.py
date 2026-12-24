@@ -1192,6 +1192,8 @@ class RPSDualStrategy(StrategyPlugin):
         cfg_model = query_metadata["cfg"]
         explain_domain = (getattr(ctx.manifest, "domain", None) or domain or "").lower() or None
         shortcuts_res = query_metadata["shortcuts"]
+        if not cfg_model.transform.apply_shortcuts:
+            shortcuts_res = {**shortcuts_res, "items": {}, "values": {}}
         codes_res = query_metadata["codes"]
         warnings = []
         if shortcuts_res.get("missing"):
@@ -1242,6 +1244,7 @@ class RPSDualStrategy(StrategyPlugin):
                     cfg_model,
                     db=motor_db,
                     shortcut_map=shortcuts_res.get("items") or {},
+                    value_shortcuts=shortcuts_res.get("values") or {},
                     strategy=runtime_strategy,
                     compile_cache=compile_cache,
                     pagination_options=pagination_options,
@@ -1320,6 +1323,7 @@ class RPSDualStrategy(StrategyPlugin):
             cfg_model,
             db=motor_db,
             shortcut_map=shortcuts_res.get("items") or {},
+            value_shortcuts=shortcuts_res.get("values") or {},
             strategy=runtime_strategy,
             compile_cache=compile_cache,
             pagination_options=pagination_options,
@@ -5180,33 +5184,8 @@ def _mapped_template_filter(
     *,
     negate: bool = False,
 ) -> Dict[str, Any]:
-    """Build the MongoDB predicate matching the flattener's version fallback.
-
-    ``CompositionFlattener`` accepts an exact template id or another ``.v*``
-    version in the same template family.  Reconciliation must use precisely the
-    same population or it could certify a source document that the projector
-    considers governed while silently excluding it from the coverage proof.
-    """
-
-    families = sorted(
-        {
-            template_id.rsplit(".v", 1)[0]
-            for template_id in template_ids
-            if ".v" in template_id
-        }
-    )
-    clauses: list[Dict[str, Any]] = [
-        {template_field: {"$in": sorted(set(template_ids))}}
-    ]
-    clauses.extend(
-        {
-            template_field: {
-                "$regex": rf"^{re.escape(family)}(?:\.v[^.]*)?$"
-            }
-        }
-        for family in families
-    )
-    return {"$nor" if negate else "$or": clauses}
+    """Match only template identities with an explicitly registered mapping."""
+    return {"$nor" if negate else "$or": [{template_field: {"$in": sorted(set(template_ids))}}]}
 
 
 

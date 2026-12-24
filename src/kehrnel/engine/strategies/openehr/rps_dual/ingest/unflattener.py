@@ -235,6 +235,8 @@ class CompositionUnflattener:
             archetype_id = details.get("archetype_id")
             if isinstance(archetype_id, (str, int)):
                 details["archetype_id"] = {"value": self.codec._selector_from_code(archetype_id)}
+            elif isinstance(archetype_id, dict) and isinstance(archetype_id.get("value"), int):
+                archetype_id["value"] = self.codec._selector_from_code(archetype_id["value"])
         original = result.pop("_rps_original_value", None)
         # The marker is written only for coerced temporal values. A configured
         # value shortcut may have abbreviated the RM type at this point.

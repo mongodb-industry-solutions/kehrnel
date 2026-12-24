@@ -1,0 +1,1 @@
+SELECT c/archetype_node_id AS archetype, c/archetype_details/archetype_id/value AS identifier, c/_type AS type FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND c/archetype_node_id='openEHR-EHR-COMPOSITION.identity_test.v1' AND c/_type='COMPOSITION'

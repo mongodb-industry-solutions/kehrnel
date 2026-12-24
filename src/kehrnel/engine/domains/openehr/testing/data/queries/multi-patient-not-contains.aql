@@ -1,0 +1,1 @@
+SELECT o/name/value AS observation FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] NOT CONTAINS CLUSTER absent[openEHR-EHR-CLUSTER.identity_reading.v1 AND name/value='A'] WHERE LENGTH(o/name/value)>0

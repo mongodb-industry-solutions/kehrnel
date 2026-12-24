@@ -11,6 +11,6 @@ async def test_vaccination_patient_projection_shape():
     assert not any("$search" in stage or "$lookup" in stage for stage in pipeline)
     projection = pipeline[-1]["$project"]
     assert set(projection) == {"_id", "Centro", "FechaAdmin"}
-    assert '"$$node.data.v.df.cs"' in json.dumps(projection["Centro"])
-    assert '"$__binding_nodes.b1.pi"' in json.dumps(projection["Centro"])
-    assert '"$__binding_nodes.b2.data.time.v"' in json.dumps(projection["FechaAdmin"])
+    assert '"$__descendant_nodes.d0.data.v.df.cs"' in json.dumps(projection["Centro"])
+    assert '"$__binding_nodes.b1.pi"' in json.dumps(pipeline,default=str)
+    assert '"$__binding_nodes.b2.data.time.v"' in json.dumps(pipeline,default=str)

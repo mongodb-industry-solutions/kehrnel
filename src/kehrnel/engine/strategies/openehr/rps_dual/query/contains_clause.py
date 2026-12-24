@@ -199,6 +199,7 @@ async def build_shortened_contains_condition(
     separator: str,
     nested_only: bool = False,
     positive_only: bool = False,
+    archetype_id_field: Optional[str] = "ani",
 ) -> Optional[Dict[str, Any]]:
     """
     Build a shortened-model $elemMatch for a linear CONTAINS chain.
@@ -237,7 +238,7 @@ async def build_shortened_contains_condition(
         return {
             "$elemMatch": {
                 path_field: path_match,
-                f"{data_field}.ani": deepest_code,
+                **({f"{data_field}.{archetype_id_field}": deepest_code} if archetype_id_field else {}),
             }
         }
 
@@ -252,7 +253,7 @@ async def build_shortened_contains_condition(
     return {
         "$elemMatch": {
             path_field: {"$regex": regex},
-            f"{data_field}.ani": deepest_code,
+            **({f"{data_field}.{archetype_id_field}": deepest_code} if archetype_id_field else {}),
         }
     }
 
