@@ -25,7 +25,7 @@ The detailed tables describe the supported scope and implementation choices for
 each feature, with [known limitations and remaining work](#known-limitations-and-remaining-work)
 collected below. The reference is the stable
 [openEHR AQL 1.1.0 specification](https://specifications.openehr.org/releases/QUERY/Release-1.1.0/AQL.html);
-the implementation audit was completed on **17 December 2026**.
+the implementation audit was completed on **23 December 2026**.
 
 **Supported** means implemented and tested for the scope shown.
 **Supported with limits** identifies a capability with a narrower operand,
@@ -101,7 +101,7 @@ and [§4 result structure](https://specifications.openehr.org/releases/QUERY/Rel
 | --- | --- | --- |
 | `=`, `!=`, `>`, `>=`, `<`, `<=` with literal operands | Supported within typed leaf scope | Exact row filtering for clinical leaves; metadata and clinical coverage tested. Full RM-type coercion is not implied. |
 | Path-to-path comparison | Supported with limits; extended mode | Correlated linear and independent sibling bindings inside one composition. Repeated unbound descendant cardinalities need further vendor comparison. |
-| Scalar function comparisons in `WHERE` | Supported with limits | Functions on either side, nested arguments and bound clinical paths. Comparisons run before aggregation/paging. Functions read the first resolved value per bound row; they do not create additional descendant bindings. |
+| Scalar function comparisons in `WHERE` | Supported with limits | Functions on either side, nested arguments and bound clinical paths. Comparisons run before aggregation/paging. Selected descendant paths bind their exact occurrences; scalar functions use those bindings. WHERE-only paths retain their bound-alias existence contract. |
 | `AND`, `OR`, parentheses | Supported within predicate scope | NOT binds before AND, which binds before OR. Grouping, nullable truth tables and mixed EHR/clinical predicates are result-tested. |
 | General unary `NOT(expression)` | Supported within predicate scope | Parenthesised expressions, repeated NOT, scalar functions and path comparisons retain unknown values and occurrence identity. NOT itself is available in both modes; operators inside it retain their existing mode requirements. |
 | `EXISTS`, `NOT EXISTS` | Supported with limits; extended mode | Supported leaf existence respects the bound occurrence and requested value, not merely the presence of an ELEMENT. |
@@ -111,7 +111,7 @@ and [§4 result structure](https://specifications.openehr.org/releases/QUERY/Rel
 | `SELECT DISTINCT` | Supported | Applied after exact filtering and projection, before pagination. |
 | `ORDER BY` identified paths | Supported within path scope | Multiple expressions; `ASC`, `DESC`, `ASCENDING`, `DESCENDING`. Selected and applicable unselected path sorting tested. Mixed lexical/BSON temporal representations are not normalised for sorting. |
 | `LIMIT … OFFSET …` | Supported within runtime caps | Bound rows are paginated after exact filtering/grouping. Positive LIMIT and non-negative OFFSET require integers within signed 64-bit range; fractional, boolean, malformed and offset-only requests fail. Runtime page caps still apply. |
-| Result columns and rows | Supported with limits | API returns column metadata and ordered values; leaf/scalar results are the validated contract. Full RM object encoding and the remaining null/cardinality and metadata cases need additional coverage. |
+| Result columns and rows | Supported with limits | API returns column metadata and ordered values; leaf/scalar results are the validated contract. Selected locatables and complete compositions are reconstructed from the exact source snapshot; RM-object DISTINCT/grouping/sorting remain unsupported. |
 
 `GROUP BY`, `HAVING`, SQL `JOIN`, `LET`, `ORDER BY` projection aliases and Search
 sequence-token paging are not required AQL 1.1.0 clauses. Their absence must not
@@ -192,6 +192,21 @@ remains a literal string. The parsing endpoint returns validation errors for inv
 The specification defines DISTINCT for COUNT. Lack of `SUM(DISTINCT …)` is not
 counted here as a missing AQL 1.1.0 requirement.
 
+## Packaged examples
+
+The wheel includes the openEHR domain bundle at
+`kehrnel.engine.domains.openehr.testing`: 16 composition examples, 11 OPT files
+and 147 AQL cases spanning patient and multi-patient execution. Both synthetic
+composition/template pairs pass RM and OPT validation. The query catalog records
+expected rows, supported features, required API feature mode and explicit
+rejections. Exact MongoDB evaluation is tested with and without shortcuts; live
+Atlas Search candidate execution remains a separate acceptance check.
+
+```sh
+python -m kehrnel.engine.domains.openehr.testing --list
+python -m kehrnel.engine.domains.openehr.testing --export ./openehr-examples
+```
+
 ## Evidence and release checks
 
 The repository carries executable fixtures:
@@ -218,7 +233,7 @@ The following extensions need additional implementation or validation:
 
 | Area | Current boundary / next step |
 | --- | --- |
-| RM retrieval and binding | Leaf paths are the validated projection contract. Whole-object/subtree projections do not yet guarantee canonical RM reconstruction. The complete EHR/RM attribute surface, unconstrained clinical RM classes and AT-code class bindings remain open; use fixed archetype bindings and identified leaf paths. |
+| RM retrieval and binding | Leaf paths, selected locatables and complete compositions have canonical reconstruction tests, including public examples and REST ingestion. RM-object DISTINCT/grouping/sorting remain unsupported. The complete EHR/RM attribute surface, unconstrained clinical RM classes and AT-code class bindings remain open; use fixed archetype bindings and identified leaf paths. |
 | Additional query shapes | Recursive same-archetype ancestor bindings, general cross-composition joins, EHR-only retrieval and FOLDER traversal are not supported. Same-archetype siblings and cross-patient composition queries are supported. Root-only EHR negation is not supported. |
 | Version history | Available composition version metadata can be queried. `ALL_VERSIONS`, `LATEST_VERSION` and general history predicates need an explicit version-history model and fixtures. |
 | Terminology integration | `MATCHES` URI expansion and `TERMINOLOGY(operation, service_api, params_uri)` (`expand`, `validate`, `lookup`, `map`, `subsumes`) require an external terminology-service contract. No resolver is configured; unknown functions fail explicitly. |
