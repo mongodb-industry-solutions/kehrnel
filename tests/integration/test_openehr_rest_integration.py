@@ -474,3 +474,54 @@ async def test_simplified_placeholder_events_and_party_identifier_roundtrip(api,
     exported = await http.get(version_url, headers={"Accept": f"application/openehr.wt.{format.lower()}+json"})
     assert exported.status_code == 200, exported.text
     assert codec.decode(exported.json(), format=format) == canonical
+
+
+@pytest.mark.asyncio
+async def test_packaged_domain_examples_ingest_and_query_losslessly(api):
+    """Deliverable canonical examples pass the real REST save and RPS query path."""
+    from importlib.resources import files
+
+    http,db,ehr=api
+    from kehrnel.engine.domains.openehr.testing import load_json,data_root
+    from kehrnel.engine.domains.openehr.testing.runner import fields_for
+    from kehrnel.engine.strategies.openehr.rps_dual.config import normalize_config,build_flattener_config,build_coding_opts
+    from kehrnel.engine.strategies.openehr.rps_dual.ingest.flattener import CompositionFlattener
+    from kehrnel.engine.strategies.openehr.rps_dual.strategy import RPSDualStrategy,MANIFEST
+    from kehrnel.engine.core.types import StrategyContext
+    from kehrnel.persistence.mongodb.storage import MongoStorageAdapter
+    public=load_json('public/manifest.json')
+    cases=[('synthetic/occurrence.json','synthetic/occurrence-v1.opt'),('synthetic/occurrence-v2.json','synthetic/occurrence-v2.opt')]
+    for file in ['composition_feeder_audit_in_element.json','Test_dv_boolean.v0__.json']:
+        record=next(r for r in public['compositions'] if r['file']=='compositions/'+file)
+        candidate=next(c for c in record['opt_candidates'] if c.get('errors')==0 and c.get('root_matches'))
+        template=next(t for t in public['templates'] if t['sha256']==candidate['sha256'])
+        cases.append(('public/'+record['file'],'public/'+template['file']))
+    mappings=[]
+    for composition_file,template_file in cases:
+        canonical=load_json(composition_file)
+        registered=await http.post('/openehr/v1/definition/template/adl1.4',content=data_root().joinpath(template_file).read_text(),headers={'Content-Type':'application/xml'})
+        assert registered.status_code==201,registered.text
+        mappings.append({'templateId':canonical['archetype_details']['template_id']['value'],'fields':fields_for(canonical)})
+    config=load_json('config/new-store.json');config['database']=db.name
+    cfg=normalize_config(config)
+    bundled=json.loads(files('kehrnel.engine.strategies.openehr.rps_dual').joinpath('bundles/shortcuts/shortcuts.json').read_text(encoding='utf-8'))
+    await db['_shortcuts'].insert_one(bundled)
+    flattener=await CompositionFlattener.create(db,build_flattener_config(cfg),'',mappings_content={'templates':mappings},coding_opts=build_coding_opts(cfg))
+    http._transport.app.dependency_overrides[get_flattener]=lambda:flattener
+    second=await create_ehr(db);created=[]
+    for index,(composition_file,_) in enumerate(cases):
+        canonical=load_json(composition_file);canonical.pop('uid',None)
+        target=ehr if index%2==0 else second.ehr_id.value
+        saved=await http.post(f'/openehr/v1/ehr/{target}/composition?format=CANONICAL',json=canonical,headers={'Prefer':'return=representation'})
+        assert saved.status_code==201,saved.text
+        result=saved.json();expected={**canonical,'uid':result['uid']}
+        assert result==expected
+        created.append((target,result))
+    context=StrategyContext(environment_id=db.name,config=config,adapters={'storage':MongoStorageAdapter(db)},manifest=MANIFEST,meta={})
+    strategy=RPSDualStrategy()
+    for target in [None,ehr,second.ehr_id.value]:
+        scope=f" WHERE e/ehr_id/value='{target}'" if target else ''
+        plan=await strategy.compile_query(context,'openehr',{'raw_aql':'SELECT c AS composition FROM EHR e CONTAINS COMPOSITION c'+scope})
+        actual=await strategy.execute_query(context,plan)
+        expected=[r for patient,r in created if target is None or target==patient]
+        assert sorted(actual.result_set['rows'],key=lambda row:row[0]['uid']['value'])==[[r] for r in sorted(expected,key=lambda r:r['uid']['value'])]

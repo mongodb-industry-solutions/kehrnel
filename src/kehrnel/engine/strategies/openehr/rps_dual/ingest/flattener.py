@@ -216,7 +216,9 @@ class CompositionFlattener:
                 "RPS Dual requires a canonical COMPOSITION. Convert FLAT or "
                 "STRUCTURED input with its registered OPT before projection."
             )
-        root_aid = self._archetype_id(comp) or "unknown"
+        if not isinstance(comp.get("archetype_node_id"), str) or not comp["archetype_node_id"].strip():
+            raise FlattenerError("Canonical COMPOSITION requires a nonempty archetype_node_id; validate the source before ingestion")
+        root_aid = self._archetype_id(comp)
         template_name = self._template_id(comp) or root_aid
         template_id = template_name
 
@@ -315,96 +317,10 @@ class CompositionFlattener:
         return base_doc, search_doc
 
     def project_search_from_flattened(self, base_doc: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """
-        Rebuild a slim search document from an already flattened base document.
-
-        Stored base documents may already have shortcuted keys applied, so search
-        projection must resolve analytics extracts against the persisted shape
-        rather than the pre-shortcut in-memory representation used during live
-        ingest.
-        """
+        """Use the same typed projection engine as normal ingestion/rebuilding."""
         if not isinstance(base_doc, dict):
             return None
-
-        collections_cfg = (self.config.get("collections") or {}) if isinstance(self.config, dict) else {}
-        search_enabled = bool((collections_cfg.get("search") or {}).get("enabled", True))
-        if not search_enabled:
-            return None
-
-        template_name = (
-            base_doc.get(self.sf_tmpl)
-            or base_doc.get(self.cf_tmpl)
-            or base_doc.get("template")
-            or base_doc.get("tid")
-        )
-        if not template_name:
-            return None
-
-        rules = self._compiled_rules_for_template(str(template_name))
-        if not rules:
-            return None
-
-        nodes = base_doc.get(self.cf_nodes)
-        if not isinstance(nodes, list):
-            nodes = base_doc.get("cn")
-        if not isinstance(nodes, list) or not nodes:
-            return None
-
-        sn: List[dict] = []
-        ancestors = self._projection_ancestor_index(nodes)
-        for node in nodes:
-            if not isinstance(node, dict):
-                continue
-
-            path_val = node.get(self.cf_path) or node.get("p")
-            dblock = node.get(self.cf_data, {})
-            if not path_val:
-                continue
-            if not isinstance(dblock, dict):
-                dblock = {}
-
-            parts = str(path_val).split(self.path_separator)
-            if self.cf_pi.lower() == "li":
-                ancestors[str(path_val)] = node
-            pc_set = {self.path_separator.join(parts[:i]) for i in range(1, len(parts) + 1)}
-
-            for rule in rules:
-                if self._rule_matches(rule, pc_set, parts, dblock, ancestors=ancestors, node=node):
-                    slim = self._apply_rule_to_flattened_node(rule, node, dblock)
-                    if slim:
-                        sn.append(slim)
-
-        if not sn:
-            return None
-
-        search_doc: Dict[str, Any] = {
-            self.sf_nodes: sn,
-        }
-
-        # An explicit identity envelope (IBM) owns _id. Otherwise ingest uses
-        # the composition ID for the sidecar even when MongoDB assigns a base _id.
-        doc_id = base_doc.get("_id") if "_id" in self.base_envelope_fields else base_doc.get(self.cf_cid, base_doc.get("_id"))
-        if doc_id is not None:
-            search_doc["_id"] = doc_id
-
-        ehr_value = base_doc.get(self.sf_ehr, base_doc.get(self.cf_ehr))
-        if ehr_value is not None:
-            search_doc[self.sf_ehr] = ehr_value
-
-        comp_value = base_doc.get(self.sf_cid, base_doc.get(self.cf_cid))
-        if comp_value is not None:
-            search_doc[self.sf_cid] = comp_value
-
-        template_value = base_doc.get(self.sf_tmpl, base_doc.get(self.cf_tmpl))
-        if template_value is not None:
-            search_doc[self.sf_tmpl] = template_value
-
-        sort_value = base_doc.get(self.sf_sort_time, base_doc.get(self.cf_time_committed))
-        if sort_value is not None:
-            search_doc[self.sf_sort_time] = sort_value
-
-        self._copy_search_envelope_fields_from_base(base_doc, search_doc)
-        return search_doc
+        return self.project_search_document(base_doc)
 
 
     async def transform_for_storage(self, raw_doc):
@@ -626,6 +542,8 @@ class CompositionFlattener:
         ]
         if not tid or not fields:
             return
+        if tid in self.template_fields and (self.template_fields[tid] != fields or self.template_provenance.get(tid, {}) != template_doc.get("provenance", {})):
+            raise FlattenerError(f"Conflicting mappings for template {tid!r}; register one immutable mapping per template identity")
         self.template_fields[tid] = fields
         self.simple_fields[tid] = fields
         provenance = template_doc.get("provenance")
@@ -821,34 +739,27 @@ class CompositionFlattener:
         if not doc:
             return doc
 
-        renamed = {}
-        for key, val in doc.items():
-            new_key = root_map.get(key, key)
-            renamed[new_key] = val
-
-        # Harmonise node array names
-        if "cn" in doc and "composition_nodes" in root_map:
-            new_nodes_key = root_map["composition_nodes"]
-            if new_nodes_key != "cn":
-                renamed[new_nodes_key] = renamed.pop("cn")
-        if "sn" in doc and "search_nodes" in root_map:
-            new_nodes_key = root_map["search_nodes"]
-            if new_nodes_key != "sn":
-                renamed[new_nodes_key] = renamed.pop("sn")
-
-        # Rename node-level keys
-        nodes_candidates = []
-        if "cn" in doc:
-            nodes_candidates.append(renamed.get(root_map.get("composition_nodes", "cn")))
-        if "sn" in doc:
-            nodes_candidates.append(renamed.get(root_map.get("search_nodes", "sn")))
-        for nodes_field in nodes_candidates:
-            if isinstance(nodes_field, list):
-                for node in nodes_field:
-                    for k in list(node.keys()):
-                        if k in node_map:
-                            node[node_map[k]] = node.pop(k)
-
+        def rename(value, mapping):
+            result = {}
+            for key, item in value.items():
+                destination = mapping.get(key, key)
+                if destination in result and (type(result[destination]) is not type(item) or result[destination] != item):
+                    raise ValueError(f"Field mapping overwrites {destination!r}")
+                result[destination] = item
+            return result
+        renamed = rename(doc, root_map)
+        for source, semantic in ((self.cf_nodes, "composition_nodes"), (self.sf_nodes, "search_nodes")):
+            if source not in doc:
+                continue
+            destination = root_map.get(source, root_map.get(semantic, source))
+            current = root_map.get(source, source)
+            if destination != current:
+                renamed[destination] = renamed.pop(current)
+            nodes = renamed.get(destination)
+            if isinstance(nodes, list):
+                renamed[destination] = [
+                    rename(node, node_map) for node in nodes
+                ]
         return renamed
 
     @staticmethod
@@ -908,20 +819,26 @@ class CompositionFlattener:
                 self._assign_envelope_value(search_doc, target_path, deepcopy(value))
 
     def _at_code_to_int(self, at: str) -> Any:
+        from .at_codes import LOCAL_ID
         s = at.lower()
+        if not LOCAL_ID.fullmatch(s):
+            raise ValueError(f"Invalid openEHR local identifier: {at!r}")
         if s in self.code_book["at"]:
             return self.code_book["at"][s]
         if self.role != "primary":
-            # These encodings are deterministic and do not allocate dictionary
-            # entries. Sequential/dotted numeric codes still require a snapshot.
             if self.at_strategy == "literal":
-                return s
-            if self.at_strategy == "compact_prefix":
-                return self._encode_at_compact(s)
-            root = _AT_ROOT.match(s)
-            if self.at_strategy == "negative_int" and root:
-                return -int(root.group(1))
-            raise UnknownCodeError("at", s)
+                code = s
+            elif self.at_strategy == "compact_prefix":
+                code = self._encode_at_compact(s)
+            elif self.at_strategy == "negative_int" and _AT_ROOT.match(s):
+                code = -int(_AT_ROOT.match(s).group(1))
+            else:
+                raise UnknownCodeError("at", s)
+            if any(str(existing) == str(code) and name.lower() != s
+                for book in (self.code_book["at"], self.code_book["ar_code"])
+                for name, existing in book.items()):
+                raise ValueError("At-code encoding collision; use an unambiguous encoding for a new store")
+            return code
 
         strategy = self.at_strategy
 
@@ -943,6 +860,8 @@ class CompositionFlattener:
             else:
                 raise ValueError(f"Could not parse at-code: {at}")
 
+        if self.path_separator in str(code):
+            raise ValueError("Encoded local identifier contains the path delimiter; use a new store with an unambiguous separator")
         if any(str(existing) == str(code) and name != s
                for book in (self.code_book["at"], self.code_book["ar_code"])
                for name, existing in book.items()):
@@ -954,26 +873,8 @@ class CompositionFlattener:
         return code
 
     def _encode_at_compact(self, s: str) -> str:
-        if self.compact_prefix_convention == "significant_digits" or (self.compact_prefix_convention == "legacy" and self.path_separator == "/"):
-            digits = s[2:] if s.startswith("at") else s
-            significant = digits.lstrip("0") or "0"
-            if len(significant) == 1:
-                prefix = "D"
-            elif len(significant) == 2:
-                prefix = "C"
-            elif len(significant) == 3:
-                prefix = "B"
-            else:
-                prefix = "A"
-            return f"{prefix}{significant}"
-
-        if s.startswith("at000"):
-            return "A" + s[5:]
-        if s.startswith("at00"):
-            return "B" + s[4:]
-        if s.startswith("at0"):
-            return "C" + s[3:]
-        return s
+        from .at_codes import encode_compact
+        return encode_compact(s, self.compact_prefix_convention, self.path_separator)
 
     def _alloc_code(self, key: str, sid: str) -> Any:
         sid_lower = sid.lower()
@@ -1068,6 +969,8 @@ class CompositionFlattener:
         else:
             code = 0
 
+        if self.path_separator in str(code):
+            raise ValueError("Encoded selector contains the path delimiter; select an unambiguous encoding for a new store")
         is_root = not anc_codes
         emit = (list_index is not None or is_root or self._split_me_as_a_new_node(node)) and code is not None
 
@@ -1105,7 +1008,9 @@ class CompositionFlattener:
                 if isinstance(sid, str):
                     num = self._alloc_code("ar_code", sid)
                     if num is not None:
-                        ad["archetype_id"] = num
+                        # Keep authored wrapper fields, including _type. Only
+                        # the identifier value uses the dictionary encoding.
+                        ai_obj["value"] = num
 
         payload = scalars
 
@@ -1155,13 +1060,15 @@ class CompositionFlattener:
 
     @staticmethod
     def _archetype_id(obj: dict) -> str | None:
-        ad = obj.get("archetype_details", {})
-        ai = ad.get("archetype_id")
-        if isinstance(ai, dict) and ai.get("value"): return ai["value"].strip()
-        if isinstance(ai, str): return ai.strip()
+        # The LOCATABLE selector owns the structural path. Archetype details
+        # are independent authored metadata and must not replace that selector.
         ani = obj.get("archetype_node_id")
-        if isinstance(ani, str): return ani.strip()
-        return None
+        if isinstance(ani, str) and ani.strip():
+            return ani.strip()
+        ai = (obj.get("archetype_details") or {}).get("archetype_id")
+        if isinstance(ai, dict) and isinstance(ai.get("value"), str):
+            return ai["value"].strip()
+        return ai.strip() if isinstance(ai, str) else None
 
     @staticmethod
     def _template_id(obj: dict) -> str | None:
@@ -1205,14 +1112,6 @@ class CompositionFlattener:
             return self.active_rules[template]
 
         raw_block = self.raw_rules.get(original_num, {})
-        if not raw_block:
-            # Try version-flexible matching as fallback
-            base_name = original_num.rsplit('.v', 1)[0] if '.v' in original_num else original_num
-            for rule_key in self.raw_rules.keys():
-                if rule_key.startswith(base_name + '.v'):
-                    raw_block = self.raw_rules[rule_key]
-                    break
-
         compiled: list[dict] = []
         for r in raw_block.get("rules", []):
             w = r["when"]
@@ -1378,14 +1277,28 @@ class CompositionFlattener:
             return self._alloc_code("ar_code", seg)
         raise TypeError("Segment must be str or int")
 
-    def _apply_sc_deep(self, o):
-        if isinstance(o, dict):
-            return {self.shortcut_keys.get(k, k): self._apply_sc_deep(v) for k, v in o.items()}
-        if isinstance(o, list):
-            return [self._apply_sc_deep(x) for x in o]
-        if isinstance(o, str) and o in self.shortcut_vals:
-            return self.shortcut_vals[o]
-        return o
+    def _apply_sc_deep(self, obj, *, _payload=False):
+        """Shorten RM types only in _type and reject ambiguous key encodings."""
+        inverse = set(self.shortcut_keys.values())
+        if len(inverse) != len(self.shortcut_keys):
+            raise ValueError("Configured shortcut keys must have unique encoded names")
+        data_fields = {self.cf_data, self.sf_data}
+        def encode(item, payload):
+            if isinstance(item, dict):
+                payload = payload or "_type" in item
+                result = {}
+                for key, value in item.items():
+                    encoded = self.shortcut_keys.get(key, key)
+                    if encoded in result or (payload and key in inverse and key not in self.shortcut_keys):
+                        raise ValueError(f"Application key {key!r} conflicts with a configured shortcut; disable key shortcuts for this input")
+                    result[encoded] = (self.shortcut_vals.get(value, value)
+                        if key == "_type" and isinstance(value, str)
+                        else encode(value, payload or key in data_fields))
+                return result
+            if isinstance(item, list):
+                return [encode(value, payload) for value in item]
+            return item
+        return encode(obj, _payload)
 
     @staticmethod
     def _dpath_get(obj: Any, path: str) -> Any | None:
@@ -1467,11 +1380,6 @@ class CompositionFlattener:
     def _get_simple_fields_for(self, template_name: str) -> Optional[List[dict]]:
         if template_name in self.simple_fields:
             return self.simple_fields[template_name]
-        # fallback on versionless match
-        base = template_name.rsplit(".v", 1)[0] if ".v" in template_name else template_name
-        for tid, fields in self.simple_fields.items():
-            if tid.startswith(base + ".v"):
-                return fields
         return None
 
     def _extract_by_openehr_path(self, comp: dict, path: str) -> Any:
@@ -1557,7 +1465,7 @@ class CompositionFlattener:
 
         # 3. Ancestors
         if self.sf_anc and "_anc" in node:
-            slim[self.sf_anc] = node["_anc"]
+            slim[self.sf_anc] = list(node["_anc"])
 
         # Retain exact post-search correlation metadata from live ingestion.
         if self.sf_kp and "kp" in node:
@@ -1607,7 +1515,7 @@ class CompositionFlattener:
 
         if self.sf_anc:
             if "_anc" in node:
-                slim[self.sf_anc] = node["_anc"]
+                slim[self.sf_anc] = list(node["_anc"])
             else:
                 # Ingest removes its temporary lineage after building the sidecar.
                 # Persisted reversed paths retain the root-to-parent code sequence.
@@ -1705,19 +1613,21 @@ class CompositionFlattener:
 
 
     def _expand_sc_deep(self, value: Any) -> Any:
-        """Reverse configured shortcuts for reprojection of persisted base nodes."""
+        """Expand keys and RM types, preserving arbitrary business strings."""
         inverse_keys = {short: original for original, short in self.shortcut_keys.items()}
         inverse_values = {short: original for original, short in self.shortcut_vals.items()}
-
-        def expand(item: Any) -> Any:
+        def expand(item):
             if isinstance(item, dict):
-                return {inverse_keys.get(key, key): expand(child) for key, child in item.items()}
+                result = {}
+                for key, child in item.items():
+                    original = inverse_keys.get(key, key)
+                    if original in result:
+                        raise ValueError("Stored shortcut keys overwrite a canonical attribute")
+                    result[original] = inverse_values.get(child, child) if original == "_type" and isinstance(child, str) else expand(child)
+                return result
             if isinstance(item, list):
                 return [expand(child) for child in item]
-            if isinstance(item, str):
-                return inverse_values.get(item, item)
             return item
-
         return expand(value)
 
 
@@ -1764,6 +1674,18 @@ class CompositionFlattener:
         if not isinstance(base_doc, dict):
             raise ValueError("Flattened composition must be a document")
 
+        collections = self.config.get("collections") or {}
+        if not (collections.get("search") or {}).get("enabled", True):
+            return None
+        stored_base = base_doc
+        root_map = self.field_map.get("compositions", {})
+        node_map = self.field_map.get("composition_nodes", {})
+        primary_fields = {self.cf_ehr, self.cf_cid, self.cf_tmpl, self.cf_ver,
+                          self.cf_time_committed, self.cf_nodes}
+        inverse_root = {value: key for key, value in root_map.items() if key in primary_fields}
+        if "composition_nodes" in root_map:
+            inverse_root[root_map["composition_nodes"]] = self.cf_nodes
+        base_doc = {inverse_root.get(key, key): deepcopy(value) for key, value in base_doc.items()}
         template_name = base_doc.get(self.cf_tmpl)
         composition_id = base_doc.get(self.cf_cid, base_doc.get("_id"))
         ehr_id = base_doc.get(self.cf_ehr)
@@ -1779,7 +1701,11 @@ class CompositionFlattener:
             raise ValueError(f"Flattened composition {composition_id!r} has no node array")
 
         nodes = []
+        node_fields = {self.cf_path, self.cf_pi, self.cf_data, "kp", self.cf_ap, self.cf_anc}
+        inverse_node = {value: key for key, value in node_map.items() if key in node_fields}
+        typed_codes = {str(code): code for book in (self.code_book["ar_code"], self.code_book["at"]) for code in book.values()}
         for stored_node in stored_nodes:
+            stored_node = {inverse_node.get(key, key): value for key, value in stored_node.items()}
             node = (
                 self._expand_sc_deep(stored_node)
                 if self.apply_shortcuts
@@ -1791,10 +1717,13 @@ class CompositionFlattener:
                     parts = str(path_value).split(self.path_separator)
                     ancestors: list[Any] = []
                     for part in reversed(parts[1:]):
-                        try:
-                            ancestors.append(int(part))
-                        except (TypeError, ValueError):
-                            ancestors.append(part)
+                        if part in typed_codes:
+                            ancestors.append(typed_codes[part])
+                        else:
+                            try:
+                                ancestors.append(int(part))
+                            except (TypeError, ValueError):
+                                ancestors.append(part)
                     node["_anc"] = tuple(ancestors)
             nodes.append(node)
         search_nodes = self._project_search_nodes(template_name, nodes)
@@ -1814,11 +1743,17 @@ class CompositionFlattener:
 
         if self.apply_shortcuts:
             search_doc = self._apply_sc_deep(search_doc)
-        return self._apply_field_map_to_doc(
+        search_doc = self._apply_field_map_to_doc(
             search_doc,
             root_map=self.field_map.get("search", {}),
             node_map=self.field_map.get("search_nodes", {}),
         )
-
-
-
+        self._copy_search_envelope_fields_from_base(stored_base, search_doc)
+        # Envelope destinations can differ between primary and mirror records.
+        for source, destination in self.search_envelope_fields.items():
+            primary_destination = self.base_envelope_fields.get(source)
+            if primary_destination:
+                found, value = self._lookup_envelope_value(stored_base, primary_destination)
+                if found:
+                    self._assign_envelope_value(search_doc, destination, value)
+        return search_doc

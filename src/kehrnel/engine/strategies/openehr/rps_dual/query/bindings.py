@@ -57,12 +57,15 @@ async def build_binding_spec(builder, ast):
             if selector:
                 code = await builder.format_resolver.archetype_resolver.get_archetype_code(selector["value"])
                 if code is None:
-                    raise NotImplementedError("Unable to resolve CONTAINS archetype against the active dictionary")
-                node["binding_code"] = str(code)
+                    # No record can carry this selector in the active immutable
+                    # dictionary snapshot. Preserve empty/optional branch semantics.
+                    node["binding_unresolved"] = True
+                else:
+                    node["binding_code"] = str(code)
             alias = node.get("alias")
             if alias and not negative:
                 slots[alias] = node["binding_slot"]
-                if selector:
+                if selector and "binding_code" in node:
                     codes[alias] = node["binding_code"]
         if node.get("contains"):
             await visit(node["contains"], negative or bool(node.get("containsNegated")))
@@ -130,7 +133,7 @@ def build_binding_stages(builder, spec):
         name = variable()
         ref = f"$${name}"
         code = node.get("binding_code")
-        pattern = "^" + re.escape(code) if code is not None else builder._root_path_regex()
+        pattern = "(?!)" if node.get("binding_unresolved") else "^" + re.escape(code) if code is not None else builder._root_path_regex()
         if code is not None:
             if node["rmType"] != "COMPOSITION":
                 pattern += rf"(?:{re.escape(separator)}[^{re.escape(separator)}]+)*"

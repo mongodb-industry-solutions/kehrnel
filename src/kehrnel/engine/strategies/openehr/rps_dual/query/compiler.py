@@ -318,6 +318,7 @@ async def build_query_pipeline_from_ast(
     *,
     db: Any = None,
     shortcut_map: Optional[Dict[str, str]] = None,
+    value_shortcuts: Optional[Dict[str, str]] = None,
     strategy: Any = None,
     ehr_id: Optional[str] = None,
     raw_cfg: Optional[Dict[str, Any]] = None,
@@ -344,6 +345,7 @@ async def build_query_pipeline_from_ast(
     ehr_alias, comp_alias = ASTValidator.detect_key_aliases(ast_doc)
     ctx_map = ContextMapper().build_context_map(ast_doc)
     schema_cfgs = _overlay_dictionary_sources(build_schema_config(cfg_model), raw_cfg)
+    schema_cfgs["composition"]["value_shortcuts"] = value_shortcuts or {}
     # Initialize resolver to keep behavior aligned with strategy compile path.
     FormatResolver(ctx_map, ehr_alias, comp_alias, schema_cfgs["composition"])
     archetype_resolver, resolver_cache_status = _get_or_create_shared_archetype_resolver(
@@ -433,6 +435,7 @@ async def build_query_pipeline(
     *,
     db: Any = None,
     shortcut_map: Optional[Dict[str, str]] = None,
+    value_shortcuts: Optional[Dict[str, str]] = None,
     strategy: Any = None,
     raw_cfg: Optional[Dict[str, Any]] = None,
     compile_cache: Optional[Dict[str, Any]] = None,
@@ -447,6 +450,7 @@ async def build_query_pipeline(
         cfg_model,
         db=db,
         shortcut_map=shortcut_map,
+        value_shortcuts=value_shortcuts,
         strategy=strategy,
         ehr_id=extract_ehr_id(ir),
         raw_cfg=raw_cfg,

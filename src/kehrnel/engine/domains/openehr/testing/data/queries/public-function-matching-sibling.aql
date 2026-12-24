@@ -1,0 +1,1 @@
+SELECT LENGTH(o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value) AS length FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2] WHERE o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value='during pregnancy'

@@ -1,0 +1,1 @@
+SELECT o/name/value AS observation, absent/name/value AS absent FROM EHR e CONTAINS COMPOSITION c CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value='Other'] OR EVALUATION absent[openEHR-EHR-EVALUATION.absent.v1]) WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101'

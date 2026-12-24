@@ -1,0 +1,2 @@
+-- Comment outside literals
+SELECT CONCAT(' FROM WHERE ', 'ORDER BY LIMIT') AS text FROM EHR e CONTAINS COMPOSITION c

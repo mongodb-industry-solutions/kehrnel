@@ -566,7 +566,14 @@ def test_timing_enrichment_keeps_the_deployed_strategy_package_identity():
     from pathlib import Path
     from kehrnel.contracts.package_digest import compute_package_digest
     from kehrnel.engine.strategies.openehr.rps_dual import strategy
-    assert compute_package_digest(Path(strategy.__file__).parent) == "sha256:e75ddd6ffbc44f4ac2204b34cf3ff0f7d36eb7abb7963dcfed9072fbd060aaef"
+    root = Path(strategy.__file__).parent
+    before = compute_package_digest(root)
+    plan = {"engine": "mongo_pipeline", "explain": {
+        "strategy": {"id": "openehr.rps_dual", "packageDigest": before},
+        "timings": {"kehrnel_query_setup_ms": 5.0, "kehrnel_metadata_ms": 1.0}}}
+    _add_query_transform_timing(plan)
+    assert plan["explain"]["strategy"]["packageDigest"] == before
+    assert compute_package_digest(root) == before
 
 
 def test_timing_enrichment_preserves_legacy_dictionary_plans():

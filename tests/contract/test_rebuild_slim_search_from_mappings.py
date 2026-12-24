@@ -111,7 +111,7 @@ async def test_rebuild_slim_search_uses_analytics_mappings_for_ibm_docs():
     _, inserted_doc = storage.inserted[0]
     assert inserted_doc["_id"] == comp_doc["_id"]
     assert inserted_doc["template"] == "IBM_TEMPLATE"
-    assert "template_id" not in inserted_doc  # Only the configured template field is projected.
+    assert inserted_doc["template_id"] == comp_doc["template_id"]  # Preserve the configured vendor envelope.
     assert "metrics" not in inserted_doc
     assert inserted_doc["sn"]
     assert inserted_doc["sn"][0]["data"]["n"]["v"] == "Projected root value"

@@ -225,3 +225,14 @@ Notes:
 
 STRUCTURED and FLAT input is normalized against the registered OPT before RPS projection.
 See [the API and runtime compatibility guide](../../../../../../docs/openehr-simplified-formats.md) for negotiation, metadata, revision checks and rollout.
+
+### New named stores and reusable domain examples
+
+For a replacement configured instance, use the explicit
+`kehrnel.engine.domains.openehr.testing` bundle's `config/new-store.json`:
+compact-prefix AT identifiers with the leading-zero convention, a separate named
+data database, and its own dictionary. Keep the previous configured instance
+available until reconstruction, query and Search rebuild acceptance succeeds.
+The wheel bundle contains canonical compositions, distinct OPT contents and the
+supported patient/multi-patient AQL matrix; export it with
+`python -m kehrnel.engine.domains.openehr.testing --export ./openehr-examples`.

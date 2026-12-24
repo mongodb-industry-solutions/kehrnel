@@ -189,6 +189,10 @@ class ArchetypeResolver:
             return resolved
 
         fallback = self._synthesize_at_code(normalized)
+        if fallback is not None and any(str(code) == str(fallback) and name.lower() != normalized
+            for book in (self._at_code_to_int_cache, self._archetype_to_code_cache) for name, code in book.items()):
+            # The missing selector cannot reuse another selector's identity.
+            return None
         if fallback is not None:
             self._at_code_to_int_cache[at_code] = fallback
             self._at_code_to_int_cache[normalized] = fallback
@@ -218,31 +222,12 @@ class ArchetypeResolver:
         return -int(digits)
 
     def _encode_at_compact_prefix(self, at_code: str) -> Optional[str]:
-        digits = self._extract_at_digits(at_code)
-        if digits is None:
+        from ...ingest.at_codes import encode_compact
+        try:
+            return encode_compact(at_code, self.compact_prefix_convention, self.separator)
+        except ValueError:
             return None
 
-        if self.compact_prefix_convention == "significant_digits" or (self.compact_prefix_convention == "legacy" and self.separator == "/"):
-            significant = digits.lstrip("0") or "0"
-            if len(significant) == 1:
-                prefix = "D"
-            elif len(significant) == 2:
-                prefix = "C"
-            elif len(significant) == 3:
-                prefix = "B"
-            else:
-                prefix = "A"
-            return f"{prefix}{significant}"
-
-        selector = f"at{digits}"
-        if selector.startswith("at000"):
-            return "A" + selector[5:]
-        if selector.startswith("at00"):
-            return "B" + selector[4:]
-        if selector.startswith("at0"):
-            return "C" + selector[3:]
-        return selector
-    
     async def resolve_variable_to_p_pattern(self, variable_alias: str, context_map: Dict[str, Dict]) -> Optional[str]:
         """
         Get the numeric code for a full archetype ID and return as regex pattern.
