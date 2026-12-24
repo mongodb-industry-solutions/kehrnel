@@ -94,6 +94,69 @@ def code_constraints(spec):
     return codes, terminology
 
 
+def locatable_name(node):
+    """Resolve a coded name from this OPT occurrence, without guessing a code."""
+    choices = []
+    for spec in node.constraints:
+        for attr in spec.findall("o:attributes", NS):
+            if text(attr, "o:rm_attribute_name") == "name":
+                choices.extend(attr.findall("o:children", NS))
+    coded_choices = [s for s in choices if text(s, "o:rm_type_name") == "DV_CODED_TEXT"]
+    if not coded_choices:
+        return dv("DV_TEXT", node.name)
+    candidates = []
+    for spec in coded_choices:
+        codes, terminology = code_constraints(spec)
+        labels = node.terms if terminology == "local" else {
+            code: {"text": label} for code, label in OPENEHR_TERMS.items()
+        } if terminology == "openehr" else {}
+        matching = [c for c in codes if labels.get(c, {}).get("text") == node.name]
+        selected = matching if matching else codes if len(set(codes)) == 1 else []
+        for code in selected:
+            if terminology:
+                value = coded(code, node.name, terminology)
+                if value not in candidates:
+                    candidates.append(value)
+    if len(candidates) == 1:
+        return candidates[0]
+    if any(text(s, "o:rm_type_name") == "DV_TEXT" for s in choices):
+        return dv("DV_TEXT", node.name)
+    raise SimplifiedFormatError(
+        node.alias or node.attribute or "/",
+        "The OPT does not determine an unambiguous coded name; use canonical representation",
+        "OPENEHR_SIMPLIFIED_UNSUPPORTED",
+    )
+
+
+def _proportion_types(spec):
+    """Allowed RM proportion kinds, or None when the OPT leaves type open."""
+    if spec is None:
+        return None
+    for attr in spec.findall("o:attributes", NS):
+        if text(attr, "o:rm_attribute_name") != "type":
+            continue
+        items = attr.findall("o:children/o:item", NS)
+        if not items:
+            return None
+        allowed = set()
+        for item in items:
+            values = item.findall("o:list", NS)
+            interval = item.find("o:range", NS)
+            if values:
+                allowed.update(int(v.text) for v in values)
+            elif interval is not None:
+                for kind in range(5):
+                    try:
+                        _interval_check(kind, interval, "type")
+                    except SimplifiedFormatError:
+                        continue
+                    allowed.add(kind)
+            else:
+                return None
+        return allowed & set(range(5))
+    return None
+
+
 def _ordinal_options(spec):
     result = {}
     if spec is not None:
@@ -466,9 +529,19 @@ def _decode(rm, p, spec, node, path):
         denominator = _number(p.get("denominator"), path)
         if denominator == 0:
             raise SimplifiedFormatError(path, "A proportion denominator cannot be zero")
-        kind = _number(p.get("type", 0), path, True)
+        allowed = _proportion_types(spec)
+        if "type" in p:
+            kind = _number(p["type"], path, True)
+        elif allowed is None:
+            kind = 0
+        elif len(allowed) == 1:
+            kind = next(iter(allowed))
+        else:
+            raise SimplifiedFormatError(path, "Supply a proportion type; the OPT does not fix one type")
         if kind not in {0, 1, 2, 3, 4}:
             raise SimplifiedFormatError(path, "Invalid proportion type")
+        if allowed is not None and kind not in allowed:
+            raise SimplifiedFormatError(path, "Proportion type is not allowed by the OPT")
         if (kind == 1 and denominator != 1) or (kind == 2 and denominator != 100):
             raise SimplifiedFormatError(
                 path, "Denominator conflicts with proportion type"

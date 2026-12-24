@@ -21,6 +21,7 @@ belong to the domain, independently of the selected storage strategy.
 | Canonical value escape | DV_MULTIMEDIA, DV_SCALE and DV_STATE require `\|raw`; native vendor attribute forms are not supported |
 | Aliases and context | Plain/prefixed leaf attributes, explicit/ctx composer identifiers, conflict rejection and version-specific metadata preservation |
 | Alternatives and blanks | All five tested ACTION states and all state/careflow pairings, quantity choices, omitted optional containers, required-value rejection, zero/false preservation |
+| Template defaults | Coded names resolved by the location's allowed codes and terminology labels; fixed proportion types applied when omitted, with conflicting types and denominators rejected |
 | Repetition and identity | Repeated elements/events/rows and existing sibling-occurrence regression contracts |
 | Validation | Unknown attributes and incomplete raw values fail; generated text, numeric, boolean and date boundary values retain exact canonical content |
 | Persistence | Public POST, canonical/STRUCTURED GET, If-Match PUT, DELETE and historical-version reads for every packaged datatype/structure example |
@@ -62,6 +63,11 @@ STRUCTURED payloads. Native forms for the three raw-only types, arbitrary vendor
 extensions, external terminology-service decisions and exhaustive combinations
 of OPT constraints remain outside this profile. A canonical `|raw` representation
 must still pass the same RM and OPT checks; it is not a validation bypass.
+
+An ambiguous coded name requires canonical representation. When the OPT allows
+several proportion types, the simplified request must supply the type explicitly;
+the decoder does not infer clinical meaning from the denominator. An unconstrained
+proportion retains the existing ratio default (type 0).
 
 Generic DV_INTERVAL values in `ELEMENT.value` are another current boundary:
 the REST data-value contract rejects them, including through `|raw`. The 18-type

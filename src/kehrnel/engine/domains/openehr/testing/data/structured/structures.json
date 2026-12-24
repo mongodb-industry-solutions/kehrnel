@@ -1659,6 +1659,197 @@
           }
         ]
       }
+    },
+    {
+      "id": "coded-name-fixed-percentage",
+      "rmTypes": [
+        "EVALUATION",
+        "ITEM_TREE",
+        "DV_CODED_TEXT",
+        "DV_PROPORTION"
+      ],
+      "template": "structures-template-defaults.opt",
+      "payload": {
+        "ctx": {
+          "language": "en",
+          "territory": "GB",
+          "composer_name": "Example clinician",
+          "time": "2026-09-09T12:00:00Z"
+        },
+        "structured_structures": {
+          "values": [
+            {
+              "reading": [
+                {
+                  "|numerator": 0,
+                  "|denominator": 100
+                },
+                {
+                  "|numerator": 98,
+                  "|denominator": 100
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "canonical": {
+        "_type": "COMPOSITION",
+        "name": {
+          "_type": "DV_TEXT",
+          "value": "Structured structures"
+        },
+        "archetype_node_id": "openEHR-EHR-COMPOSITION.encounter.v1",
+        "archetype_details": {
+          "archetype_id": {
+            "value": "openEHR-EHR-COMPOSITION.encounter.v1"
+          },
+          "rm_version": "1.0.4",
+          "template_id": {
+            "value": "Structures.contract"
+          }
+        },
+        "language": {
+          "_type": "CODE_PHRASE",
+          "code_string": "en",
+          "terminology_id": {
+            "_type": "TERMINOLOGY_ID",
+            "value": "ISO_639-1"
+          }
+        },
+        "territory": {
+          "_type": "CODE_PHRASE",
+          "code_string": "GB",
+          "terminology_id": {
+            "_type": "TERMINOLOGY_ID",
+            "value": "ISO_3166-1"
+          }
+        },
+        "composer": {
+          "_type": "PARTY_IDENTIFIED",
+          "name": "Example clinician"
+        },
+        "category": {
+          "_type": "DV_CODED_TEXT",
+          "value": "event",
+          "defining_code": {
+            "_type": "CODE_PHRASE",
+            "code_string": "433",
+            "terminology_id": {
+              "_type": "TERMINOLOGY_ID",
+              "value": "openehr"
+            }
+          }
+        },
+        "context": {
+          "_type": "EVENT_CONTEXT",
+          "start_time": {
+            "_type": "DV_DATE_TIME",
+            "value": "2026-09-09T12:00:00Z"
+          },
+          "setting": {
+            "_type": "DV_CODED_TEXT",
+            "value": "other care",
+            "defining_code": {
+              "_type": "CODE_PHRASE",
+              "code_string": "238",
+              "terminology_id": {
+                "_type": "TERMINOLOGY_ID",
+                "value": "openehr"
+              }
+            }
+          }
+        },
+        "content": [
+          {
+            "_type": "EVALUATION",
+            "archetype_node_id": "openEHR-EHR-EVALUATION.example.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "Values"
+            },
+            "archetype_details": {
+              "archetype_id": {
+                "value": "openEHR-EHR-EVALUATION.example.v1"
+              },
+              "rm_version": "1.0.4"
+            },
+            "language": {
+              "_type": "CODE_PHRASE",
+              "code_string": "en",
+              "terminology_id": {
+                "_type": "TERMINOLOGY_ID",
+                "value": "ISO_639-1"
+              }
+            },
+            "encoding": {
+              "_type": "CODE_PHRASE",
+              "code_string": "UTF-8",
+              "terminology_id": {
+                "_type": "TERMINOLOGY_ID",
+                "value": "IANA_character-sets"
+              }
+            },
+            "subject": {
+              "_type": "PARTY_SELF"
+            },
+            "data": {
+              "_type": "ITEM_TREE",
+              "archetype_node_id": "at0100",
+              "name": {
+                "_type": "DV_TEXT",
+                "value": "Value structure"
+              },
+              "items": [
+                {
+                  "_type": "ELEMENT",
+                  "archetype_node_id": "at0001",
+                  "name": {
+                    "_type": "DV_CODED_TEXT",
+                    "value": "Reading",
+                    "defining_code": {
+                      "_type": "CODE_PHRASE",
+                      "code_string": "at0052",
+                      "terminology_id": {
+                        "_type": "TERMINOLOGY_ID",
+                        "value": "local"
+                      }
+                    }
+                  },
+                  "value": {
+                    "_type": "DV_PROPORTION",
+                    "numerator": 0,
+                    "denominator": 100,
+                    "type": 2
+                  }
+                },
+                {
+                  "_type": "ELEMENT",
+                  "archetype_node_id": "at0001",
+                  "name": {
+                    "_type": "DV_CODED_TEXT",
+                    "value": "Reading",
+                    "defining_code": {
+                      "_type": "CODE_PHRASE",
+                      "code_string": "at0052",
+                      "terminology_id": {
+                        "_type": "TERMINOLOGY_ID",
+                        "value": "local"
+                      }
+                    }
+                  },
+                  "value": {
+                    "_type": "DV_PROPORTION",
+                    "numerator": 98,
+                    "denominator": 100,
+                    "type": 2
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
     }
   ]
 }
