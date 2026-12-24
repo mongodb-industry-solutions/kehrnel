@@ -21,6 +21,7 @@ from .datatypes import (
     coded,
     dv,
     code_constraints,
+    locatable_name,
     OPENEHR_TERMS,
 )
 from .errors import SimplifiedFormatError
@@ -408,7 +409,7 @@ class SimplifiedCompositionCodec:
             )
         result = {"_type": rm}
         if node.rm_type in LOCATABLE:
-            result["name"] = dv("DV_TEXT", node.name)
+            result["name"] = locatable_name(node)
             if node.node_id or node.archetype_id:
                 result["archetype_node_id"] = node.archetype_id or node.node_id
         if node.archetype_id:
@@ -768,6 +769,7 @@ class SimplifiedCompositionCodec:
                 if (
                     set(value) - {"_type", "name", "archetype_node_id", "value"}
                     or "value" not in value
+                    or value.get("name") != locatable_name(node)
                 ):
                     raise SimplifiedFormatError(
                         path,

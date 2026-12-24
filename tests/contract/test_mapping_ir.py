@@ -131,6 +131,17 @@ def test_batch_and_cdc_after_image_produce_the_same_canonical_document():
         "items"
     ][1]["items"][1]["value"]
     assert quantity == {"_type": "DV_QUANTITY", "magnitude": 72.4, "units": "kg"}
+    # The OPT fixes the panel code. Preserve the source concept on the analyte,
+    # rather than substituting it into the constrained panel terminology.
+    items = composition["content"][0]["items"][0]["data"]["events"][0]["data"]["items"]
+    panel = items[0]["value"]
+    assert panel["value"] == "LABE"
+    assert panel["defining_code"]["code_string"] == "LABE"
+    assert panel["defining_code"]["terminology_id"]["value"] == "local_terms"
+    analyte = items[1]["items"][0]["value"]
+    assert analyte["value"] == "Weight"
+    assert analyte["defining_code"]["code_string"] == "5089"
+    assert analyte["defining_code"]["terminology_id"]["value"] == "OpenMRS"
 
     opt = TemplateParser(
         "src/kehrnel/engine/strategies/openehr/rps_dual/samples/reference/"
