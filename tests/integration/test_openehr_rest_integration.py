@@ -479,6 +479,8 @@ async def test_simplified_placeholder_events_and_party_identifier_roundtrip(api,
 @pytest.mark.asyncio
 async def test_packaged_domain_examples_ingest_and_query_losslessly(api):
     """Deliverable canonical examples pass the real REST save and RPS query path."""
+    from importlib.resources import files
+
     http,db,ehr=api
     from kehrnel.engine.domains.openehr.testing import load_json,data_root
     from kehrnel.engine.domains.openehr.testing.runner import fields_for
@@ -502,7 +504,7 @@ async def test_packaged_domain_examples_ingest_and_query_losslessly(api):
         mappings.append({'templateId':canonical['archetype_details']['template_id']['value'],'fields':fields_for(canonical)})
     config=load_json('config/new-store.json');config['database']=db.name
     cfg=normalize_config(config)
-    bundled=json.loads((Path(__file__).parents[2]/'src/kehrnel/engine/strategies/openehr/rps_dual/bundles/shortcuts/shortcuts.json').read_text())
+    bundled=json.loads(files('kehrnel.engine.strategies.openehr.rps_dual').joinpath('bundles/shortcuts/shortcuts.json').read_text(encoding='utf-8'))
     await db['_shortcuts'].insert_one(bundled)
     flattener=await CompositionFlattener.create(db,build_flattener_config(cfg),'',mappings_content={'templates':mappings},coding_opts=build_coding_opts(cfg))
     http._transport.app.dependency_overrides[get_flattener]=lambda:flattener
