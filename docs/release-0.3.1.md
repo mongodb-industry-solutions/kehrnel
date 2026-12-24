@@ -3,6 +3,8 @@
 - Accept template-defined ACTION alternatives and component-based durations in
   STRUCTURED compositions, while preserving clinical state constraints.
 - Omit empty optional choice fields and containers; retain zero and false values.
+- Construct coded element names from template terminology and apply fixed
+  proportion types when omitted from simplified requests.
 - Accept DV_TIME values through the canonical REST validation adapter.
 - Preserve canonical values and repeated sibling identity during storage and
   query reconstruction.

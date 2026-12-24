@@ -22,8 +22,52 @@ python3 -m venv "$HOME/kehrnel-0.3.1"
 ```
 
 Do not continue if a checksum fails. Keep the previous environment until the
-upgrade passes your smoke checks. On Windows, use the virtual environment's
-`Scripts/python.exe` instead of `bin/python`.
+upgrade passes your smoke checks.
+
+### Windows PowerShell
+
+Use an installed Python 3.11 or newer. This example selects Python 3.11 with
+the Windows Python launcher. Run it after the release is published:
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$releaseUrl = 'https://github.com/mongodb-industry-solutions/kehrnel/releases/download/v0.3.1'
+$releaseDir = Join-Path $env:TEMP 'kehrnel-0.3.1-release'
+New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+$assets = @('kehrnel_core-0.3.1-py3-none-any.whl', 'kehrnel_core-0.3.1.tar.gz')
+foreach ($asset in ($assets + @('SHA256SUMS'))) {
+    Invoke-WebRequest -Uri "$releaseUrl/$asset" -OutFile (Join-Path $releaseDir $asset)
+}
+$checksums = Get-Content (Join-Path $releaseDir 'SHA256SUMS')
+foreach ($asset in $assets) {
+    $pattern = '^[0-9a-fA-F]{64}\s+\*?' + [regex]::Escape($asset) + '$'
+    $lines = @($checksums | Where-Object { $_ -match $pattern })
+    if ($lines.Count -ne 1) { throw "Missing or duplicate checksum for $asset" }
+    $expected = ($lines[0] -split '\s+')[0]
+    $actual = (Get-FileHash (Join-Path $releaseDir $asset) -Algorithm SHA256).Hash
+    if ($actual -ne $expected) { throw "Checksum mismatch for $asset" }
+}
+$venvPath = Join-Path $env:USERPROFILE 'kehrnel-0.3.1'
+py -3.11 -m venv $venvPath
+if ($LASTEXITCODE -ne 0) { throw 'Virtual environment creation failed' }
+$python = Join-Path $venvPath 'Scripts\python.exe'
+$wheelPath = Join-Path $releaseDir 'kehrnel_core-0.3.1-py3-none-any.whl'
+& $python -m pip install "${wheelPath}[api,cli]"
+if ($LASTEXITCODE -ne 0) { throw 'Installation failed' }
+& $python -c 'import kehrnel; print(kehrnel.__version__)'
+```
+
+The version must report `0.3.1`. Stop the old API process and start the new
+executable from the **existing service working directory**, retaining the
+existing configuration and environment variables:
+
+```powershell
+& "$env:USERPROFILE\kehrnel-0.3.1\Scripts\python.exe" -m uvicorn kehrnel.api.app:app --host 127.0.0.1 --port 8082 --env-file .env.local
+```
+
+Use the actual configuration filename and existing bind address/port for the
+installation. Keep the old virtual environment for rollback. The checks and
+configuration requirements below apply on Windows as well.
 
 ## Upgrade an existing local API
 
