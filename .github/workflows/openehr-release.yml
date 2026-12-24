@@ -58,7 +58,11 @@ jobs:
           tests/integration/test_aql_integrity.py
           tests/integration/test_aql_rm_result_objects.py
           tests/integration/test_rps_occurrence_end_to_end.py
+          tests/integration/test_rps_public_integrity.py
           tests/integration/test_stored_query_acceptance.py
+          tests/unit/test_rps_value_integrity.py
+          tests/unit/test_rps_shortcut_properties.py
+          tests/unit/test_openehr_domain_examples.py
           tests/unit/test_openehr_query_result_objects.py
           tests/unit/test_aql_optional_ehr_alias.py
           tests/unit/test_rps_occurrence_contract.py

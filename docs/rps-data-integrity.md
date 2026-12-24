@@ -4,7 +4,8 @@ The local repair preserves authored RM values, distinguishes selected repeated
 occurrences and produces consistent live/rebuilt Search projections. The
 replacement configuration uses a separate named database and an explicit
 compact-prefix/leading-zero encoding. Existing databases have not been migrated
-or deleted. Source changes remain local pending review and publication.
+or deleted. Source changes are prepared for review; deployment and release
+publication are separate steps.
 
 ## Confirmed defects and corrections
 

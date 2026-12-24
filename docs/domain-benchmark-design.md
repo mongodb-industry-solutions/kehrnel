@@ -5,6 +5,14 @@ independent expected results and report. A strategy adapter supplies storage set
 capability declarations, its configured API endpoint and optional diagnostics.
 Changing the strategy preserves the domain workload and dataset seed.
 
+Kehrnel owns the benchmark implementation and its public management API: catalogs,
+generation, execution, correctness checks, measurements, cancellation and reports.
+It must be usable from an installed Kehrnel wheel, its CLI and its API without
+HealthcareDataLab. HealthcareDataLab is an optional client that starts Kehrnel
+runs and displays their status and reports; it does not own benchmark logic or
+expected results. The current delivery exposes the packaged correctness runner
+through Python/CLI. Benchmark HTTP endpoints are not implemented yet.
+
 ## Report categories
 
 | Category | Questions answered |
@@ -108,9 +116,11 @@ identifiers and contain no customer names or environment inventory.
 
 ## Sandbox integration path
 
-Add a domain benchmark plan to a named sandbox, then asynchronous run/status,
-cancel and report operations. Reuse the existing job orchestration and context
-binding infrastructure. The UI offers a small correctness run and a configurable
+Add Kehrnel benchmark management operations for a plan bound to a named store,
+then asynchronous run/status, cancel and report operations. Reuse Kehrnel's
+existing job orchestration and context binding infrastructure. Expose these as
+Kehrnel management APIs alongside, rather than within, canonical domain APIs.
+The HealthcareDataLab UI offers a small correctness run and a configurable
 performance plan. It displays the actual strategy instance, data database,
 contract/profile versions, planned volumes and runtime limits.
 
