@@ -1,0 +1,1 @@
+SELECT c/context/start_time/value AS start FROM EHR e CONTAINS COMPOSITION c WHERE c/context/start_time/value='2026-12-23T12:00:00+02:00'

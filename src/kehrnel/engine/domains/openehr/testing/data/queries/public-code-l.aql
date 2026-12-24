@@ -1,0 +1,1 @@
+SELECT o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string AS code FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.terminology_test.v0] WHERE o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string='L'

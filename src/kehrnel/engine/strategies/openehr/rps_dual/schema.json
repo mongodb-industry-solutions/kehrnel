@@ -264,7 +264,7 @@
                   "type": "string",
                   "enum": ["legacy", "leading_zeros", "significant_digits"],
                   "default": "legacy",
-                  "description": "Pin compact AT token identities independently of the path separator; legacy retains the existing convention."
+                  "description": "Pin AT token identities independently of the path separator. Use leading_zeros for a new store; legacy preserves existing paths."
                 }
               }
             }

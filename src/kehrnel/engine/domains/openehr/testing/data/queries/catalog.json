@@ -1,0 +1,5460 @@
+{
+  "format": "openehr-query-test-catalog/v1",
+  "datasets": {
+    "occurrence_single": [
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000001::example.test::1"
+      }
+    ],
+    "occurrence_multi": [
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000001::example.test::1"
+      },
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000102",
+        "compositionId": "00000000-0000-4000-8000-000000000002::example.test::1"
+      }
+    ],
+    "public_weight": [
+      {
+        "file": "public/compositions/composition_feeder_audit_in_element.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000050::example.test::1"
+      }
+    ],
+    "public_terminology": [
+      {
+        "file": "public/compositions/terminology_test.ehrbase.org.v1.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000100::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test.ehrbase.org.v1__invalid.json",
+        "ehrId": "00000000-0000-4000-8000-000000000102",
+        "compositionId": "00000000-0000-4000-8000-000000000101::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test.ehrbase.org.v1__valid.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000102::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test.ehrbase.org.v1__valid_v2.json",
+        "ehrId": "00000000-0000-4000-8000-000000000102",
+        "compositionId": "00000000-0000-4000-8000-000000000103::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test.ehrbase.org.v1_non_existing_code.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000104::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test.ehrbase.org.v1_update_invalid_codes.json",
+        "ehrId": "00000000-0000-4000-8000-000000000102",
+        "compositionId": "00000000-0000-4000-8000-000000000105::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test.ehrbase.org.v1_update_valid_codes.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000106::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test2.ehrbase.org.v1.json",
+        "ehrId": "00000000-0000-4000-8000-000000000102",
+        "compositionId": "00000000-0000-4000-8000-000000000107::example.test::1"
+      },
+      {
+        "file": "public/compositions/terminology_test2.ehrbase.org.v1__invalid_code_system.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000108::example.test::1"
+      }
+    ],
+    "public_ips": [
+      {
+        "file": "public/compositions/ips_canonical.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000200::example.test::1"
+      }
+    ],
+    "occurrence_v2": [
+      {
+        "file": "synthetic/occurrence-v2.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000003::example.test::1"
+      }
+    ],
+    "temporal_patient": [
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000301::example.test::1",
+        "overrides": {
+          "context": {
+            "start_time": {
+              "value": "2026-12-23T12:00:00+02:00"
+            }
+          }
+        }
+      },
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000302::example.test::1",
+        "overrides": {
+          "context": {
+            "start_time": {
+              "value": "2026-12-23T11:00:00Z"
+            }
+          }
+        }
+      }
+    ],
+    "temporal_multi": [
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000301::example.test::1",
+        "overrides": {
+          "context": {
+            "start_time": {
+              "value": "2026-12-23T12:00:00+02:00"
+            }
+          }
+        }
+      },
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000102",
+        "compositionId": "00000000-0000-4000-8000-000000000302::example.test::1",
+        "overrides": {
+          "context": {
+            "start_time": {
+              "value": "2026-12-23T11:00:00Z"
+            }
+          }
+        }
+      }
+    ],
+    "cross_template_patient": [
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000401::example.test::1"
+      },
+      {
+        "file": "synthetic/occurrence-v2.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000402::example.test::1"
+      }
+    ],
+    "cross_template_multi": [
+      {
+        "file": "synthetic/occurrence.json",
+        "ehrId": "00000000-0000-4000-8000-000000000101",
+        "compositionId": "00000000-0000-4000-8000-000000000401::example.test::1"
+      },
+      {
+        "file": "synthetic/occurrence-v2.json",
+        "ehrId": "00000000-0000-4000-8000-000000000102",
+        "compositionId": "00000000-0000-4000-8000-000000000402::example.test::1"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "patient-matching-readings",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading, r/items[at0001]/value/magnitude AS systolic, r/items[at0002]/value/magnitude AS diastolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY r/name/value",
+      "expectedRows": [
+        [
+          "C",
+          150,
+          70
+        ],
+        [
+          "D",
+          150,
+          70
+        ],
+        [
+          "E",
+          160,
+          65
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-distinct-values",
+      "dataset": "occurrence_single",
+      "aql": "SELECT DISTINCT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "distinct",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-count-bindings",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          3
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-count-samples",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(r/items[at0001]/value/magnitude) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          3
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-count-distinct-samples",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(DISTINCT r/items[at0001]/value/magnitude) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "distinct",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-negative",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND NOT (r/items[at0001]/value/magnitude>140) AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "B"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-matches",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value MATCHES {'C','D'}",
+      "expectedRows": [
+        [
+          "C"
+        ],
+        [
+          "D"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-like",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value LIKE 'C*'",
+      "expectedRows": [
+        [
+          "C"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-missing-value",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND NOT EXISTS r/items[at0999]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "existence",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-null-comparison",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude=NULL",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-numeric-function",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND ABS(r/items[at0001]/value/magnitude)>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-independent-aggregates",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(r/items[at0001]/value/magnitude) AS n, SUM(r/items[at0001]/value/magnitude) AS systolic, AVG(r/items[at0001]/value/magnitude) AS mean, SUM(r/items[at0002]/value/magnitude) AS diastolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          5,
+          710,
+          142.0,
+          365
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-pagination",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY r/name/value LIMIT 1 OFFSET 1",
+      "expectedRows": [
+        [
+          "D"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "pagination",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-full-locatables",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "C"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 150,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 70,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "D"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 150,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 70,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "E"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 160,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 65,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "rm-objects",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-not-contains",
+      "dataset": "occurrence_single",
+      "aql": "SELECT o/name/value AS observation FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] NOT CONTAINS CLUSTER absent[openEHR-EHR-CLUSTER.identity_reading.v1 AND name/value='A'] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND LENGTH(o/name/value)>0",
+      "expectedRows": [
+        [
+          "Other"
+        ],
+        [
+          "Target"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "negative-containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-and-contains",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] AND OBSERVATION other[openEHR-EHR-OBSERVATION.identity_test.v1]) WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND o/name/value='Other' AND other/name/value='Target'",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-patient-isolation",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='missing-patient' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-matching-readings",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading, r/items[at0001]/value/magnitude AS systolic, r/items[at0002]/value/magnitude AS diastolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY r/name/value",
+      "expectedRows": [
+        [
+          "C",
+          150,
+          70
+        ],
+        [
+          "C",
+          150,
+          70
+        ],
+        [
+          "D",
+          150,
+          70
+        ],
+        [
+          "D",
+          150,
+          70
+        ],
+        [
+          "E",
+          160,
+          65
+        ],
+        [
+          "E",
+          160,
+          65
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-distinct-values",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT DISTINCT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "distinct",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-count-bindings",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          6
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-count-samples",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(r/items[at0001]/value/magnitude) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          6
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-count-distinct-samples",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(DISTINCT r/items[at0001]/value/magnitude) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "distinct",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-negative",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE NOT (r/items[at0001]/value/magnitude>140) AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "B"
+        ],
+        [
+          "B"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-matches",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value MATCHES {'C','D'}",
+      "expectedRows": [
+        [
+          "C"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-like",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value LIKE 'C*'",
+      "expectedRows": [
+        [
+          "C"
+        ],
+        [
+          "C"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-missing-value",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE NOT EXISTS r/items[at0999]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "existence",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-null-comparison",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude=NULL",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-numeric-function",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE ABS(r/items[at0001]/value/magnitude)>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "C"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-independent-aggregates",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(r/items[at0001]/value/magnitude) AS n, SUM(r/items[at0001]/value/magnitude) AS systolic, AVG(r/items[at0001]/value/magnitude) AS mean, SUM(r/items[at0002]/value/magnitude) AS diastolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          10,
+          1420,
+          142.0,
+          730
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-pagination",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY r/name/value LIMIT 1 OFFSET 1",
+      "expectedRows": [
+        [
+          "C"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "pagination",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-full-locatables",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "C"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 150,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 70,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "C"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 150,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 70,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "D"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 150,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 70,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "D"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 150,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 70,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "E"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 160,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 65,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "_type": "CLUSTER",
+            "archetype_node_id": "openEHR-EHR-CLUSTER.identity_reading.v1",
+            "name": {
+              "_type": "DV_TEXT",
+              "value": "E"
+            },
+            "items": [
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0001",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Systolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 160,
+                  "units": "mm[Hg]"
+                }
+              },
+              {
+                "_type": "ELEMENT",
+                "archetype_node_id": "at0002",
+                "name": {
+                  "_type": "DV_TEXT",
+                  "value": "Diastolic"
+                },
+                "value": {
+                  "_type": "DV_QUANTITY",
+                  "magnitude": 65,
+                  "units": "mm[Hg]"
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "rm-objects",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-not-contains",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT o/name/value AS observation FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] NOT CONTAINS CLUSTER absent[openEHR-EHR-CLUSTER.identity_reading.v1 AND name/value='A'] WHERE LENGTH(o/name/value)>0",
+      "expectedRows": [
+        [
+          "Other"
+        ],
+        [
+          "Other"
+        ],
+        [
+          "Target"
+        ],
+        [
+          "Target"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "negative-containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-and-contains",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] AND OBSERVATION other[openEHR-EHR-OBSERVATION.identity_test.v1]) WHERE o/name/value='Other' AND other/name/value='Target'",
+      "expectedRows": [
+        [
+          4
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-patient-isolation",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='missing-patient' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "full-composition",
+      "dataset": "occurrence_single",
+      "aql": "SELECT c AS composition FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedSource": {
+        "kind": "canonical",
+        "seed": 0
+      },
+      "features": [
+        "containment",
+        "rm-objects",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-matching-sibling",
+      "dataset": "public_weight",
+      "aql": "SELECT o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value AS measure FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2] WHERE o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value='during pregnancy'",
+      "expectedRows": [
+        [
+          "during pregnancy"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-all-siblings",
+      "dataset": "public_weight",
+      "aql": "SELECT o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value AS measure FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2]",
+      "expectedRows": [
+        [
+          "before dialysis"
+        ],
+        [
+          "during pregnancy"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-filtered-count",
+      "dataset": "public_weight",
+      "aql": "SELECT COUNT(o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2] WHERE o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value='during pregnancy'",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-filtered-distinct",
+      "dataset": "public_weight",
+      "aql": "SELECT DISTINCT o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value AS measure FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2] WHERE o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value='during pregnancy'",
+      "expectedRows": [
+        [
+          "during pregnancy"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "distinct",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-full-element",
+      "dataset": "public_weight",
+      "aql": "SELECT o/data[at0002]/events[at0003]/state[at0008]/items[at0025] AS element FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2] WHERE o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value='during pregnancy'",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedSource": {
+        "kind": "node",
+        "archetype_node_id": "at0025",
+        "value": "during pregnancy"
+      },
+      "features": [
+        "containment",
+        "predicates",
+        "rm-objects",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-27-coded-occurrences",
+      "dataset": "public_terminology",
+      "aql": "SELECT o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string AS code FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.terminology_test.v0]",
+      "expectedRows": [
+        [
+          "M"
+        ],
+        [
+          "O"
+        ],
+        [
+          "L"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "non-existing-code-string"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "DI"
+        ],
+        [
+          "DI"
+        ],
+        [
+          "DI"
+        ],
+        [
+          "AABBCC"
+        ],
+        [
+          "O"
+        ],
+        [
+          "L"
+        ],
+        [
+          "CCCC"
+        ],
+        [
+          "AAAA"
+        ],
+        [
+          "BBBB"
+        ],
+        [
+          "I"
+        ],
+        [
+          "V"
+        ],
+        [
+          "MO"
+        ],
+        [
+          "183452005"
+        ],
+        [
+          "183452005"
+        ],
+        [
+          "183452005"
+        ],
+        [
+          "183452005"
+        ],
+        [
+          "183452005"
+        ],
+        [
+          "183452005"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-code-o",
+      "dataset": "public_terminology",
+      "aql": "SELECT o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string AS code FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.terminology_test.v0] WHERE o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string='O'",
+      "expectedRows": [
+        [
+          "O"
+        ],
+        [
+          "O"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-code-l",
+      "dataset": "public_terminology",
+      "aql": "SELECT o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string AS code FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.terminology_test.v0] WHERE o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string='L'",
+      "expectedRows": [
+        [
+          "L"
+        ],
+        [
+          "L"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-coded-count",
+      "dataset": "public_terminology",
+      "aql": "SELECT COUNT(o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.terminology_test.v0]",
+      "expectedRows": [
+        [
+          27
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-coded-distinct-count",
+      "dataset": "public_terminology",
+      "aql": "SELECT COUNT(DISTINCT o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.terminology_test.v0]",
+      "expectedRows": [
+        [
+          14
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "distinct",
+        "grouping",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-ips-full-composition",
+      "dataset": "public_ips",
+      "aql": "SELECT c AS composition FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedSource": {
+        "kind": "canonical",
+        "seed": 0
+      },
+      "features": [
+        "containment",
+        "rm-objects",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-scalar-function-matrix",
+      "dataset": "occurrence_single",
+      "aql": "SELECT LENGTH('A\ud83d\ude00\u00e9') AS v0, CONTAINS('A\ud83d\ude00\u00e9','\ud83d\ude00') AS v1, POSITION('\u00e9','A\ud83d\ude00\u00e9') AS v2, SUBSTRING('A\ud83d\ude00\u00e9',2,1) AS v3, SUBSTRING('A\ud83d\ude00\u00e9',2) AS v4, CONCAT('a','  b','$field') AS v5, CONCAT_WS('|','','a','') AS v6, ABS(-.5) AS v7, MOD(-7,3) AS v8, CEIL(-1.7) AS v9, FLOOR(-1.7) AS v10, ROUND(2.5) AS v11, ROUND(1.234,2) AS v12, MOD(3,0) AS v13, ABS(NULL) AS v14, ABS('2') AS v15, '007' AS v16, '$field' AS v17, true AS v18, NULL AS v19, 1e2 AS v20 FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          3,
+          true,
+          3,
+          "\ud83d\ude00",
+          "\ud83d\ude00\u00e9",
+          "a  b$field",
+          "|a|",
+          0.5,
+          -1,
+          -1,
+          -2,
+          2.0,
+          1.23,
+          null,
+          null,
+          null,
+          "007",
+          "$field",
+          true,
+          null,
+          100.0
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "literals",
+        "numeric-functions",
+        "selection",
+        "string-functions"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-clock-function-matrix",
+      "dataset": "occurrence_single",
+      "aql": "SELECT NOW() AS now, CURRENT_DATE() AS date, CURRENT_TIME() AS time, CURRENT_DATE_TIME() AS datetime, CURRENT_TIMEZONE() AS timezone FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedProperties": {
+        "clock": true
+      },
+      "features": [
+        "clock-functions",
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-prepared-clock-function-matrix",
+      "dataset": "occurrence_single",
+      "aql": "SELECT NOW() AS now, CURRENT_DATE() AS date, CURRENT_TIME() AS time, CURRENT_DATE_TIME() AS datetime, CURRENT_TIMEZONE() AS timezone FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedProperties": {
+        "clock": true
+      },
+      "prepared": true,
+      "features": [
+        "clock-functions",
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-all-aggregate-functions",
+      "dataset": "occurrence_single",
+      "aql": "SELECT MIN(r/items[at0001]/value/magnitude) AS lo, MAX(r/items[at0001]/value/magnitude) AS hi, AVG(r/items[at0001]/value/magnitude) AS mean, SUM(r/items[at0001]/value/magnitude) AS total, COUNT(r/items[at0001]/value/magnitude) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          100,
+          160,
+          142.0,
+          710,
+          5
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-implicit-grouping",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic, COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value!='Protocol-only' ORDER BY r/items[at0001]/value/magnitude",
+      "expectedRows": [
+        [
+          100,
+          1
+        ],
+        [
+          150,
+          3
+        ],
+        [
+          160,
+          1
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-unselected-sort",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value!='Protocol-only' ORDER BY r/name/value",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          100
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-descending-sort",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value!='Protocol-only' ORDER BY r/name/value DESC",
+      "expectedRows": [
+        [
+          "E"
+        ],
+        [
+          "D"
+        ],
+        [
+          "C"
+        ],
+        [
+          "B"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-all-comparison-operators",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>=100 AND r/items[at0001]/value/magnitude<=160 AND r/items[at0001]/value/magnitude>90 AND r/items[at0001]/value/magnitude<200 AND r/items[at0001]/value/magnitude!=999 AND r/items[at0001]/value/magnitude<>r/items[at0002]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "comparisons",
+        "containment",
+        "path-comparison",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-path-comparison",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>r/items[at0002]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          100
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "path-comparison",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-typed-matches-with-null",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude MATCHES {150,true,false,NULL} AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-typed-mismatch",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>'2'",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-exists",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND EXISTS r/items[at0001]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "existence",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-boolean-false-and-null",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND (NOT (ABS(1)=2 AND ABS(NULL)=0))",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-boolean-true-or-null",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND (ABS(1)=1 OR ABS(NULL)=0)",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-boolean-not-null",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND (NOT ABS(NULL)=0)",
+      "expectedRows": [
+        [
+          0
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-boolean-repeated-not",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND (NOT NOT ABS(1)=1)",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-boolean-precedence",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND (ABS(1)=1 OR ABS(1)=2 AND ABS(NULL)=0)",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-boolean-value",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND c/context/other_context[at0099]/items[at0098]/value/value=false",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-temporal-offset-comparison",
+      "dataset": "occurrence_single",
+      "aql": "SELECT c/context/start_time/value AS start FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND c/context/start_time/value='2026-12-23T12:00:00+02:00'",
+      "expectedRows": [
+        [
+          "2026-12-23T10:00:00Z"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-canonical-identity",
+      "dataset": "occurrence_single",
+      "aql": "SELECT c/archetype_node_id AS archetype, c/archetype_details/archetype_id/value AS identifier, c/_type AS type FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND c/archetype_node_id='openEHR-EHR-COMPOSITION.identity_test.v1' AND c/_type='COMPOSITION'",
+      "expectedRows": [
+        [
+          "openEHR-EHR-COMPOSITION.identity_test.v1",
+          "openEHR-EHR-COMPOSITION.identity_test.v1",
+          "COMPOSITION"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "canonical-identifiers",
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-ordinary-parameters",
+      "dataset": "occurrence_single",
+      "aql": "SELECT $label AS label, ROUND(r/items[at0001]/value/magnitude,$precision) AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND ABS(r/items[at0001]/value/magnitude)>$minimum AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "label": "$literal",
+        "precision": 0,
+        "minimum": 140
+      },
+      "features": [
+        "containment",
+        "parameters",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-prepared-parameters",
+      "dataset": "occurrence_single",
+      "aql": "SELECT $label AS label, ROUND(r/items[at0001]/value/magnitude,$precision) AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND ABS(r/items[at0001]/value/magnitude)>$minimum AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "label": "$literal",
+        "precision": 0,
+        "minimum": 140
+      },
+      "parameterTypes": {
+        "label": "string",
+        "precision": "integer",
+        "minimum": "number"
+      },
+      "prepared": true,
+      "features": [
+        "containment",
+        "parameters",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-bound-pagination",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY r/name/value LIMIT $size OFFSET $start",
+      "expectedRows": [
+        [
+          "D"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "size": 1,
+        "start": 1
+      },
+      "features": [
+        "containment",
+        "ordering",
+        "pagination",
+        "parameters",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-contains-name-parameter",
+      "dataset": "occurrence_single",
+      "aql": "SELECT o/name/value AS observation FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value=$name] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101'",
+      "expectedRows": [
+        [
+          "Other"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "name": "Other"
+      },
+      "parameterTypes": {
+        "name": "string"
+      },
+      "prepared": true,
+      "features": [
+        "containment",
+        "parameters",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-or-contains",
+      "dataset": "occurrence_single",
+      "aql": "SELECT o/name/value AS observation, absent/name/value AS absent FROM EHR e CONTAINS COMPOSITION c CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value='Other'] OR EVALUATION absent[openEHR-EHR-EVALUATION.absent.v1]) WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101'",
+      "expectedRows": [
+        [
+          "Other",
+          null
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-version-metadata",
+      "dataset": "occurrence_single",
+      "aql": "SELECT v/commit_audit/time_committed/value AS committed FROM EHR e CONTAINS VERSION v CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          "2026-12-23T10:00:00Z"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-rm-distinct",
+      "dataset": "occurrence_single",
+      "aql": "SELECT DISTINCT c AS composition FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "distinct",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-top",
+      "dataset": "occurrence_single",
+      "aql": "SELECT TOP 1 c/uid/value AS id FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-unconstrained-rm",
+      "dataset": "occurrence_single",
+      "aql": "SELECT o/name/value AS name FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-at-class",
+      "dataset": "occurrence_single",
+      "aql": "SELECT x/name/value AS name FROM EHR e CONTAINS COMPOSITION c CONTAINS ELEMENT x[at0001]",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-unknown-function",
+      "dataset": "occurrence_single",
+      "aql": "SELECT UNSUPPORTED(1) AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-invalid-page",
+      "dataset": "occurrence_single",
+      "aql": "SELECT c/uid/value AS id FROM EHR e CONTAINS COMPOSITION c LIMIT 1.5",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "pagination",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-rm-order",
+      "dataset": "occurrence_single",
+      "aql": "SELECT c AS composition FROM EHR e CONTAINS COMPOSITION c ORDER BY c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "ordering",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-parameter-missing",
+      "dataset": "occurrence_single",
+      "aql": "SELECT $missing AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "parameters",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-scalar-function-matrix",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT LENGTH('A\ud83d\ude00\u00e9') AS v0, CONTAINS('A\ud83d\ude00\u00e9','\ud83d\ude00') AS v1, POSITION('\u00e9','A\ud83d\ude00\u00e9') AS v2, SUBSTRING('A\ud83d\ude00\u00e9',2,1) AS v3, SUBSTRING('A\ud83d\ude00\u00e9',2) AS v4, CONCAT('a','  b','$field') AS v5, CONCAT_WS('|','','a','') AS v6, ABS(-.5) AS v7, MOD(-7,3) AS v8, CEIL(-1.7) AS v9, FLOOR(-1.7) AS v10, ROUND(2.5) AS v11, ROUND(1.234,2) AS v12, MOD(3,0) AS v13, ABS(NULL) AS v14, ABS('2') AS v15, '007' AS v16, '$field' AS v17, true AS v18, NULL AS v19, 1e2 AS v20 FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          3,
+          true,
+          3,
+          "\ud83d\ude00",
+          "\ud83d\ude00\u00e9",
+          "a  b$field",
+          "|a|",
+          0.5,
+          -1,
+          -1,
+          -2,
+          2.0,
+          1.23,
+          null,
+          null,
+          null,
+          "007",
+          "$field",
+          true,
+          null,
+          100.0
+        ],
+        [
+          3,
+          true,
+          3,
+          "\ud83d\ude00",
+          "\ud83d\ude00\u00e9",
+          "a  b$field",
+          "|a|",
+          0.5,
+          -1,
+          -1,
+          -2,
+          2.0,
+          1.23,
+          null,
+          null,
+          null,
+          "007",
+          "$field",
+          true,
+          null,
+          100.0
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "literals",
+        "numeric-functions",
+        "selection",
+        "string-functions"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-clock-function-matrix",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT NOW() AS now, CURRENT_DATE() AS date, CURRENT_TIME() AS time, CURRENT_DATE_TIME() AS datetime, CURRENT_TIMEZONE() AS timezone FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedProperties": {
+        "clock": true
+      },
+      "features": [
+        "clock-functions",
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-prepared-clock-function-matrix",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT NOW() AS now, CURRENT_DATE() AS date, CURRENT_TIME() AS time, CURRENT_DATE_TIME() AS datetime, CURRENT_TIMEZONE() AS timezone FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedProperties": {
+        "clock": true
+      },
+      "prepared": true,
+      "features": [
+        "clock-functions",
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-all-aggregate-functions",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT MIN(r/items[at0001]/value/magnitude) AS lo, MAX(r/items[at0001]/value/magnitude) AS hi, AVG(r/items[at0001]/value/magnitude) AS mean, SUM(r/items[at0001]/value/magnitude) AS total, COUNT(r/items[at0001]/value/magnitude) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          100,
+          160,
+          142.0,
+          1420,
+          10
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-implicit-grouping",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic, COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value!='Protocol-only' ORDER BY r/items[at0001]/value/magnitude",
+      "expectedRows": [
+        [
+          100,
+          2
+        ],
+        [
+          150,
+          6
+        ],
+        [
+          160,
+          2
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-unselected-sort",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value!='Protocol-only' ORDER BY r/name/value",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          100
+        ],
+        [
+          100
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          160
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-descending-sort",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value!='Protocol-only' ORDER BY r/name/value DESC",
+      "expectedRows": [
+        [
+          "E"
+        ],
+        [
+          "E"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "C"
+        ],
+        [
+          "C"
+        ],
+        [
+          "B"
+        ],
+        [
+          "B"
+        ],
+        [
+          "A"
+        ],
+        [
+          "A"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-all-comparison-operators",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>=100 AND r/items[at0001]/value/magnitude<=160 AND r/items[at0001]/value/magnitude>90 AND r/items[at0001]/value/magnitude<200 AND r/items[at0001]/value/magnitude!=999 AND r/items[at0001]/value/magnitude<>r/items[at0002]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "comparisons",
+        "containment",
+        "path-comparison",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-path-comparison",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>r/items[at0002]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          100
+        ],
+        [
+          100
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          160
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "path-comparison",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-typed-matches-with-null",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude MATCHES {150,true,false,NULL} AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-typed-mismatch",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>'2'",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-exists",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE EXISTS r/items[at0001]/value/magnitude AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "A"
+        ],
+        [
+          "A"
+        ],
+        [
+          "B"
+        ],
+        [
+          "B"
+        ],
+        [
+          "C"
+        ],
+        [
+          "C"
+        ],
+        [
+          "D"
+        ],
+        [
+          "D"
+        ],
+        [
+          "E"
+        ],
+        [
+          "E"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "existence",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "extended",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-boolean-false-and-null",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE (NOT (ABS(1)=2 AND ABS(NULL)=0))",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-boolean-true-or-null",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE (ABS(1)=1 OR ABS(NULL)=0)",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-boolean-not-null",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE (NOT ABS(NULL)=0)",
+      "expectedRows": [
+        [
+          0
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-boolean-repeated-not",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE (NOT NOT ABS(1)=1)",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-boolean-precedence",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE (ABS(1)=1 OR ABS(1)=2 AND ABS(NULL)=0)",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-boolean-value",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c WHERE c/context/other_context[at0099]/items[at0098]/value/value=false",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "grouping",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-temporal-offset-comparison",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT c/context/start_time/value AS start FROM EHR e CONTAINS COMPOSITION c WHERE c/context/start_time/value='2026-12-23T12:00:00+02:00'",
+      "expectedRows": [
+        [
+          "2026-12-23T10:00:00Z"
+        ],
+        [
+          "2026-12-23T10:00:00Z"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-canonical-identity",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT c/archetype_node_id AS archetype, c/archetype_details/archetype_id/value AS identifier, c/_type AS type FROM EHR e CONTAINS COMPOSITION c WHERE c/archetype_node_id='openEHR-EHR-COMPOSITION.identity_test.v1' AND c/_type='COMPOSITION'",
+      "expectedRows": [
+        [
+          "openEHR-EHR-COMPOSITION.identity_test.v1",
+          "openEHR-EHR-COMPOSITION.identity_test.v1",
+          "COMPOSITION"
+        ],
+        [
+          "openEHR-EHR-COMPOSITION.identity_test.v1",
+          "openEHR-EHR-COMPOSITION.identity_test.v1",
+          "COMPOSITION"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "canonical-identifiers",
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-ordinary-parameters",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT $label AS label, ROUND(r/items[at0001]/value/magnitude,$precision) AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE ABS(r/items[at0001]/value/magnitude)>$minimum AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          160
+        ],
+        [
+          "$literal",
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "label": "$literal",
+        "precision": 0,
+        "minimum": 140
+      },
+      "features": [
+        "containment",
+        "parameters",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-prepared-parameters",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT $label AS label, ROUND(r/items[at0001]/value/magnitude,$precision) AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE ABS(r/items[at0001]/value/magnitude)>$minimum AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          150
+        ],
+        [
+          "$literal",
+          160
+        ],
+        [
+          "$literal",
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "label": "$literal",
+        "precision": 0,
+        "minimum": 140
+      },
+      "parameterTypes": {
+        "label": "string",
+        "precision": "integer",
+        "minimum": "number"
+      },
+      "prepared": true,
+      "features": [
+        "containment",
+        "parameters",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-bound-pagination",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/name/value AS reading FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY r/name/value LIMIT $size OFFSET $start",
+      "expectedRows": [
+        [
+          "C"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "size": 1,
+        "start": 1
+      },
+      "features": [
+        "containment",
+        "ordering",
+        "pagination",
+        "parameters",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-contains-name-parameter",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT o/name/value AS observation FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value=$name]",
+      "expectedRows": [
+        [
+          "Other"
+        ],
+        [
+          "Other"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "parameters": {
+        "name": "Other"
+      },
+      "parameterTypes": {
+        "name": "string"
+      },
+      "prepared": true,
+      "features": [
+        "containment",
+        "parameters",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-or-contains",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT o/name/value AS observation, absent/name/value AS absent FROM EHR e CONTAINS COMPOSITION c CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value='Other'] OR EVALUATION absent[openEHR-EHR-EVALUATION.absent.v1])",
+      "expectedRows": [
+        [
+          "Other",
+          null
+        ],
+        [
+          "Other",
+          null
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-version-metadata",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT v/commit_audit/time_committed/value AS committed FROM EHR e CONTAINS VERSION v CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          "2026-12-23T10:00:00Z"
+        ],
+        [
+          "2026-12-23T10:00:00Z"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-rm-distinct",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT DISTINCT c AS composition FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "distinct",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-top",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT TOP 1 c/uid/value AS id FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-unconstrained-rm",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT o/name/value AS name FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-at-class",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT x/name/value AS name FROM EHR e CONTAINS COMPOSITION c CONTAINS ELEMENT x[at0001]",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-unknown-function",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT UNSUPPORTED(1) AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-invalid-page",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT c/uid/value AS id FROM EHR e CONTAINS COMPOSITION c LIMIT 1.5",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "pagination",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-rm-order",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT c AS composition FROM EHR e CONTAINS COMPOSITION c ORDER BY c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "ordering",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-parameter-missing",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT $missing AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "parameters",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "synthetic-v2-authored-text",
+      "dataset": "occurrence_v2",
+      "aql": "SELECT r/items[at0009]/value/value AS comment FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0009]/value/value='OBSERVATION'",
+      "expectedRows": [
+        [
+          "OBSERVATION"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "synthetic-v2-full-composition",
+      "dataset": "occurrence_v2",
+      "aql": "SELECT c AS composition FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedSource": {
+        "kind": "canonical",
+        "seed": 0
+      },
+      "features": [
+        "containment",
+        "rm-objects",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "synthetic-v2-time-precision",
+      "dataset": "occurrence_v2",
+      "aql": "SELECT c/context/start_time/value AS start FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          "2026-12-23T12:34:56.123456+02:00"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-null-aggregate-source",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(r/items[at0999]/value/magnitude) AS count, MIN(r/items[at0999]/value/magnitude) AS min, MAX(r/items[at0999]/value/magnitude) AS max, SUM(r/items[at0999]/value/magnitude) AS sum, AVG(r/items[at0999]/value/magnitude) AS avg FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1]",
+      "expectedRows": [
+        [
+          0,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-numeric-domain-boundaries",
+      "dataset": "occurrence_single",
+      "aql": "SELECT ROUND(2,1.5) AS precision, ROUND(2,100) AS range, ABS(-9223372036854775808) AS abs_min FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          null,
+          null,
+          null
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-named-path",
+      "dataset": "occurrence_single",
+      "aql": "SELECT r/items[at0001,'Systolic']/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          100
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-contains-compound-predicate",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value='Target' AND language/code_string='en'] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101'",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-section-scoped-sibling-product",
+      "dataset": "occurrence_single",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] AND OBSERVATION other[openEHR-EHR-OBSERVATION.identity_test.v1]) WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND s/name/value='North' AND o/name/value='Target' AND other/name/value='Other'",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-comment-and-keyword-literals",
+      "dataset": "occurrence_single",
+      "aql": "-- Comment outside literals\nSELECT CONCAT(' FROM WHERE ', 'ORDER BY LIMIT') AS text FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          " FROM WHERE ORDER BY LIMIT"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "pagination",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-version-history",
+      "dataset": "occurrence_single",
+      "aql": "SELECT c/uid/value AS id FROM EHR e CONTAINS VERSION v[ALL_VERSIONS] CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-aggregate-function-nesting",
+      "dataset": "occurrence_single",
+      "aql": "SELECT SUM(ABS(r/items[at0001]/value/magnitude)) AS value FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1]",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-literal-out-of-range",
+      "dataset": "occurrence_single",
+      "aql": "SELECT 9223372036854775808 AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-reject-terminology-service",
+      "dataset": "occurrence_single",
+      "aql": "SELECT TERMINOLOGY('expand','service','uri') AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-null-aggregate-source",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(r/items[at0999]/value/magnitude) AS count, MIN(r/items[at0999]/value/magnitude) AS min, MAX(r/items[at0999]/value/magnitude) AS max, SUM(r/items[at0999]/value/magnitude) AS sum, AVG(r/items[at0999]/value/magnitude) AS avg FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1]",
+      "expectedRows": [
+        [
+          0,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-numeric-domain-boundaries",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT ROUND(2,1.5) AS precision, ROUND(2,100) AS range, ABS(-9223372036854775808) AS abs_min FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-named-path",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT r/items[at0001,'Systolic']/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value!='Protocol-only'",
+      "expectedRows": [
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          100
+        ],
+        [
+          100
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          150
+        ],
+        [
+          160
+        ],
+        [
+          160
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-contains-compound-predicate",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value='Target' AND language/code_string='en']",
+      "expectedRows": [
+        [
+          4
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-section-scoped-sibling-product",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS (OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] AND OBSERVATION other[openEHR-EHR-OBSERVATION.identity_test.v1]) WHERE s/name/value='North' AND o/name/value='Target' AND other/name/value='Other'",
+      "expectedRows": [
+        [
+          2
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-comment-and-keyword-literals",
+      "dataset": "occurrence_multi",
+      "aql": "-- Comment outside literals\nSELECT CONCAT(' FROM WHERE ', 'ORDER BY LIMIT') AS text FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          " FROM WHERE ORDER BY LIMIT"
+        ],
+        [
+          " FROM WHERE ORDER BY LIMIT"
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "containment",
+        "ordering",
+        "pagination",
+        "predicates",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-version-history",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT c/uid/value AS id FROM EHR e CONTAINS VERSION v[ALL_VERSIONS] CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-aggregate-function-nesting",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT SUM(ABS(r/items[at0001]/value/magnitude)) AS value FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1]",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-literal-out-of-range",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT 9223372036854775808 AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-reject-terminology-service",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT TERMINOLOGY('expand','service','uri') AS value FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "expectedError": true,
+      "features": [
+        "containment",
+        "selection"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-nested-scalar-functions",
+      "dataset": "occurrence_single",
+      "aql": "SELECT LENGTH(CONCAT('a','b')) AS length, ROUND(ABS(-1.234),2) AS magnitude FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          2,
+          1.23
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "string-functions",
+        "numeric-functions",
+        "nested-scalar-functions"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-nested-scalar-functions",
+      "dataset": "occurrence_multi",
+      "aql": "SELECT LENGTH(CONCAT('a','b')) AS length, ROUND(ABS(-1.234),2) AS magnitude FROM EHR e CONTAINS COMPOSITION c",
+      "expectedRows": [
+        [
+          2,
+          1.23
+        ],
+        [
+          2,
+          1.23
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "string-functions",
+        "numeric-functions",
+        "nested-scalar-functions"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-function-matching-sibling",
+      "dataset": "public_weight",
+      "aql": "SELECT LENGTH(o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value) AS length FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2] WHERE o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value='during pregnancy'",
+      "expectedRows": [
+        [
+          16
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "selection",
+        "string-functions",
+        "repeated-occurrences",
+        "predicates"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "public-function-existence-count",
+      "dataset": "public_weight",
+      "aql": "SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.body_weight.v2] WHERE LENGTH(o/data[at0002]/events[at0003]/state[at0008]/items[at0025]/value/value)=16",
+      "expectedRows": [
+        [
+          1
+        ]
+      ],
+      "comparison": "multiset",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "features": [
+        "selection",
+        "string-functions",
+        "repeated-occurrences",
+        "predicates",
+        "alias-existence",
+        "count"
+      ],
+      "featureMode": "parity",
+      "categoryTags": [
+        "operator-support"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-temporal-chronological-sort",
+      "dataset": "temporal_patient",
+      "aql": "SELECT c/uid/value AS id, c/context/start_time/value AS start FROM EHR e CONTAINS COMPOSITION c WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' ORDER BY c/context/start_time/value DESC",
+      "expectedRows": [
+        [
+          "00000000-0000-4000-8000-000000000302::example.test::1",
+          "2026-12-23T11:00:00Z"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000301::example.test::1",
+          "2026-12-23T12:00:00+02:00"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "temporal-values",
+        "ordering"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-temporal-chronological-sort",
+      "dataset": "temporal_multi",
+      "aql": "SELECT c/uid/value AS id, c/context/start_time/value AS start FROM EHR e CONTAINS COMPOSITION c ORDER BY c/context/start_time/value DESC",
+      "expectedRows": [
+        [
+          "00000000-0000-4000-8000-000000000302::example.test::1",
+          "2026-12-23T11:00:00Z"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000301::example.test::1",
+          "2026-12-23T12:00:00+02:00"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "temporal-values",
+        "ordering"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-cross-template-shared-path",
+      "dataset": "cross_template_patient",
+      "aql": "SELECT c/archetype_details/template_id/value AS template, r/name/value AS reading, r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY c/archetype_details/template_id/value,r/name/value",
+      "expectedRows": [
+        [
+          "IdentityTest.v1",
+          "C",
+          150
+        ],
+        [
+          "IdentityTest.v1",
+          "D",
+          150
+        ],
+        [
+          "IdentityTest.v1",
+          "E",
+          160
+        ],
+        [
+          "IdentityTest.v2",
+          "C",
+          150
+        ],
+        [
+          "IdentityTest.v2",
+          "D",
+          150
+        ],
+        [
+          "IdentityTest.v2",
+          "E",
+          160
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "cross-template",
+        "predicates",
+        "ordering"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries",
+        "cross-template-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "patient-cross-template-optional-path",
+      "dataset": "cross_template_patient",
+      "aql": "SELECT c/archetype_details/template_id/value AS template, r/items[at0009]/value/value AS comment FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101' AND r/name/value='A' ORDER BY c/archetype_details/template_id/value",
+      "expectedRows": [
+        [
+          "IdentityTest.v1",
+          null
+        ],
+        [
+          "IdentityTest.v2",
+          "OBSERVATION"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "cross-template",
+        "predicates",
+        "ordering"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "single-patient-queries",
+        "cross-template-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-cross-template-shared-path",
+      "dataset": "cross_template_multi",
+      "aql": "SELECT c/archetype_details/template_id/value AS template, r/name/value AS reading, r/items[at0001]/value/magnitude AS systolic FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/items[at0001]/value/magnitude>140 AND r/items[at0002]/value/magnitude<80 AND r/name/value!='Protocol-only' ORDER BY c/archetype_details/template_id/value,r/name/value",
+      "expectedRows": [
+        [
+          "IdentityTest.v1",
+          "C",
+          150
+        ],
+        [
+          "IdentityTest.v1",
+          "D",
+          150
+        ],
+        [
+          "IdentityTest.v1",
+          "E",
+          160
+        ],
+        [
+          "IdentityTest.v2",
+          "C",
+          150
+        ],
+        [
+          "IdentityTest.v2",
+          "D",
+          150
+        ],
+        [
+          "IdentityTest.v2",
+          "E",
+          160
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "cross-template",
+        "predicates",
+        "ordering"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries",
+        "cross-template-queries"
+      ],
+      "purpose": "correctness"
+    },
+    {
+      "id": "multi-patient-cross-template-optional-path",
+      "dataset": "cross_template_multi",
+      "aql": "SELECT c/archetype_details/template_id/value AS template, r/items[at0009]/value/value AS comment FROM EHR e CONTAINS COMPOSITION c CONTAINS SECTION s[openEHR-EHR-SECTION.identity_test.v1] CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1] CONTAINS CLUSTER r[openEHR-EHR-CLUSTER.identity_reading.v1] WHERE r/name/value='A' ORDER BY c/archetype_details/template_id/value",
+      "expectedRows": [
+        [
+          "IdentityTest.v1",
+          null
+        ],
+        [
+          "IdentityTest.v2",
+          "OBSERVATION"
+        ]
+      ],
+      "comparison": "ordered",
+      "execution": "mongo_pipeline",
+      "atlasSearch": "not_run",
+      "featureMode": "parity",
+      "features": [
+        "selection",
+        "cross-template",
+        "predicates",
+        "ordering"
+      ],
+      "categoryTags": [
+        "operator-support",
+        "cross-patient-queries",
+        "cross-template-queries"
+      ],
+      "purpose": "correctness"
+    }
+  ],
+  "syntheticFixtures": [
+    {
+      "composition": "synthetic/occurrence.json",
+      "template": "synthetic/occurrence-v1.opt",
+      "templateId": "IdentityTest.v1",
+      "rmValidation": "passed",
+      "optValidation": "passed",
+      "compositionSha256": "d1b155ddd41dcdc58ad2676c2f6823484df42b954378b6006d6fc28a54702b84",
+      "templateSha256": "99f6377b45d56c9bbb0eed104edd49f25348ba3a4814ab70ef01592257a59c34"
+    },
+    {
+      "composition": "synthetic/occurrence-v2.json",
+      "template": "synthetic/occurrence-v2.opt",
+      "templateId": "IdentityTest.v2",
+      "rmValidation": "passed",
+      "optValidation": "passed",
+      "compositionSha256": "11b8f71a68ba42cb3c4a0ae19c67ccfb8388bea5644fef21f265469493763989",
+      "templateSha256": "2cf1765df48c7eb3b839f294767f13a6f53dbb20c1f4046cfaecbbb7b3f2ecc0"
+    }
+  ],
+  "coverageMatrix": [
+    {
+      "feature": "alias-existence",
+      "caseIds": [
+        "public-function-existence-count"
+      ]
+    },
+    {
+      "feature": "canonical-identifiers",
+      "caseIds": [
+        "patient-canonical-identity",
+        "multi-patient-canonical-identity"
+      ]
+    },
+    {
+      "feature": "clock-functions",
+      "caseIds": [
+        "patient-clock-function-matrix",
+        "patient-prepared-clock-function-matrix",
+        "multi-patient-clock-function-matrix",
+        "multi-patient-prepared-clock-function-matrix"
+      ]
+    },
+    {
+      "feature": "comparisons",
+      "caseIds": [
+        "patient-all-comparison-operators",
+        "multi-patient-all-comparison-operators"
+      ]
+    },
+    {
+      "feature": "containment",
+      "caseIds": [
+        "patient-matching-readings",
+        "patient-distinct-values",
+        "patient-count-bindings",
+        "patient-count-samples",
+        "patient-count-distinct-samples",
+        "patient-negative",
+        "patient-matches",
+        "patient-like",
+        "patient-missing-value",
+        "patient-null-comparison",
+        "patient-numeric-function",
+        "patient-independent-aggregates",
+        "patient-pagination",
+        "patient-full-locatables",
+        "patient-not-contains",
+        "patient-and-contains",
+        "patient-patient-isolation",
+        "multi-patient-matching-readings",
+        "multi-patient-distinct-values",
+        "multi-patient-count-bindings",
+        "multi-patient-count-samples",
+        "multi-patient-count-distinct-samples",
+        "multi-patient-negative",
+        "multi-patient-matches",
+        "multi-patient-like",
+        "multi-patient-missing-value",
+        "multi-patient-null-comparison",
+        "multi-patient-numeric-function",
+        "multi-patient-independent-aggregates",
+        "multi-patient-pagination",
+        "multi-patient-full-locatables",
+        "multi-patient-not-contains",
+        "multi-patient-and-contains",
+        "multi-patient-patient-isolation",
+        "full-composition",
+        "public-matching-sibling",
+        "public-all-siblings",
+        "public-filtered-count",
+        "public-filtered-distinct",
+        "public-full-element",
+        "public-27-coded-occurrences",
+        "public-code-o",
+        "public-code-l",
+        "public-coded-count",
+        "public-coded-distinct-count",
+        "public-ips-full-composition",
+        "patient-scalar-function-matrix",
+        "patient-clock-function-matrix",
+        "patient-prepared-clock-function-matrix",
+        "patient-all-aggregate-functions",
+        "patient-implicit-grouping",
+        "patient-unselected-sort",
+        "patient-descending-sort",
+        "patient-all-comparison-operators",
+        "patient-path-comparison",
+        "patient-typed-matches-with-null",
+        "patient-typed-mismatch",
+        "patient-exists",
+        "patient-boolean-false-and-null",
+        "patient-boolean-true-or-null",
+        "patient-boolean-not-null",
+        "patient-boolean-repeated-not",
+        "patient-boolean-precedence",
+        "patient-boolean-value",
+        "patient-temporal-offset-comparison",
+        "patient-canonical-identity",
+        "patient-ordinary-parameters",
+        "patient-prepared-parameters",
+        "patient-bound-pagination",
+        "patient-contains-name-parameter",
+        "patient-or-contains",
+        "patient-version-metadata",
+        "patient-reject-rm-distinct",
+        "patient-reject-top",
+        "patient-reject-unconstrained-rm",
+        "patient-reject-at-class",
+        "patient-reject-unknown-function",
+        "patient-reject-invalid-page",
+        "patient-reject-rm-order",
+        "patient-reject-parameter-missing",
+        "multi-patient-scalar-function-matrix",
+        "multi-patient-clock-function-matrix",
+        "multi-patient-prepared-clock-function-matrix",
+        "multi-patient-all-aggregate-functions",
+        "multi-patient-implicit-grouping",
+        "multi-patient-unselected-sort",
+        "multi-patient-descending-sort",
+        "multi-patient-all-comparison-operators",
+        "multi-patient-path-comparison",
+        "multi-patient-typed-matches-with-null",
+        "multi-patient-typed-mismatch",
+        "multi-patient-exists",
+        "multi-patient-boolean-false-and-null",
+        "multi-patient-boolean-true-or-null",
+        "multi-patient-boolean-not-null",
+        "multi-patient-boolean-repeated-not",
+        "multi-patient-boolean-precedence",
+        "multi-patient-boolean-value",
+        "multi-patient-temporal-offset-comparison",
+        "multi-patient-canonical-identity",
+        "multi-patient-ordinary-parameters",
+        "multi-patient-prepared-parameters",
+        "multi-patient-bound-pagination",
+        "multi-patient-contains-name-parameter",
+        "multi-patient-or-contains",
+        "multi-patient-version-metadata",
+        "multi-patient-reject-rm-distinct",
+        "multi-patient-reject-top",
+        "multi-patient-reject-unconstrained-rm",
+        "multi-patient-reject-at-class",
+        "multi-patient-reject-unknown-function",
+        "multi-patient-reject-invalid-page",
+        "multi-patient-reject-rm-order",
+        "multi-patient-reject-parameter-missing",
+        "synthetic-v2-authored-text",
+        "synthetic-v2-full-composition",
+        "synthetic-v2-time-precision",
+        "patient-null-aggregate-source",
+        "patient-numeric-domain-boundaries",
+        "patient-named-path",
+        "patient-contains-compound-predicate",
+        "patient-section-scoped-sibling-product",
+        "patient-comment-and-keyword-literals",
+        "patient-reject-version-history",
+        "patient-reject-aggregate-function-nesting",
+        "patient-reject-literal-out-of-range",
+        "patient-reject-terminology-service",
+        "multi-patient-null-aggregate-source",
+        "multi-patient-numeric-domain-boundaries",
+        "multi-patient-named-path",
+        "multi-patient-contains-compound-predicate",
+        "multi-patient-section-scoped-sibling-product",
+        "multi-patient-comment-and-keyword-literals",
+        "multi-patient-reject-version-history",
+        "multi-patient-reject-aggregate-function-nesting",
+        "multi-patient-reject-literal-out-of-range",
+        "multi-patient-reject-terminology-service"
+      ]
+    },
+    {
+      "feature": "count",
+      "caseIds": [
+        "public-function-existence-count"
+      ]
+    },
+    {
+      "feature": "cross-template",
+      "caseIds": [
+        "patient-cross-template-shared-path",
+        "patient-cross-template-optional-path",
+        "multi-patient-cross-template-shared-path",
+        "multi-patient-cross-template-optional-path"
+      ]
+    },
+    {
+      "feature": "distinct",
+      "caseIds": [
+        "patient-distinct-values",
+        "patient-count-distinct-samples",
+        "multi-patient-distinct-values",
+        "multi-patient-count-distinct-samples",
+        "public-filtered-distinct",
+        "public-coded-distinct-count",
+        "patient-reject-rm-distinct",
+        "multi-patient-reject-rm-distinct"
+      ]
+    },
+    {
+      "feature": "existence",
+      "caseIds": [
+        "patient-missing-value",
+        "multi-patient-missing-value",
+        "patient-exists",
+        "multi-patient-exists"
+      ]
+    },
+    {
+      "feature": "grouping",
+      "caseIds": [
+        "patient-count-bindings",
+        "patient-count-samples",
+        "patient-count-distinct-samples",
+        "patient-independent-aggregates",
+        "patient-and-contains",
+        "multi-patient-count-bindings",
+        "multi-patient-count-samples",
+        "multi-patient-count-distinct-samples",
+        "multi-patient-independent-aggregates",
+        "multi-patient-and-contains",
+        "public-filtered-count",
+        "public-coded-count",
+        "public-coded-distinct-count",
+        "patient-all-aggregate-functions",
+        "patient-implicit-grouping",
+        "patient-boolean-false-and-null",
+        "patient-boolean-true-or-null",
+        "patient-boolean-not-null",
+        "patient-boolean-repeated-not",
+        "patient-boolean-precedence",
+        "patient-boolean-value",
+        "multi-patient-all-aggregate-functions",
+        "multi-patient-implicit-grouping",
+        "multi-patient-boolean-false-and-null",
+        "multi-patient-boolean-true-or-null",
+        "multi-patient-boolean-not-null",
+        "multi-patient-boolean-repeated-not",
+        "multi-patient-boolean-precedence",
+        "multi-patient-boolean-value"
+      ]
+    },
+    {
+      "feature": "literals",
+      "caseIds": [
+        "patient-scalar-function-matrix",
+        "multi-patient-scalar-function-matrix"
+      ]
+    },
+    {
+      "feature": "negative-containment",
+      "caseIds": [
+        "patient-not-contains",
+        "multi-patient-not-contains"
+      ]
+    },
+    {
+      "feature": "nested-scalar-functions",
+      "caseIds": [
+        "patient-nested-scalar-functions",
+        "multi-patient-nested-scalar-functions"
+      ]
+    },
+    {
+      "feature": "numeric-functions",
+      "caseIds": [
+        "patient-scalar-function-matrix",
+        "multi-patient-scalar-function-matrix",
+        "patient-nested-scalar-functions",
+        "multi-patient-nested-scalar-functions"
+      ]
+    },
+    {
+      "feature": "ordering",
+      "caseIds": [
+        "patient-matching-readings",
+        "patient-pagination",
+        "multi-patient-matching-readings",
+        "multi-patient-pagination",
+        "patient-implicit-grouping",
+        "patient-unselected-sort",
+        "patient-descending-sort",
+        "patient-bound-pagination",
+        "patient-reject-rm-order",
+        "multi-patient-implicit-grouping",
+        "multi-patient-unselected-sort",
+        "multi-patient-descending-sort",
+        "multi-patient-bound-pagination",
+        "multi-patient-reject-rm-order",
+        "patient-comment-and-keyword-literals",
+        "multi-patient-comment-and-keyword-literals",
+        "patient-temporal-chronological-sort",
+        "multi-patient-temporal-chronological-sort",
+        "patient-cross-template-shared-path",
+        "patient-cross-template-optional-path",
+        "multi-patient-cross-template-shared-path",
+        "multi-patient-cross-template-optional-path"
+      ]
+    },
+    {
+      "feature": "pagination",
+      "caseIds": [
+        "patient-pagination",
+        "multi-patient-pagination",
+        "patient-bound-pagination",
+        "patient-reject-invalid-page",
+        "multi-patient-bound-pagination",
+        "multi-patient-reject-invalid-page",
+        "patient-comment-and-keyword-literals",
+        "multi-patient-comment-and-keyword-literals"
+      ]
+    },
+    {
+      "feature": "parameters",
+      "caseIds": [
+        "patient-ordinary-parameters",
+        "patient-prepared-parameters",
+        "patient-bound-pagination",
+        "patient-contains-name-parameter",
+        "patient-reject-parameter-missing",
+        "multi-patient-ordinary-parameters",
+        "multi-patient-prepared-parameters",
+        "multi-patient-bound-pagination",
+        "multi-patient-contains-name-parameter",
+        "multi-patient-reject-parameter-missing"
+      ]
+    },
+    {
+      "feature": "path-comparison",
+      "caseIds": [
+        "patient-all-comparison-operators",
+        "patient-path-comparison",
+        "multi-patient-all-comparison-operators",
+        "multi-patient-path-comparison"
+      ]
+    },
+    {
+      "feature": "predicates",
+      "caseIds": [
+        "patient-matching-readings",
+        "patient-distinct-values",
+        "patient-count-bindings",
+        "patient-count-samples",
+        "patient-count-distinct-samples",
+        "patient-negative",
+        "patient-matches",
+        "patient-like",
+        "patient-missing-value",
+        "patient-null-comparison",
+        "patient-numeric-function",
+        "patient-independent-aggregates",
+        "patient-pagination",
+        "patient-full-locatables",
+        "patient-not-contains",
+        "patient-and-contains",
+        "patient-patient-isolation",
+        "multi-patient-matching-readings",
+        "multi-patient-distinct-values",
+        "multi-patient-count-bindings",
+        "multi-patient-count-samples",
+        "multi-patient-count-distinct-samples",
+        "multi-patient-negative",
+        "multi-patient-matches",
+        "multi-patient-like",
+        "multi-patient-missing-value",
+        "multi-patient-null-comparison",
+        "multi-patient-numeric-function",
+        "multi-patient-independent-aggregates",
+        "multi-patient-pagination",
+        "multi-patient-full-locatables",
+        "multi-patient-not-contains",
+        "multi-patient-and-contains",
+        "multi-patient-patient-isolation",
+        "public-matching-sibling",
+        "public-filtered-count",
+        "public-filtered-distinct",
+        "public-full-element",
+        "public-code-o",
+        "public-code-l",
+        "patient-all-aggregate-functions",
+        "patient-implicit-grouping",
+        "patient-unselected-sort",
+        "patient-descending-sort",
+        "patient-all-comparison-operators",
+        "patient-path-comparison",
+        "patient-typed-matches-with-null",
+        "patient-typed-mismatch",
+        "patient-exists",
+        "patient-boolean-false-and-null",
+        "patient-boolean-true-or-null",
+        "patient-boolean-not-null",
+        "patient-boolean-repeated-not",
+        "patient-boolean-precedence",
+        "patient-boolean-value",
+        "patient-temporal-offset-comparison",
+        "patient-canonical-identity",
+        "patient-ordinary-parameters",
+        "patient-prepared-parameters",
+        "patient-bound-pagination",
+        "patient-contains-name-parameter",
+        "patient-or-contains",
+        "multi-patient-all-aggregate-functions",
+        "multi-patient-implicit-grouping",
+        "multi-patient-unselected-sort",
+        "multi-patient-descending-sort",
+        "multi-patient-all-comparison-operators",
+        "multi-patient-path-comparison",
+        "multi-patient-typed-matches-with-null",
+        "multi-patient-typed-mismatch",
+        "multi-patient-exists",
+        "multi-patient-boolean-false-and-null",
+        "multi-patient-boolean-true-or-null",
+        "multi-patient-boolean-not-null",
+        "multi-patient-boolean-repeated-not",
+        "multi-patient-boolean-precedence",
+        "multi-patient-boolean-value",
+        "multi-patient-temporal-offset-comparison",
+        "multi-patient-canonical-identity",
+        "multi-patient-ordinary-parameters",
+        "multi-patient-prepared-parameters",
+        "multi-patient-bound-pagination",
+        "synthetic-v2-authored-text",
+        "patient-named-path",
+        "patient-contains-compound-predicate",
+        "patient-section-scoped-sibling-product",
+        "patient-comment-and-keyword-literals",
+        "multi-patient-named-path",
+        "multi-patient-section-scoped-sibling-product",
+        "multi-patient-comment-and-keyword-literals",
+        "public-function-matching-sibling",
+        "public-function-existence-count",
+        "patient-cross-template-shared-path",
+        "patient-cross-template-optional-path",
+        "multi-patient-cross-template-shared-path",
+        "multi-patient-cross-template-optional-path"
+      ]
+    },
+    {
+      "feature": "repeated-occurrences",
+      "caseIds": [
+        "public-function-matching-sibling",
+        "public-function-existence-count"
+      ]
+    },
+    {
+      "feature": "rm-objects",
+      "caseIds": [
+        "patient-full-locatables",
+        "multi-patient-full-locatables",
+        "full-composition",
+        "public-full-element",
+        "public-ips-full-composition",
+        "synthetic-v2-full-composition"
+      ]
+    },
+    {
+      "feature": "selection",
+      "caseIds": [
+        "patient-matching-readings",
+        "patient-distinct-values",
+        "patient-count-bindings",
+        "patient-count-samples",
+        "patient-count-distinct-samples",
+        "patient-negative",
+        "patient-matches",
+        "patient-like",
+        "patient-missing-value",
+        "patient-null-comparison",
+        "patient-numeric-function",
+        "patient-independent-aggregates",
+        "patient-pagination",
+        "patient-full-locatables",
+        "patient-not-contains",
+        "patient-and-contains",
+        "patient-patient-isolation",
+        "multi-patient-matching-readings",
+        "multi-patient-distinct-values",
+        "multi-patient-count-bindings",
+        "multi-patient-count-samples",
+        "multi-patient-count-distinct-samples",
+        "multi-patient-negative",
+        "multi-patient-matches",
+        "multi-patient-like",
+        "multi-patient-missing-value",
+        "multi-patient-null-comparison",
+        "multi-patient-numeric-function",
+        "multi-patient-independent-aggregates",
+        "multi-patient-pagination",
+        "multi-patient-full-locatables",
+        "multi-patient-not-contains",
+        "multi-patient-and-contains",
+        "multi-patient-patient-isolation",
+        "full-composition",
+        "public-matching-sibling",
+        "public-all-siblings",
+        "public-filtered-count",
+        "public-filtered-distinct",
+        "public-full-element",
+        "public-27-coded-occurrences",
+        "public-code-o",
+        "public-code-l",
+        "public-coded-count",
+        "public-coded-distinct-count",
+        "public-ips-full-composition",
+        "patient-scalar-function-matrix",
+        "patient-clock-function-matrix",
+        "patient-prepared-clock-function-matrix",
+        "patient-all-aggregate-functions",
+        "patient-implicit-grouping",
+        "patient-unselected-sort",
+        "patient-descending-sort",
+        "patient-all-comparison-operators",
+        "patient-path-comparison",
+        "patient-typed-matches-with-null",
+        "patient-typed-mismatch",
+        "patient-exists",
+        "patient-boolean-false-and-null",
+        "patient-boolean-true-or-null",
+        "patient-boolean-not-null",
+        "patient-boolean-repeated-not",
+        "patient-boolean-precedence",
+        "patient-boolean-value",
+        "patient-temporal-offset-comparison",
+        "patient-canonical-identity",
+        "patient-ordinary-parameters",
+        "patient-prepared-parameters",
+        "patient-bound-pagination",
+        "patient-contains-name-parameter",
+        "patient-or-contains",
+        "patient-version-metadata",
+        "patient-reject-rm-distinct",
+        "patient-reject-top",
+        "patient-reject-unconstrained-rm",
+        "patient-reject-at-class",
+        "patient-reject-unknown-function",
+        "patient-reject-invalid-page",
+        "patient-reject-rm-order",
+        "patient-reject-parameter-missing",
+        "multi-patient-scalar-function-matrix",
+        "multi-patient-clock-function-matrix",
+        "multi-patient-prepared-clock-function-matrix",
+        "multi-patient-all-aggregate-functions",
+        "multi-patient-implicit-grouping",
+        "multi-patient-unselected-sort",
+        "multi-patient-descending-sort",
+        "multi-patient-all-comparison-operators",
+        "multi-patient-path-comparison",
+        "multi-patient-typed-matches-with-null",
+        "multi-patient-typed-mismatch",
+        "multi-patient-exists",
+        "multi-patient-boolean-false-and-null",
+        "multi-patient-boolean-true-or-null",
+        "multi-patient-boolean-not-null",
+        "multi-patient-boolean-repeated-not",
+        "multi-patient-boolean-precedence",
+        "multi-patient-boolean-value",
+        "multi-patient-temporal-offset-comparison",
+        "multi-patient-canonical-identity",
+        "multi-patient-ordinary-parameters",
+        "multi-patient-prepared-parameters",
+        "multi-patient-bound-pagination",
+        "multi-patient-contains-name-parameter",
+        "multi-patient-or-contains",
+        "multi-patient-version-metadata",
+        "multi-patient-reject-rm-distinct",
+        "multi-patient-reject-top",
+        "multi-patient-reject-unconstrained-rm",
+        "multi-patient-reject-at-class",
+        "multi-patient-reject-unknown-function",
+        "multi-patient-reject-invalid-page",
+        "multi-patient-reject-rm-order",
+        "multi-patient-reject-parameter-missing",
+        "synthetic-v2-authored-text",
+        "synthetic-v2-full-composition",
+        "synthetic-v2-time-precision",
+        "patient-null-aggregate-source",
+        "patient-numeric-domain-boundaries",
+        "patient-named-path",
+        "patient-contains-compound-predicate",
+        "patient-section-scoped-sibling-product",
+        "patient-comment-and-keyword-literals",
+        "patient-reject-version-history",
+        "patient-reject-aggregate-function-nesting",
+        "patient-reject-literal-out-of-range",
+        "patient-reject-terminology-service",
+        "multi-patient-null-aggregate-source",
+        "multi-patient-numeric-domain-boundaries",
+        "multi-patient-named-path",
+        "multi-patient-contains-compound-predicate",
+        "multi-patient-section-scoped-sibling-product",
+        "multi-patient-comment-and-keyword-literals",
+        "multi-patient-reject-version-history",
+        "multi-patient-reject-aggregate-function-nesting",
+        "multi-patient-reject-literal-out-of-range",
+        "multi-patient-reject-terminology-service",
+        "patient-nested-scalar-functions",
+        "multi-patient-nested-scalar-functions",
+        "public-function-matching-sibling",
+        "public-function-existence-count",
+        "patient-temporal-chronological-sort",
+        "multi-patient-temporal-chronological-sort",
+        "patient-cross-template-shared-path",
+        "patient-cross-template-optional-path",
+        "multi-patient-cross-template-shared-path",
+        "multi-patient-cross-template-optional-path"
+      ]
+    },
+    {
+      "feature": "string-functions",
+      "caseIds": [
+        "patient-scalar-function-matrix",
+        "multi-patient-scalar-function-matrix",
+        "patient-nested-scalar-functions",
+        "multi-patient-nested-scalar-functions",
+        "public-function-matching-sibling",
+        "public-function-existence-count"
+      ]
+    },
+    {
+      "feature": "temporal-values",
+      "caseIds": [
+        "patient-temporal-chronological-sort",
+        "multi-patient-temporal-chronological-sort"
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "feature": "Atlas Search",
+      "status": "not_run",
+      "reason": "The localhost runner validates exact base evaluation; live Atlas candidate admission needs its own deployment."
+    },
+    {
+      "feature": "Full RM DISTINCT/grouping/sorting",
+      "status": "expected_rejection",
+      "reason": "Use scalar operands for these operations."
+    },
+    {
+      "feature": "Unsupported version history, terminology integration and dynamic class bindings",
+      "status": "expected_rejection",
+      "reason": "The catalog includes explicit compiler rejection cases."
+    }
+  ]
+}

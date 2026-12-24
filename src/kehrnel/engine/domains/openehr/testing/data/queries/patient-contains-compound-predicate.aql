@@ -1,0 +1,1 @@
+SELECT COUNT(*) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.identity_test.v1 AND name/value='Target' AND language/code_string='en'] WHERE e/ehr_id/value='00000000-0000-4000-8000-000000000101'

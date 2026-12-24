@@ -2460,6 +2460,7 @@ class SearchPipelineBuilder:
             negated_condition = await build_shortened_contains_condition(
                 contains_clause,
                 self.format_resolver.archetype_resolver,
+                archetype_id_field=None,
                 path_field=self.search_config.get("path_field", "p"),
                 data_field=self.search_config.get("data_field", "data"),
                 separator=self.search_config.get("separator", ":"),
@@ -2478,6 +2479,7 @@ class SearchPipelineBuilder:
         shortened_condition = await build_shortened_contains_condition(
             contains_clause,
             self.format_resolver.archetype_resolver,
+            archetype_id_field=None,
             path_field=self.search_config.get("path_field", "p"),
             data_field=self.search_config.get("data_field", "data"),
             separator=self.search_config.get("separator", ":"),

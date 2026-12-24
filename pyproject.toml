@@ -68,6 +68,7 @@ api = [
 
 # Tests/dev tooling
 test = [
+    "hypothesis>=6.100",
     "pytest>=8.0",
     "pytest-asyncio>=0.23.0",
     "httpx>=0.27.0"
@@ -149,6 +150,7 @@ include = ["kehrnel*"]
     "samples/reference/queries/cross_patient_laboratory_by_performing_centre.aql",
     "samples/reference/queries/patient_laboratory_by_ehr.aql",
 ]
+"kehrnel.engine.domains.openehr.testing" = ["README.md", "data/**/README.md", "data/**/LICENSE*"]
 "kehrnel.engine.common.mapping" = ["patterns.yaml"]
 "kehrnel.engine.domains.snomedct" = ["samples/**/*.txt", "samples/**/*.md"]
 

@@ -1,0 +1,429 @@
+{
+  "format": "openehr-public-test-data/v1",
+  "compositions": [
+    {
+      "file": "compositions/composition_feeder_audit_in_element.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/composition_feeder_audit_in_element.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/composition_feeder_audit_in_element.json",
+      "sha256": "66ef70d0c8060753c0c774b230ee22aeb0164f9f1ec355e0a3e5e0d60dfb28f9",
+      "template_id": "cistec.openehr.body_weight.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "f06108b210cb53e0950608c196657c958e60e8dd861ea63a47846d35e6808ac4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/cistec.openehr.body_weight.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/Test_dv_boolean.v0__.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/Test_dv_boolean.v0__.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/Test_dv_boolean.v0__.json",
+      "sha256": "c5a3f63cb41f66a1c0bfa365771c98effae88808e7ffe7f70c0fc854d47eca8a",
+      "template_id": "Test_dv_boolean.v0",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "02d7082f23ca3146a1b0e8abb21bf8b1ee0ffeba2278a02aef4d41aa52c7a789",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/Test_dv_boolean.v0.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/ips_canonical.json",
+      "source": "https://repo.maven.apache.org/maven2/org/ehrbase/openehr/sdk/test-data/2.37.0/test-data-2.37.0.jar",
+      "source_path": "composition/canonical_json/ips_canonical.json",
+      "sha256": "cadfc55d56784f0285c498fa1300d30f5253983ca4a6f1a1b152967b0c733ba9",
+      "template_id": "International Patient Summary",
+      "root_archetype": "openEHR-EHR-COMPOSITION.health_summary.v1",
+      "rm_validation": "failed",
+      "opt_validation": "passed",
+      "inclusion": "diagnostic fixture only",
+      "opt_candidates": [
+        {
+          "sha256": "f3cd69308e896989842967307426faca64f650e04a7c697f1d3fff69f6ca9345",
+          "path": "operationaltemplate/ips.v0.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        },
+        {
+          "sha256": "981c66aa2b30e7ef686ab02859f65da773c1d97fbe97adc64935e15ebf1b08ad",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/International_Patient_Summary.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/informe_amb_1_arquetip_OBS.json",
+      "source": "https://repo.maven.apache.org/maven2/org/ehrbase/openehr/sdk/test-data/2.37.0/test-data-2.37.0.jar",
+      "source_path": "composition/canonical_json/informe_amb_1_arquetip_OBS.json",
+      "sha256": "54e746e435870392bb21c18fc790258f4d7f022c8690495f7d2b69cf09f43ac2",
+      "template_id": "informe_amb_1_arquetip_OBS",
+      "root_archetype": "openEHR-EHR-COMPOSITION.informe_ad_hoc.v0",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "8ec106a5bb678a6855ae2b6c6841779ad1a54a6b5a4eaabede7cf2d2dcdee0d4",
+          "path": "operationaltemplate/informe_amb_1_arquetip_OBS.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/minimal_action2_1.json",
+      "source": "https://repo.maven.apache.org/maven2/org/ehrbase/openehr/sdk/test-data/2.37.0/test-data-2.37.0.jar",
+      "source_path": "composition/canonical_json/minimal_action2_1.json",
+      "sha256": "bee14a7f9c3baefb8f1268f2535032804b9310b6ecf91627c8c957704c0330bd",
+      "template_id": "Minimal action 2",
+      "root_archetype": "openEHR-EHR-COMPOSITION.minimal.v1",
+      "rm_validation": "failed",
+      "opt_validation": "passed",
+      "inclusion": "diagnostic fixture only",
+      "opt_candidates": [
+        {
+          "sha256": "c379cc66a4bcafd9a8be0fae20073dc55d405a973fe4c457c09f59ff22b17db3",
+          "path": "operationaltemplate/minimal_action2.opt",
+          "root_matches": true,
+          "errors": 1,
+          "codes": {
+            "VAL_REQ": 1
+          }
+        },
+        {
+          "sha256": "aa42eb1e3ae2a7fee23ad18430f4aa4e25c53e87e4ca2c558c3dad5f9e41c2e0",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/minimal/minimal_action_2.es.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test.ehrbase.org.v1.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1.json",
+      "sha256": "10d26e01210ae383d5ffc04f858bfbc212b0acbee2ee64d3f6a64169a1d821ed",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test.ehrbase.org.v1__invalid.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1__invalid.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1__invalid.json",
+      "sha256": "0adac370f604c890d957462fd1e41a286966d5fd81325a59e2c8f1ba7108d7fe",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test.ehrbase.org.v1__valid.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1__valid.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1__valid.json",
+      "sha256": "1ac05389274742773ef9a1c34aebfdb8db16a54a8c86da88242b18f98079d411",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test.ehrbase.org.v1__valid_v2.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1__valid_v2.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1__valid_v2.json",
+      "sha256": "347e16d74552dff1511bf82c1c58a22b4f0a208c91bd3f8eba48735539cdacd2",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test.ehrbase.org.v1_non_existing_code.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1_non_existing_code.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1_non_existing_code.json",
+      "sha256": "e3ef063334d691d4a82fa721b85e9491598f25d7fe66927aff8041ea422ded08",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test.ehrbase.org.v1_update_invalid_codes.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1_update_invalid_codes.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1_update_invalid_codes.json",
+      "sha256": "60bb989003b683780ca732093c6be5639662e2865577a63ab8f8f219348e8461",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test.ehrbase.org.v1_update_valid_codes.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1_update_valid_codes.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test.ehrbase.org.v1_update_valid_codes.json",
+      "sha256": "e80e9f19563384ffbdd6d04f2a27e87f4d04037c2a6ac4934d990a602737f40a",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test2.ehrbase.org.v1.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test2.ehrbase.org.v1.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test2.ehrbase.org.v1.json",
+      "sha256": "3462217ef7eabfffdb4081e18ebbc389aa00ba82a63d6d4dd280923d2be0bc90",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test2.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "7bcf495afdc2959f089251e1ddb5b824de76a99043d78e09cf826697babaf4e4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test2.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    },
+    {
+      "file": "compositions/terminology_test2.ehrbase.org.v1__invalid_code_system.json",
+      "source": "https://github.com/ehrbase/integration-tests/tree/71960e84fb6e1a9737f70636934f2f57e34fefdb/tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test2.ehrbase.org.v1__invalid_code_system.json",
+      "source_path": "tests/robot/_resources/test_data_sets/compositions/CANONICAL_JSON/terminology_test2.ehrbase.org.v1__invalid_code_system.json",
+      "sha256": "97d008fdbf254a7c02f3d67e78cbf63b02c5d1a4d673666c2ab80dfa06af9aa9",
+      "license": "Apache-2.0",
+      "template_id": "terminology_test2.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "rm_validation": "passed",
+      "opt_validation": "passed",
+      "inclusion": "validated corpus",
+      "opt_candidates": [
+        {
+          "sha256": "7bcf495afdc2959f089251e1ddb5b824de76a99043d78e09cf826697babaf4e4",
+          "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test2.ehrbase.org.v1.opt",
+          "root_matches": true,
+          "errors": 0,
+          "codes": {}
+        }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "source": "https://repo.maven.apache.org/maven2/org/ehrbase/openehr/sdk/test-data/2.37.0/test-data-2.37.0.jar",
+      "revision": "2.37.0",
+      "path": "operationaltemplate/informe_amb_1_arquetip_OBS.opt",
+      "sha256": "8ec106a5bb678a6855ae2b6c6841779ad1a54a6b5a4eaabede7cf2d2dcdee0d4",
+      "template_id": "informe_amb_1_arquetip_OBS",
+      "root_archetype": "openEHR-EHR-COMPOSITION.informe_ad_hoc.v0",
+      "parse": "passed",
+      "file": "templates/informe_amb_1_arquetip_OBS--8ec106a5bb67.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://repo.maven.apache.org/maven2/org/ehrbase/openehr/sdk/test-data/2.37.0/test-data-2.37.0.jar",
+      "revision": "2.37.0",
+      "path": "operationaltemplate/ips.v0.opt",
+      "sha256": "f3cd69308e896989842967307426faca64f650e04a7c697f1d3fff69f6ca9345",
+      "template_id": "International Patient Summary",
+      "root_archetype": "openEHR-EHR-COMPOSITION.health_summary.v1",
+      "parse": "passed",
+      "file": "templates/ips.v0--f3cd69308e89.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://repo.maven.apache.org/maven2/org/ehrbase/openehr/sdk/test-data/2.37.0/test-data-2.37.0.jar",
+      "revision": "2.37.0",
+      "path": "operationaltemplate/minimal_action2.opt",
+      "sha256": "c379cc66a4bcafd9a8be0fae20073dc55d405a973fe4c457c09f59ff22b17db3",
+      "template_id": "Minimal action 2",
+      "root_archetype": "openEHR-EHR-COMPOSITION.minimal.v1",
+      "parse": "passed",
+      "file": "templates/minimal_action2--c379cc66a4bc.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://codeload.github.com/ehrbase/integration-tests/tar.gz/71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "revision": "71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/International_Patient_Summary.opt",
+      "sha256": "981c66aa2b30e7ef686ab02859f65da773c1d97fbe97adc64935e15ebf1b08ad",
+      "template_id": "International Patient Summary",
+      "root_archetype": "openEHR-EHR-COMPOSITION.health_summary.v1",
+      "parse": "passed",
+      "file": "templates/International_Patient_Summary--981c66aa2b30.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://codeload.github.com/ehrbase/integration-tests/tar.gz/71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "revision": "71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/Test_dv_boolean.v0.opt",
+      "sha256": "02d7082f23ca3146a1b0e8abb21bf8b1ee0ffeba2278a02aef4d41aa52c7a789",
+      "template_id": "Test_dv_boolean.v0",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "parse": "passed",
+      "file": "templates/Test_dv_boolean.v0--02d7082f23ca.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://codeload.github.com/ehrbase/integration-tests/tar.gz/71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "revision": "71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/cistec.openehr.body_weight.v1.opt",
+      "sha256": "f06108b210cb53e0950608c196657c958e60e8dd861ea63a47846d35e6808ac4",
+      "template_id": "cistec.openehr.body_weight.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.encounter.v1",
+      "parse": "passed",
+      "file": "templates/cistec.openehr.body_weight.v1--f06108b210cb.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://codeload.github.com/ehrbase/integration-tests/tar.gz/71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "revision": "71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test.ehrbase.org.v1.opt",
+      "sha256": "27d9cc9ddbf27bfcab4cb5ea4ced2da0fc1d81142d6e31e2388fe840b05355a4",
+      "template_id": "terminology_test.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "parse": "passed",
+      "file": "templates/terminology_test.ehrbase.org.v1--27d9cc9ddbf2.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://codeload.github.com/ehrbase/integration-tests/tar.gz/71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "revision": "71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "path": "tests/robot/_resources/test_data_sets/valid_templates/all_types/terminology_test2.ehrbase.org.v1.opt",
+      "sha256": "7bcf495afdc2959f089251e1ddb5b824de76a99043d78e09cf826697babaf4e4",
+      "template_id": "terminology_test2.ehrbase.org.v1",
+      "root_archetype": "openEHR-EHR-COMPOSITION.report.v1",
+      "parse": "passed",
+      "file": "templates/terminology_test2.ehrbase.org.v1--7bcf495afdc2.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    },
+    {
+      "source": "https://codeload.github.com/ehrbase/integration-tests/tar.gz/71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "revision": "71960e84fb6e1a9737f70636934f2f57e34fefdb",
+      "path": "tests/robot/_resources/test_data_sets/valid_templates/minimal/minimal_action_2.es.opt",
+      "sha256": "aa42eb1e3ae2a7fee23ad18430f4aa4e25c53e87e4ca2c558c3dad5f9e41c2e0",
+      "template_id": "Minimal action 2",
+      "root_archetype": "openEHR-EHR-COMPOSITION.minimal.v1",
+      "parse": "passed",
+      "file": "templates/minimal_action_2.es--aa42eb1e3ae2.opt",
+      "license": "Apache-2.0",
+      "artifactLicense": "Apache-2.0",
+      "embeddedNotices": []
+    }
+  ]
+}

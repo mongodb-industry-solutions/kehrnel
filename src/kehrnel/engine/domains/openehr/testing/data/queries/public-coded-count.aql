@@ -1,0 +1,1 @@
+SELECT COUNT(o/data[at0001]/events[at0002]/data[at0003]/items[at0004]/value/defining_code/code_string) AS n FROM EHR e CONTAINS COMPOSITION c CONTAINS OBSERVATION o[openEHR-EHR-OBSERVATION.terminology_test.v0]

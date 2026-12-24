@@ -88,6 +88,9 @@ class PipelineBuilder:
                 field = self.schema_config.get("comp_id", "comp_id") if path == f"{self.composition_alias}/uid/value" else self.schema_config.get("ehr_id", "ehr_id")
                 values = self._format_condition_value(path, node["value"])
                 return {field: {"$in": list(values.values()) if isinstance(values, dict) else values}}
+            from ..scalar_decoding import requires_decoding
+            if requires_decoding(node.get("path")):
+                return {}  # Decoded RM values are compared by the exact evaluator.
             # Negative array predicates are only safe after binding an instance.
             if is_function_condition(node) or op in {"NOT", "NOT EXISTS", "!=", "<>", "MATCHES"} or self._path_operand_path(node.get("value")):
                 return {}
@@ -613,6 +616,10 @@ class PipelineBuilder:
         }
 
     async def _get_row_fanout_spec(self, ast: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        from ..descendant_bindings import prepare_spec
+        selected = await prepare_spec(self, ast)
+        if selected is not None:
+            return selected
         from ..bindings import has_positive_branches, build_binding_spec
         if has_positive_branches(ast.get("contains")):
             return await build_binding_spec(self, ast)
@@ -761,7 +768,14 @@ class PipelineBuilder:
         spec = await self._get_row_fanout_spec(ast)
         if spec and spec.get("mode") == "bindings":
             from ..bindings import build_binding_stages
-            return build_binding_stages(self, spec)
+            from ..descendant_bindings import stages
+            bindings = build_binding_stages(self, spec)
+            descendants = await stages(self, spec)
+            if descendants:
+                # This identity map depends only on the composition snapshot.
+                # Compute it once before expanding named alias rows.
+                bindings[0]["$set"].update(descendants.pop(0)["$set"])
+            return [*bindings, *descendants]
         contains_filter = await build_contains_filter(self, ast, spec or {})
         if not spec:
             return [contains_filter] if contains_filter else []
@@ -905,6 +919,8 @@ class PipelineBuilder:
         return {operator: exprs}
 
     def _build_direct_field_condition_expr(self, path: str, field_expr: Any, operator: str, value: Any) -> Optional[Dict[str, Any]]:
+        from ..scalar_decoding import canonical_scalar
+        field_expr = canonical_scalar(self, path, field_expr)
         op = str(operator or "").upper()
         if op == "EXISTS":
             return has_value(field_expr)
@@ -996,12 +1012,18 @@ class PipelineBuilder:
             if pattern is None:
                 raise NotImplementedError("Mixed metadata/path comparisons are not supported yet")
             alias = path.split("/", 1)[0]
+            from ..descendant_bindings import entry_for, node_ref, correlations_for_path
+            selected = entry_for(spec, path)
+            if selected:
+                return [node_ref(selected)], f"$${variable}.{data}", alias
             filt = self._matching_nodes_expr(nodes_expr, path_field=self.schema_config['path_field'],
                 path_regex_pattern=pattern, name_predicates=await self.format_resolver.name_predicates(path))
             correlation = self._build_candidate_correlation_expr(spec, alias,
                 candidate_path_expr=f"$$node.{self.schema_config['path_field']}",
                 candidate_instance_expr=f"$$node.{self.schema_config.get('path_instance_field','pi')}")
-            conditions = []
+            conditions = await correlations_for_path(self, spec, path,
+                f"$$node.{self.schema_config['path_field']}",
+                f"$$node.{self.schema_config.get('path_instance_field', 'pi')}")
             if correlation:
                 conditions.append(correlation)
             if conditions:
@@ -1061,6 +1083,11 @@ class PipelineBuilder:
         if path_regex_pattern is None:
             return self._build_direct_field_condition_expr(path, f"${data_path}", operator, condition.get("value"))
 
+        from ..descendant_bindings import entry_for, node_ref, correlations_for_path
+        bound = entry_for(spec, path)
+        if bound:
+            field = node_ref(bound) + "." + data_path
+            return self._build_direct_field_condition_expr(path, field, operator, condition.get("value"))
         variable_alias = path.split("/", 1)[0].strip()
         path_field = self.schema_config["path_field"]
         instance_field = self.schema_config.get("path_instance_field", "pi")
@@ -1080,6 +1107,7 @@ class PipelineBuilder:
         )
         if correlation_expr is not None:
             conds.append(correlation_expr)
+        conds.extend(await correlations_for_path(self, spec, path, f"$$node.{path_field}", f"$$node.{instance_field}"))
 
         filter_expr = self._combine_exprs("$and", conds)
         if filter_expr is None:
@@ -1091,7 +1119,9 @@ class PipelineBuilder:
         if operator in {"EXISTS", "NOT EXISTS"}:
             exists = {"$anyElementTrue": [{"$map": {"input": selected, "as": "node", "in": has_value(f"$$node.{data_path}")}}]}
             return {"$not": [exists]} if operator == "NOT EXISTS" else exists
-        value_expr = self._build_value_predicate_expr(f"$$node.{data_path}", operator, condition.get("value"))
+        from ..scalar_decoding import canonical_scalar
+        field = canonical_scalar(self, path, f"$$node.{data_path}")
+        value_expr = self._build_value_predicate_expr(field, operator, condition.get("value"))
         if value_expr is None:
             return None
         return any_truth({"$map": {"input": selected, "as": "node", "in": value_expr}})
@@ -1136,6 +1166,10 @@ class PipelineBuilder:
         right_spec = condition.get("value")
         if not isinstance(right_spec, dict):
             right_spec = {"type": "literal", "value": right_spec}
+        from ..function_bindings import expression
+        existential = await expression(self, left_spec, right_spec, condition, spec)
+        if existential is not None:
+            return existential
         left = await self._build_value_projection_expr(left_spec, spec)
         right = await self._build_value_projection_expr(right_spec, spec)
         return compare(left, right, operator, temporal=is_temporal_function(left_spec) or is_temporal_function(right_spec))
@@ -1199,6 +1233,12 @@ class PipelineBuilder:
         data_path: str,
         spec: Dict[str, Any],
     ) -> Optional[Dict[str, Any]]:
+        if aql_path in spec.get("_function_values", {}):
+            return {"kind": "direct", "expr": spec["_function_values"][aql_path]}
+        from ..descendant_bindings import entry_for, node_ref
+        bound = entry_for(spec, aql_path)
+        if bound:
+            return {"kind": "direct", "expr": {"$ifNull": [node_ref(bound) + "." + data_path, None]}}
         variable = aql_path.split("/", 1)[0]
         if variable not in set(spec.get("aliases", [])):
             return None
@@ -1236,6 +1276,8 @@ class PipelineBuilder:
         aql_path: str,
         fanout_spec: Optional[Dict[str, Any]],
     ) -> Optional[Dict[str, Any]]:
+        if (fanout_spec or {}).get("_function_values") is not None:
+            return await self._resolve_projection_source_uncached(aql_path, fanout_spec)
         cache_key = self._projection_source_resolution_cache_key(aql_path, fanout_spec)
         if cache_key in self._projection_source_cache:
             self._projection_source_cache_hits += 1
@@ -1342,6 +1384,8 @@ class PipelineBuilder:
             source,
             projection_cache_plan=projection_cache_plan,
         )
+        from ..scalar_decoding import canonical_scalar
+        expression = canonical_scalar(self, aql_path, expression)
         if (fanout_spec or {}).get("mode") == "bindings":
             return {"$ifNull":[expression, None]}
         return expression
@@ -1464,6 +1508,8 @@ class PipelineBuilder:
 
             distinct = bool(re.match(r"^DISTINCT\s+", str(function.get("args", "")).strip(), flags=re.I))
             arg_text = re.sub(r"^DISTINCT\s+", "", str(function.get("args", "")).strip(), flags=re.I)
+            if re.match(r"^[A-Za-z_]\w*\s*\(", arg_text):
+                raise NotImplementedError("Aggregate arguments must be aliases or identified paths; nested scalar functions are not supported")
             if distinct and (function_name != "COUNT" or "/" not in arg_text):
                 raise NotImplementedError("DISTINCT aggregate support requires COUNT with an explicit value path")
 
@@ -1533,12 +1579,16 @@ class PipelineBuilder:
         fanout_spec: Optional[Dict[str, Any]],
     ) -> Optional[Dict[str, Any]]:
         # Resolve the value within the same bound occurrence as WHERE/SELECT.
-        return await self._resolve_projection_source(aql_path, fanout_spec)
+        source = await self._resolve_projection_source(aql_path, fanout_spec)
+        if source:
+            source = {**source, "aql_path": aql_path}
+        return source
 
     def _build_aggregate_values_array_expr(self, source: Dict[str, Any]) -> Dict[str, Any]:
+        from ..scalar_decoding import canonical_scalar
         if source.get("kind") == "direct":
-            return self._wrap_scalar_value_as_array(source["expr"])
-        return self._project_all_values_from_nodes(
+            return self._wrap_scalar_value_as_array(canonical_scalar(self, source.get("aql_path", ""), source["expr"]))
+        values = self._project_all_values_from_nodes(
             self._matching_nodes_expr(
                 source["nodes_expr"],
                 path_field=source["path_field"],
@@ -1547,6 +1597,8 @@ class PipelineBuilder:
             ),
             data_path=source["data_path"],
         )
+        decoded = canonical_scalar(self, source.get("aql_path", ""), "$$scalarValue")
+        return values if decoded == "$$scalarValue" else {"$map": {"input": values, "as": "scalarValue", "in": decoded}}
 
     def _build_group_accumulator(self, function_name: str, value_ref: Optional[str]) -> Dict[str, Any]:
         normalized_name = str(function_name or "").upper()
@@ -1818,6 +1870,7 @@ class PipelineBuilder:
             shortened_condition = await build_shortened_contains_condition(
                 contains_clause,
                 self.format_resolver.archetype_resolver,
+                archetype_id_field=None,
                 path_field=self.schema_config.get("path_field", "p"),
                 data_field=self.schema_config.get("data_field", "data"),
                 separator=self.schema_config.get("separator", ":"),
