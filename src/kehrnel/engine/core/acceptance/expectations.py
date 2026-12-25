@@ -170,6 +170,12 @@ def judge(scenario: Scenario, answer: DriverAnswer, inventory: Optional[CorpusIn
     code = answer.error_code()
     if answer.status in UNSUPPORTED_STATUSES or (code in UNSUPPORTED_CODES and expected.source != "rejection"):
         return Outcome.unsupported, answer.error_message() or "The strategy reports this feature as unsupported.", {"status": answer.status, "actual": answer.body}
+    if answer.status in (406, 415) and "format" in (scenario.tags or []):
+        return Outcome.unsupported, f"The strategy does not serve this representation (HTTP {answer.status}).", {"status": answer.status, "actual": answer.body}
+    if answer.status == 404 and expected.source != "rejection" and isinstance(answer.body, dict) and answer.body.get("detail") == "Not Found" and len(answer.body) == 1:
+        # A bare framework 404 means no route is mounted for the operation, which is
+        # "not offered" rather than "answered wrongly".
+        return Outcome.unsupported, "The strategy does not serve this operation (no route).", {"status": answer.status, "actual": answer.body}
 
     wanted_status = default_status(scenario)
     artifact = {"status": answer.status, "actual": answer.body}

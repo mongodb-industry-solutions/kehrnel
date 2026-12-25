@@ -81,7 +81,7 @@ releases 2 and 3 add fields without changing keys.
 
 ```
 suite                 (shipped with Kehrnel or with a strategy pack)
-├─ id                 openehr.rest-aql/1.0.4 · openehr.analytics.operation-pack/<pack version>
+├─ id                 openehr.rest-aql/1.0.4-2 · openehr.analytics.operation-pack/<pack version>
 ├─ kind               conformance | operation-pack | performance (release 2)
 ├─ contract_ids[]     interaction contracts this suite exercises
 ├─ standard, version  native suites only
@@ -166,13 +166,14 @@ the store id and the store's database name at run time.
 
 ### Corpus
 
-Reuse the strategy's own generator op (`synthetic_generate_batch`, the one
-behind `POST /environments/{env}/synthetic/jobs`) with a fixed seed, so
-acceptance data is generated the way customers generate data. Release 1
-uploads the suite's templates through the native API, generates the corpus in
-model mode into the test sandbox, reads the canonical compositions back and
-derives expected AQL answers from them with a reference evaluator that is
-not the query engine. The sandbox must be empty when the run is planned and
+Generate compositions with Kehrnel's own template generator (the one behind
+the strategies' synthetic op) from the suite's OPTs with a fixed seed, and
+load them through the native API, the way customers load data: an EHR per
+patient, a `POST` per composition, then a few updates and deletions so the
+corpus has versions and history. Release 1 uploads the suite's templates
+through the native API, loads the corpus into the test sandbox, keeps the
+canonical compositions and derives expected AQL answers from them with a
+reference evaluator that is not the query engine. The sandbox must be empty when the run is planned and
 keeps the corpus afterwards; emptying it is the sandbox's own action
 ([release 1 design](strategy-acceptance-release-1-design.md)). The
 conformance corpus is small and deliberately shaped:
@@ -189,7 +190,12 @@ non-standard shape (rows as objects, `_id` for `ehr_id`, a wrapped
 representation) is `partial`, never `passed` and never `failed`; date-times
 compare by instant, not spelling; `ORDER BY … LIMIT` accepts any valid cut
 among rows that tie on the order value. Captures of created resources use the
-`ETag` header the standard guarantees, not the response body.
+`ETag` header the standard guarantees, not the response body. A format the
+strategy declines (HTTP 406 or 415 on a scenario tagged `format`) and a route
+the strategy does not serve at all (a bare framework 404) are `unsupported`,
+not `failed`: the suite reports what is missing without calling it wrong.
+A scenario whose placeholder was never captured by an earlier scenario is
+`blocked`, so a cascade is never read as a strategy failure.
 
 ### API
 

@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Set
 
 from ..errors import KehrnelError
 from . import report as _report
-from .drivers.openehr_rest import OpenEhrRestDriver
+from .drivers.openehr_rest import DEFAULT_BASE_PATH, OpenEhrRestDriver
 from .executor import RunExecutor
 from .expectations import normalise_rows
 from .models import PHASES, PhaseState, Plan, Run, Suite, now_iso, validate_run_id
@@ -79,12 +79,12 @@ class AcceptanceService:
     def _stores(self, env_id: str, activation, manifest) -> List[Dict[str, Any]]:
         return list(self.runtime._activation_data_stores(env_id, activation, manifest))
 
-    async def _count_compositions(self, env_id: str, slot: str, store_id: str, api_key: Optional[str]) -> Optional[int]:
+    async def _count_compositions(self, env_id: str, slot: str, store_id: str, api_key: Optional[str], base_path: Optional[str] = None) -> Optional[int]:
         """How many compositions the sandbox already holds, asked through the native API."""
         if self.app is None:
             return None
-        async with OpenEhrRestDriver(self.app, env_id=env_id, slot=slot, data_store=store_id, api_key=api_key) as driver:
-            answer = await driver.call({"method": "POST", "path": "/query/aql", "body_text": COUNT_AQL, "content_type": "text/plain"})
+        async with OpenEhrRestDriver(self.app, env_id=env_id, slot=slot, data_store=store_id, api_key=api_key, base_path=base_path or DEFAULT_BASE_PATH) as driver:
+            answer = await driver.call({"method": "POST", "path": "/query/aql", "json": {"q": COUNT_AQL}})
         if answer.error or answer.status != 200:
             raise KehrnelError(
                 code="ACCEPTANCE_STORE_REFUSED",
@@ -114,7 +114,7 @@ class AcceptanceService:
             active = await acceptance.active_run_for_store(str(store["id"]))
             if active:
                 raise KehrnelError(code="ACCEPTANCE_RUN_ACTIVE", status=409, message=f"Run {active.get('run_id')} is still {active.get('status')} on this sandbox.", details=active)
-            existing = await self._count_compositions(env_id, slot, str(store["id"]), api_key)
+            existing = await self._count_compositions(env_id, slot, str(store["id"]), api_key, suite.base_path)
             if existing:
                 raise KehrnelError(
                     code="ACCEPTANCE_STORE_REFUSED",

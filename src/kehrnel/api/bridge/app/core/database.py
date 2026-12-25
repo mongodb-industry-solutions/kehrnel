@@ -191,7 +191,8 @@ def _get_activation(request: Request, env_id: str, domain: str):
 
 def _is_rps_dual_activation(activation) -> bool:
     strategy_id = (getattr(activation, "strategy_id", None) or "").strip().lower()
-    domain = (getattr(activation, "domain", None) or "").strip().lower()
+    # The activation of a variant slot carries "openehr:<variant>" as its domain.
+    domain = (getattr(activation, "domain", None) or "").strip().lower().split(":", 1)[0]
     return domain == "openehr" and strategy_id in {"openehr.rps_dual", "openehr.rps_dual_ibm"}
 
 

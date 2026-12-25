@@ -20,6 +20,9 @@ class DriverAnswer:
         body = self.body
         if isinstance(body, dict) and isinstance(body.get("rows"), list):
             return len(body["rows"])
+        if isinstance(body, dict) and isinstance(body.get("items"), list):
+            # REVISION_HISTORY and FOLDER carry their entries as ``items``.
+            return len(body["items"])
         if isinstance(body, list):
             return len(body)
         return None

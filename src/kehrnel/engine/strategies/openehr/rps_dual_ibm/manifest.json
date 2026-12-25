@@ -1,5 +1,13 @@
 {
   "id": "openehr.rps_dual_ibm",
+  "adapters": {
+    "search": [
+      "atlas_search"
+    ],
+    "storage": [
+      "mongo"
+    ]
+  },
   "name": "Reversed Path Search - IBM Exact Model",
   "version": "0.1.0",
   "maturity": "published",

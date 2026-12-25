@@ -89,9 +89,14 @@ class Scenario(BaseModel):
 
 
 class CorpusSpec(BaseModel):
-    """How the deterministic corpus is produced: the strategy's own generator op."""
+    """How the deterministic corpus is produced.
 
-    op: str = "synthetic_generate_batch"
+    ``op`` names the recipe: ``template-generator/native-rest`` generates
+    compositions with Kehrnel's template generator and loads them through the
+    native REST API; it is part of the corpus digest.
+    """
+
+    op: str = "template-generator/native-rest"
     seed: int = 20261224
     payload: Dict[str, Any] = Field(default_factory=dict)   # patient_count, templates, shaping
     definition_digests: Dict[str, str] = Field(default_factory=dict)  # OPT id → digest
@@ -111,6 +116,9 @@ class Suite(BaseModel):
     standard: Optional[str] = None
     description: Optional[str] = None
     corpus: CorpusSpec = Field(default_factory=CorpusSpec)
+    # Where the standard's resources are served, e.g. "/openehr/v1". The driver
+    # prefixes every scenario path with it; None keeps the driver's default.
+    base_path: Optional[str] = None
     scenarios: List[Scenario]
     # Recorded wall time of a full run on the reference corpus, for estimates.
     reference_duration_seconds: Optional[int] = None

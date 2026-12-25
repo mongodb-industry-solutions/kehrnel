@@ -16,15 +16,24 @@ CORPUS_COLLECTION = "_kehrnel_acceptance_corpus"
 _SEGMENT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\[(.+)\])?$")
 
 
+SHAPING_FIELD = "acceptance"  # marker the shaping step writes on a corpus document
+
+
 @dataclass(frozen=True)
 class CorpusRecord:
     ehr_id: str
     template_id: str
     composition: Dict[str, Any]
-    uid: Optional[str] = None
+    uid: Optional[str] = None            # composition id (versioned object uid), as the generator wrote it
+    version: int = 1                     # number of versions the shaping step left behind
+    version_uid: Optional[str] = None    # latest version uid, known once the shaping step touched it
+    previous_uid: Optional[str] = None   # version uid before the last update
+    deleted: bool = False                # removed through the native API by the shaping step
 
 
 class CorpusInventory:
+    """The corpus as the reference evaluators see it: live records by default, history on request."""
+
     def __init__(self, records: Iterable[CorpusRecord]):
         self.records: List[CorpusRecord] = list(records)
 
@@ -36,12 +45,38 @@ class CorpusInventory:
             if not isinstance(composition, dict):
                 continue
             template_id = document.get("template_id") or first(rm_path_values(composition, "archetype_details/template_id/value"))
-            uid = first(rm_path_values(composition, "uid/value"))
-            records.append(CorpusRecord(ehr_id=str(document.get("ehr_id") or ""), template_id=str(template_id or ""), composition=composition, uid=str(uid) if uid else None))
+            # The generator keys each canonical document by the composition id it
+            # gave the store; a uid inside the body is only a fallback.
+            uid = document.get("_id") or first(rm_path_values(composition, "uid/value"))
+            if isinstance(uid, str) and "::" in uid:
+                uid = uid.split("::", 1)[0]
+            shaping = document.get(SHAPING_FIELD) if isinstance(document.get(SHAPING_FIELD), dict) else {}
+            records.append(CorpusRecord(
+                ehr_id=str(document.get("ehr_id") or ""),
+                template_id=str(template_id or ""),
+                composition=composition,
+                uid=str(uid) if uid else None,
+                version=int(shaping.get("version") or 1),
+                version_uid=shaping.get("version_uid"),
+                previous_uid=shaping.get("previous_uid"),
+                deleted=bool(shaping.get("deleted")),
+            ))
         return cls(records)
 
     def __len__(self) -> int:
-        return len(self.records)
+        return len(self.live)
+
+    @property
+    def live(self) -> List[CorpusRecord]:
+        return [record for record in self.records if not record.deleted]
+
+    @property
+    def updated(self) -> List[CorpusRecord]:
+        return sorted((r for r in self.records if r.version > 1 and not r.deleted), key=lambda r: r.uid or "")
+
+    @property
+    def deleted(self) -> List[CorpusRecord]:
+        return sorted((r for r in self.records if r.deleted), key=lambda r: r.uid or "")
 
     @property
     def ehr_ids(self) -> List[str]:
@@ -51,8 +86,8 @@ class CorpusInventory:
     def template_ids(self) -> List[str]:
         return sorted({record.template_id for record in self.records if record.template_id})
 
-    def select(self, template_id: Optional[str] = None, ehr_id: Optional[str] = None) -> List[CorpusRecord]:
-        rows = self.records
+    def select(self, template_id: Optional[str] = None, ehr_id: Optional[str] = None, *, include_deleted: bool = False) -> List[CorpusRecord]:
+        rows = self.records if include_deleted else self.live
         if template_id:
             rows = [r for r in rows if r.template_id == template_id]
         if ehr_id:
@@ -61,16 +96,22 @@ class CorpusInventory:
 
     def by_template(self) -> Dict[str, int]:
         counts: Dict[str, int] = {}
-        for record in self.records:
+        for record in self.live:
             counts[record.template_id] = counts.get(record.template_id, 0) + 1
         return counts
 
     def describe(self) -> Dict[str, Any]:
-        return {"compositions": len(self.records), "patients": len(self.ehr_ids), "templates": self.by_template()}
+        return {
+            "compositions": len(self.live),
+            "patients": len(self.ehr_ids),
+            "templates": self.by_template(),
+            "updated": len(self.updated),
+            "deleted": len(self.deleted),
+        }
 
 
 async def load_inventory(db, collection: str = CORPUS_COLLECTION) -> CorpusInventory:
-    cursor = db[collection].find({}, {"ehr_id": 1, "template_id": 1, "canonicalJSON": 1})
+    cursor = db[collection].find({}, {"_id": 1, "ehr_id": 1, "template_id": 1, "canonicalJSON": 1, SHAPING_FIELD: 1})
     documents = await cursor.to_list(None)
     return CorpusInventory.from_documents(documents)
 
@@ -185,8 +226,16 @@ def _distinct_values(inventory: CorpusInventory, args: Dict[str, Any]) -> Dict[s
 
 
 def _composition_uids(inventory: CorpusInventory, args: Dict[str, Any]) -> Dict[str, Any]:
-    rows = [[r.uid] for r in inventory.select(args.get("template_id"), args.get("ehr_id")) if r.uid]
-    return {"rows": sorted(rows), "ordered": False}
+    """Composition ids, sorted; ``offset``/``limit`` mirror ``OFFSET``/``LIMIT`` (or ``offset``/``fetch``) on a uid-ordered query."""
+    # c/uid/value is the version uid (OBJECT_VERSION_ID); the base id is a fallback for corpora without one.
+    rows = sorted([r.version_uid or r.uid] for r in inventory.select(args.get("template_id"), args.get("ehr_id")) if r.uid)
+    offset = int(args.get("offset") or 0)
+    limit = args.get("limit")
+    if offset:
+        rows = rows[offset:]
+    if isinstance(limit, int) and limit > 0:
+        rows = rows[:limit]
+    return {"rows": rows, "ordered": False}
 
 
 EVALUATORS: Dict[str, Evaluator] = {
@@ -208,7 +257,14 @@ def evaluate_reference(inventory: CorpusInventory, ref: str, args: Optional[Dict
 
 
 def resolve_corpus_placeholder(inventory: CorpusInventory, name: str) -> Optional[str]:
-    """``corpus:ehr_id:<n>`` → the n-th patient id in sorted order; ``corpus:template:<n>`` likewise."""
+    """Values a scenario may borrow from the corpus.
+
+    ``corpus:ehr_id:<n>`` the n-th patient id in sorted order; ``corpus:template:<n>``
+    likewise. ``corpus:updated:<field>:<n>`` and ``corpus:deleted:<field>:<n>`` name
+    the n-th composition the shaping step updated or deleted, where ``field`` is
+    ``ehr`` (its EHR id), ``uid`` (its versioned object uid), ``version`` (its latest
+    version uid) or ``previous`` (the version uid before the last update).
+    """
     parts = name.split(":")
     if len(parts) == 3 and parts[1] == "ehr_id" and parts[2].isdigit():
         ids = inventory.ehr_ids
@@ -218,4 +274,11 @@ def resolve_corpus_placeholder(inventory: CorpusInventory, name: str) -> Optiona
         ids = inventory.template_ids
         index = int(parts[2])
         return ids[index] if index < len(ids) else None
+    if len(parts) == 4 and parts[1] in ("updated", "deleted") and parts[3].isdigit():
+        records = inventory.updated if parts[1] == "updated" else inventory.deleted
+        index = int(parts[3])
+        if index >= len(records):
+            return None
+        record = records[index]
+        return {"ehr": record.ehr_id, "uid": record.uid, "version": record.version_uid, "previous": record.previous_uid}.get(parts[2])
     return None

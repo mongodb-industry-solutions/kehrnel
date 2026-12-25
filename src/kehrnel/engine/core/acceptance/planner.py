@@ -87,7 +87,11 @@ def estimated_compositions(spec: CorpusSpec) -> int:
 
 def describe_corpus(spec: CorpusSpec) -> str:
     patients = int(spec.payload.get("patient_count") or 0)
-    return f"synthetic, seed {spec.seed} · {patients} patients · about {estimated_compositions(spec)} compositions"
+    text = f"synthetic, seed {spec.seed} · {patients} patients · about {estimated_compositions(spec)} compositions"
+    shaping = spec.payload.get("shaping")
+    if isinstance(shaping, dict) and (shaping.get("update") or shaping.get("delete")):
+        text += f" · {int(shaping.get('update') or 0)} updated and {int(shaping.get('delete') or 0)} deleted through the API"
+    return text
 
 
 def estimate_duration(suite: Suite) -> Optional[str]:

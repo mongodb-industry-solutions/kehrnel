@@ -40,7 +40,7 @@ def test_rm_path_walker_handles_attributes_lists_and_predicates():
 
 def test_reference_evaluators_derive_expected_rows_from_the_corpus():
     inventory = _inventory()
-    assert inventory.describe() == {"compositions": 5, "patients": 2, "templates": {"sample_laboratory_v0.4": 4, "sample_immunization_list_v0.5": 1}}
+    assert inventory.describe() == {"compositions": 5, "patients": 2, "templates": {"sample_laboratory_v0.4": 4, "sample_immunization_list_v0.5": 1}, "updated": 0, "deleted": 0}
     assert evaluate_reference(inventory, "count_compositions", {})["rows"] == [[5]]
     assert evaluate_reference(inventory, "count_compositions", {"template_id": "sample_laboratory_v0.4"})["rows"] == [[4]]
     assert evaluate_reference(inventory, "count_compositions", {"ehr_id": "ehr-b"})["rows"] == [[2]]
@@ -53,6 +53,42 @@ def test_reference_evaluators_derive_expected_rows_from_the_corpus():
     assert settings["rows"] and all(len(row) == 1 for row in settings["rows"])
     assert resolve_corpus_placeholder(inventory, "corpus:ehr_id:0") == "ehr-a"
     assert resolve_corpus_placeholder(inventory, "corpus:ehr_id:9") is None
+
+
+def test_shaped_corpus_hides_deleted_records_and_exposes_versions():
+    documents = [
+        {"_id": "c-1", "ehr_id": "ehr-a", "template_id": "sample_laboratory_v0.4", "canonicalJSON": _composition("sample_laboratory_v0_4", 0)},
+        {"_id": "c-2", "ehr_id": "ehr-a", "template_id": "sample_laboratory_v0.4", "canonicalJSON": _composition("sample_laboratory_v0_4", 1),
+         "acceptance": {"version": 2, "version_uid": "c-2::srv::2", "previous_uid": "c-2::srv::1", "deleted": False}},
+        {"_id": "c-3", "ehr_id": "ehr-b", "template_id": "sample_laboratory_v0.4", "canonicalJSON": _composition("sample_laboratory_v0_4", 2),
+         "acceptance": {"version": 1, "version_uid": "c-3::srv::1", "deleted": True}},
+    ]
+    inventory = CorpusInventory.from_documents(documents)
+    assert len(inventory) == 2 and inventory.describe()["deleted"] == 1 and inventory.describe()["updated"] == 1
+    assert evaluate_reference(inventory, "count_compositions", {})["rows"] == [[2]]
+    assert evaluate_reference(inventory, "count_compositions", {"ehr_id": "ehr-b"})["rows"] == [[0]]
+    assert [r.uid for r in inventory.select(include_deleted=True)] == ["c-1", "c-2", "c-3"]
+    # c/uid/value is the version uid once the API assigned one; the base id is only a fallback.
+    assert evaluate_reference(inventory, "composition_uids", {})["rows"] == [["c-1"], ["c-2::srv::2"]]
+    assert evaluate_reference(inventory, "composition_uids", {"offset": 1, "limit": 5})["rows"] == [["c-2::srv::2"]]
+    assert resolve_corpus_placeholder(inventory, "corpus:updated:ehr:0") == "ehr-a"
+    assert resolve_corpus_placeholder(inventory, "corpus:updated:uid:0") == "c-2"
+    assert resolve_corpus_placeholder(inventory, "corpus:updated:version:0") == "c-2::srv::2"
+    assert resolve_corpus_placeholder(inventory, "corpus:updated:previous:0") == "c-2::srv::1"
+    assert resolve_corpus_placeholder(inventory, "corpus:deleted:version:0") == "c-3::srv::1"
+    assert resolve_corpus_placeholder(inventory, "corpus:deleted:uid:1") is None
+
+
+def test_unsupported_formats_and_missing_routes_are_not_failures():
+    fmt = Scenario(id="f", category="COMPOSITION", name="f", driver="openehr_rest", request={"method": "GET", "path": "/x"}, expected=Expectation(source="lifecycle", status=200, value={}), tags=["format"])
+    assert judge(fmt, DriverAnswer(status=406, body={"detail": "no representation"}), None)[0] == Outcome.unsupported
+    plain = fmt.model_copy(update={"tags": []})
+    assert judge(plain, DriverAnswer(status=406, body={"detail": "no representation"}), None)[0] == Outcome.failed
+    route = Scenario(id="r", category="Stored queries", name="r", driver="openehr_rest", request={"method": "GET", "path": "/definition/query/x"}, expected=Expectation(source="rule", ref="accepted", status=200))
+    assert judge(route, DriverAnswer(status=404, body={"detail": "Not Found"}), None)[0] == Outcome.unsupported
+    assert judge(route, DriverAnswer(status=404, body={"detail": "Stored query 'x' not found."}), None)[0] == Outcome.failed
+    rejection = route.model_copy(update={"expected": Expectation(source="rejection", status=404)})
+    assert judge(rejection, DriverAnswer(status=404, body={"detail": "Not Found"}), None)[0] == Outcome.passed
 
 
 def test_compare_rows_is_order_insensitive_unless_asked():

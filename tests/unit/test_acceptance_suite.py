@@ -14,7 +14,7 @@ from kehrnel.engine.core.errors import KehrnelError
 from kehrnel.engine.core.manifest import StrategyManifest
 
 ROOT = Path(__file__).resolve().parents[2]
-SUITE_DIR = ROOT / "src/kehrnel/acceptance/suites/openehr.rest-aql/1.0.4"
+SUITE_DIR = ROOT / "src/kehrnel/acceptance/suites/openehr.rest-aql/1.0.4-2"
 
 
 def _manifest(relative: str) -> StrategyManifest:
@@ -32,15 +32,20 @@ def suite(registry):
 
 
 def test_the_openehr_suite_loads_and_is_well_formed(suite):
-    assert suite.version == "1.0.4"
+    assert suite.version == "1.0.4-2"
     assert suite.kind == "conformance"
+    assert suite.base_path == "/openehr/v1"
     assert set(suite.contract_ids) == {"openehr.rest", "openehr.aql"}
-    assert len(suite.scenarios) >= 40
+    assert len(suite.scenarios) >= 80
     assert all(s.driver == "openehr_rest" for s in suite.scenarios)
     categories = [s.category for s in suite.scenarios]
     # AQL runs before the lifecycle writes anything, so corpus counts stay exact.
-    assert categories.index("AQL") < categories.index("COMPOSITION")
-    assert max(i for i, c in enumerate(categories) if c == "AQL") < min(i for i, c in enumerate(categories) if c == "COMPOSITION")
+    assert max(i for i, c in enumerate(categories) if c == "AQL") < min(i for i, c in enumerate(categories) if c in ("COMPOSITION", "DIRECTORY", "CONTRIBUTION"))
+    assert {"Templates", "EHR & EHR_STATUS", "AQL", "Versions & deletions", "AQL grammar", "Stored queries", "COMPOSITION", "DIRECTORY", "CONTRIBUTION"} <= set(categories)
+    # AQL goes the standard's way: a JSON body with q, never text/plain.
+    aql = [s for s in suite.scenarios if s.request.get("path") == "/query/aql" and s.request.get("method") == "POST"]
+    assert aql and all("q" in (s.request.get("json") or {}) for s in aql)
+    assert suite.corpus.payload["shaping"] == {"update": 6, "delete": 6}
 
 
 def test_the_suite_applies_to_native_openehr_strategies_only(registry):
@@ -65,12 +70,13 @@ def test_suite_files_carry_no_customer_or_environment_identifiers():
 def test_the_corpus_recipe_is_deterministic_and_resolves_its_opts(suite):
     spec = corpus_spec(suite)
     assert spec.seed == 20261224
-    assert set(spec.definition_digests) == {"sample_laboratory_v0.4", "sample_immunization_list_v0.5"}
+    assert set(spec.definition_digests) == {"sample_laboratory_v0.4", "sample_immunization_list_v0.5", "T-IGR-BIOLOGY", "whoqol_v0"}
     assert spec.digest() == corpus_spec(suite).digest()
     assert spec.digest() != corpus_spec(suite, seed=1).digest()
     payload = generator_payload(spec)
     assert payload["generation_mode"] == "from_models" and payload["seed"] == 20261224
     assert all(set(t) <= {"template_id", "min_per_patient", "max_per_patient", "weight"} for t in payload["templates"])
+    assert "shaping" not in payload  # suite-only: the generator never sees it
     opt = read_suite_file(suite, suite.corpus.payload["templates"][0]["opt"])
     assert b"<template" in opt[:2000] or b"template" in opt[:2000]
 

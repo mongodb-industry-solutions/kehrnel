@@ -66,7 +66,7 @@ API: `src/kehrnel/api/core/admin/acceptance_routes.py`, included from the
 admin router. CLI: `acceptance_app` in `cli/unified.py` (`kehrnel acceptance
 suites|plan|run|runs|report|compare`).
 
-Suites: `src/kehrnel/acceptance/suites/openehr.rest-aql/1.0.4/` holds
+Suites: `src/kehrnel/acceptance/suites/openehr.rest-aql/1.0.4-2/` holds
 `suite.json` (inventory and scenarios), `fixtures/` (expected results keyed by
 scenario and corpus digest) and `README.md` naming the spec sections covered.
 The analytics operation pack lives with the strategy:
@@ -78,7 +78,7 @@ The shapes HDL already consumes (field names are the contract):
 
 ```jsonc
 // GET .../activations/{slot}/acceptance/suites
-{ "suites": [ { "id": "openehr.rest-aql", "version": "1.0.4", "name": "openehr.rest-aql",
+{ "suites": [ { "id": "openehr.rest-aql", "version": "1.0.4-2", "name": "openehr.rest-aql",
                 "kind": "conformance" | "operation-pack",
                 "contract_ids": ["openehr.rest", "openehr.aql"], "contract_name": "openEHR REST API · AQL",
                 "standard": "openEHR REST API 1.0.4 / AQL 1.1.0" } ] }
@@ -141,10 +141,21 @@ Error codes: `ACCEPTANCE_SUITE_NOT_FOUND`, `ACCEPTANCE_STORE_REFUSED`
   `_kehrnel_acceptance_corpus`) so people can inspect what was asked; the
   sandbox's own "Empty" action removes it. Nothing in the run deletes data.
 - The `generate` phase uploads the suite's OPTs through the native template
-  endpoint, then calls the strategy's `synthetic_generate_batch` in model
-  mode with the suite seed (the op seeds its generator when `seed` is given).
+  endpoint, generates compositions with Kehrnel's template generator (the
+  same `kehrnelGenerator` the strategies' synthetic op uses, seeded) and loads
+  them through the native API: `PUT /ehr/{ehr_id}` per patient, then
+  `POST /ehr/{ehr_id}/composition` per composition, so every record carries a
+  real version uid and entered the sandbox the way a customer's data does.
+  The canonical body of each composition is kept in `_kehrnel_acceptance_corpus`.
+  When the suite asks for shaping, a few compositions are then updated and
+  deleted through the same API and the corpus documents record it (M2).
   The `load` phase reads the canonical corpus back; AQL expectations are
   computed from it by `corpus.EVALUATORS`, never by the query engine.
+  Decided in M2 after the first attempt: the strategies' bulk generator op
+  (`synthetic_generate_batch`) writes composition documents the REST layer
+  cannot address (base id, no version), so a corpus written by it has no
+  REST-level history. That is reported as a finding on the strategies; the
+  acceptance corpus does not depend on it.
 - Scenario order inside a suite matters: AQL scenarios run before the
   COMPOSITION lifecycle writes, so corpus counts stay exact.
 - `store` writes runs once at completion plus phase updates; outcomes are
@@ -266,3 +277,62 @@ findings about the strategy, all honest and reproducible from the report:
 
 A required scenario can be `partial`, so "required passed" reads 13 of 29
 until these are addressed in the strategies, which is the point of the suite.
+
+## M2 live runs (2026-12-25, `openehr.rps_dual` and `openehr.rps_dual_ibm`, same corpus)
+
+Suite `openehr.rest-aql/1.0.4-2`: 83 scenarios on the specification base path
+(`/openehr/v1`), covering templates, EHR and EHR_STATUS, AQL (JSON body, GET
+`?q=`, `query_parameters`, `offset`/`fetch`, `ehr_id` query parameter),
+versions and deletions, the grammar cases, stored queries, COMPOSITION,
+DIRECTORY and CONTRIBUTION. The corpus is generated in-process from the four
+OPTs and loaded through the native REST surface, then shaped: six
+compositions updated through `PUT … If-Match` and six deleted, so
+`versioned_composition`, `revision_history`, "deleted is excluded from AQL"
+and "updated is reflected in AQL" are real scenarios rather than fixtures.
+
+The runs fixed four engine mistakes: placeholders of any captured kind
+(`{ehr_status:…}`, `{directory:…}`, `{contribution:…}`) resolve, and a
+missing one blocks the scenario instead of leaking the literal; `row_count`
+counts `items` (REVISION_HISTORY, FOLDER) as well as RESULTSET `rows`; the
+contribution fixture no longer states an audit `system_id`, which the server
+owns; and the ingestion runtime gate accepted only the default slot, so a
+variant slot (`openehr:rps-dual-ibm`) answered 503 on every composition
+write. The bulk generator operation (`synthetic_generate_batch`) is not used
+by the corpus any more: it writes compositions that the REST surface cannot
+address (ObjectId `_id`, no EHR record), which is itself a finding for the
+strategy.
+
+| Run | Strategy | passed | partial | failed | unsupported | blocked |
+| --- | --- | --- | --- | --- | --- | --- |
+| `run-144e0a094360` | `openehr.rps_dual` | 67 | 2 | 10 | 4 | 0 |
+| `run-d4719463d4ee` | `openehr.rps_dual_ibm` | 57 | 2 | 20 | 4 | 0 |
+
+Both runs carry corpus digest `sha256:95547faf…`, so `compare` accepts them
+and lists ten scenarios that pass on `rps_dual` and fail on `rps_dual_ibm`.
+Each run takes about five seconds end to end on the local deployment.
+
+Findings common to both strategies (beyond those of the first live run,
+which still hold):
+
+| Scenario | Finding |
+| --- | --- |
+| `es-2` | `PUT ehr_status` creates the next version but ignores the submitted `name` (partial) |
+| `aql-7` | The `ehr_id` query parameter of `POST /query/aql` is ignored: the count is for every EHR |
+| `vd-5`, `comp-13` | `DELETE composition` answers 200 instead of 204 |
+| `comp-15`, `con-3` | Malformed bodies answer 422 instead of 400 |
+| `comp-10`, `comp-11` | FLAT and STRUCTURED formats answer 406 (unsupported, not failed) |
+| `sqd-1`, `sqd-2`, `sqd-3` | Stored query definitions have no route; a stored query cannot be executed by name |
+
+Findings specific to `openehr.rps_dual_ibm`:
+
+| Scenario | Finding |
+| --- | --- |
+| `aql-3`, `aql-4`, `aql-5` | Archetype predicates on COMPOSITION return no rows, so counts and ordered lists are empty |
+| eight `aql-g-*` | Queries with a nested CONTAINS and a WHERE on the nested item are refused: "Exact repeated-instance queries require full pi chains in a new collection" |
+
+Everything the corpus shaping made observable passes on both strategies:
+updated compositions have two versions in `revision_history`, deleted ones
+are excluded from AQL and from `GET composition`, `versioned_composition`
+and `version` lookups by version uid work, and `offset`/`fetch` paging
+returns the expected cut. The planner and the report state the shaping
+("6 updated and 6 deleted through the API") next to the corpus recipe.

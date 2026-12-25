@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import platform
+import random
 import re
 import time
 import uuid
@@ -18,17 +19,19 @@ from importlib.metadata import PackageNotFoundError, version as package_version
 from typing import Any, Callable, Dict, List, Optional
 
 from ..errors import KehrnelError
-from .corpus import CORPUS_COLLECTION, CorpusInventory, load_inventory, resolve_corpus_placeholder
-from .drivers.openehr_rest import OpenEhrRestDriver
+from .corpus import CORPUS_COLLECTION, SHAPING_FIELD, CorpusInventory, load_inventory, resolve_corpus_placeholder
+from .drivers.openehr_rest import DEFAULT_BASE_PATH, OpenEhrRestDriver
 from .drivers.strategy_op import StrategyOpDriver
 from .expectations import judge
 from .models import CorpusSpec, Diagnostic, Expectation, Outcome, Plan, Run, Scenario, ScenarioOutcome, Suite, now_iso, outcome_value, summarise
-from .planner import generator_payload, read_suite_file
+from .planner import read_suite_file
 from .store import AcceptanceStore
 
 logger = logging.getLogger("kehrnel.acceptance")
 
-PLACEHOLDER = re.compile(r"\{((?:ehr|composition|corpus|run|template):[A-Za-z0-9_:.-]+)\}")
+# ``{kind:name}``: ``ehr`` is minted, ``corpus`` is looked up, ``composition:*:base`` is derived;
+# any other kind (``ehr_status``, ``directory``, ``contribution``...) must have been captured earlier.
+PLACEHOLDER = re.compile(r"\{([a-z][a-z_]*:[A-Za-z0-9_:.-]+)\}")
 UPDATE_EVERY_SECONDS = 1.5
 
 
@@ -160,6 +163,12 @@ class RunExecutor:
         state.message = "generating compositions"
         await self.store.update_run(self.run, ["phases", "corpus_tag"])
         result = await self._generate_corpus()
+        shaped = None
+        shaping = (self.plan.corpus.get("payload") or {}).get("shaping")
+        if isinstance(shaping, dict) and (shaping.get("update") or shaping.get("delete")):
+            state.message = "shaping versions and deletions"
+            await self.store.update_run(self.run, ["phases"])
+            shaped = await self._shape(shaping)
         state.progress = {"done": len(templates) + 1, "total": len(templates) + 1}
         state.message = None
         self.run.manifest["corpus"] = {
@@ -167,36 +176,178 @@ class RunExecutor:
             "seed": self.plan.corpus.get("seed"),
             "digest": self.plan.corpus.get("digest"),
             "generated": {k: result.get(k) for k in ("patients", "generated_docs", "by_template") if isinstance(result, dict) and k in result},
+            "shaped": shaped,
             "collection": CORPUS_COLLECTION,
         }
 
-    async def _generate_corpus(self) -> Dict[str, Any]:
-        payload = dict(self.plan.corpus.get("payload") or {})
-        spec = CorpusSpec(op=str(self.plan.corpus.get("op") or "synthetic_generate_batch"), seed=int(self.plan.corpus.get("seed") or 0), payload=payload)
-        op_payload = generator_payload(spec)
-        op_payload["store_canonical"] = True
-        op_payload["canonical_collection"] = CORPUS_COLLECTION
-        state = self.run.phase("generate")
+    async def _shape(self, shaping: Dict[str, Any]) -> Dict[str, int]:
+        """Give the corpus a history: update some compositions and delete others through the native API.
 
-        def progress(progress=None, phase=None, stats=None):
-            if isinstance(progress, int):
-                state.message = f"generating compositions · {progress}%"
+        The canonical corpus documents are updated with what happened, so the
+        reference evaluators see the latest versions and skip deleted records,
+        and scenarios can borrow the touched identifiers via ``{corpus:updated:…}``
+        and ``{corpus:deleted:…}``. Candidates are spread across templates.
+        """
+        inventory = await self._load_inventory()
+        by_template: Dict[str, List[Any]] = {}
+        for record in sorted(inventory.live, key=lambda r: r.uid or ""):
+            if record.uid and record.ehr_id:
+                by_template.setdefault(record.template_id, []).append(record)
+        order: List[Any] = []
+        depth = 0
+        while len(order) < sum(len(v) for v in by_template.values()):
+            for template_id in sorted(by_template):
+                if depth < len(by_template[template_id]):
+                    order.append(by_template[template_id][depth])
+            depth += 1
+        n_update = int(shaping.get("update") or 0)
+        n_delete = int(shaping.get("delete") or 0)
+        to_update, to_delete = order[:n_update], order[n_update:n_update + n_delete]
+        db = await self._open_db()
+        try:
+            async with self._make_driver("openehr_rest") as driver:
+                for record in to_update:
+                    self._check_cancel()
+                    await self._shape_update(driver, db, record)
+                for record in to_delete:
+                    self._check_cancel()
+                    await self._shape_delete(driver, db, record)
+        finally:
+            client = getattr(db, "client", None)
+            if client is not None and hasattr(client, "close"):
+                client.close()
+        return {"updated": len(to_update), "deleted": len(to_delete)}
 
-        result = await self.runtime.dispatch(
-            self.plan.environment_id,
-            "op",
-            {
-                "domain": self.plan.slot,
-                "op": spec.op,
-                "payload": op_payload,
-                "data_store": self.plan.data_store.get("id"),
-                "__progress_cb": progress,
-                "__should_cancel": self.cancel.is_set,
-            },
+    async def _current_version_uid(self, driver, record) -> str:
+        answer = await driver.call({"method": "GET", "path": f"/ehr/{record.ehr_id}/composition/{record.uid}"})
+        uid = _dig(answer.body, "uid.value") if isinstance(answer.body, dict) else None
+        if answer.error or answer.status != 200 or not uid:
+            raise KehrnelError(
+                code="ACCEPTANCE_CORPUS_FAILED",
+                status=502,
+                message=f"Corpus composition {record.uid} could not be read back through the native API (HTTP {answer.status}): {answer.error_message() or answer.error or 'no uid in the answer'}",
+            )
+        return str(uid)
+
+    async def _shape_update(self, driver, db, record) -> None:
+        previous = await self._current_version_uid(driver, record)
+        body = json.loads(json.dumps(record.composition, default=str))
+        body.pop("uid", None)
+        shifted = _shift_start_time(body)
+        answer = await driver.call({
+            "method": "PUT",
+            "path": f"/ehr/{record.ehr_id}/composition/{record.uid}",
+            "headers": {"if-match": f'"{previous}"'},
+            "json": body,
+        })
+        new_uid = (answer.headers or {}).get("etag", "").strip('"') or (_dig(answer.body, "uid.value") if isinstance(answer.body, dict) else None)
+        if answer.error or answer.status not in (200, 201, 204) or not new_uid:
+            raise KehrnelError(
+                code="ACCEPTANCE_CORPUS_FAILED",
+                status=502,
+                message=f"Corpus composition {record.uid} could not be updated through the native API (HTTP {answer.status}): {answer.error_message() or answer.error or 'no version uid returned'}",
+            )
+        await db[CORPUS_COLLECTION].update_one(
+            {"_id": record.uid},
+            {"$set": {"canonicalJSON": body, SHAPING_FIELD: {"version": record.version + 1, "version_uid": str(new_uid), "previous_uid": previous, "deleted": False, "start_time_shifted": shifted, "at": now_iso()}}},
         )
-        if isinstance(result, dict) and result.get("ok") is False:
-            raise KehrnelError(code="ACCEPTANCE_CORPUS_FAILED", status=502, message="The strategy's generator did not produce the corpus.", details={"result": result})
-        return result if isinstance(result, dict) else {}
+
+    async def _shape_delete(self, driver, db, record) -> None:
+        current = await self._current_version_uid(driver, record)
+        answer = await driver.call({"method": "DELETE", "path": f"/ehr/{record.ehr_id}/composition/{current}"})
+        if answer.error or answer.status not in (204, 200):
+            raise KehrnelError(
+                code="ACCEPTANCE_CORPUS_FAILED",
+                status=502,
+                message=f"Corpus composition {record.uid} could not be deleted through the native API (HTTP {answer.status}): {answer.error_message() or answer.error or 'no detail'}",
+            )
+        await db[CORPUS_COLLECTION].update_one(
+            {"_id": record.uid},
+            {"$set": {SHAPING_FIELD: {"version": record.version, "version_uid": current, "previous_uid": record.previous_uid, "deleted": True, "at": now_iso()}}},
+        )
+
+    async def _generate_corpus(self) -> Dict[str, Any]:
+        """Generate the corpus with Kehrnel's template generator and load it through the native API.
+
+        Compositions come from the same generator the strategies' synthetic op
+        uses (``kehrnelGenerator`` over each OPT), seeded, so the recipe is
+        reproducible. They enter the sandbox the way a customer's data does:
+        ``PUT /ehr/{ehr_id}`` for every patient, then ``POST /ehr/{ehr_id}/composition``
+        for every composition, so every record has a real version uid and the
+        REST surface under test is what stored it. The canonical body of each
+        composition is kept in the corpus collection for the reference evaluators.
+        """
+        payload = dict(self.plan.corpus.get("payload") or {})
+        spec = CorpusSpec(op=str(self.plan.corpus.get("op") or ""), seed=int(self.plan.corpus.get("seed") or 0), payload=payload)
+        templates = [t for t in payload.get("templates") or [] if isinstance(t, dict) and t.get("template_id")]
+        patient_count = int(payload.get("patient_count") or 0)
+        if not templates or patient_count <= 0:
+            raise KehrnelError(code="ACCEPTANCE_SUITE_INVALID", status=500, message="The suite's corpus names no templates or no patients.")
+        state = self.run.phase("generate")
+        rng = random.Random(spec.seed)
+        random.seed(spec.seed)  # the template generator draws from the module generator
+        factories = {str(t["template_id"]): self._template_generator(read_suite_file(self.suite, str(t["opt"]))) for t in templates if t.get("opt")}
+        by_template: Dict[str, int] = {}
+        generated = 0
+        db = await self._open_db()
+        try:
+            async with self._make_driver("openehr_rest") as driver:
+                for index in range(patient_count):
+                    self._check_cancel()
+                    ehr_id = f"synthetic-ehr-{uuid.UUID(int=rng.getrandbits(128), version=4)}"
+                    answer = await driver.call({"method": "PUT", "path": f"/ehr/{ehr_id}"})
+                    if answer.error or answer.status not in (201, 204):
+                        raise KehrnelError(code="ACCEPTANCE_CORPUS_FAILED", status=502, message=f"EHR {ehr_id} could not be created through the native API (HTTP {answer.status}): {answer.error_message() or answer.error or 'no detail'}")
+                    for template in templates:
+                        template_id = str(template["template_id"])
+                        factory = factories.get(template_id)
+                        if factory is None:
+                            continue
+                        low = int(template.get("min_per_patient", 1))
+                        high = max(low, int(template.get("max_per_patient", low)))
+                        for _ in range(rng.randint(low, high)):
+                            self._check_cancel()
+                            composition = factory()
+                            composition.pop("uid", None)
+                            answer = await driver.call({"method": "POST", "path": f"/ehr/{ehr_id}/composition", "json": composition})
+                            version_uid = (answer.headers or {}).get("etag", "").strip('"') or (_dig(answer.body, "uid.value") if isinstance(answer.body, dict) else None)
+                            if answer.error or answer.status != 201 or not version_uid:
+                                raise KehrnelError(code="ACCEPTANCE_CORPUS_FAILED", status=502, message=f"A {template_id} composition for {ehr_id} was not accepted by the native API (HTTP {answer.status}): {answer.error_message() or answer.error or 'no version uid returned'}")
+                            base_uid = str(version_uid).split("::", 1)[0]
+                            await db[CORPUS_COLLECTION].insert_one({
+                                "_id": base_uid,
+                                "ehr_id": ehr_id,
+                                "template_id": template_id,
+                                "canonicalJSON": composition,
+                                SHAPING_FIELD: {"version": 1, "version_uid": str(version_uid), "deleted": False},
+                            })
+                            generated += 1
+                            by_template[template_id] = by_template.get(template_id, 0) + 1
+                    state.message = f"generating compositions · patient {index + 1} of {patient_count} · {generated} compositions"
+                    await self._maybe_update()
+        finally:
+            client = getattr(db, "client", None)
+            if client is not None and hasattr(client, "close"):
+                client.close()
+        return {"patients": patient_count, "generated_docs": generated, "by_template": by_template}
+
+    @staticmethod
+    def _template_generator(opt_xml: bytes) -> Callable[[], Dict[str, Any]]:
+        """A factory of random canonical compositions for one OPT (Kehrnel's own template generator)."""
+        import tempfile
+        from pathlib import Path
+
+        from kehrnel.engine.domains.openehr.templates.generator import kehrnelGenerator
+        from kehrnel.engine.domains.openehr.templates.parser import TemplateParser
+
+        with tempfile.NamedTemporaryFile(suffix=".opt", delete=False) as handle:
+            handle.write(opt_xml)
+            path = Path(handle.name)
+        try:
+            generator = kehrnelGenerator(TemplateParser(path))
+        finally:
+            path.unlink(missing_ok=True)
+        return lambda: json.loads(json.dumps(generator.generate_random(), default=str))
 
     async def _load(self) -> None:
         """Read the canonical corpus back so the reference evaluators can work on it."""
@@ -315,7 +466,10 @@ class RunExecutor:
         if driver_id == "openehr_rest":
             if self.app is None:
                 raise KehrnelError(code="ACCEPTANCE_RUN_ERROR", status=500, message="The native REST driver needs the service application.")
-            return OpenEhrRestDriver(self.app, env_id=env_id, slot=self.plan.slot, data_store=store_id, api_key=self.api_key)
+            return OpenEhrRestDriver(
+                self.app, env_id=env_id, slot=self.plan.slot, data_store=store_id, api_key=self.api_key,
+                base_path=self.suite.base_path or DEFAULT_BASE_PATH,
+            )
         if driver_id == "strategy_op":
             return StrategyOpDriver(self.runtime, env_id=env_id, slot=self.plan.slot, data_store=store_id)
         raise KehrnelError(code="ACCEPTANCE_SUITE_INVALID", status=500, message=f"Unknown driver {driver_id!r}.")
@@ -357,7 +511,7 @@ class RunExecutor:
             if value is None:
                 raise KehrnelError(code="ACCEPTANCE_SCENARIO_BLOCKED", status=409, message=f"{name} has no value in this corpus.")
             return value
-        raise KehrnelError(code="ACCEPTANCE_SUITE_INVALID", status=500, message=f"Unknown placeholder {name}.")
+        raise KehrnelError(code="ACCEPTANCE_SCENARIO_BLOCKED", status=409, message=f"{name} was never captured by an earlier scenario.")
 
     def _resolve(self, value: Any) -> Any:
         if isinstance(value, str):
@@ -425,3 +579,21 @@ def _dig(body: Any, path: str) -> Any:
         if current is None:
             return None
     return current
+
+
+def _shift_start_time(composition: Dict[str, Any], days: int = 1) -> bool:
+    """Move ``context/start_time`` forward so an updated version differs in a queried value. Returns whether it did."""
+    from datetime import datetime, timedelta
+
+    context = composition.get("context")
+    start = context.get("start_time") if isinstance(context, dict) else None
+    value = start.get("value") if isinstance(start, dict) else None
+    if not isinstance(value, str):
+        return False
+    try:
+        moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    shifted = moment + timedelta(days=days)
+    start["value"] = shifted.strftime("%Y-%m-%dT%H:%M:%S") if moment.tzinfo is None and "." not in value else shifted.isoformat()
+    return True
