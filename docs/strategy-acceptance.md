@@ -241,6 +241,13 @@ run [--wait]`, `kehrnel acceptance runs`, `kehrnel acceptance status`,
 [--out file]`, `kehrnel acceptance compare`. Same options as the API
 (`--env`, `--slot`, `--data-store`, `--seed`); the wheel must be able to run
 the openEHR suites against a local MongoDB with no Healthcare Data Lab.
+`kehrnel acceptance run --wait --fail-on-required` is the CI gate: exit code 2
+when any required scenario failed, with the verdict printed next to the run
+(`partial` and `unsupported` are findings, not gate failures; required
+scenarios that were blocked are listed as unverified). The same verdict is
+`report.gate()` in the engine and `tests/contract/test_acceptance_gate.py`,
+which runs a suite against a live Kehrnel named by `KEHRNEL_ACCEPTANCE_GATE_*`
+and is skipped otherwise.
 Migrate `terminology benchmark-retrieval` into this model when SNOMED gets an
 operation pack; until then leave it.
 
@@ -251,7 +258,10 @@ Add this document to the MCP documentation bundle. Advertise the feature in
 feature when it is absent, so an older Kehrnel never receives acceptance
 calls. An agent must be able to
 list suites, read the latest run of an activation and read a report; it must
-not start runs in release 1.
+not start runs in release 1. The MCP tools are `acceptance_suites`,
+`acceptance_runs` (summaries only: status, suite, comparison key digests,
+outcome counts) and `acceptance_report` (markdown or the public run JSON);
+all three take the activation slot and are read-only.
 
 ### Deferred (from the original draft), explicitly
 

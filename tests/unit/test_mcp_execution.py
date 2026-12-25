@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from kehrnel.api.mcp.routes import router
 from kehrnel.api.mcp.execution import READ_OPS
 from kehrnel.api.mcp.openehr import openehr_tools
+from kehrnel.api.mcp.acceptance import acceptance_tools
 
 @pytest.fixture
 def client(monkeypatch):
@@ -122,7 +123,7 @@ def test_every_reviewed_read_operation_exists_in_its_published_manifest():
 def test_native_tools_require_explicit_server_enablement(client, monkeypatch):
     monkeypatch.delenv("KEHRNEL_MCP_ALLOW_WRITES")
     names = {tool["name"] for tool in rpc(client, "tools/list")["result"]["tools"]}
-    assert names == {"kehrnel_list_activations", "kehrnel_describe_strategy", "kehrnel_api_catalog", "kehrnel_read_operation", "kehrnel_search_documentation", "kehrnel_read_documentation", "kehrnel_strategy_contract"} | {tool["name"] for tool in openehr_tools()}
+    assert names == {"kehrnel_list_activations", "kehrnel_describe_strategy", "kehrnel_api_catalog", "kehrnel_read_operation", "kehrnel_search_documentation", "kehrnel_read_documentation", "kehrnel_strategy_contract"} | {tool["name"] for tool in openehr_tools()} | {tool["name"] for tool in acceptance_tools()}
     assert "error" in call(client, "kehrnel_api_request", {"method": "POST", "path": "/environments/{env_id}/denied"})
 
 

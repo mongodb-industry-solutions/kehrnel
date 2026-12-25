@@ -1,0 +1,685 @@
+{
+  "id": "openehr.analytics.operation-pack",
+  "version": "0.1.0",
+  "name": "openEHR analytics · operation pack",
+  "kind": "operation-pack",
+  "contract_ids": [
+    "openehr.analytics.operations"
+  ],
+  "contract_name": "openEHR analytics operations",
+  "standard": "Kehrnel openehr-analytics/0.1",
+  "description": "The operations the analytics strategy promotes, with expected results derived from the corpus it published: rules and setup, projection agreement (create, update, delete), plans, authoring and rejections.",
+  "corpus": {
+    "op": "template-generator/analytics-ingest",
+    "seed": 20261225,
+    "payload": {
+      "patient_count": 24,
+      "templates": [
+        {
+          "template_id": "sample_laboratory_v0.4",
+          "min_per_patient": 1,
+          "max_per_patient": 4,
+          "opt": "fixtures/templates/sample_laboratory_v0_4.opt",
+          "rule": "fixtures/rules/sample_laboratory_v0_4.rule.json"
+        },
+        {
+          "template_id": "sample_immunization_list_v0.5",
+          "min_per_patient": 1,
+          "max_per_patient": 2,
+          "opt": "fixtures/templates/sample_immunization_list_v0_5.opt",
+          "rule": "fixtures/rules/sample_immunization_list_v0_5.rule.json"
+        }
+      ],
+      "shaping": {
+        "update": 4,
+        "delete": 4
+      }
+    },
+    "description": "Two reference templates, each covered by a rule the strategy's own authoring derived; published one by one through analytics_ingest."
+  },
+  "scenarios": [
+    {
+      "id": "rules-1",
+      "category": "Rules & setup",
+      "name": "The activation validates its analytics setup",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_validate_setup",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_validate_setup"
+      ],
+      "request": {
+        "op": "analytics_validate_setup",
+        "payload": {}
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true,
+          "database_writes": false
+        }
+      }
+    },
+    {
+      "id": "rules-2",
+      "category": "Rules & setup",
+      "name": "The effective rules are the suite's rules",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_rules",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_rules"
+      ],
+      "request": {
+        "op": "analytics_rules",
+        "payload": {}
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true,
+          "rules": [
+            {
+              "revision": "{rule:sample_laboratory_v0.4}"
+            },
+            {
+              "revision": "{rule:sample_immunization_list_v0.5}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rules-3",
+      "category": "Rules & setup",
+      "name": "Serving catalog names the analytics contract",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_serving_catalog",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_serving_catalog"
+      ],
+      "request": {
+        "op": "analytics_serving_catalog",
+        "payload": {}
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "contract": "openehr-business-analytics/v1"
+        }
+      }
+    },
+    {
+      "id": "rules-4",
+      "category": "Rules & setup",
+      "name": "Business catalog page is served",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_business_catalog",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_business_catalog"
+      ],
+      "request": {
+        "op": "analytics_business_catalog",
+        "payload": {
+          "as_of": "2026-12-25T00:00:00Z"
+        }
+      },
+      "expected": {
+        "source": "rule",
+        "ref": "accepted"
+      }
+    },
+    {
+      "id": "rules-5",
+      "category": "Rules & setup",
+      "name": "Index status is reported",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_index_status",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_index_status"
+      ],
+      "request": {
+        "op": "analytics_index_status",
+        "payload": {}
+      },
+      "expected": {
+        "source": "rule",
+        "ref": "accepted"
+      },
+      "required": false
+    },
+    {
+      "id": "proj-1",
+      "category": "Projection agreement",
+      "name": "A corpus composition previews as projected",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_preview",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_preview"
+      ],
+      "request": {
+        "op": "analytics_preview",
+        "payload": {
+          "document": "{corpus:document:0}",
+          "accepted_at": "2026-12-25T00:00:00Z"
+        }
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true,
+          "state": {
+            "status": "projected"
+          }
+        }
+      }
+    },
+    {
+      "id": "proj-2",
+      "category": "Projection agreement",
+      "name": "No composition awaits rules",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_coverage",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_coverage"
+      ],
+      "request": {
+        "op": "analytics_coverage",
+        "payload": {}
+      },
+      "expected": {
+        "source": "rule",
+        "ref": "row_count",
+        "row_count": 0
+      }
+    },
+    {
+      "id": "proj-3",
+      "category": "Projection agreement",
+      "name": "Composition count equals the live corpus",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_query",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_query"
+      ],
+      "request": {
+        "op": "analytics_query",
+        "payload": {
+          "query": {
+            "view": "activity",
+            "measure": "compositions",
+            "group_by": "all",
+            "start": "2000-01-01T00:00:00Z",
+            "end": "2100-01-01T00:00:00Z"
+          }
+        }
+      },
+      "expected": {
+        "source": "evaluator",
+        "ref": "analytics_group_count",
+        "value": {
+          "measure": "compositions",
+          "group_by": "all"
+        },
+        "columns": [
+          "group",
+          "value"
+        ]
+      }
+    },
+    {
+      "id": "proj-4",
+      "category": "Projection agreement",
+      "name": "Compositions per template equal the live corpus",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_query",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_query"
+      ],
+      "request": {
+        "op": "analytics_query",
+        "payload": {
+          "query": {
+            "view": "activity",
+            "measure": "compositions",
+            "group_by": "template_name",
+            "start": "2000-01-01T00:00:00Z",
+            "end": "2100-01-01T00:00:00Z"
+          }
+        }
+      },
+      "expected": {
+        "source": "evaluator",
+        "ref": "analytics_group_count",
+        "value": {
+          "measure": "compositions",
+          "group_by": "template_name"
+        },
+        "columns": [
+          "group",
+          "value"
+        ]
+      }
+    },
+    {
+      "id": "proj-5",
+      "category": "Projection agreement",
+      "name": "Distinct patients of a template equal the corpus owners",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_query",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_query"
+      ],
+      "request": {
+        "op": "analytics_query",
+        "payload": {
+          "query": {
+            "engine": "native",
+            "view": "activity",
+            "measure": "patients",
+            "group_by": "all",
+            "template": "sample_laboratory_v0.4"
+          }
+        }
+      },
+      "expected": {
+        "source": "evaluator",
+        "ref": "analytics_group_count",
+        "value": {
+          "measure": "patients",
+          "group_by": "all",
+          "template_id": "sample_laboratory_v0.4"
+        },
+        "columns": [
+          "group",
+          "value"
+        ]
+      }
+    },
+    {
+      "id": "proj-6",
+      "category": "Projection agreement",
+      "name": "A template filter counts that template only",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_query",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_query"
+      ],
+      "request": {
+        "op": "analytics_query",
+        "payload": {
+          "query": {
+            "view": "activity",
+            "measure": "compositions",
+            "group_by": "all",
+            "template": "sample_laboratory_v0.4",
+            "start": "2000-01-01T00:00:00Z",
+            "end": "2100-01-01T00:00:00Z"
+          }
+        }
+      },
+      "expected": {
+        "source": "evaluator",
+        "ref": "analytics_group_count",
+        "value": {
+          "measure": "compositions",
+          "group_by": "all",
+          "template_id": "sample_laboratory_v0.4"
+        },
+        "columns": [
+          "group",
+          "value"
+        ]
+      }
+    },
+    {
+      "id": "proj-7",
+      "category": "Projection agreement",
+      "name": "Daily rollups agree with the live corpus",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_query",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_query"
+      ],
+      "request": {
+        "op": "analytics_query",
+        "payload": {
+          "query": {
+            "engine": "rollup",
+            "view": "activity",
+            "measure": "compositions",
+            "group_by": "template_name",
+            "start": "2000-01-01T00:00:00Z",
+            "end": "2100-01-01T00:00:00Z"
+          }
+        }
+      },
+      "expected": {
+        "source": "evaluator",
+        "ref": "analytics_group_count",
+        "value": {
+          "measure": "compositions",
+          "group_by": "template_name"
+        },
+        "columns": [
+          "group",
+          "value"
+        ]
+      }
+    },
+    {
+      "id": "proj-8",
+      "category": "Projection agreement",
+      "name": "Clinical facts exist for the laboratory template",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_query",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_query"
+      ],
+      "request": {
+        "op": "analytics_query",
+        "payload": {
+          "query": {
+            "engine": "native",
+            "view": "clinical",
+            "measure": "facts",
+            "group_by": "template_name",
+            "template": "sample_laboratory_v0.4"
+          }
+        }
+      },
+      "expected": {
+        "source": "rule",
+        "ref": "rows_present"
+      }
+    },
+    {
+      "id": "proj-9",
+      "category": "Projection agreement",
+      "name": "A patient's timeline lists their compositions",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_timeline",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_timeline"
+      ],
+      "request": {
+        "op": "analytics_timeline",
+        "payload": {
+          "patient_id": "{corpus:ehr_id:0}",
+          "start": "2000-01-01T00:00:00Z",
+          "end": "2100-01-01T00:00:00Z",
+          "limit": 100
+        }
+      },
+      "expected": {
+        "source": "rule",
+        "ref": "rows_present"
+      }
+    },
+    {
+      "id": "proj-10",
+      "category": "Projection agreement",
+      "name": "An updated composition previews as projected at its new version",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_preview",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_preview"
+      ],
+      "request": {
+        "op": "analytics_preview",
+        "payload": {
+          "document": "{corpus:updated:document:0}",
+          "accepted_at": "2026-12-25T00:00:00Z"
+        }
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true,
+          "state": {
+            "status": "projected",
+            "source_version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "proj-11",
+      "category": "Projection agreement",
+      "name": "A deleted composition previews as deleted",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_preview",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_preview"
+      ],
+      "request": {
+        "op": "analytics_preview",
+        "payload": {
+          "document": "{corpus:deleted:document:0}",
+          "accepted_at": "2026-12-25T00:00:00Z",
+          "deleted": true
+        }
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true,
+          "state": {
+            "status": "deleted"
+          }
+        }
+      }
+    },
+    {
+      "id": "plan-1",
+      "category": "Plans & jobs",
+      "name": "A reprocessing plan is immutable and does not start",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_reprocessing_plan",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_reprocessing_plan"
+      ],
+      "request": {
+        "op": "analytics_reprocessing_plan",
+        "payload": {
+          "job_id": "acceptance-job-1",
+          "template": "sample_laboratory_v0.4",
+          "rule_revision": "{rule:sample_laboratory_v0.4}",
+          "accepted_at": "2026-12-25T00:00:00Z",
+          "committed_from": "2018-01-01T00:00:00Z",
+          "committed_until": "2026-12-31T00:00:00Z"
+        }
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true,
+          "submitted": false,
+          "source_writes": false,
+          "execution": "external_worker"
+        }
+      }
+    },
+    {
+      "id": "plan-2",
+      "category": "Plans & jobs",
+      "name": "Job status page is served",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_jobs",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_jobs"
+      ],
+      "request": {
+        "op": "analytics_jobs",
+        "payload": {}
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "plan-3",
+      "category": "Plans & jobs",
+      "name": "A source inspection plan is produced without connecting",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_source_inspection_plan",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_source_inspection_plan"
+      ],
+      "request": {
+        "op": "analytics_source_inspection_plan",
+        "payload": {
+          "template": "sample_laboratory_v0.4",
+          "limit": 10
+        }
+      },
+      "expected": {
+        "source": "rule",
+        "ref": "accepted"
+      },
+      "required": false
+    },
+    {
+      "id": "auth-1",
+      "category": "Authoring",
+      "name": "A default mapping is proposed from the laboratory OPT",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_default_mapping",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_default_mapping"
+      ],
+      "request": {
+        "op": "analytics_default_mapping",
+        "payload": {
+          "effective_at": "2020-01-01T00:00:00Z"
+        },
+        "text_files": {
+          "payload.opt_xml": "fixtures/templates/sample_laboratory_v0_4.opt"
+        }
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "ok": true,
+          "proposal": {}
+        }
+      }
+    },
+    {
+      "id": "auth-2",
+      "category": "Authoring",
+      "name": "A draft rule compiles from the immunization OPT",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_validate_draft",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_validate_draft"
+      ],
+      "request": {
+        "op": "analytics_validate_draft",
+        "payload": {
+          "effective_at": "2020-01-01T00:00:00Z"
+        },
+        "text_files": {
+          "payload.opt_xml": "fixtures/templates/sample_immunization_list_v0_5.opt"
+        }
+      },
+      "expected": {
+        "source": "lifecycle",
+        "value": {
+          "rule": {}
+        }
+      }
+    },
+    {
+      "id": "rej-1",
+      "category": "Rejections",
+      "name": "An unknown analytical view is rejected",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_query",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_query"
+      ],
+      "request": {
+        "op": "analytics_query",
+        "payload": {
+          "query": {
+            "view": "bogus"
+          }
+        }
+      },
+      "expected": {
+        "source": "rejection",
+        "status": 400
+      }
+    },
+    {
+      "id": "rej-2",
+      "category": "Rejections",
+      "name": "A timeline with an empty window is rejected",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_timeline",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_timeline"
+      ],
+      "request": {
+        "op": "analytics_timeline",
+        "payload": {
+          "patient_id": "acceptance-patient-none",
+          "start": "2026-01-02T00:00:00Z",
+          "end": "2026-01-01T00:00:00Z",
+          "limit": 10
+        }
+      },
+      "expected": {
+        "source": "rejection",
+        "status": 400
+      }
+    },
+    {
+      "id": "rej-3",
+      "category": "Rejections",
+      "name": "An ingest without accepted_at is rejected",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_ingest",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_ingest"
+      ],
+      "request": {
+        "op": "analytics_ingest",
+        "payload": {
+          "document": {
+            "_id": "acceptance-rejected"
+          }
+        }
+      },
+      "expected": {
+        "source": "rejection",
+        "status": 400
+      }
+    },
+    {
+      "id": "rej-4",
+      "category": "Rejections",
+      "name": "A patient snapshot without an explicit time is rejected",
+      "requirement_ref": "openehr.analytics 0.1 · analytics_patient_snapshot",
+      "driver": "strategy_op",
+      "advertised_by": [
+        "analytics_patient_snapshot"
+      ],
+      "request": {
+        "op": "analytics_patient_snapshot",
+        "payload": {
+          "document": {
+            "_id": "acceptance-patient-none",
+            "snapshot": {}
+          }
+        }
+      },
+      "expected": {
+        "source": "rejection",
+        "status": 400
+      }
+    }
+  ]
+}

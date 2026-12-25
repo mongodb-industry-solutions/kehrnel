@@ -29,6 +29,7 @@ class CorpusRecord:
     version_uid: Optional[str] = None    # latest version uid, known once the shaping step touched it
     previous_uid: Optional[str] = None   # version uid before the last update
     deleted: bool = False                # removed through the native API by the shaping step
+    envelope: Optional[Dict[str, Any]] = None  # source envelope an operation pack published (without the body)
 
 
 class CorpusInventory:
@@ -60,8 +61,16 @@ class CorpusInventory:
                 version_uid=shaping.get("version_uid"),
                 previous_uid=shaping.get("previous_uid"),
                 deleted=bool(shaping.get("deleted")),
+                envelope=document.get("envelope") if isinstance(document.get("envelope"), dict) else None,
             ))
         return cls(records)
+
+    def document(self, record: CorpusRecord) -> Dict[str, Any]:
+        """The source envelope of a record as an operation would receive it, body included."""
+        envelope = dict(record.envelope or {"_id": record.uid, "ehr_id": record.ehr_id, "template_name": record.template_id, "template_id": record.template_id})
+        envelope["composition_version"] = record.version
+        envelope["canonicalJSON"] = record.composition
+        return envelope
 
     def __len__(self) -> int:
         return len(self.live)
@@ -111,7 +120,7 @@ class CorpusInventory:
 
 
 async def load_inventory(db, collection: str = CORPUS_COLLECTION) -> CorpusInventory:
-    cursor = db[collection].find({}, {"_id": 1, "ehr_id": 1, "template_id": 1, "canonicalJSON": 1, SHAPING_FIELD: 1})
+    cursor = db[collection].find({}, {"_id": 1, "ehr_id": 1, "template_id": 1, "canonicalJSON": 1, "envelope": 1, SHAPING_FIELD: 1})
     documents = await cursor.to_list(None)
     return CorpusInventory.from_documents(documents)
 
@@ -238,7 +247,31 @@ def _composition_uids(inventory: CorpusInventory, args: Dict[str, Any]) -> Dict[
     return {"rows": rows, "ordered": False}
 
 
+def _analytics_group_count(inventory: CorpusInventory, args: Dict[str, Any]) -> Dict[str, Any]:
+    """Rows ``[group, value]`` as the analytics ``activity`` view answers them.
+
+    ``measure`` is ``compositions`` (live compositions) or ``patients`` (distinct
+    owners of live compositions); ``group_by`` is ``all`` or ``template_name``.
+    Deleted compositions are gone and an updated one counts once, which is the
+    projection agreement the operation pack checks.
+    """
+    measure = str(args.get("measure") or "compositions")
+    group_by = str(args.get("group_by") or "all")
+    records = inventory.select(args.get("template_id"), args.get("ehr_id"))
+    groups: Dict[str, List[CorpusRecord]] = {}
+    for record in records:
+        key = "All" if group_by == "all" else record.template_id
+        groups.setdefault(key, []).append(record)
+    rows = []
+    for key in sorted(groups):
+        members = groups[key]
+        value = len({r.ehr_id for r in members}) if measure == "patients" else len(members)
+        rows.append([key, value])
+    return {"rows": rows, "ordered": False}
+
+
 EVALUATORS: Dict[str, Evaluator] = {
+    "analytics_group_count": _analytics_group_count,
     "count_compositions": _count_compositions,
     "distinct_ehr_count": _distinct_ehr_count,
     "distinct_ehr_ids": _distinct_ehr_ids,
@@ -254,6 +287,23 @@ def evaluate_reference(inventory: CorpusInventory, ref: str, args: Optional[Dict
     if evaluator is None:
         raise KeyError(f"unknown reference evaluator {ref!r}")
     return evaluator(inventory, dict(args or {}))
+
+
+def resolve_corpus_object(inventory: CorpusInventory, name: str) -> Optional[Dict[str, Any]]:
+    """Whole documents a scenario may borrow: ``corpus:document:<n>`` (n-th live
+    record), ``corpus:updated:document:<n>`` and ``corpus:deleted:document:<n>``,
+    each as the source envelope with the body and the current version."""
+    parts = name.split(":")
+    if len(parts) == 3 and parts[0] == "corpus" and parts[1] == "document" and parts[2].isdigit():
+        records = sorted(inventory.live, key=lambda r: r.uid or "")
+    elif len(parts) == 4 and parts[0] == "corpus" and parts[1] in ("updated", "deleted") and parts[2] == "document" and parts[3].isdigit():
+        records = inventory.updated if parts[1] == "updated" else inventory.deleted
+    else:
+        return None
+    index = int(parts[-1])
+    if index >= len(records):
+        return None
+    return inventory.document(records[index])
 
 
 def resolve_corpus_placeholder(inventory: CorpusInventory, name: str) -> Optional[str]:

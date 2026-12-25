@@ -14,6 +14,7 @@ from kehrnel.api.core.request_context import resolve_env_id, parse_scope
 from .execution import execution_tools, execute, READ_OPS, CORE_READ
 from .documentation import documentation_tools, documentation_call, resource_call
 from .openehr import openehr_tools, execute_openehr
+from .acceptance import acceptance_tools, execute_acceptance, NAMES as ACCEPTANCE_NAMES
 from kehrnel.engine.core.errors import KehrnelError
 
 router = APIRouter()
@@ -116,7 +117,7 @@ async def mcp(request: Request):
             return Response(status_code=202)
         return _error(None, -32600, "This method requires a request id", 400)
     if method == "initialize":
-        result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {"listChanged": False}, "resources": {"subscribe": False, "listChanged": False}}, "serverInfo": {"name": "kehrnel", "version": "0.1.0"}, "instructions": "Start with kehrnel_search_documentation and kehrnel_strategy_contract to learn installation, configuration and the four strategy contracts before activation. Documentation resources are also available. For RPS Dual applications use the specialized openehr_* read tools and openehr_explain_workflow; write guidance never executes writes. Select one environment, activation slot and data store. Discover operations before calling them. Read-only tools use a reviewed allowlist. Native write tools require KEHRNEL_MCP_ALLOW_WRITES and are unavailable through HDL read-only connections."}
+        result = {"protocolVersion": PROTOCOL, "capabilities": {"tools": {"listChanged": False}, "resources": {"subscribe": False, "listChanged": False}}, "serverInfo": {"name": "kehrnel", "version": "0.1.0"}, "instructions": "Start with kehrnel_search_documentation and kehrnel_strategy_contract to learn installation, configuration and the four strategy contracts before activation. Documentation resources are also available. For RPS Dual applications use the specialized openehr_* read tools and openehr_explain_workflow; write guidance never executes writes. Strategy acceptance evidence (conformance suites, operation packs) is read with acceptance_suites, acceptance_runs and acceptance_report; runs are never started from MCP. Select one environment, activation slot and data store. Discover operations before calling them. Read-only tools use a reviewed allowlist. Native write tools require KEHRNEL_MCP_ALLOW_WRITES and are unavailable through HDL read-only connections."}
     elif method == "ping":
         result = {}
     elif method in {"resources/list", "resources/read", "resources/templates/list"}:
@@ -129,11 +130,11 @@ async def mcp(request: Request):
         if method == "tools/list":
             if params:
                 return _error(identifier, -32602, "Tool listing does not accept parameters")
-            result = {"tools": TOOLS + execution_tools(request) + documentation_tools() + openehr_tools()}
+            result = {"tools": TOOLS + execution_tools(request) + documentation_tools() + openehr_tools() + acceptance_tools()}
         else:
             if set(params) - {"name", "arguments"}:
                 return _error(identifier, -32602, "Unknown tool parameters")
-            tool = next((item for item in TOOLS + execution_tools(request) + documentation_tools() + openehr_tools() if item["name"] == params.get("name")), None)
+            tool = next((item for item in TOOLS + execution_tools(request) + documentation_tools() + openehr_tools() + acceptance_tools() if item["name"] == params.get("name")), None)
             if tool is None:
                 return _error(identifier, -32602, "Unknown or unavailable tool")
             arguments = params.get("arguments", {})
@@ -144,6 +145,8 @@ async def mcp(request: Request):
                     output = documentation_call(tool["name"], arguments)
                 elif tool["name"] in {item["name"] for item in openehr_tools()}:
                     output = await execute_openehr(request, env_id, tool["name"], arguments, scope)
+                elif tool["name"] in ACCEPTANCE_NAMES:
+                    output = await execute_acceptance(request, env_id, tool["name"], arguments, scope)
                 elif runtime is None:
                     output = {"error": "RUNTIME_UNAVAILABLE", "message": "Strategy runtime is unavailable; documentation remains accessible."}
                 else:

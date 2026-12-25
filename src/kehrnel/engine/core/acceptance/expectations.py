@@ -90,20 +90,22 @@ def compare_rows(expected: List[List[Any]], actual: Any, *, ordered: bool = Fals
 ROW_SHAPE_NOTE = "Rows are objects keyed by column name; the openEHR result set returns each row as an array in column order."
 
 
-def normalise_rows(body: Any) -> tuple[Optional[List[Any]], bool]:
+def normalise_rows(body: Any, names: Optional[List[str]] = None) -> tuple[Optional[List[Any]], bool]:
     """Rows as arrays in column order, plus whether the answer deviated from that shape.
 
     The openEHR RESULTSET carries ``rows`` as arrays aligned with ``columns``.
     An implementation that answers objects keyed by column name still carries
     the same values, so the values are compared and the shape is reported
     separately (``partial``) instead of hiding the data behind a hard failure.
+    ``names`` (the expectation's declared columns) orders object rows when the
+    body declares no columns, as an operation's rows never do.
     """
     rows = body.get("rows") if isinstance(body, dict) else None
     if not isinstance(rows, list):
         return None, False
     if not any(isinstance(row, dict) for row in rows):
         return rows, False
-    names = column_names(body) or []
+    names = column_names(body) or list(names or [])
     normalised: List[Any] = []
     for row in rows:
         if isinstance(row, dict):
@@ -242,14 +244,16 @@ def judge(scenario: Scenario, answer: DriverAnswer, inventory: Optional[CorpusIn
                 return Outcome.failed, f"Expected {expected.row_count} rows, got {count}.", artifact
             return Outcome.passed, None, None
 
-    body_rows, shape_deviates = normalise_rows(answer.body)
+    body_rows, shape_deviates = normalise_rows(answer.body, expected.columns)
     problem = compare_rows(rows, body_rows, ordered=ordered, order_column=order_column, descending=descending, candidates=candidates)
     if problem:
         return Outcome.failed, problem, {**artifact, "expected": {"rows": rows}}
-    if expected.columns:
+    if expected.columns and scenario.driver == "openehr_rest":
+        # Only the standard's RESULTSET declares columns; an operation's rows are keyed objects.
         names = column_names(answer.body)
         if names != list(expected.columns):
             return Outcome.partial, f"Rows match, but columns {names} differ from the declared {list(expected.columns)}.", {**artifact, "expected": {"columns": expected.columns}}
-    if shape_deviates:
+    if shape_deviates and scenario.driver == "openehr_rest":
+        # Only the standard prescribes the row shape; an operation's rows are its own contract.
         return Outcome.partial, f"Rows match. {ROW_SHAPE_NOTE}", artifact
     return Outcome.passed, None, None

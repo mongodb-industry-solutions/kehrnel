@@ -16,7 +16,7 @@ from .. import config_releases as _releases
 from .. import data_stores as _data_stores
 from .. import store_setup as _store_setup
 from ..errors import KehrnelError
-from .models import ComparisonKey, CorpusSpec, Plan, Scenario, Suite, now_iso
+from .models import ANALYTICS_INGEST_OP, ComparisonKey, CorpusSpec, Plan, Scenario, Suite, now_iso
 from .store import PLAN_TTL_SECONDS
 
 CORPUS_PAYLOAD_KEYS = {"patient_count", "templates", "generation_mode", "links", "source_min_per_patient", "source_max_per_patient"}
@@ -72,6 +72,30 @@ def generator_payload(spec: CorpusSpec) -> Dict[str, Any]:
     payload.setdefault("generation_mode", "from_models")
     payload["seed"] = spec.seed
     return payload
+
+
+def templates_without_rules(spec: CorpusSpec, config: Optional[Dict[str, Any]]) -> List[str]:
+    """Corpus templates the activation's analytics rules do not cover (operation-pack corpora only).
+
+    The pack publishes compositions through ``analytics_ingest``; a template
+    without an effective rule would be held as ``needs_rules`` and every
+    projection scenario would fail for a configuration reason, so the plan
+    refuses instead and names the templates.
+    """
+    if spec.op != ANALYTICS_INGEST_OP:
+        return []
+    wanted = [str(t.get("template_id")) for t in spec.payload.get("templates") or [] if isinstance(t, dict) and t.get("template_id")]
+    rules = (config or {}).get("rules") if isinstance(config, dict) else None
+    if not rules:
+        return wanted
+    try:
+        from kehrnel.engine.domains.openehr.analytics.rules import RuleSet
+
+        compiled = RuleSet.compile(rules)
+        now = datetime.now(timezone.utc)
+        return [tid for tid in wanted if compiled.select(tid, now) is None]
+    except Exception:  # an invalid rule set covers nothing
+        return wanted
 
 
 def estimated_compositions(spec: CorpusSpec) -> int:

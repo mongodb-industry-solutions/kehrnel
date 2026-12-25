@@ -53,7 +53,8 @@ def test_the_suite_applies_to_native_openehr_strategies_only(registry):
         suites = registry.for_manifest(_manifest(f"src/kehrnel/engine/strategies/openehr/{pack}/manifest.json"))
         assert [s.id for s in suites] == ["openehr.rest-aql"], pack
     analytics = _manifest("src/kehrnel/engine/strategies/openehr/analytics/manifest.json")
-    assert registry.for_manifest(analytics) == []
+    # The analytics strategy has its own operation pack, never the REST conformance suite.
+    assert [s.id for s in registry.for_manifest(analytics)] == ["openehr.analytics.operation-pack"]
     with pytest.raises(KehrnelError) as excinfo:
         registry.get(analytics, "openehr.rest-aql")
     assert excinfo.value.code == "ACCEPTANCE_SUITE_NOT_FOUND"

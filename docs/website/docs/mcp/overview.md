@@ -19,6 +19,9 @@ state to reuse. `GET` returns 405; `DELETE` without a session returns 204.
 | `kehrnel_read_operation` | Reviewed read-only operations in an exact slot/store; results cite strategy/version/digest | default, authenticated data access |
 | `kehrnel_run_operation` | Any standard or active-manifest operation through `/run` | native opt-in, may write |
 | `kehrnel_api_request` | Exact registered API route, same credentials/context, JSON or raw request body | native opt-in, may write |
+| `acceptance_suites` | Acceptance suites (conformance suites, operation packs) that apply to one activation slot | default, metadata only |
+| `acceptance_runs` | Latest acceptance runs of a slot: status, suite, comparison key digests, outcome counts | default, metadata only |
+| `acceptance_report` | Shareable report of one run, markdown or public run JSON; runs are never started from MCP | default, metadata only |
 
 Set `KEHRNEL_MCP_ALLOW_WRITES=true` on the runtime to offer the native write-capable
 tools. This does not override API-key permissions, environment scopes, setup

@@ -14,6 +14,12 @@ from ...errors import KehrnelError
 from .base import DriverAnswer
 
 
+def _is_rejection(exc: Exception) -> bool:
+    if isinstance(exc, ValueError):
+        return True
+    return type(exc).__name__ == "ValidationError" and type(exc).__module__.startswith("jsonschema")
+
+
 class StrategyOpDriver:
     id = "strategy_op"
 
@@ -47,6 +53,12 @@ class StrategyOpDriver:
             body = {"error": {"code": exc.code, "message": str(exc), "details": getattr(exc, "details", None) or {}}}
             return DriverAnswer(status=int(getattr(exc, "status", 500) or 500), body=body, elapsed_ms=round(elapsed, 3), bytes=len(json.dumps(body, default=str)))
         except Exception as exc:
+            if _is_rejection(exc):
+                # The HTTP ``/op`` route answers a strategy's ValueError or a payload
+                # schema violation with 400; the driver keeps that contract.
+                elapsed = (time.perf_counter() - started) * 1000.0
+                body = {"error": {"code": "OP_REJECTED", "message": str(exc)[:500]}}
+                return DriverAnswer(status=400, body=body, elapsed_ms=round(elapsed, 3), bytes=len(json.dumps(body, default=str)))
             elapsed = (time.perf_counter() - started) * 1000.0
             return DriverAnswer(status=0, elapsed_ms=round(elapsed, 3), error=f"{type(exc).__name__}: {exc}")
         elapsed = (time.perf_counter() - started) * 1000.0

@@ -16,8 +16,9 @@ from . import report as _report
 from .drivers.openehr_rest import DEFAULT_BASE_PATH, OpenEhrRestDriver
 from .executor import RunExecutor
 from .expectations import normalise_rows
-from .models import PHASES, PhaseState, Plan, Run, Suite, now_iso, validate_run_id
-from .planner import build_plan, release_of_store, require_test_store
+from .corpus import CORPUS_COLLECTION
+from .models import ANALYTICS_INGEST_OP, PHASES, PhaseState, Plan, Run, Suite, now_iso, validate_run_id
+from .planner import build_plan, corpus_spec, release_of_store, require_test_store, templates_without_rules
 from .registry import SuiteRegistry
 from .store import AcceptanceStore
 
@@ -98,6 +99,18 @@ class AcceptanceService:
         except (TypeError, ValueError, IndexError, KeyError):
             return 0
 
+    async def _count_published(self, env_id: str, activation, manifest, store: Dict[str, Any]) -> int:
+        """How many documents an operation pack already published into the sandbox (corpus and analytics activity)."""
+        prefix = str((activation.config or {}).get("collection_prefix") or "analytics_")
+        db = await self.runtime._open_database(env_id, activation, manifest, str(store.get("database")), "acceptance")
+        try:
+            total = 0
+            for name in (CORPUS_COLLECTION, prefix + "activity", prefix + "projection_state"):
+                total += int(await db[name].estimated_document_count())
+            return total
+        finally:
+            self._close(db)
+
     # ------------------------------------------------------------ API
 
     def list_suites(self, env_id: str, slot: str) -> Dict[str, Any]:
@@ -114,7 +127,18 @@ class AcceptanceService:
             active = await acceptance.active_run_for_store(str(store["id"]))
             if active:
                 raise KehrnelError(code="ACCEPTANCE_RUN_ACTIVE", status=409, message=f"Run {active.get('run_id')} is still {active.get('status')} on this sandbox.", details=active)
-            existing = await self._count_compositions(env_id, slot, str(store["id"]), api_key, suite.base_path)
+            if suite.corpus.op == ANALYTICS_INGEST_OP:
+                existing = await self._count_published(env_id, activation, manifest, store)
+                missing = templates_without_rules(corpus_spec(suite), activation.config)
+                if missing:
+                    raise KehrnelError(
+                        code="ACCEPTANCE_RULES_MISSING",
+                        status=409,
+                        message="The activation has no effective analytics rule for " + ", ".join(missing) + ". Activate with the rules the suite ships (fixtures/rules) and plan again.",
+                        details={"templates": missing, "suite_id": suite.id, "suite_version": suite.version},
+                    )
+            else:
+                existing = await self._count_compositions(env_id, slot, str(store["id"]), api_key, suite.base_path)
             if existing:
                 raise KehrnelError(
                     code="ACCEPTANCE_STORE_REFUSED",

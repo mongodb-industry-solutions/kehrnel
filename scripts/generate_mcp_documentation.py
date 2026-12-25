@@ -31,6 +31,8 @@ def build():
             sources[path] = strategy
     for path in (ROOT / "docs").glob("openehr-analytics*.md"):
         sources[path] = "openehr.analytics"
+    for path in (ROOT / "docs").glob("strategy-acceptance*.md"):
+        sources[path] = None  # conformance suites and operation packs apply across strategies
     documents = []
     for path, strategy in sorted(sources.items()):
         text = path.read_text()

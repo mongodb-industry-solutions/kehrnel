@@ -336,3 +336,76 @@ are excluded from AQL and from `GET composition`, `versioned_composition`
 and `version` lookups by version uid work, and `offset`/`fetch` paging
 returns the expected cut. The planner and the report state the shaping
 ("6 updated and 6 deleted through the API") next to the corpus recipe.
+
+## M3 live runs (2026-12-25, `openehr.analytics` operation pack and the CI gate)
+
+Suite `openehr.analytics.operation-pack/0.1.0`: 25 scenarios, all on the
+`strategy_op` driver, each advertised by the operation it exercises. Five
+categories: rules and setup (`analytics_rules`, the business catalog,
+`analytics_preview` state), projection agreement (counts per template and
+per patient against the corpus inventory, timelines, the update and delete
+paths), plans and jobs, authoring (`analytics_propose_rules` from the two
+reference OPTs shipped as `text_files` fixtures) and rejections (malformed
+payloads answer 400 with `OP_REJECTED`). Expected rows come from a corpus
+evaluator (`analytics_group_count`) rather than from fixtures, so the suite
+stays true when the seed or the shaping changes.
+
+The corpus recipe is `template-generator/analytics-ingest`: the same
+in-process generator as the REST suites, but each composition is wrapped in
+the strategy's source envelope (`_id`, `ehr_id`, `template_id`,
+`composition_version`, `composition_date`, `canonicalJSON`) and sent through
+`analytics_ingest`, which must answer `projected`. Shaping is also an
+operation: an update is the next `composition_version` with a shifted start
+time, a delete is the same envelope with `deleted: true` and must answer
+`deleted`. The corpus inventory keeps `envelope` so a scenario can replay a
+record (`corpus:document:N`, `corpus:updated:document:N`,
+`corpus:deleted:document:N`) and compare the strategy's answer with the
+document it was given. Planning refuses with `ACCEPTANCE_RULES_MISSING`
+when the activation's rules do not cover every template of the suite, and
+counts the published corpus in the activity and projection-state
+collections, not only in the acceptance corpus collection.
+
+What the live runs found and fixed:
+
+- `verify_artifacts` could not read a role-keyed plan: `collections` and
+  `indexes` as dictionaries, index options (`unique`, `expireAfterSeconds`)
+  next to the keys rather than under `options`. Verification now accepts both
+  shapes and compares only MongoDB index options, never plan metadata such
+  as `requirement` or `purpose` (the first attempt compared those too and
+  failed every `rps_dual` verification).
+- The analytics `storage` step answers `DATA_STORE_SETUP_INCOMPLETE` while
+  the `business_facts` search index builds; the caller retries the step.
+- Analytics queries need an indexed leading predicate (`template_time`,
+  `patient_time`, `daily_activity`), so every suite query names a template
+  or a whole-day window; a query over compositions is promoted to the daily
+  rollups when it can be, and the rollup path requires the window too.
+- Rows come back value-first (`{value, group}`); the judge orders keyed
+  rows by the expectation's declared `columns`, and object rows are
+  `partial` only for the REST driver, where the specification fixes the
+  shape.
+- `analytics_business_catalog` requires `as_of`; preview status lives under
+  `state.status`. Both are the strategy's contract and the suite follows them.
+- Activation `rules` reject a `_id` on each rule; the pack writes its rule
+  fixtures without one.
+
+| Run | Suite | passed | partial | failed | unsupported | gate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `run-3f89e02660f6` | `openehr.analytics.operation-pack` | 25 | 0 | 0 | 0 | ok |
+| `run-b9b2407ce8ac` | same, through `kehrnel acceptance run --wait --fail-on-required` | 25 | 0 | 0 | 0 | ok, exit 0 |
+| `run-404b089a8b7f` | `openehr.rest-aql` on `openehr.rps_dual`, through `tests/contract/test_acceptance_gate.py` | 67 | 2 | 10 | 4 | fails: 7 required scenarios |
+
+Corpus of the pack: 101 compositions generated, 97 live after shaping (four
+updated, four deleted), 24 patients, two templates. A run takes about four
+seconds. The gate verdict (`report.gate`) is the one object behind the CLI
+exit code, the contract test and the MCP `acceptance_runs` summaries: `ok`
+only when the run completed and no required scenario `failed`; required
+scenarios that were `blocked` or never ran are reported as unverified so a
+green gate cannot come from an interrupted run. The contract test fails
+honestly on `rps_dual` today for the findings listed under M2 (`aql-7`,
+`vd-5`, `comp-13`, `comp-15`, `con-3`, `sqd-*`); it is the strategy's
+backlog, not the suite's.
+
+MCP: three read-only tools (`acceptance_suites`, `acceptance_runs`,
+`acceptance_report`) scoped to the activation of the request; starting a run
+stays with the admin API and the CLI. The specification and this note are in
+the documentation bundle.

@@ -19,11 +19,11 @@ from importlib.metadata import PackageNotFoundError, version as package_version
 from typing import Any, Callable, Dict, List, Optional
 
 from ..errors import KehrnelError
-from .corpus import CORPUS_COLLECTION, SHAPING_FIELD, CorpusInventory, load_inventory, resolve_corpus_placeholder
+from .corpus import CORPUS_COLLECTION, SHAPING_FIELD, CorpusInventory, load_inventory, resolve_corpus_object, resolve_corpus_placeholder
 from .drivers.openehr_rest import DEFAULT_BASE_PATH, OpenEhrRestDriver
 from .drivers.strategy_op import StrategyOpDriver
 from .expectations import judge
-from .models import CorpusSpec, Diagnostic, Expectation, Outcome, Plan, Run, Scenario, ScenarioOutcome, Suite, now_iso, outcome_value, summarise
+from .models import ANALYTICS_INGEST_OP, CorpusSpec, Diagnostic, Expectation, Outcome, Plan, Run, Scenario, ScenarioOutcome, Suite, now_iso, outcome_value, summarise
 from .planner import read_suite_file
 from .store import AcceptanceStore
 
@@ -141,7 +141,14 @@ class RunExecutor:
     # ------------------------------------------------------------ phases
 
     async def _generate(self) -> None:
-        """Upload the suite's templates through the native API, then run the strategy's generator."""
+        """Produce the corpus the way the suite's recipe says, then shape it."""
+        if str(self.plan.corpus.get("op") or "") == ANALYTICS_INGEST_OP:
+            await self._generate_through_operations()
+            return
+        await self._generate_through_rest()
+
+    async def _generate_through_rest(self) -> None:
+        """Upload the suite's templates through the native API, then generate and load compositions through it."""
         state = self.run.phase("generate")
         templates = [t for t in (self.plan.corpus.get("payload") or {}).get("templates") or [] if isinstance(t, dict)]
         async with self._make_driver("openehr_rest") as driver:
@@ -171,6 +178,9 @@ class RunExecutor:
             shaped = await self._shape(shaping)
         state.progress = {"done": len(templates) + 1, "total": len(templates) + 1}
         state.message = None
+        self._record_corpus_manifest(result, shaped)
+
+    def _record_corpus_manifest(self, result: Dict[str, Any], shaped: Optional[Dict[str, int]]) -> None:
         self.run.manifest["corpus"] = {
             "op": self.plan.corpus.get("op"),
             "seed": self.plan.corpus.get("seed"),
@@ -180,14 +190,25 @@ class RunExecutor:
             "collection": CORPUS_COLLECTION,
         }
 
-    async def _shape(self, shaping: Dict[str, Any]) -> Dict[str, int]:
-        """Give the corpus a history: update some compositions and delete others through the native API.
+    async def _generate_through_operations(self) -> None:
+        """Generate compositions and publish each through the strategy's ingest operation, then shape through it too."""
+        state = self.run.phase("generate")
+        self.run.corpus_tag = CORPUS_COLLECTION
+        state.message = "generating and publishing compositions"
+        await self.store.update_run(self.run, ["phases", "corpus_tag"])
+        result = await self._generate_analytics_corpus()
+        shaped = None
+        shaping = (self.plan.corpus.get("payload") or {}).get("shaping")
+        if isinstance(shaping, dict) and (shaping.get("update") or shaping.get("delete")):
+            state.message = "shaping versions and deletions"
+            await self.store.update_run(self.run, ["phases"])
+            shaped = await self._shape_analytics(shaping)
+        state.progress = {"done": 1, "total": 1}
+        state.message = None
+        self._record_corpus_manifest(result, shaped)
 
-        The canonical corpus documents are updated with what happened, so the
-        reference evaluators see the latest versions and skip deleted records,
-        and scenarios can borrow the touched identifiers via ``{corpus:updated:…}``
-        and ``{corpus:deleted:…}``. Candidates are spread across templates.
-        """
+    async def _shaping_candidates(self, shaping: Dict[str, Any]):
+        """Which live records to update and which to delete, spread round-robin across templates."""
         inventory = await self._load_inventory()
         by_template: Dict[str, List[Any]] = {}
         for record in sorted(inventory.live, key=lambda r: r.uid or ""):
@@ -202,7 +223,17 @@ class RunExecutor:
             depth += 1
         n_update = int(shaping.get("update") or 0)
         n_delete = int(shaping.get("delete") or 0)
-        to_update, to_delete = order[:n_update], order[n_update:n_update + n_delete]
+        return order[:n_update], order[n_update:n_update + n_delete]
+
+    async def _shape(self, shaping: Dict[str, Any]) -> Dict[str, int]:
+        """Give the corpus a history: update some compositions and delete others through the native API.
+
+        The canonical corpus documents are updated with what happened, so the
+        reference evaluators see the latest versions and skip deleted records,
+        and scenarios can borrow the touched identifiers via ``{corpus:updated:…}``
+        and ``{corpus:deleted:…}``. Candidates are spread across templates.
+        """
+        to_update, to_delete = await self._shaping_candidates(shaping)
         db = await self._open_db()
         try:
             async with self._make_driver("openehr_rest") as driver:
@@ -330,6 +361,137 @@ class RunExecutor:
             if client is not None and hasattr(client, "close"):
                 client.close()
         return {"patients": patient_count, "generated_docs": generated, "by_template": by_template}
+
+    # ------------------------------------------------------------ operation-pack corpus
+
+    @staticmethod
+    def _envelope(uid: str, ehr_id: str, template_id: str, version: int, composition: Dict[str, Any]) -> Dict[str, Any]:
+        """The source envelope the analytics converter reads (its default field names)."""
+        committed = _dig(composition, "context.start_time.value") or now_iso()
+        return {
+            "_id": uid,
+            "ehr_id": ehr_id,
+            "template_name": template_id,
+            "template_id": template_id,
+            "composition_version": version,
+            "composition_date": committed,
+            "provider_id": "acceptance",
+            "synthetic": True,
+            "canonicalJSON": composition,
+        }
+
+    async def _ingest(self, driver, envelope: Dict[str, Any], *, deleted: bool = False, expect: str = "projected") -> Dict[str, Any]:
+        payload: Dict[str, Any] = {"document": envelope, "accepted_at": now_iso()}
+        if deleted:
+            payload["deleted"] = True
+        answer = await driver.call({"op": "analytics_ingest", "payload": payload})
+        body = answer.body if isinstance(answer.body, dict) else {}
+        if answer.error or answer.status != 200 or not body.get("ok"):
+            raise KehrnelError(
+                code="ACCEPTANCE_CORPUS_FAILED",
+                status=502,
+                message=f"Composition {envelope.get('_id')} ({envelope.get('template_name')}) was not accepted by analytics_ingest (HTTP {answer.status}): {answer.error_message() or answer.error or 'no detail'}",
+            )
+        if body.get("status") != expect or body.get("decision") not in ("write", "unchanged"):
+            raise KehrnelError(
+                code="ACCEPTANCE_CORPUS_FAILED",
+                status=502,
+                message=f"Composition {envelope.get('_id')} ({envelope.get('template_name')}) was published as {body.get('status')!r} ({body.get('decision')!r}), expected {expect!r}. The activation's rules do not cover the corpus the way the suite assumes.",
+            )
+        return body
+
+    async def _generate_analytics_corpus(self) -> Dict[str, Any]:
+        """Generate the corpus with Kehrnel's template generator and publish it through ``analytics_ingest``.
+
+        Every composition becomes a source envelope (the converter's default
+        field names) and is published one by one, the way a customer's worker
+        does. The canonical body and the envelope are kept in the corpus
+        collection so the reference evaluators and ``{corpus:document:n}``
+        placeholders can use them.
+        """
+        payload = dict(self.plan.corpus.get("payload") or {})
+        spec = CorpusSpec(op=str(self.plan.corpus.get("op") or ""), seed=int(self.plan.corpus.get("seed") or 0), payload=payload)
+        templates = [t for t in payload.get("templates") or [] if isinstance(t, dict) and t.get("template_id")]
+        patient_count = int(payload.get("patient_count") or 0)
+        if not templates or patient_count <= 0:
+            raise KehrnelError(code="ACCEPTANCE_SUITE_INVALID", status=500, message="The suite's corpus names no templates or no patients.")
+        state = self.run.phase("generate")
+        rng = random.Random(spec.seed)
+        random.seed(spec.seed)
+        factories = {str(t["template_id"]): self._template_generator(read_suite_file(self.suite, str(t["opt"]))) for t in templates if t.get("opt")}
+        by_template: Dict[str, int] = {}
+        generated = 0
+        db = await self._open_db()
+        try:
+            async with self._make_driver("strategy_op") as driver:
+                for index in range(patient_count):
+                    self._check_cancel()
+                    ehr_id = f"acceptance-patient-{uuid.UUID(int=rng.getrandbits(128), version=4)}"
+                    for template in templates:
+                        template_id = str(template["template_id"])
+                        factory = factories.get(template_id)
+                        if factory is None:
+                            continue
+                        low = int(template.get("min_per_patient", 1))
+                        high = max(low, int(template.get("max_per_patient", low)))
+                        for _ in range(rng.randint(low, high)):
+                            self._check_cancel()
+                            composition = factory()
+                            composition.pop("uid", None)
+                            uid = f"acceptance-{uuid.UUID(int=rng.getrandbits(128), version=4)}"
+                            envelope = self._envelope(uid, ehr_id, template_id, 1, composition)
+                            await self._ingest(driver, envelope)
+                            await db[CORPUS_COLLECTION].insert_one({
+                                "_id": uid,
+                                "ehr_id": ehr_id,
+                                "template_id": template_id,
+                                "canonicalJSON": composition,
+                                "envelope": {k: v for k, v in envelope.items() if k != "canonicalJSON"},
+                                SHAPING_FIELD: {"version": 1, "version_uid": uid, "deleted": False},
+                            })
+                            generated += 1
+                            by_template[template_id] = by_template.get(template_id, 0) + 1
+                    state.message = f"publishing compositions · patient {index + 1} of {patient_count} · {generated} compositions"
+                    await self._maybe_update()
+        finally:
+            client = getattr(db, "client", None)
+            if client is not None and hasattr(client, "close"):
+                client.close()
+        return {"patients": patient_count, "generated_docs": generated, "by_template": by_template}
+
+    async def _shape_analytics(self, shaping: Dict[str, Any]) -> Dict[str, int]:
+        """Publish a new version of some compositions and a deletion of others through ``analytics_ingest``."""
+        to_update, to_delete = await self._shaping_candidates(shaping)
+        db = await self._open_db()
+        try:
+            async with self._make_driver("strategy_op") as driver:
+                for record in to_update:
+                    self._check_cancel()
+                    body = json.loads(json.dumps(record.composition, default=str))
+                    shifted = _shift_start_time(body)
+                    version = record.version + 1
+                    envelope = self._envelope(record.uid, record.ehr_id, record.template_id, version, body)
+                    await self._ingest(driver, envelope)
+                    await db[CORPUS_COLLECTION].update_one(
+                        {"_id": record.uid},
+                        {"$set": {"canonicalJSON": body, "envelope": {k: v for k, v in envelope.items() if k != "canonicalJSON"},
+                                  SHAPING_FIELD: {"version": version, "version_uid": f"{record.uid}::{version}", "previous_uid": f"{record.uid}::{record.version}", "deleted": False, "start_time_shifted": shifted, "at": now_iso()}}},
+                    )
+                for record in to_delete:
+                    self._check_cancel()
+                    version = record.version + 1
+                    envelope = self._envelope(record.uid, record.ehr_id, record.template_id, version, record.composition)
+                    await self._ingest(driver, envelope, deleted=True, expect="deleted")
+                    await db[CORPUS_COLLECTION].update_one(
+                        {"_id": record.uid},
+                        {"$set": {"envelope": {k: v for k, v in envelope.items() if k != "canonicalJSON"},
+                                  SHAPING_FIELD: {"version": version, "version_uid": f"{record.uid}::{version}", "previous_uid": f"{record.uid}::{record.version}", "deleted": True, "at": now_iso()}}},
+                    )
+        finally:
+            client = getattr(db, "client", None)
+            if client is not None and hasattr(client, "close"):
+                client.close()
+        return {"updated": len(to_update), "deleted": len(to_delete)}
 
     @staticmethod
     def _template_generator(opt_xml: bytes) -> Callable[[], Dict[str, Any]]:
@@ -511,10 +673,30 @@ class RunExecutor:
             if value is None:
                 raise KehrnelError(code="ACCEPTANCE_SCENARIO_BLOCKED", status=409, message=f"{name} has no value in this corpus.")
             return value
+        if kind == "rule":
+            # ``{rule:<template_id>}``: the revision of the rule the suite ships for that template.
+            template_id = name.split(":", 1)[1]
+            for entry in (self.plan.corpus.get("payload") or {}).get("templates") or []:
+                if isinstance(entry, dict) and str(entry.get("template_id")) == template_id and entry.get("rule"):
+                    rule = json.loads(read_suite_file(self.suite, str(entry["rule"])).decode("utf-8"))
+                    revision = rule.get("revision") if isinstance(rule, dict) else None
+                    if revision:
+                        self.values[name] = str(revision)
+                        return self.values[name]
+            raise KehrnelError(code="ACCEPTANCE_SCENARIO_BLOCKED", status=409, message=f"The suite ships no rule for template {template_id!r}.")
         raise KehrnelError(code="ACCEPTANCE_SCENARIO_BLOCKED", status=409, message=f"{name} was never captured by an earlier scenario.")
 
     def _resolve(self, value: Any) -> Any:
         if isinstance(value, str):
+            whole = PLACEHOLDER.fullmatch(value)
+            if whole and whole.group(1).startswith("corpus:") and ":document:" in whole.group(1):
+                # A whole-string placeholder may stand for a document, not just a scalar.
+                if self.inventory is None:
+                    raise KehrnelError(code="ACCEPTANCE_SCENARIO_BLOCKED", status=409, message="The corpus inventory is not loaded.")
+                document = resolve_corpus_object(self.inventory, whole.group(1))
+                if document is None:
+                    raise KehrnelError(code="ACCEPTANCE_SCENARIO_BLOCKED", status=409, message=f"{whole.group(1)} has no value in this corpus.")
+                return json.loads(json.dumps(document, default=str))
             return PLACEHOLDER.sub(lambda m: self._placeholder(m.group(1)), value)
         if isinstance(value, dict):
             return {key: (item if key == "capture" else self._resolve(item)) for key, item in value.items()}
@@ -539,6 +721,9 @@ class RunExecutor:
             request["json"] = self._resolve(json.loads(read_suite_file(self.suite, str(request.pop("body_fixture"))).decode("utf-8")))
         if request.get("body_file"):
             request["body_text"] = read_suite_file(self.suite, str(request.pop("body_file"))).decode("utf-8")
+        for dotted, ref in (request.pop("text_files", None) or {}).items():
+            # ``text_files``: {"payload.opt_xml": "fixtures/templates/x.opt"} puts a file's text at a path of the request.
+            _set_path(request, str(dotted), read_suite_file(self.suite, str(ref)).decode("utf-8"))
         return request
 
     def _capture(self, request: Dict[str, Any], answer) -> None:
@@ -579,6 +764,19 @@ def _dig(body: Any, path: str) -> Any:
         if current is None:
             return None
     return current
+
+
+def _set_path(target: Dict[str, Any], dotted: str, value: Any) -> None:
+    steps = [s for s in dotted.split(".") if s]
+    current = target
+    for step in steps[:-1]:
+        nxt = current.get(step)
+        if not isinstance(nxt, dict):
+            nxt = {}
+            current[step] = nxt
+        current = nxt
+    if steps:
+        current[steps[-1]] = value
 
 
 def _shift_start_time(composition: Dict[str, Any], days: int = 1) -> bool:

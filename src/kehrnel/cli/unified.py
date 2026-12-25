@@ -3724,6 +3724,7 @@ def acceptance_run(
     data_store: str = typer.Option(..., "--data-store"),
     seed: Optional[int] = typer.Option(None, "--seed"),
     wait: bool = typer.Option(False, "--wait", help="Poll until the run ends and print the final run"),
+    fail_on_required: bool = typer.Option(False, "--fail-on-required", help="With --wait: exit 2 when any required scenario failed (the CI gate)"),
     env: Optional[str] = typer.Option(None, "--env"),
     slot: Optional[str] = typer.Option(None, "--slot"),
     runtime_url: Optional[str] = typer.Option(None),
@@ -3747,8 +3748,19 @@ def acceptance_run(
     while run.get("status") in ("queued", "running"):
         _time.sleep(2)
         run = _acceptance_call("GET", f"{prefix}/runs/{run_id}", api_key).get("run") or run
-    _emit_json({"run": run})
-    raise typer.Exit(0 if run.get("status") == "completed" else 1)
+    verdict = _acceptance_gate(run)
+    _emit_json({"run": run, "gate": verdict} if fail_on_required else {"run": run})
+    if run.get("status") != "completed":
+        raise typer.Exit(1)
+    raise typer.Exit(2 if fail_on_required and not verdict["ok"] else 0)
+
+
+def _acceptance_gate(run: Dict[str, Any]) -> Dict[str, Any]:
+    """Same verdict as kehrnel.engine.core.acceptance.report.gate, computed on the API's run JSON."""
+    outcomes = run.get("outcomes") or []
+    failed = sorted(o.get("id") for o in outcomes if o.get("required", True) and o.get("outcome") == "failed")
+    unverified = sorted(o.get("id") for o in outcomes if o.get("required", True) and o.get("outcome") in ("blocked", "not_run"))
+    return {"ok": run.get("status") == "completed" and not failed, "run_id": run.get("run_id"), "status": run.get("status"), "required_failed": failed, "required_unverified": unverified}
 
 
 @acceptance_app.command("runs")

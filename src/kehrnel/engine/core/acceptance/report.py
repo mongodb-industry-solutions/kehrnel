@@ -107,6 +107,26 @@ def render(run: Run, fmt: str, suite_name: Optional[str] = None) -> Dict[str, An
     raise KehrnelError(code="INVALID_INPUT", status=400, message="format must be json or markdown")
 
 
+def gate(run: Run) -> Dict[str, Any]:
+    """The CI verdict on a run: it passes when the run completed and no required scenario failed.
+
+    Required scenarios that were ``blocked`` or ``not_run`` are listed as
+    unverified: they are not failures of the strategy, but the gate's reader
+    must know the evidence is incomplete. ``partial`` and ``unsupported`` never
+    fail the gate; they are findings the report shows.
+    """
+    failed = sorted(o.id for o in run.outcomes if o.required and outcome_value(o.outcome) == "failed")
+    unverified = sorted(o.id for o in run.outcomes if o.required and outcome_value(o.outcome) in ("blocked", "not_run"))
+    return {
+        "ok": run.status == "completed" and not failed,
+        "run_id": run.run_id,
+        "status": run.status,
+        "required_failed": failed,
+        "required_unverified": unverified,
+        "summary": run.summary or summarise(run.outcomes),
+    }
+
+
 def compare(first: Run, second: Run) -> Dict[str, Any]:
     """Changed outcomes between two comparable runs. Diagnostics are ignored on purpose."""
     if first.run_id == second.run_id:

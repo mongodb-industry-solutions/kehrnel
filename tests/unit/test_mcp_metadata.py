@@ -33,7 +33,7 @@ def test_initialize_and_read_only_metadata(client):
     notification = client.post('/mcp', json={'jsonrpc': '2.0', 'method': 'notifications/initialized'})
     assert notification.status_code == 202
     tools = rpc(client, 'tools/list').json()['result']['tools']
-    assert len(tools) == 17 and all(tool['annotations']['readOnlyHint'] is True for tool in tools)
+    assert len(tools) == 20 and all(tool['annotations']['readOnlyHint'] is True for tool in tools)  # 17 + the three acceptance readers
     result = rpc(client, 'tools/call', {'name': 'kehrnel_list_activations'}).json()['result']
     assert not result['isError']
     assert result['structuredContent']['activations'][0]['citation']['strategyId'] == 'fhir.resource_store'

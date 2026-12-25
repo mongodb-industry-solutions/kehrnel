@@ -88,15 +88,22 @@ class Scenario(BaseModel):
     model_config = {"extra": "forbid"}
 
 
+NATIVE_REST_OP = "template-generator/native-rest"
+ANALYTICS_INGEST_OP = "template-generator/analytics-ingest"
+
+
 class CorpusSpec(BaseModel):
     """How the deterministic corpus is produced.
 
-    ``op`` names the recipe: ``template-generator/native-rest`` generates
-    compositions with Kehrnel's template generator and loads them through the
-    native REST API; it is part of the corpus digest.
+    ``op`` names the recipe and is part of the corpus digest:
+    ``template-generator/native-rest`` generates compositions with Kehrnel's
+    template generator and loads them through the native REST API;
+    ``template-generator/analytics-ingest`` generates them the same way and
+    publishes each one through the strategy's ``analytics_ingest`` operation,
+    as a source envelope the strategy's converter understands.
     """
 
-    op: str = "template-generator/native-rest"
+    op: str = NATIVE_REST_OP
     seed: int = 20261224
     payload: Dict[str, Any] = Field(default_factory=dict)   # patient_count, templates, shaping
     definition_digests: Dict[str, str] = Field(default_factory=dict)  # OPT id → digest

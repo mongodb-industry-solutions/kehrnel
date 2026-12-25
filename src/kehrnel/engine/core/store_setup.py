@@ -8,6 +8,9 @@ from kehrnel.persistence.mongodb.index_admin import index_satisfies
 
 _SETUP = ContextVar('kehrnel_store_setup', default=None)
 STEPS = ('storage', 'dictionaries', 'verify')
+# MongoDB index options that role-keyed plans (openehr.analytics) place next to the keys.
+# Plan metadata such as requirement/purpose must not be compared against the live index.
+INDEX_OPTION_KEYS = ('unique', 'sparse', 'hidden', 'partialFilterExpression', 'expireAfterSeconds', 'collation')
 
 
 def is_ready(store, activation, manifest):
@@ -42,14 +45,24 @@ async def verify_artifacts(rt, env_id, activation, manifest, store, plan):
     try:
         artifacts = plan.get('artifacts') or {}
         present = set(await db.list_collection_names())
-        for name in artifacts.get('collections', []):
+        collections = artifacts.get('collections', [])
+        by_role = collections if isinstance(collections, dict) else {}
+        if isinstance(collections, dict):
+            # Some plans (openehr.analytics) name collections by role: {role: collection}
+            # and list indexes per role: {role: [{keys, name}]}.
+            collections = list(collections.values())
+        for name in collections:
             name = name.get('name') if isinstance(name, dict) else name
             if name not in present:
                 raise KehrnelError(code='DATA_STORE_COLLECTION_MISSING', status=409, message='A required collection is missing. Run storage setup again.')
-        for index in artifacts.get('indexes', []):
+        indexes = artifacts.get('indexes', [])
+        if isinstance(indexes, dict):
+            indexes = [{**item, 'collection': item.get('collection') or by_role.get(role, role)} for role, items in indexes.items() for item in (items or [])]
+        for index in indexes:
             existing = await db[index['collection']].list_indexes().to_list(None)
             keys = list(dict(index.get('keys') or []).items())
-            options = index.get('options') or {}
+            # Options live under 'options' or, in role-keyed plans, next to the keys (unique, expireAfterSeconds...).
+            options = index.get('options') or {k: v for k, v in index.items() if k in INDEX_OPTION_KEYS}
             if not any(index_satisfies(item, keys, options) for item in existing):
                 raise KehrnelError(code='DATA_STORE_INDEX_MISSING', status=409, message='A required index is missing or differs from the plan. Run storage setup again.')
         for index in [*artifacts.get('search_indexes', []), *artifacts.get('vector_indexes', [])]:

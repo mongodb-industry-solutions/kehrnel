@@ -1,0 +1,1041 @@
+{
+  "catalog": {
+    "templates": [
+      {
+        "activity_fields": [],
+        "family": "clinical",
+        "groups": [
+          {
+            "anchor": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+            "definition": {
+              "allow_composition_time": true,
+              "entry_path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+              "entry_type": "EVALUATION",
+              "missing_required": "reject_composition",
+              "required_fields": [],
+              "subject": "patient",
+              "subject_mode": "ehr_owner",
+              "time": "nearest_recorded_time",
+              "time_key": null
+            },
+            "fields": [
+              {
+                "field_id": "openehr-field:sha256:f7f83fa2f60004cd64485ca5f5f88d0bef4821006f21038a7a6e104c852f461c",
+                "key": "clinical_synopsis.comment",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+                "scope": "block"
+              }
+            ],
+            "kind": "report_comment_1e23e15e",
+            "label": "Report comment",
+            "retain_null_facts": true,
+            "role": "clinical",
+            "subject": "patient"
+          },
+          {
+            "anchor": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/protocol[at0003]/items[openEHR-EHR-CLUSTER.document_entry_metadata.v0]",
+            "definition": {
+              "allow_composition_time": true,
+              "entry_path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+              "entry_type": "EVALUATION",
+              "missing_required": "reject_composition",
+              "required_fields": [],
+              "subject": "patient",
+              "subject_mode": "ehr_owner",
+              "time": "nearest_recorded_time",
+              "time_key": null
+            },
+            "fields": [
+              {
+                "field_id": "openehr-field:sha256:089144526229e7a69e0700440897ff179ed196f57e35619c15f8000042e00aa0",
+                "key": "document_entry_metadata.report_comment_date",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/protocol[at0003]/items[openEHR-EHR-CLUSTER.document_entry_metadata.v0]/items[at0001]",
+                "scope": "block"
+              }
+            ],
+            "kind": "report_comment_document_entry_metadata_dfea71a3",
+            "label": "Report comment · Document Entry Metadata",
+            "retain_null_facts": true,
+            "role": "clinical",
+            "subject": "patient"
+          },
+          {
+            "anchor": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]",
+            "definition": {
+              "allow_composition_time": true,
+              "entry_path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]",
+              "entry_type": "OBSERVATION",
+              "missing_required": "reject_composition",
+              "required_fields": [],
+              "subject": "patient",
+              "subject_mode": "ehr_owner",
+              "time": "nearest_recorded_time",
+              "time_key": null
+            },
+            "fields": [
+              {
+                "field_id": "openehr-field:sha256:6d517f4dd1d45bd60e9158ec0639e5b5aac640c30d402b91284e217674d73159",
+                "key": "laboratory_test_result.test_name",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+                "scope": "block"
+              },
+              {
+                "field_id": "openehr-field:sha256:21f8e1da34e42aaf958ef064d57fec46dcd8187b796e2ee7c677127de4d8a570",
+                "key": "laboratory_test_result.specific_test_comment",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0101]",
+                "scope": "block"
+              }
+            ],
+            "kind": "laboratory_test_results_0b08b0fd",
+            "label": "Laboratory test results",
+            "retain_null_facts": true,
+            "role": "clinical",
+            "subject": "patient"
+          },
+          {
+            "anchor": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]",
+            "definition": {
+              "allow_composition_time": true,
+              "entry_path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]",
+              "entry_type": "OBSERVATION",
+              "missing_required": "reject_composition",
+              "required_fields": [],
+              "subject": "patient",
+              "subject_mode": "ehr_owner",
+              "time": "nearest_recorded_time",
+              "time_key": null
+            },
+            "fields": [
+              {
+                "field_id": "openehr-field:sha256:f6863611f0d9ae5ce70e71d38db1a98ce4d1accb76ad2dd2d646c03dfb241a9e",
+                "key": "laboratory_test_analyte.test_result",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0001]",
+                "scope": "block"
+              },
+              {
+                "field_id": "openehr-field:sha256:13d5ed788f37cc37f0cb33e35bfb2de35950a7c231b7c6af5232b95610e8cc2b",
+                "key": "laboratory_test_analyte.analyte_name",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0024]",
+                "scope": "block"
+              }
+            ],
+            "kind": "laboratory_test_results_laboratory_analyte_result_640a58f7",
+            "label": "Laboratory test results · Laboratory analyte result",
+            "retain_null_facts": true,
+            "role": "clinical",
+            "subject": "patient"
+          },
+          {
+            "anchor": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]",
+            "definition": {
+              "allow_composition_time": true,
+              "entry_path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]",
+              "entry_type": "OBSERVATION",
+              "missing_required": "reject_composition",
+              "required_fields": [],
+              "subject": "patient",
+              "subject_mode": "ehr_owner",
+              "time": "nearest_recorded_time",
+              "time_key": null
+            },
+            "fields": [
+              {
+                "field_id": "openehr-field:sha256:dce7cb0c1343820ca45a182fd3e473f7cd0492ce3098251e88002a3c78521611",
+                "key": "specimen.collection_date_time",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0015]",
+                "scope": "block"
+              }
+            ],
+            "kind": "laboratory_test_results_specimen_457257bf",
+            "label": "Laboratory test results · Specimen",
+            "retain_null_facts": true,
+            "role": "clinical",
+            "subject": "patient"
+          },
+          {
+            "anchor": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]",
+            "definition": {
+              "allow_composition_time": true,
+              "entry_path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]",
+              "entry_type": "EVALUATION",
+              "missing_required": "reject_composition",
+              "required_fields": [],
+              "subject": "patient",
+              "subject_mode": "ehr_owner",
+              "time": "nearest_recorded_time",
+              "time_key": null
+            },
+            "fields": [
+              {
+                "field_id": "openehr-field:sha256:31a8f9a99073278a4402673c2d03e4cf2f1168f80ed2a5f83a6cb34f15007cdc",
+                "key": "problem_diagnosis.diagnosis",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0002]",
+                "scope": "block"
+              },
+              {
+                "field_id": "openehr-field:sha256:8bffa2a0d60fe521d5d14e816032c15cb46bb664ffa7d87db1bd86160a2304fc",
+                "key": "problem_diagnosis.date_time_clinically_recognised",
+                "missing_policy": "omit_optional",
+                "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0003]",
+                "scope": "block"
+              }
+            ],
+            "kind": "diagnosis_bf3dfe50",
+            "label": "Diagnosis",
+            "retain_null_facts": true,
+            "role": "clinical",
+            "subject": "patient"
+          }
+        ],
+        "model_contract": "openehr-fact-model/v1",
+        "phase": "recorded",
+        "source_coverage": {
+          "composition_archetype_id": "openEHR-EHR-COMPOSITION.report-result.v1",
+          "contract": "openehr-source-structure/v1",
+          "nodes": [
+            {
+              "path": "",
+              "rm_type": "COMPOSITION"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.conclusion.v0]",
+              "rm_type": "SECTION"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]",
+              "rm_type": "EVALUATION"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/data[at0001]/items[at0002]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/protocol[at0003]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/protocol[at0003]/items[openEHR-EHR-CLUSTER.document_entry_metadata.v0]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.conclusion.v0]/items[openEHR-EHR-EVALUATION.clinical_synopsis.v1]/protocol[at0003]/items[openEHR-EHR-CLUSTER.document_entry_metadata.v0]/items[at0001]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]",
+              "rm_type": "SECTION"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]",
+              "rm_type": "OBSERVATION"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]",
+              "rm_type": "HISTORY"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]",
+              "rm_type": "EVENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0005]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0101]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0001]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0024]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0015]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/state[at0112]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/protocol[at0004]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]",
+              "rm_type": "SECTION"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]",
+              "rm_type": "EVALUATION"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0002]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0003]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/protocol[at0032]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/context",
+              "rm_type": "EVENT_CONTEXT"
+            },
+            {
+              "path": "/context/other_context[at0001]",
+              "rm_type": "ITEM_TREE"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0001]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0002]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0003]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0004]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0011]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0012]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0005]/items[at0013]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0014]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0015]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0007]/items[at0016]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0020]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0021]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0009]/items[at0022]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0017]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0018]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0010]/items[at0019]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.admin_salut.v0]/items[at0023]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0001]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0002]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0003]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0004]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0009]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0010]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0011]",
+              "rm_type": "ELEMENT"
+            },
+            {
+              "path": "/context/other_context[at0001]/items[openEHR-EHR-CLUSTER.xds_metadata.v0]/items[at0032]",
+              "rm_type": "ELEMENT"
+            }
+          ],
+          "opt_digest": "sha256:efb766020840e164f368fe35c77c512cc534d3b2a3f55115509e93a692941f0c",
+          "slots": [
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.specimen(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0065]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/.*/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.laboratory_test_analyte.v1]/items[at0014]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.specimen_measurements(-[a-zA-Z0-9_]+)*\\.v1|openEHR-EHR-CLUSTER\\.inspection_body_fluid(-[a-zA-Z0-9_]+)*\\.v0/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0027]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.anatomical_location(-[a-zA-Z0-9_]+)*\\.v1|openEHR-EHR-CLUSTER\\.anatomical_location_circle(-[a-zA-Z0-9_]+)*\\.v1|openEHR-EHR-CLUSTER\\.anatomical_location_relative(-[a-zA-Z0-9_]+)*\\.v2/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0013]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.person(-[a-zA-Z0-9_]+)*\\.v1|openEHR-EHR-CLUSTER\\.organisation(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0071]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/.*/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0083]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.specimen_container(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0085]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.specimen_preparation(-[a-zA-Z0-9_]+)*\\.v1|openEHR-EHR-CLUSTER\\.specimen_preparation(-[a-zA-Z0-9_]+)*\\.v0/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0068]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.biobank_storage(-[a-zA-Z0-9_]+)*\\.v0|openEHR-EHR-CLUSTER\\.biobank_storage(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0100]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.specimen_transport(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0093]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.media_file(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[openEHR-EHR-CLUSTER.specimen.v1]/items[at0096]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/.*/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0122]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.media_file(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/data[at0003]/items[at0118]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/.*/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/data[at0001]/events[at0002]/state[at0112]/items[at0114]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.organisation(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/protocol[at0004]/items[at0017]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.device(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/protocol[at0004]/items[at0110]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/.*/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]/protocol[at0004]/items[at0117]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-OBSERVATION\\.imaging_exam_result(-[a-zA-Z0-9_]+)*\\.v0/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[at0002]",
+              "rm_type": "OBSERVATION"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-EVALUATION\\.clinical_synopsis(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[at0003]",
+              "rm_type": "EVALUATION"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.anatomical_location(-[a-zA-Z0-9_]+)*\\.v1|openEHR-EHR-CLUSTER\\.anatomical_location_circle\\.v1|openEHR-EHR-CLUSTER\\.anatomical_location_relative(-[a-zA-Z0-9_]+)*\\.v2/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0039]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/.*/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0043]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-CLUSTER\\.problem_qualifier(-[a-zA-Z0-9_]+)*\\.v2/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/data[at0001]/items[at0046]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/.*/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[openEHR-EHR-EVALUATION.problem_diagnosis.v1]/protocol[at0032]/items[at0071]",
+              "rm_type": "CLUSTER"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-ACTION\\.procedure(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[at0002]",
+              "rm_type": "ACTION"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-EVALUATION\\.exclusion_global(-[a-zA-Z0-9_]+)*\\.v1/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[at0003]",
+              "rm_type": "EVALUATION"
+            },
+            {
+              "closed": null,
+              "exclude_expressions": [],
+              "include_expressions": [
+                "archetype_id/value matches {/openEHR-EHR-EVALUATION\\.absence(-[a-zA-Z0-9_]+)*\\.v2/}"
+              ],
+              "occurrences": {
+                "lower": 0,
+                "upper": null,
+                "upper_unbounded": true
+              },
+              "path": "/content[openEHR-EHR-SECTION.problem_list.v0]/items[at0004]",
+              "rm_type": "EVALUATION"
+            }
+          ],
+          "template": "sample_laboratory_v0.4"
+        },
+        "source_metadata_policy": {
+          "composition_archetype_id": "openEHR-EHR-COMPOSITION.report-result.v1",
+          "observations": [
+            {
+              "archetype_id": "openEHR-EHR-OBSERVATION.laboratory_test_result.v1",
+              "path": "/content[openEHR-EHR-SECTION.diagnostic_reports.v0]/items[openEHR-EHR-OBSERVATION.laboratory_test_result.v1]"
+            }
+          ],
+          "opt_digest": "sha256:efb766020840e164f368fe35c77c512cc534d3b2a3f55115509e93a692941f0c",
+          "policy": "copied_composition_metadata/v1"
+        },
+        "template_name": "sample_laboratory_v0.4"
+      }
+    ],
+    "variables": [
+      {
+        "key": "clinical_synopsis.comment",
+        "label": "Comment",
+        "query_facets": {
+          "DV_TEXT": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "value"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:ecb7f50c56d24a786b7452055e734b5e25eaeaced95be6e3e8fdbdfc4f948da3",
+        "type": "raw"
+      },
+      {
+        "key": "document_entry_metadata.report_comment_date",
+        "label": "Report comment date",
+        "query_facets": {
+          "DV_DATE_TIME": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "value"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_DATE_TIME"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:ee5dc0f95c644dbd0e893dfa45de2b78aba80148f20a05f1626b95a4425356a4",
+        "type": "raw"
+      },
+      {
+        "key": "laboratory_test_analyte.analyte_name",
+        "label": "Analyte name",
+        "query_facets": {
+          "DV_CODED_TEXT": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "display"
+            },
+            {
+              "aql_path_suffix": "/value/defining_code/terminology_id/value",
+              "facet": "terminology"
+            },
+            {
+              "aql_path_suffix": "/value/defining_code/code_string",
+              "facet": "code"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_CODED_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:3e31262d82079c44cbf880015e186feeecba38088b42e87996981de002036df5",
+        "type": "raw"
+      },
+      {
+        "key": "laboratory_test_analyte.test_result",
+        "label": "Test result",
+        "query_facets": {
+          "DV_INTERVAL<DV_QUANTITY>": [
+            {
+              "aql_path_suffix": "/value/lower",
+              "facet": "lower"
+            },
+            {
+              "aql_path_suffix": "/value/upper",
+              "facet": "upper"
+            }
+          ],
+          "DV_QUANTITY": [
+            {
+              "aql_path_suffix": "/value/magnitude",
+              "facet": "magnitude"
+            },
+            {
+              "aql_path_suffix": "/value/units",
+              "facet": "units"
+            }
+          ],
+          "DV_TEXT": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "value"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_INTERVAL<DV_QUANTITY>",
+          "DV_QUANTITY",
+          "DV_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:7fb4fe43b38732e3ca2f4f837ed803917b00e2b3a04ef813c466346de3e994a0",
+        "type": "raw"
+      },
+      {
+        "key": "laboratory_test_result.specific_test_comment",
+        "label": "Specific test comment",
+        "query_facets": {
+          "DV_TEXT": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "value"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:9a928dc726c45aacff5e0595c256fe41c5befc192f2aa0086c9a60f53bfe1078",
+        "type": "raw"
+      },
+      {
+        "key": "laboratory_test_result.test_name",
+        "label": "Test name",
+        "query_facets": {
+          "DV_CODED_TEXT": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "display"
+            },
+            {
+              "aql_path_suffix": "/value/defining_code/terminology_id/value",
+              "facet": "terminology"
+            },
+            {
+              "aql_path_suffix": "/value/defining_code/code_string",
+              "facet": "code"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_CODED_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:a002ad4bf0c3c5def1271ee47d83ad33e6031eaa320214dd34ee1f6b1b88a130",
+        "type": "raw"
+      },
+      {
+        "key": "problem_diagnosis.date_time_clinically_recognised",
+        "label": "Date/time clinically recognised",
+        "query_facets": {
+          "DV_DATE_TIME": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "value"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_DATE_TIME"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:6fe89a705516c8e195839458ddfb55df432e4ed3b0b9101cc48b6bb612447e41",
+        "type": "raw"
+      },
+      {
+        "key": "problem_diagnosis.diagnosis",
+        "label": "Diagnosis",
+        "query_facets": {
+          "DV_CODED_TEXT": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "display"
+            },
+            {
+              "aql_path_suffix": "/value/defining_code/terminology_id/value",
+              "facet": "terminology"
+            },
+            {
+              "aql_path_suffix": "/value/defining_code/code_string",
+              "facet": "code"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_CODED_TEXT"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:e07ca74868c669573b9617cc245c6a76cfa81a9672aa47b097485bd36ea5bdf6",
+        "type": "raw"
+      },
+      {
+        "key": "specimen.collection_date_time",
+        "label": "Collection date/time",
+        "query_facets": {
+          "DV_DATE_TIME": [
+            {
+              "aql_path_suffix": "/value/value",
+              "facet": "value"
+            }
+          ]
+        },
+        "rm_types": [
+          "DV_DATE_TIME"
+        ],
+        "semantic_key": "openehr-semantic-key:sha256:119c01cd0d54e8cbb0c3d982c29058de90db451846313193ede449beec96fc6f",
+        "type": "raw"
+      }
+    ]
+  },
+  "effective_at": "2020-01-01T00:00:00+00:00",
+  "epoch": 1,
+  "retention": {
+    "mode": "retain"
+  },
+  "revision": "981c1fdf852e3a479d9d3ac7788342698712c3b71a98cfb300b05f5fe3486ab9",
+  "schema_version": 1
+}
