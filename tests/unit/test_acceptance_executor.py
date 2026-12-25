@@ -217,7 +217,8 @@ async def test_cancelling_marks_the_rest_not_run_and_keeps_executed_outcomes():
     assert "not_run" in outcomes.values()
     assert all(o.diagnostic is None for o in run.outcomes if o.outcome == "not_run")
     assert run.summary["scenarios"] == 6
-    assert run.phases[2].status == "failed" or run.phases[2].status == "skipped"
+    assert run.phases[2].status == "cancelled"  # the interrupted phase; later phases are "skipped"
+    assert all(p.status == "skipped" for p in run.phases[3:])
     assert store.runs["run-c"]["status"] == "cancelled"
 
 

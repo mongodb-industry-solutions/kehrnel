@@ -119,13 +119,36 @@ def build() -> dict:
     ]
 
     # --- AQL grammar acceptance (parameter-free contract cases) ---------------
+    # The contract cases were written against other templates. Grammar is what
+    # these scenarios test, so their archetypes and names are rebound to ones
+    # present in the corpus; a server may legitimately reject an archetype its
+    # dictionary has never seen.
+    corpus_archetypes = {
+        "COMPOSITION": LAB_ARCHETYPE,
+        "SECTION": "openEHR-EHR-SECTION.diagnostic_reports.v0",
+        "OBSERVATION": "openEHR-EHR-OBSERVATION.laboratory_test_result.v1",
+        "EVALUATION": "openEHR-EHR-EVALUATION.problem_diagnosis.v1",
+        "CLUSTER": "openEHR-EHR-CLUSTER.xds_metadata.v0",
+        "ACTION": "openEHR-EHR-ACTION.medication.v1",
+    }
+    known = set(corpus_archetypes.values()) | {IMM_ARCHETYPE}
+
+    def rebind(aql: str) -> str:
+        def swap(match: re.Match) -> str:
+            archetype = match.group(0)
+            if archetype in known:
+                return archetype
+            return corpus_archetypes.get(match.group(1), archetype)
+        aql = re.sub(r"openEHR-EHR-([A-Z_]+)\.[A-Za-z0-9_\-]+\.v\d+", swap, aql)
+        return aql.replace("'Husten'", "'Laboratory test results'")
+
     contract = json.loads((ROOT / "tests/fixtures/kehrnel-aql-contract.json").read_text())
     for case in contract["cases"]:
         if re.search(r"(?<!')\$[A-Za-z_]+(?!')", case["aql"].replace("'$literal'", "")):
             continue
         scenarios.append(rest(
             f"aql-g-{case['id'].replace('_', '-')}", "AQL grammar", f"Grammar: {case['id'].replace('_', ' ')}", f"{AQL} · grammar",
-            aql_request(case["aql"]), {"source": "rule", "ref": "accepted", "status": 200}, required=False, tags=["grammar"],
+            aql_request(rebind(case["aql"])), {"source": "rule", "ref": "accepted", "status": 200}, required=False, tags=["grammar"],
         ))
 
     # --- Stored queries (anonymised customer shapes, parameters bound to the corpus)
@@ -143,19 +166,20 @@ def build() -> dict:
     # --- COMPOSITION lifecycle (after AQL so the corpus counts stay exact) ----
     scenarios += [
         rest("comp-1", "COMPOSITION", "Create a canonical composition", f"{REST} · ehr/{{ehr_id}}/composition POST",
-             {"method": "POST", "path": "/ehr/{ehr:main}/composition", "body_fixture": "fixtures/laboratory-composition.json", "headers": {"prefer": "return=representation"}, "capture": {"composition:lab": {"json": "uid.value"}}},
+             {"method": "POST", "path": "/ehr/{ehr:main}/composition", "body_fixture": "fixtures/laboratory-composition.json", "headers": {"prefer": "return=representation"}, "capture": {"composition:lab": {"header": "etag"}}},
              {"source": "lifecycle", "status": 201, "value": {"archetype_details": {"template_id": {"value": LAB}}}}),
         rest("comp-2", "COMPOSITION", "Get a composition by version uid", f"{REST} · ehr/{{ehr_id}}/composition/{{version_uid}} GET",
              {"method": "GET", "path": "/ehr/{ehr:main}/composition/{composition:lab}"},
              {"source": "lifecycle", "status": 200, "value": {"uid": {"value": "{composition:lab}"}, "archetype_details": {"template_id": {"value": LAB}}}}),
         rest("comp-3", "COMPOSITION", "Update a composition creates the next version", f"{REST} · ehr/{{ehr_id}}/composition/{{preceding_version_uid}} PUT",
-             {"method": "PUT", "path": "/ehr/{ehr:main}/composition/{composition:lab}", "body_fixture": "fixtures/laboratory-composition.json", "headers": {"if-match": "\"{composition:lab}\"", "prefer": "return=representation"}, "capture": {"composition:lab2": {"json": "uid.value"}}},
+             {"method": "PUT", "path": "/ehr/{ehr:main}/composition/{composition:lab}", "body_fixture": "fixtures/laboratory-composition.json", "headers": {"if-match": "\"{composition:lab}\"", "prefer": "return=representation"}, "capture": {"composition:lab2": {"header": "etag"}}},
              {"source": "lifecycle", "status": 200, "value": {"archetype_details": {"template_id": {"value": LAB}}}}),
         rest("comp-4", "COMPOSITION", "Get a composition by base uid returns the latest version", f"{REST} · ehr/{{ehr_id}}/composition/{{uid}} GET",
              {"method": "GET", "path": "/ehr/{ehr:main}/composition/{composition:lab:base}"},
              {"source": "lifecycle", "status": 200, "value": {"uid": {"value": "{composition:lab2}"}}}),
         rest("comp-5", "COMPOSITION", "Update with a stale If-Match is refused", f"{REST} · composition PUT (412)",
-             {"method": "PUT", "path": "/ehr/{ehr:main}/composition/{composition:lab2}", "body_fixture": "fixtures/laboratory-composition.json", "headers": {"if-match": "\"{composition:lab}\""}},
+             # The URL carries the versioned-object uid; If-Match names a version that is no longer the latest.
+             {"method": "PUT", "path": "/ehr/{ehr:main}/composition/{composition:lab:base}", "body_fixture": "fixtures/laboratory-composition.json", "headers": {"if-match": "\"{composition:lab}\""}},
              {"source": "rejection", "status": 412}),
         rest("comp-6", "COMPOSITION", "Delete a composition", f"{REST} · composition DELETE",
              {"method": "DELETE", "path": "/ehr/{ehr:main}/composition/{composition:lab2}"},

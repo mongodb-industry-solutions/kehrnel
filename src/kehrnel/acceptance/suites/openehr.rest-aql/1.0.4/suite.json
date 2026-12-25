@@ -487,7 +487,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE c/name/value='007' AND c/name/value='$literal' AND c/name/value MATCHES {'false', '007', '$literal'} LIMIT 2",
+        "body_text": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.laboratory_test_result.v1] WHERE c/name/value='007' AND c/name/value='$literal' AND c/name/value MATCHES {'false', '007', '$literal'} LIMIT 2",
         "content_type": "text/plain"
       },
       "expected": {
@@ -509,7 +509,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2 and language/code_string='en'] LIMIT 2",
+        "body_text": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.laboratory_test_result.v1 and language/code_string='en'] LIMIT 2",
         "content_type": "text/plain"
       },
       "expected": {
@@ -531,7 +531,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT s/name/value AS symptom FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION s[openEHR-EHR-OBSERVATION.symptom_sign_screening.v0, 'Husten'] LIMIT 10",
+        "body_text": "SELECT s/name/value AS symptom FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] CONTAINS OBSERVATION s[openEHR-EHR-OBSERVATION.laboratory_test_result.v1, 'Laboratory test results'] LIMIT 10",
         "content_type": "text/plain"
       },
       "expected": {
@@ -553,7 +553,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT COUNT(DISTINCT e/ehr_id/value) AS patients FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>38",
+        "body_text": "SELECT COUNT(DISTINCT e/ehr_id/value) AS patients FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.laboratory_test_result.v1] WHERE t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>38",
         "content_type": "text/plain"
       },
       "expected": {
@@ -575,7 +575,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT ROUND(ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude),2) AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] LIMIT 2",
+        "body_text": "SELECT ROUND(ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude),2) AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.laboratory_test_result.v1] LIMIT 2",
         "content_type": "text/plain"
       },
       "expected": {
@@ -597,7 +597,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)>ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude) LIMIT 2",
+        "body_text": "SELECT t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.laboratory_test_result.v1] WHERE ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude)>ABS(t/data[at0002]/events[at0003]/data[at0001]/items[at9999]/value/magnitude) LIMIT 2",
         "content_type": "text/plain"
       },
       "expected": {
@@ -619,7 +619,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] NOT CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] LIMIT 2",
+        "body_text": "SELECT c/uid/value AS uid FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] NOT CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.laboratory_test_result.v1] LIMIT 2",
         "content_type": "text/plain"
       },
       "expected": {
@@ -641,7 +641,7 @@
       "request": {
         "method": "POST",
         "path": "/query/aql",
-        "body_text": "SELECT t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.body_temperature.v2] WHERE (t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>37 AND t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude<39) OR (t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>40 AND t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude<42) LIMIT 2",
+        "body_text": "SELECT t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude AS value FROM EHR e CONTAINS COMPOSITION c[openEHR-EHR-COMPOSITION.report-result.v1] CONTAINS OBSERVATION t[openEHR-EHR-OBSERVATION.laboratory_test_result.v1] WHERE (t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>37 AND t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude<39) OR (t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude>40 AND t/data[at0002]/events[at0003]/data[at0001]/items[at0004]/value/magnitude<42) LIMIT 2",
         "content_type": "text/plain"
       },
       "expected": {
@@ -779,7 +779,7 @@
         },
         "capture": {
           "composition:lab": {
-            "json": "uid.value"
+            "header": "etag"
           }
         }
       },
@@ -836,7 +836,7 @@
         },
         "capture": {
           "composition:lab2": {
-            "json": "uid.value"
+            "header": "etag"
           }
         }
       },
@@ -880,7 +880,7 @@
       "driver": "openehr_rest",
       "request": {
         "method": "PUT",
-        "path": "/ehr/{ehr:main}/composition/{composition:lab2}",
+        "path": "/ehr/{ehr:main}/composition/{composition:lab:base}",
         "body_fixture": "fixtures/laboratory-composition.json",
         "headers": {
           "if-match": "\"{composition:lab}\""

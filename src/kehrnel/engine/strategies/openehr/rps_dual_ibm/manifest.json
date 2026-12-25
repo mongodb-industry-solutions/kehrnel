@@ -522,6 +522,10 @@
             "type": "string",
             "default": "compositions_canonical_synthetic"
           },
+          "seed": {
+            "type": "integer",
+            "description": "Seeds the random generator so the same payload produces the same compositions (used by acceptance runs)."
+          },
           "write_batch_size": {
             "type": "integer",
             "minimum": 10,

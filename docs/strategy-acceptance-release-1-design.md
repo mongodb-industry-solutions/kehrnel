@@ -225,3 +225,44 @@ policy UI, suite authoring tools for customers.
    generator; identifiers stay random, which is why expectations are computed
    from the corpus rather than fixed. The corpus digest covers op, seed,
    payload and OPT digests: the recipe, not the bytes.
+
+## First live run (2026-12-24, `openehr.rps_dual` on a local Atlas deployment)
+
+Three judging rules were added after the first complete run, so that a
+representation difference never hides a correct answer and a correct answer
+never passes as spec-conformant:
+
+- **Row shape.** An AQL RESULTSET whose `rows` are objects keyed by column
+  name is compared by value after reordering into column order, and the
+  scenario is `partial`, since the standard returns each row as an array.
+- **Date-times by instant.** `2025-01-02T03:04:05` equals
+  `2025-01-02T03:04:05+00:00` and `…Z`; a value without a zone is taken as
+  UTC, as the generator wrote it.
+- **Ties under `ORDER BY … LIMIT`.** The evaluator returns the whole ordered
+  candidate list; any answer whose rows are all candidates and whose order
+  values equal the expected cut is accepted. The generator now draws distinct
+  timestamps (2018–2025, seeded), so ties are rare anyway.
+
+Two suite mistakes were fixed by the run: COMPOSITION captures take the
+version uid from the `ETag` header rather than the body, and the grammar
+scenarios bind their archetypes and names to ones the corpus actually
+contains. The reference immunization OPT declared a stray template id
+("prova conf TST"); it now declares `sample_immunization_list_v0.5` like the
+rest of the reference pack.
+
+Result: 44 scenarios, 24 passed, 14 partial, 6 failed, none blocked. The
+findings about the strategy, all honest and reproducible from the report:
+
+| Scenario | Finding |
+| --- | --- |
+| `tpl-1`, `ehr-2` | Template list and EHR use `_id` where the spec names `template_id` / `ehr_id` (partial) |
+| `aql-1` … `aql-10` | Correct answers, rows as objects instead of arrays (partial) |
+| `comp-1`, `comp-3` | `Prefer: return=representation` answers `{uid, time_created, data}` instead of the COMPOSITION (partial) |
+| `aql-11` | An unknown archetype predicate is ignored and returns rows instead of none |
+| `aql-12`, `aql-g-negated` | `NOT CONTAINS` is refused unless `X-AQL-Feature-Mode: extended` is sent |
+| `sq-get-all-diagnoses` | `FROM EHR CONTAINS …` without an alias is rejected |
+| `comp-7` | A deleted composition answers 200 instead of 204 |
+| `comp-9` | A malformed composition answers 422 instead of 400 |
+
+A required scenario can be `partial`, so "required passed" reads 13 of 29
+until these are addressed in the strategies, which is the point of the suite.

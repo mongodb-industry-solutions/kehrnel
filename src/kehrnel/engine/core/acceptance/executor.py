@@ -101,7 +101,7 @@ class RunExecutor:
         run.finished_at = now_iso()
         for state in run.phases:
             if state.status in ("pending", "running"):
-                state.status = "failed" if run.status == "failed" else "skipped"
+                state.status = "skipped"  # only the phase that raised keeps "failed"
         await self.store.finalize_run(run)
         return run
 
@@ -113,6 +113,10 @@ class RunExecutor:
         await self.store.update_run(self.run, ["phases", "status", "started_at"])
         try:
             await body()
+        except RunCancelled:
+            state.status = "cancelled"
+            state.finished_at = now_iso()
+            raise
         except Exception:
             state.status = "failed"
             state.finished_at = now_iso()

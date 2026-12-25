@@ -15,6 +15,7 @@ from ..errors import KehrnelError
 from . import report as _report
 from .drivers.openehr_rest import OpenEhrRestDriver
 from .executor import RunExecutor
+from .expectations import normalise_rows
 from .models import PHASES, PhaseState, Plan, Run, Suite, now_iso, validate_run_id
 from .planner import build_plan, release_of_store, require_test_store
 from .registry import SuiteRegistry
@@ -91,10 +92,10 @@ class AcceptanceService:
                 message=f"The sandbox did not answer a native AQL count (HTTP {answer.status}): {answer.error_message() or answer.error or 'no detail'}",
                 details={"data_store": store_id},
             )
-        rows = answer.body.get("rows") if isinstance(answer.body, dict) else None
+        rows, _ = normalise_rows(answer.body)
         try:
             return int(rows[0][0]) if rows and rows[0] else 0
-        except (TypeError, ValueError, IndexError):
+        except (TypeError, ValueError, IndexError, KeyError):
             return 0
 
     # ------------------------------------------------------------ API

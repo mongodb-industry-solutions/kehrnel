@@ -7,6 +7,8 @@ asks the strategy what the right answer is.
 from __future__ import annotations
 
 import json
+import re
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 from .corpus import CorpusInventory, evaluate_reference
@@ -19,12 +21,28 @@ UNSUPPORTED_STATUSES = {501}
 Judgement = Tuple[Outcome, Optional[str], Optional[Dict[str, Any]]]
 
 
+_ISO_DATETIME = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})?$")
+
+
 def _norm(value: Any) -> Any:
+    """A comparable form of a cell. Date-times compare by instant, not by spelling.
+
+    Servers may echo ``2025-01-02T03:04:05`` as ``2025-01-02T03:04:05+00:00``
+    or ``…Z``; a value without a zone is taken as UTC, as the generator wrote it.
+    """
     if value is None or isinstance(value, bool):
         return value
     if isinstance(value, (int, float)):
         return float(value)
     if isinstance(value, str):
+        if _ISO_DATETIME.match(value):
+            try:
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                return parsed.astimezone(timezone.utc).isoformat()
+            except ValueError:
+                return value
         return value
     return json.dumps(value, sort_keys=True, default=str)
 
@@ -38,13 +56,27 @@ def _preview(rows: List[Any], limit: int = 3) -> str:
     return text if len(text) <= 240 else text[:237] + "…"
 
 
-def compare_rows(expected: List[List[Any]], actual: Any, *, ordered: bool = False, order_column: Optional[int] = None, descending: bool = True) -> Optional[str]:
-    """``None`` when the rows match, else a message saying how they differ."""
+def compare_rows(expected: List[List[Any]], actual: Any, *, ordered: bool = False, order_column: Optional[int] = None, descending: bool = True, candidates: Optional[List[List[Any]]] = None) -> Optional[str]:
+    """``None`` when the rows match, else a message saying how they differ.
+
+    ``candidates`` is the full ordered row set before ``LIMIT``. When given,
+    an answer is accepted if every row is a candidate and the order-column
+    values are exactly those of the expected cut: rows that tie on the order
+    value may legitimately be returned in any combination.
+    """
     if not isinstance(actual, list):
         return "The answer has no rows."
     if len(expected) != len(actual):
         return f"Expected {len(expected)} rows, got {len(actual)}."
-    if sorted(_row_key(r) for r in expected) != sorted(_row_key(list(r) if isinstance(r, list) else [r]) for r in actual):
+    actual_rows = [list(r) if isinstance(r, list) else [r] for r in actual]
+    exact = sorted(_row_key(r) for r in expected) == sorted(_row_key(r) for r in actual_rows)
+    if not exact and candidates is not None and order_column is not None:
+        pool = [_row_key(r) for r in candidates]
+        all_candidates = all(_row_key(r) in pool for r in actual_rows)
+        order_values = lambda rows: sorted(str(r[order_column]) if len(r) > order_column and r[order_column] is not None else "" for r in rows)
+        if all_candidates and order_values(expected) == order_values(actual_rows):
+            exact = True
+    if not exact:
         return f"Rows differ. Expected {_preview(expected)}, got {_preview(actual)}."
     if ordered and order_column is not None and len(actual) > 1:
         values = [str(row[order_column]) if isinstance(row, list) and len(row) > order_column and row[order_column] is not None else None for row in actual]
@@ -53,6 +85,33 @@ def compare_rows(expected: List[List[Any]], actual: Any, *, ordered: bool = Fals
         if present != expected_order:
             return f"Rows are right but not in {'descending' if descending else 'ascending'} order."
     return None
+
+
+ROW_SHAPE_NOTE = "Rows are objects keyed by column name; the openEHR result set returns each row as an array in column order."
+
+
+def normalise_rows(body: Any) -> tuple[Optional[List[Any]], bool]:
+    """Rows as arrays in column order, plus whether the answer deviated from that shape.
+
+    The openEHR RESULTSET carries ``rows`` as arrays aligned with ``columns``.
+    An implementation that answers objects keyed by column name still carries
+    the same values, so the values are compared and the shape is reported
+    separately (``partial``) instead of hiding the data behind a hard failure.
+    """
+    rows = body.get("rows") if isinstance(body, dict) else None
+    if not isinstance(rows, list):
+        return None, False
+    if not any(isinstance(row, dict) for row in rows):
+        return rows, False
+    names = column_names(body) or []
+    normalised: List[Any] = []
+    for row in rows:
+        if isinstance(row, dict):
+            keys = names if names and all(name in row for name in names) else list(row.keys())
+            normalised.append([row.get(key) for key in keys])
+        else:
+            normalised.append(row)
+    return normalised, True
 
 
 def column_names(body: Any) -> Optional[List[str]]:
@@ -164,23 +223,27 @@ def judge(scenario: Scenario, answer: DriverAnswer, inventory: Optional[CorpusIn
         ordered = bool(reference.get("ordered"))
         order_column = reference.get("order_column")
         descending = bool(reference.get("descending", True))
+        candidates = reference.get("candidates")
     else:
         rows = list(expected.rows or [])
         ordered = bool(expected.ordered)
         order_column = None
         descending = True
+        candidates = None
         if expected.row_count is not None and not rows:
             count = answer.row_count()
             if count != expected.row_count:
                 return Outcome.failed, f"Expected {expected.row_count} rows, got {count}.", artifact
             return Outcome.passed, None, None
 
-    body_rows = answer.body.get("rows") if isinstance(answer.body, dict) else None
-    problem = compare_rows(rows, body_rows, ordered=ordered, order_column=order_column, descending=descending)
+    body_rows, shape_deviates = normalise_rows(answer.body)
+    problem = compare_rows(rows, body_rows, ordered=ordered, order_column=order_column, descending=descending, candidates=candidates)
     if problem:
         return Outcome.failed, problem, {**artifact, "expected": {"rows": rows}}
     if expected.columns:
         names = column_names(answer.body)
         if names != list(expected.columns):
             return Outcome.partial, f"Rows match, but columns {names} differ from the declared {list(expected.columns)}.", {**artifact, "expected": {"columns": expected.columns}}
+    if shape_deviates:
+        return Outcome.partial, f"Rows match. {ROW_SHAPE_NOTE}", artifact
     return Outcome.passed, None, None

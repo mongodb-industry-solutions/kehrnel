@@ -6,7 +6,7 @@ from pathlib import Path
 
 from kehrnel.engine.core.acceptance.corpus import CorpusInventory, evaluate_reference, resolve_corpus_placeholder, rm_path_values
 from kehrnel.engine.core.acceptance.drivers.base import DriverAnswer
-from kehrnel.engine.core.acceptance.expectations import compare_rows, fragment_mismatch, judge
+from kehrnel.engine.core.acceptance.expectations import compare_rows, fragment_mismatch, judge, normalise_rows
 from kehrnel.engine.core.acceptance.models import Expectation, Outcome, Scenario
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,6 +62,36 @@ def test_compare_rows_is_order_insensitive_unless_asked():
     assert "differ" in compare_rows([["a"]], [["b"]])
     assert compare_rows([["e1", "2024"], ["e2", "2023"]], [["e2", "2023"], ["e1", "2024"]], ordered=True, order_column=1, descending=True).startswith("Rows are right but not")
     assert compare_rows([["e1", "2024"], ["e2", "2023"]], [["e1", "2024"], ["e2", "2023"]], ordered=True, order_column=1, descending=True) is None
+
+
+def test_compare_rows_treats_date_times_by_instant_not_spelling():
+    assert compare_rows([["e1", "2025-01-02T03:04:05"]], [["e1", "2025-01-02T03:04:05+00:00"]]) is None
+    assert compare_rows([["e1", "2025-01-02T03:04:05"]], [["e1", "2025-01-02T03:04:05Z"]]) is None
+    assert compare_rows([["e1", "2025-01-02T03:04:05"]], [["e1", "2025-01-02T04:04:05+01:00"]]) is None
+    assert "differ" in compare_rows([["e1", "2025-01-02T03:04:05"]], [["e1", "2025-01-02T03:04:06"]])
+
+
+def test_compare_rows_accepts_any_valid_cut_among_ties_when_candidates_are_known():
+    candidates = [["e1", "2024"], ["e2", "2024"], ["e3", "2024"], ["e4", "2023"]]
+    expected = candidates[:2]  # the evaluator's cut for LIMIT 2
+    assert compare_rows(expected, [["e3", "2024"], ["e1", "2024"]], ordered=True, order_column=1, candidates=candidates) is None
+    # a row outside the corpus, or a wrong order value, is still a failure
+    assert "differ" in compare_rows(expected, [["e9", "2024"], ["e1", "2024"]], ordered=True, order_column=1, candidates=candidates)
+    assert "differ" in compare_rows(expected, [["e4", "2023"], ["e1", "2024"]], ordered=True, order_column=1, candidates=candidates)
+    # without candidates the comparison stays exact
+    assert "differ" in compare_rows(expected, [["e3", "2024"], ["e1", "2024"]], ordered=True, order_column=1)
+
+
+def test_object_rows_are_compared_by_value_and_reported_as_partial():
+    body = {"columns": [{"name": "ehrId"}, {"name": "n"}], "rows": [{"ehrId": "e1", "n": 2}, {"ehrId": "e2", "n": 1}]}
+    rows, deviates = normalise_rows(body)
+    assert deviates and rows == [["e1", 2], ["e2", 1]]
+    assert normalise_rows({"rows": [["e1", 2]]}) == ([["e1", 2]], False)
+    scenario = _scenario({"source": "fixture", "rows": [["e2", 1], ["e1", 2]]})
+    outcome, message, _ = judge(scenario, DriverAnswer(status=200, body=body), None)
+    assert outcome == Outcome.partial and "objects keyed by column name" in message
+    wrong = {"columns": body["columns"], "rows": [{"ehrId": "e1", "n": 3}, {"ehrId": "e2", "n": 1}]}
+    assert judge(scenario, DriverAnswer(status=200, body=wrong), None)[0] == Outcome.failed
 
 
 def test_fragment_mismatch_reports_the_first_difference():

@@ -138,6 +138,7 @@ Generate synthetic datasets in batch from source instances and/or model catalog
 | `plan_only` | boolean | no |  |
 | `store_canonical` | boolean | no |  |
 | `canonical_collection` | string | no |  |
+| `seed` | integer | no | Seeds the random generator so the same payload produces the same compositions (used by acceptance runs). |
 | `write_batch_size` | integer | no |  |
 | `model_source` | object | no |  |
 | `models` | array | no |  |

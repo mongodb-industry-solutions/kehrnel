@@ -22,6 +22,26 @@ from kehrnel.engine.common.mapping.mapping_engine import apply_mapping
 import re
 
 
+# Synthetic date-times are drawn from this window so generated corpora carry
+# realistic, distinct timestamps (ORDER BY, ranges). They follow the module
+# ``random`` state, so a seeded run reproduces the same values.
+_SYNTHETIC_EPOCH_START = dt.datetime(2018, 1, 1)
+_SYNTHETIC_EPOCH_SECONDS = int((dt.datetime(2025, 12, 31, 23, 59, 59) - _SYNTHETIC_EPOCH_START).total_seconds())
+
+
+def random_datetime() -> str:
+    """An ISO 8601 date-time (seconds precision, no zone) inside the synthetic window."""
+    moment = _SYNTHETIC_EPOCH_START + dt.timedelta(seconds=random.randint(0, _SYNTHETIC_EPOCH_SECONDS))
+    return moment.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def random_datetime_interval(max_span_seconds: int = 6 * 3600) -> tuple[str, str]:
+    """A (start, end) pair where end is between 0 and ``max_span_seconds`` after start."""
+    start = _SYNTHETIC_EPOCH_START + dt.timedelta(seconds=random.randint(0, _SYNTHETIC_EPOCH_SECONDS - max_span_seconds))
+    end = start + dt.timedelta(seconds=random.randint(0, max_span_seconds))
+    return start.strftime("%Y-%m-%dT%H:%M:%S"), end.strftime("%Y-%m-%dT%H:%M:%S")
+
+
 # ════════════════════════════════════════════════════════════════════════════
 # Data Models for Constraints
 # ════════════════════════════════════════════════════════════════════════════
@@ -633,7 +653,7 @@ class kehrnelGenerator:
         # DV_DATE_TIME
         # ──────────────────────────────────────────────────────────────
         if rm_type == "DV_DATE_TIME":
-            result["value"] = "2022-02-03T04:05:06"
+            result["value"] = random_datetime()
             return result
 
         # ──────────────────────────────────────────────────────────────
@@ -647,8 +667,8 @@ class kehrnelGenerator:
                 "upper_unbounded": False,
                 "lower_included": False,
                 "upper_included": False,
-                "lower": {"_type": "DV_DATE_TIME", "value": "2022-02-03T04:05:06"},
-                "upper": {"_type": "DV_DATE_TIME", "value": "2022-02-03T04:05:06"}
+                "lower": {"_type": "DV_DATE_TIME", "value": (interval := random_datetime_interval())[0]},
+                "upper": {"_type": "DV_DATE_TIME", "value": interval[1]}
             })
             return result
 
@@ -739,7 +759,7 @@ class kehrnelGenerator:
                 return random.choice([True, False])
                 
         elif constraint_type == "C_DATE_TIME":
-            return "2022-02-03T04:05:06"
+            return random_datetime()
         
         return None
     
@@ -806,13 +826,14 @@ class kehrnelGenerator:
                 })
 
         elif rm_type == "EVENT_CONTEXT":
+            started, ended = random_datetime_interval()
             result.setdefault("start_time", {
                 "_type": "DV_DATE_TIME",
-                "value": "2022-02-03T04:05:06"
+                "value": started
             })
             result.setdefault("end_time", {
                 "_type": "DV_DATE_TIME",
-                "value": "2022-02-03T04:05:06"
+                "value": ended
             })
             result.setdefault("setting", {
                 "_type": "DV_CODED_TEXT",

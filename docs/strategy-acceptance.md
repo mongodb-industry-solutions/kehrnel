@@ -184,6 +184,13 @@ which records match; invalid requests that must be rejected without partial
 writes. The corpus digest is part of the comparison key, so changing the
 generator or seed starts a new comparison series.
 
+Judging rules that keep outcomes honest: an answer with the right values in a
+non-standard shape (rows as objects, `_id` for `ehr_id`, a wrapped
+representation) is `partial`, never `passed` and never `failed`; date-times
+compare by instant, not spelling; `ORDER BY … LIMIT` accepts any valid cut
+among rows that tie on the order value. Captures of created resources use the
+`ETag` header the standard guarantees, not the response body.
+
 ### API
 
 Admin router, same auth and scope headers as data stores.

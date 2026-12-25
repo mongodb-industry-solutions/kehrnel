@@ -156,9 +156,12 @@ def _compositions_ordered(inventory: CorpusInventory, args: Dict[str, Any]) -> D
     if descending:
         # None sorts last in both directions.
         rows = [r for r in rows if r[1] is not None] + [r for r in rows if r[1] is None]
+    candidates = list(rows)
     if isinstance(limit, int) and limit > 0:
         rows = rows[:limit]
-    return {"rows": rows, "ordered": True, "order_column": 1, "descending": descending}
+    # ``candidates`` lets the judge accept any valid cut among rows that tie on
+    # the order value: ORDER BY … LIMIT n is not deterministic across ties.
+    return {"rows": rows, "candidates": candidates, "ordered": True, "order_column": 1, "descending": descending}
 
 
 def _count_where_path_equals(inventory: CorpusInventory, args: Dict[str, Any]) -> Dict[str, Any]:
