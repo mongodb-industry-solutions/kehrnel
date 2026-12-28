@@ -53,6 +53,57 @@ def validation_specification():
     return document
 
 
+def _specific_errors(error):
+    """Follow only the declared RM type, never errors from unrelated alternatives.
+
+    This selects diagnostics after the complete schema has rejected the value;
+    it does not replace or weaken oneOf validation.
+    """
+    if error.validator in {"oneOf", "anyOf"} and isinstance(error.instance, dict):
+        discriminator = error.schema.get("discriminator", {})
+        kind = error.instance.get(discriminator.get("propertyName", "_type"))
+        mapping = discriminator.get("mapping", {})
+        reference = mapping.get(kind) if isinstance(kind, str) else None
+        branches = error.schema.get(error.validator, [])
+        matches = [
+            i for i, branch in enumerate(branches)
+            if reference and branch.get("$ref") == reference
+        ]
+        if len(matches) == 1:
+            children = [e for e in error.context
+                        if e.schema_path and e.schema_path[0] == matches[0]]
+            if children:
+                for child in children:
+                    yield from _specific_errors(child)
+                return
+    yield error
+
+
+def _rm_issues(errors):
+    seen = set()
+    for outer in errors:
+        for error in _specific_errors(outer):
+            path = "/" + "/".join(str(p).replace("~", "~0").replace("/", "~1")
+                                    for p in error.absolute_path)
+            expected = error.validator_value if error.validator == "required" else None
+            missing = ([key for key in expected if key not in error.instance]
+                       if expected and isinstance(error.instance, dict) else [])
+            for field in missing or [None]:
+                location = (
+                    path.rstrip("/") + "/" + field.replace("~", "~0").replace("/", "~1")
+                    if field is not None else path
+                )
+                key = (location, error.validator)
+                if key in seen:
+                    continue
+                seen.add(key)
+                # jsonschema's raw message can include submitted clinical values.
+                message = (f"'{field}' is a required property" if field is not None
+                           else f"Value does not satisfy the {error.validator} constraint")
+                yield {"path": location, "constraint": error.validator,
+                       "expected": expected, "message": message}
+
+
 def validate_rm(value, name, *, status_code=422):
     from kehrnel.engine.domains.openehr.temporal import has_storage_marker
 
@@ -61,27 +112,14 @@ def validate_rm(value, name, *, status_code=422):
             status_code, "Internal storage metadata is not a canonical RM attribute"
         )
     validate_values(value, status_code=status_code)
-    errors = list(islice(schema_validator(name).iter_errors(value), 20))
-    if errors:
+    issues = list(islice(_rm_issues(schema_validator(name).iter_errors(value)), 20))
+    if issues:
         raise HTTPException(
             status_code,
             {
                 "code": "OPENEHR_RM_VALIDATION_FAILED",
                 "message": "Resource does not satisfy the openEHR JSON contract",
-                "issues": [
-                    {
-                        "path": "/"
-                        + "/".join(
-                            str(p).replace("~", "~0").replace("/", "~1")
-                            for p in e.absolute_path
-                        ),
-                        "constraint": e.validator,
-                        "expected": (
-                            e.validator_value if e.validator == "required" else None
-                        ),
-                    }
-                    for e in errors
-                ],
+                "issues": issues,
             },
         )
 
