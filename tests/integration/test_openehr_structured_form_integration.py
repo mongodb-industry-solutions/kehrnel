@@ -14,6 +14,37 @@ from kehrnel.engine.domains.openehr.testing.structured import (
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('format', ['STRUCTURED', 'FLAT'])
+async def test_empty_quantity_events_create_read_and_roundtrip(api, structured, format):
+    from tests.unit.test_openehr_simplified_formats import fixture_opt
+    from tests.unit.test_openehr_empty_events import empty_events
+    from kehrnel.engine.domains.openehr.simplified.codec import structured_to_flat
+
+    http, db, ehr = api
+    xml = fixture_opt(require_measurement=False).replace('Vitals.test', 'EmptyEvents.example')
+    registered = await http.post('/openehr/v1/definition/template/adl1.4',
+                                 content=xml, headers={'Content-Type': 'application/xml'})
+    assert registered.status_code == 201, registered.text
+    codec = SimplifiedCompositionCodec.from_opt(xml)
+    payload = empty_events(structured, {'|magnitude': None, '|unit': 'mm[Hg]'})
+    if format == 'FLAT':
+        payload = structured_to_flat(payload, codec.template)
+    endpoint = f'/openehr/v1/ehr/{ehr}/composition'
+    saved = await http.post(endpoint, params={'format': format, 'templateId': 'EmptyEvents.example'},
+                            json=payload, headers={'Prefer': 'return=representation'})
+    assert saved.status_code == 201, saved.text
+    document = saved.json()
+    assert len(document['content']) == 1
+    assert document['content'][0]['items'][0]['_type'] == 'EVALUATION'
+    uid = document['uid']['value']
+    assert (await http.get(endpoint + '/' + uid)).json() == document
+    wire = await http.get(endpoint + '/' + uid, params={'format': format})
+    assert wire.status_code == 200, wire.text
+    assert codec.decode(wire.json(), format=format) == document
+    assert await db.compositions.count_documents({}) == 1
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize('state,index', [('529', 0), ('245', 1), ('530', 2), ('531', 3), ('532', 4)])
 async def test_structured_form_create_read_update_delete(api, structured, state, index):
     http, db, ehr = api
