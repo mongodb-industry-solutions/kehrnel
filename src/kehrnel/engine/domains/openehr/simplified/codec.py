@@ -294,6 +294,11 @@ class SimplifiedCompositionCodec:
             return None
         if node.leaf:
             if empty_leaf(node, value, path):
+                if node.minimum > 0:
+                    raise SimplifiedFormatError(
+                        path, "Required template value is empty",
+                        "OPENEHR_TEMPLATE_VALIDATION_FAILED",
+                    )
                 return None
             leaf = decode_leaf(node, value, path)
             return (
@@ -331,7 +336,7 @@ class SimplifiedCompositionCodec:
             )
         # Containers populated only by form placeholders have no authored data.
         # Required occurrences still fail registered OPT validation afterwards.
-        if not result and node.rm_type in {"CLUSTER", "SECTION"}:
+        if not result and node.rm_type in {"CLUSTER", "SECTION", "HISTORY"} | EVENTS | ENTRIES:
             return None
         return {**self._base(node), **result}
 
