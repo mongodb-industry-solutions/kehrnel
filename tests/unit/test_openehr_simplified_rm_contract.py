@@ -50,7 +50,7 @@ async def test_complete_placeholder_payload_passes_rm_opt_and_roundtrips(monkeyp
     assert canonical["context"]["start_time"]["value"] == "2026-12-23T00:00:00+05:30"
     assert canonical["context"]["health_care_facility"] == {
         "_type": "PARTY_IDENTIFIED", "name": "Example clinic",
-        "identifiers": [{"_type": "DV_IDENTIFIER", "id": "ORG-12345", "issuer": "example-authority", "type": "ISO_OID"}],
+        "external_ref": {"_type": "PARTY_REF", "id": {"_type": "GENERIC_ID", "value": "ORG-12345", "scheme": "ISO_OID"}, "namespace": "example-authority", "type": "PARTY"},
     }
     encoded = codec.encode(canonical, format=format)
     assert codec.decode(encoded, format=format) == canonical
@@ -91,10 +91,9 @@ def test_business_and_explicit_identifiers_are_both_preserved():
     result = party({"|name": "Example clinic", "|id": "ORG-12345", "|id_scheme": "regional-code", "|id_namespace": "regional-registry",
                     "_identifier": [{"|id": "secondary", "|issuer": "another-registry", "|type": "hospital"}]})
     assert result["identifiers"] == [
-        {"_type": "DV_IDENTIFIER", "id": "ORG-12345", "issuer": "regional-registry", "type": "regional-code"},
         {"_type": "DV_IDENTIFIER", "id": "secondary", "issuer": "another-registry", "type": "hospital"},
     ]
-    assert "external_ref" not in result
+    assert result["external_ref"] == {"_type": "PARTY_REF", "id": {"_type": "GENERIC_ID", "value": "ORG-12345", "scheme": "regional-code"}, "namespace": "regional-registry", "type": "PARTY"}
     validate_rm(result, "UPartyProxy")
     schema_validator("UPartyProxy").evolve(format_checker=FormatChecker()).validate(result)
 
@@ -120,10 +119,12 @@ def test_invalid_or_ambiguous_party_fields_fail_explicitly(fields):
 def test_other_party_ids_are_preserved_without_violating_uuid_format(identifier, scheme):
     result = party({"|name": "Example clinic", "|id": identifier,
                     "|id_scheme": scheme, "|id_namespace": "registry"})
-    assert "external_ref" not in result
-    assert result["identifiers"] == [{
-        "_type": "DV_IDENTIFIER", "id": identifier, "issuer": "registry", "type": scheme,
-    }]
+    assert "identifiers" not in result
+    assert result["external_ref"] == {
+        "_type": "PARTY_REF", "id": {"_type": "GENERIC_ID", "value": identifier, "scheme": scheme},
+        "namespace": "registry", "type": "PARTY",
+    }
+    validate_rm(result, "UPartyProxy")
     schema_validator("UPartyProxy").evolve(format_checker=FormatChecker()).validate(result)
 
 

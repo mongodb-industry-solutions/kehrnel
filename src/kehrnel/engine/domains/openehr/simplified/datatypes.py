@@ -17,9 +17,9 @@ from .terminology import OPENEHR_GROUPS, OPENEHR_TERMS
 
 def _uuid_party_id(value, scheme):
     """Use UUID references to satisfy the published REST JSON format contract."""
-    return scheme.upper() in {"", "UUID"} and bool(re.fullmatch(
-        r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value
-    ))
+    return scheme.upper() in {"", "UUID"} and bool(
+        re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", value)
+    )
 
 
 def code_phrase(code, terminology):
@@ -107,9 +107,13 @@ def locatable_name(node):
     candidates = []
     for spec in coded_choices:
         codes, terminology = code_constraints(spec)
-        labels = node.terms if terminology == "local" else {
-            code: {"text": label} for code, label in OPENEHR_TERMS.items()
-        } if terminology == "openehr" else {}
+        labels = (
+            node.terms
+            if terminology == "local"
+            else {code: {"text": label} for code, label in OPENEHR_TERMS.items()}
+            if terminology == "openehr"
+            else {}
+        )
         matching = [c for c in codes if labels.get(c, {}).get("text") == node.name]
         selected = matching if matching else codes if len(set(codes)) == 1 else []
         for code in selected:
@@ -228,7 +232,20 @@ def decode_leaf(node, value, path):
             allowed.update({"HIER_OBJECT_ID", "OBJECT_VERSION_ID"})
         if "DV_TEXT" in allowed:
             allowed.add("DV_CODED_TEXT")
-        if raw.get("_type") not in allowed:
+        actual_type = raw.get("_type")
+        if (
+            actual_type is None
+            and len(allowed) == 1
+            and allowed
+            <= {
+                "FEEDER_AUDIT",
+                "FEEDER_AUDIT_DETAILS",
+                "TERM_MAPPING",
+                "REFERENCE_RANGE",
+            }
+        ):
+            actual_type = next(iter(allowed))
+        if not isinstance(actual_type, str) or actual_type not in allowed:
             raise SimplifiedFormatError(
                 path, "Raw value type is not permitted by the OPT"
             )
@@ -236,6 +253,11 @@ def decode_leaf(node, value, path):
         return raw
     # Prefer coding when a code is present, and ordinary text when it is not.
     candidates = list(zip(types, specs))
+    if "code" in p and "DV_TEXT" in types and "DV_CODED_TEXT" not in types:
+        candidates.insert(
+            0,
+            ("DV_CODED_TEXT", next(s for t, s in zip(types, specs) if t == "DV_TEXT")),
+        )
     candidates.sort(
         key=lambda ts: (
             0
@@ -260,9 +282,23 @@ def decode_leaf(node, value, path):
 # Blank form input is normalized before RM construction. This is a declared
 # compatibility policy, not permission to store an empty numeric RM value.
 EMPTY_FORM_TYPES = {
-    "DV_TEXT", "DV_CODED_TEXT", "DV_BOOLEAN", "DV_COUNT", "DV_QUANTITY",
-    "DV_PROPORTION", "DV_ORDINAL", "DV_IDENTIFIER", "DV_DATE", "DV_DATE_TIME",
-    "DV_TIME", "DV_DURATION", "DV_URI", "DV_EHR_URI", "DV_PARSABLE",
+    "DV_TEXT",
+    "DV_CODED_TEXT",
+    "DV_BOOLEAN",
+    "DV_COUNT",
+    "DV_QUANTITY",
+    "DV_PROPORTION",
+    "DV_ORDINAL",
+    "DV_IDENTIFIER",
+    "DV_DATE",
+    "DV_DATE_TIME",
+    "DV_TIME",
+    "DV_DURATION",
+    "DV_URI",
+    "DV_EHR_URI",
+    "DV_PARSABLE",
+    "DV_MULTIMEDIA",
+    "DV_INTERVAL",
 }
 
 
@@ -280,7 +316,7 @@ def empty_leaf(node, value, path=""):
     if value is None:
         return True
     _, choices, value = _choice_value(node, value, path)
-    types = set(choices)
+    types = {t.split("<", 1)[0] for t in choices}
     if value is None:
         return True
     if not isinstance(value, dict):
@@ -298,23 +334,57 @@ def empty_leaf(node, value, path=""):
         return all(_blank(v) for v in p.values())
     if "DV_COUNT" in types and set(p) <= {"", "magnitude"}:
         return all(_blank(v) for v in p.values())
-    if ("DV_QUANTITY" in types and _blank(p.get("magnitude"))
-            and set(p) <= {"magnitude", "unit", "precision"}):
+    if (
+        "DV_QUANTITY" in types
+        and _blank(p.get("magnitude"))
+        and set(p) <= {"magnitude", "unit", "precision"}
+    ):
         return True
-    if (types & {"DV_CODED_TEXT", "CODE_PHRASE", "DV_ORDINAL"}
-            and all(_blank(p.get(k)) for k in ("code", "value", "ordinal"))
-            and set(p) <= {"code", "value", "ordinal", "terminology"}):
+    if (
+        types & {"DV_CODED_TEXT", "CODE_PHRASE", "DV_ORDINAL"}
+        and all(_blank(p.get(k)) for k in ("code", "value", "ordinal"))
+        and set(p) <= {"code", "value", "ordinal", "terminology"}
+    ):
         return True
-    if ("DV_PROPORTION" in types
-            and all(_blank(p.get(k)) for k in ("numerator", "denominator"))
-            and set(p) <= {"numerator", "denominator", "type", "precision"}):
+    if (
+        "DV_PROPORTION" in types
+        and all(_blank(p.get(k)) for k in ("numerator", "denominator"))
+        and set(p) <= {"numerator", "denominator", "type", "precision"}
+    ):
         return True
-    if ("DV_IDENTIFIER" in types and _blank(p.get("id", p.get("")))
-            and set(p) <= {"", "id", "issuer", "assigner", "type"}):
+    if (
+        "DV_IDENTIFIER" in types
+        and _blank(p.get("id", p.get("")))
+        and set(p) <= {"", "id", "issuer", "assigner", "type"}
+    ):
         return True
-    if ("DV_PARSABLE" in types and _blank(p.get("value", p.get("")))
-            and set(p) <= {"", "value", "formalism"}):
+    if (
+        "DV_PARSABLE" in types
+        and _blank(p.get("value", p.get("")))
+        and set(p) <= {"", "value", "formalism"}
+    ):
         return True
+    if (
+        "DV_MULTIMEDIA" in types
+        and all(_blank(p.get(k)) for k in ("", "data"))
+        and set(p) <= {"", "data", "mediatype", "size", "alternatetext"}
+    ):
+        return True
+    if "DV_INTERVAL" in types and set(p) <= {
+        "lower",
+        "upper",
+        "lower_included",
+        "upper_included",
+        "lower_unbounded",
+        "upper_unbounded",
+    }:
+        if p.get("lower_unbounded") is True or p.get("upper_unbounded") is True:
+            return False
+
+        def blank_bound(v):
+            return _blank(v) or v == [] or v == [None] or v == [""]
+
+        return all(blank_bound(p.get(k)) for k in ("lower", "upper"))
     if "DV_TEXT" in types and set(p) == {"other"}:
         return _blank(p["other"])
     return False
@@ -328,21 +398,33 @@ def _duration_components(p, path):
     _check_keys(p, DURATION_COMPONENTS, path)
     parts = {}
     for component, value in p.items():
+        if isinstance(value, list) and len(value) == 1:
+            value = value[0]
         if _blank(value):
             continue
         value = _number(value, path + "/" + component, integral=component != "second")
         if value < 0:
-            raise SimplifiedFormatError(path + "/" + component, "Duration components must be nonnegative")
+            raise SimplifiedFormatError(
+                path + "/" + component, "Duration components must be nonnegative"
+            )
         parts[component] = format(Decimal(str(value)), "f")
     if not parts:
         raise SimplifiedFormatError(path, "Supply a duration value")
-    date_part = "".join(parts[k] + suffix for k, suffix in
-                        (("year", "Y"), ("month", "M"), ("week", "W"), ("day", "D"))
-                        if k in parts and Decimal(parts[k]) != 0)
-    time_part = "".join(parts[k] + suffix for k, suffix in
-                        (("hour", "H"), ("minute", "M"), ("second", "S"))
-                        if k in parts and Decimal(parts[k]) != 0)
-    return "P" + date_part + ("T" + time_part if time_part else "") if date_part or time_part else "PT0S"
+    date_part = "".join(
+        parts[k] + suffix
+        for k, suffix in (("year", "Y"), ("month", "M"), ("week", "W"), ("day", "D"))
+        if k in parts and Decimal(parts[k]) != 0
+    )
+    time_part = "".join(
+        parts[k] + suffix
+        for k, suffix in (("hour", "H"), ("minute", "M"), ("second", "S"))
+        if k in parts and Decimal(parts[k]) != 0
+    )
+    return (
+        "P" + date_part + ("T" + time_part if time_part else "")
+        if date_part or time_part
+        else "PT0S"
+    )
 
 
 def validate_raw_value(node, value, path):
@@ -370,6 +452,12 @@ def validate_raw_value(node, value, path):
         }
     elif rm in {"DV_CODED_TEXT", "CODE_PHRASE"}:
         dc = value.get("defining_code", {}) if rm == "DV_CODED_TEXT" else value
+        if not isinstance(dc, dict) or not isinstance(
+            dc.get("terminology_id", {}), dict
+        ):
+            raise SimplifiedFormatError(
+                path, "Canonical code and terminology must be objects"
+            )
         props = {
             "code": dc.get("code_string"),
             "terminology": dc.get("terminology_id", {}).get("value"),
@@ -378,7 +466,17 @@ def validate_raw_value(node, value, path):
             props["value"] = value.get("value")
     elif rm == "DV_ORDINAL":
         symbol = value.get("symbol", {})
+        if not isinstance(symbol, dict):
+            raise SimplifiedFormatError(
+                path + "/symbol", "Canonical symbol must be an object"
+            )
         dc = symbol.get("defining_code", {})
+        if not isinstance(dc, dict) or not isinstance(
+            dc.get("terminology_id", {}), dict
+        ):
+            raise SimplifiedFormatError(
+                path + "/symbol", "Canonical code and terminology must be objects"
+            )
         props = {
             "code": dc.get("code_string"),
             "terminology": dc.get("terminology_id", {}).get("value"),
@@ -416,6 +514,21 @@ def validate_raw_value(node, value, path):
 
 
 def _decode(rm, p, spec, node, path):
+    from .expanded_values import decode_extended
+
+    if rm in {"FEEDER_AUDIT", "FEEDER_AUDIT_DETAILS", "INSTRUCTION_DETAILS"}:
+        from .structures import decode_structure
+
+        return decode_structure(rm, p, path)
+    if rm.startswith(("DV_", "REFERENCE_RANGE")) or rm in {
+        "CODE_PHRASE",
+        "TERM_MAPPING",
+    }:
+        return decode_extended(rm, p, spec, node, path, _decode_base)
+    return _decode_base(rm, p, spec, node, path)
+
+
+def _decode_base(rm, p, spec, node, path):
     if rm in {"DV_DURATION", "DURATION"} and set(p) & DURATION_COMPONENTS:
         p = {"value": _duration_components(p, path)}
     if (
@@ -571,11 +684,15 @@ def _decode(rm, p, spec, node, path):
         elif len(allowed) == 1:
             kind = next(iter(allowed))
         else:
-            raise SimplifiedFormatError(path, "Supply a proportion type; the OPT does not fix one type")
+            raise SimplifiedFormatError(
+                path, "Supply a proportion type; the OPT does not fix one type"
+            )
         if kind not in {0, 1, 2, 3, 4}:
             raise SimplifiedFormatError(path, "Invalid proportion type")
         if allowed is not None and kind not in allowed:
-            raise SimplifiedFormatError(path, "Proportion type is not allowed by the OPT")
+            raise SimplifiedFormatError(
+                path, "Proportion type is not allowed by the OPT"
+            )
         if (kind == 1 and denominator != 1) or (kind == 2 and denominator != 100):
             raise SimplifiedFormatError(
                 path, "Denominator conflicts with proportion type"
@@ -606,102 +723,36 @@ def _decode(rm, p, spec, node, path):
             "_type": "OBJECT_VERSION_ID" if "::" in value else "HIER_OBJECT_ID",
             "value": value,
         }
-    if rm in {"PARTY_PROXY", "PARTY_IDENTIFIED"}:
-        _check_keys(
-            p,
-            {
-                "name",
-                "id",
-                "id_namespace",
-                "id_scheme",
-                "type",
-                "_identifier",
-                "relationship",
-                "self",
-            },
-            path,
-        )
-        if p.get("self") is True:
-            if set(p) != {"self"}:
-                raise SimplifiedFormatError(
-                    path, "A self party cannot contain identifying fields"
-                )
-            return {"_type": "PARTY_SELF"}
-        result = {"_type": "PARTY_IDENTIFIED"}
-        if "name" in p:
-            result["name"] = _string(p["name"], path)
-        if "id" in p:
-            identifier = _string(p["id"], path + "/|id")
-            if not identifier:
-                raise SimplifiedFormatError(path + "/|id", "Party identifier must not be empty")
-            scheme = _string(p.get("id_scheme", ""), path + "/|id_scheme")
-            namespace = _string(p.get("id_namespace", "local"), path + "/|id_namespace")
-            if _uuid_party_id(identifier, scheme):
-                kind = _string(p.get("type", "PARTY"), path + "/|type")
-                if kind not in {"PERSON", "ORGANISATION", "GROUP", "AGENT", "ROLE", "PARTY", "ACTOR"}:
-                    raise SimplifiedFormatError(path + "/|type", "Invalid party reference type")
-                result["external_ref"] = {
-                    "_type": "PARTY_REF",
-                    "id": {"_type": "HIER_OBJECT_ID", "value": identifier},
-                    "namespace": namespace,
-                    "type": kind,
-                }
-            else:
-                if "type" in p:
-                    raise SimplifiedFormatError(path + "/|type", "A party reference type requires a UUID object ID; use _identifier for business identifiers")
-                # A namespaced business identifier belongs on the party itself,
-                # not in PARTY_REF.id (which requires HIER_OBJECT_ID). Preserve
-                # the supplied namespace as issuer and scheme as identifier type.
-                result["identifiers"] = [{
-                    "_type": "DV_IDENTIFIER", "id": identifier,
-                    "issuer": namespace, "type": scheme,
-                }]
-        elif any(key in p for key in ("id_scheme", "id_namespace", "type")):
-            raise SimplifiedFormatError(path, "Party reference attributes require |id")
-        if "_identifier" in p:
-            entries = p["_identifier"]
-            if not isinstance(entries, list):
-                raise SimplifiedFormatError(path, "Identifiers must be an array")
-            identifiers = []
-            for index, entry in enumerate(entries):
-                identifier_path = f"{path}/_identifier:{index}"
-                attrs = properties(entry, identifier_path)
-                # The party boundary uses the same business-ID convention as
-                # party-level |id: namespace -> issuer and scheme -> type.
-                # These are wire aliases, not additional DV_IDENTIFIER fields.
-                for alias, canonical in (("id_namespace", "issuer"), ("id_scheme", "type")):
-                    if alias not in attrs:
-                        continue
-                    value = _string(attrs.pop(alias), identifier_path + "/|" + alias)
-                    if canonical in attrs and attrs[canonical] != value:
-                        raise SimplifiedFormatError(
-                            identifier_path,
-                            f"Conflicting identifier attributes: {alias} and {canonical}",
-                        )
-                    attrs[canonical] = value
-                identifiers.append(_decode("DV_IDENTIFIER", attrs, None, node, identifier_path))
-            result.setdefault("identifiers", []).extend(identifiers)
-        if "relationship" in p:
-            relationship = p["relationship"]
-            if isinstance(relationship, list) and len(relationship) == 1:
-                relationship = relationship[0]
-            result["relationship"] = _decode(
-                "DV_CODED_TEXT", properties(relationship, path), None, node, path
-            )
-            result["_type"] = "PARTY_RELATED"
-        if len(result) == 1:
-            raise SimplifiedFormatError(
-                path, "Party requires a name, identifier, or self marker"
-            )
-        return result
+    if rm in {"PARTY_PROXY", "PARTY_IDENTIFIED", "PARTY_RELATED", "PARTY_SELF"}:
+        from .parties import decode_party
+        from .context import reference_defaults
+
+        defaults = reference_defaults.get() or {}
+        if (
+            node.attribute == "composer"
+            and defaults.get("composer_self") is True
+            and not set(p)
+            & {"_type", "self", "name", "_identifier", "relationship", "_relationship"}
+        ):
+            p = {**p, "self": True}
+        return decode_party(rm, p, path)
     if rm == "OBJECT_REF":
+        from .context import reference_properties
+
+        p = reference_properties(p, object_ref=True)
+        if "scheme" in p:
+            if "id_scheme" in p:
+                raise SimplifiedFormatError(
+                    path, "Identifier scheme supplied using two aliases"
+                )
+            p["id_scheme"] = p.pop("scheme")
         _check_keys(p, {"id", "id_scheme", "namespace", "type"}, path)
         return {
             "_type": rm,
             "id": {
                 "_type": "GENERIC_ID",
                 "value": _string(p.get("id"), path),
-                "scheme": p.get("id_scheme", ""),
+                "scheme": _string(p.get("id_scheme"), path + "/|scheme"),
             },
             "namespace": _string(p.get("namespace"), path),
             "type": _string(p.get("type"), path),
@@ -710,27 +761,20 @@ def _decode(rm, p, spec, node, path):
         _check_keys(p, {"meaning", "type", "target"}, path)
         return {
             "_type": rm,
-            "meaning": dv("DV_TEXT", _string(p.get("meaning"), path)),
-            "type": dv("DV_TEXT", _string(p.get("type"), path)),
-            "target": dv("DV_EHR_URI", _string(p.get("target"), path)),
+            "meaning": decode_leaf(
+                Node("DV_TEXT", "", ""), p.get("meaning"), path + "/|meaning"
+            ),
+            "type": decode_leaf(
+                Node("DV_TEXT", "", ""), p.get("type"), path + "/|type"
+            ),
+            "target": decode_leaf(
+                Node("DV_EHR_URI", "", ""), p.get("target"), path + "/|target"
+            ),
         }
     if rm == "PARTICIPATION":
-        _check_keys(
-            p, {"function", "mode", "name", "id", "id_scheme", "id_namespace"}, path
-        )
-        party = {k: v for k, v in p.items() if k not in {"function", "mode"}}
-        mode = p.get("mode", "not specified")
-        matches = [
-            c for c, t in OPENEHR_GROUPS["participation mode"].items() if t == mode
-        ]
-        if not matches:
-            raise SimplifiedFormatError(path, "Unknown participation mode")
-        return {
-            "_type": rm,
-            "function": dv("DV_TEXT", _string(p.get("function"), path)),
-            "performer": _decode("PARTY_PROXY", party, None, node, path),
-            "mode": coded(matches[0], mode),
-        }
+        from .parties import decode_participation
+
+        return decode_participation(p, path)
     raise SimplifiedFormatError(
         path,
         f"Simplified value type {rm!r} is not supported; use a validated canonical value via |raw",
@@ -753,6 +797,38 @@ def _interval_check(value, interval, path):
 
 
 def encode_leaf(node, value, path):
+    from .expanded_values import encode_extended
+
+    output = encode_extended(node, value, path, _encode_base)
+    types = {text(s, "o:rm_type_name") for s in node.values}
+    if (
+        node.rm_type == "ELEMENT"
+        and len(types) > 1
+        and types != {"DV_TEXT", "DV_CODED_TEXT"}
+    ):
+        actual = value.get("_type") if isinstance(value, dict) else None
+        candidates = [kind for kind in types if kind.split("<", 1)[0] == actual]
+        if actual == "DV_INTERVAL" and len(candidates) > 1:
+            bounds = {
+                v.get("_type")
+                for k, v in value.items()
+                if k in {"lower", "upper"} and isinstance(v, dict)
+            }
+            candidates = [
+                kind
+                for kind in candidates
+                if len(bounds) == 1
+                and kind == "DV_INTERVAL<" + next(iter(bounds)) + ">"
+            ]
+        if len(candidates) != 1:
+            raise SimplifiedFormatError(
+                path, "Canonical value does not identify one declared type alternative"
+            )
+        return {choice_alias(candidates[0]): [output]}
+    return output
+
+
+def _encode_base(node, value, path):
     """Use |raw when a canonical value carries additional RM attributes.
 
     This preserves precision, normal ranges, mappings and other information
@@ -760,7 +836,42 @@ def encode_leaf(node, value, path):
     """
     if not isinstance(value, dict):
         return value
+    if node.rm_type in {"FEEDER_AUDIT", "FEEDER_AUDIT_DETAILS", "INSTRUCTION_DETAILS"}:
+        from .structures import encode_structure
+
+        return encode_structure(node, value, path)
     rm = value.get("_type")
+    if rm in {"PARTY_SELF", "PARTY_IDENTIFIED", "PARTY_RELATED"}:
+        from .parties import encode_party
+
+        return encode_party(value, path)
+    if rm == "PARTICIPATION":
+        from .parties import encode_participation
+
+        return encode_participation(value, path)
+    if rm == "LINK" and set(value) <= {"_type", "meaning", "type", "target"}:
+        if all(
+            set(value.get(k, {})) <= {"_type", "value"} and value[k].get("_type") == t
+            for k, t in (
+                ("meaning", "DV_TEXT"),
+                ("type", "DV_TEXT"),
+                ("target", "DV_EHR_URI"),
+            )
+        ):
+            return {"|" + k: value[k]["value"] for k in ("meaning", "type", "target")}
+    if rm == "OBJECT_REF" and set(value) <= {"_type", "id", "type", "namespace"}:
+        identifier = value.get("id", {})
+        if identifier.get("_type") == "GENERIC_ID" and set(identifier) <= {
+            "_type",
+            "value",
+            "scheme",
+        }:
+            return {
+                "|id": identifier["value"],
+                "|scheme": identifier["scheme"],
+                "|type": value["type"],
+                "|namespace": value["namespace"],
+            }
     p = None
     if rm in {
         "DV_TEXT",
@@ -817,13 +928,14 @@ def encode_leaf(node, value, path):
     elif rm == "DV_PROPORTION":
         if set(value) <= {"_type", "numerator", "denominator", "type", "precision"}:
             p = {"|" + k: v for k, v in value.items() if k != "_type"}
+            p[""] = value["numerator"] / value["denominator"]
     if p is None:
         return {"|raw": deepcopy(value)}
     types = {text(s, "o:rm_type_name") for s in node.values}
     if (
-        node.rm_type == "ELEMENT"
-        and len(types) > 1
-        and types != {"DV_TEXT", "DV_CODED_TEXT"}
+        rm == "DV_TEXT"
+        and {"DV_TEXT", "DV_CODED_TEXT"} <= types
+        and not isinstance(p, dict)
     ):
-        return {choice_alias(rm): [p]}
+        p = {"|other": p}
     return p
