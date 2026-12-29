@@ -165,6 +165,23 @@ class kehrnelValidator:
         # Category is constrained by this OPT, including persistent (431)
         # compositions. Do not impose the event category on every template.
 
+        # Derived attributes are validated against the OPT but never inserted
+        # into authored canonical JSON.
+        from kehrnel.engine.domains.openehr.event_offsets import offset_value
+        self._event_offsets = {}
+        def collect_offsets(value):
+            if isinstance(value, list):
+                for item in value:collect_offsets(item)
+            elif isinstance(value, dict):
+                if "origin" in value and isinstance(value.get("events"), list):
+                    for event in value["events"]:
+                        try:
+                            self._event_offsets[id(event)] = {"_type": "DV_DURATION", "value": offset_value(value["origin"]["value"], event["time"]["value"])}
+                        except (KeyError, TypeError, ValueError, OverflowError):
+                            self._event_offsets[id(event)] = None
+                for item in value.values():collect_offsets(item)
+        collect_offsets(composition)
+
         # 3. Validate structure recursively
         root_def = self.tpl.tree.find(".//opt:definition", self.tpl.NS)
         if root_def is not None:
@@ -274,6 +291,12 @@ class kehrnelValidator:
 
             attr_path = f"{path}/{attr_name}" if path else f"/{attr_name}"
             attr_data = data.get(attr_name) if isinstance(data, dict) else None
+
+            if attr_name == "offset" and isinstance(data, dict) and data.get("_type") in {"EVENT", "POINT_EVENT", "INTERVAL_EVENT"}:
+                attr_data = self._event_offsets.get(id(data))
+                if attr_data is None:
+                    issues.append(ValidationIssue(attr_path, "Cannot evaluate event offset from history origin and event time", Severity.ERROR, "VAL_TEMPORAL_OFFSET"))
+                    continue
 
             # Check existence constraints
             existence = attr.find("opt:existence", self.tpl.NS)

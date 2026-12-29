@@ -137,9 +137,12 @@ def flat_to_structured(payload):
                     existing = {}
                     values[index] = existing
                 if not isinstance(existing, dict):
-                    raise SimplifiedFormatError(
-                        path, "A scalar cannot contain child fields"
-                    )
+                    if not parts[pos + 1].startswith("_"):
+                        raise SimplifiedFormatError(
+                            path, "A scalar cannot contain child fields"
+                        )
+                    existing = {"": existing}
+                    values[index] = existing
                 current = existing
     return result
 
@@ -281,31 +284,55 @@ class SimplifiedCompositionCodec:
                     expected, "Composition root must occur once"
                 )
             value = value[0]
-        result = self._decode_node(self.template.root, value, expected)
-        if result is None:
-            raise SimplifiedFormatError(expected, "Composition contains no values")
-        self._defaults(result, ctx, default_time)
+        from .context import reference_defaults
+
+        token = reference_defaults.set(ctx)
+        try:
+            result = self._decode_node(self.template.root, value, expected)
+            if result is None:
+                raise SimplifiedFormatError(expected, "Composition contains no values")
+            self._defaults(result, ctx, default_time)
+        finally:
+            reference_defaults.reset(token)
         if validate:
             self.validate(result)
         return result
 
     def _decode_node(self, node, value, path):
-        if _empty(value):
-            return None
+        # Check typed leaves before generic container emptiness: an unknown
+        # attribute containing null is still an unknown attribute.
         if node.leaf:
+            element_metadata = {}
+            if node.rm_type == "ELEMENT":
+                from .structures import decode_element_metadata
+
+                value, element_metadata = decode_element_metadata(value, path)
+                if "null_flavour" in element_metadata:
+                    if not empty_leaf(node, value, path):
+                        raise SimplifiedFormatError(
+                            path, "A null flavour cannot accompany a value"
+                        )
+                    return {**self._base(node), **element_metadata}
             if empty_leaf(node, value, path):
+                if element_metadata:
+                    raise SimplifiedFormatError(
+                        path, "Element metadata requires a value or null flavour"
+                    )
                 if node.minimum > 0:
                     raise SimplifiedFormatError(
-                        path, "Required template value is empty",
+                        path,
+                        "Required template value is empty",
                         "OPENEHR_TEMPLATE_VALIDATION_FAILED",
                     )
                 return None
             leaf = decode_leaf(node, value, path)
             return (
-                {**self._base(node), "value": leaf}
+                {**self._base(node), "value": leaf, **element_metadata}
                 if node.rm_type == "ELEMENT"
                 else leaf
             )
+        if _empty(value):
+            return None
         if not isinstance(value, dict):
             raise SimplifiedFormatError(path, "Expected an object")
         if "|raw" in value:
@@ -336,7 +363,10 @@ class SimplifiedCompositionCodec:
             )
         # Containers populated only by form placeholders have no authored data.
         # Required occurrences still fail registered OPT validation afterwards.
-        if not result and node.rm_type in {"CLUSTER", "SECTION", "HISTORY"} | EVENTS | ENTRIES:
+        if (
+            not result
+            and node.rm_type in {"CLUSTER", "SECTION", "HISTORY"} | EVENTS | ENTRIES
+        ):
             return None
         return {**self._base(node), **result}
 
@@ -364,12 +394,42 @@ class SimplifiedCompositionCodec:
                             "Attribute is supplied using both aliases",
                         )
                     name = plain
-                if name not in value:
-                    continue
-                used.add(name)
-                entries = value[name]
-                if not isinstance(entries, list):
-                    entries = [entries]
+                indexed = [
+                    (k, re.fullmatch(re.escape(name) + r":(\d+)", k)) for k in value
+                ]
+                indexed = [(k, int(m[1])) for k, m in indexed if m]
+                if name in value and indexed:
+                    raise SimplifiedFormatError(
+                        path + "/" + name,
+                        "Attribute is supplied using both array and indexed forms",
+                    )
+                if indexed:
+                    positions = [i for _, i in indexed]
+                    if max(positions) > MAX_INDEX or len(set(positions)) != len(
+                        positions
+                    ):
+                        raise SimplifiedFormatError(
+                            path + "/" + name, "Invalid or duplicate instance index"
+                        )
+                    entries = [None] * (max(positions) + 1)
+                    for key, position in indexed:
+                        item = value[key]
+                        if isinstance(item, list):
+                            if len(item) != 1:
+                                raise SimplifiedFormatError(
+                                    path + "/" + key,
+                                    "Indexed field must contain one occurrence",
+                                )
+                            item = item[0]
+                        entries[position] = item
+                        used.add(key)
+                else:
+                    if name not in value:
+                        continue
+                    used.add(name)
+                    entries = value[name]
+                    if not isinstance(entries, list):
+                        entries = [entries]
                 if child.maximum is not None and len(entries) > child.maximum:
                     raise SimplifiedFormatError(
                         path + "/" + name,
@@ -395,8 +455,10 @@ class SimplifiedCompositionCodec:
         # never invent an ELEMENT value or choose between polymorphic structures.
         if node.rm_type in EVENTS and result and "data" not in result:
             containers = [
-                child for child in node.children
-                if child.attribute == "data" and child.alias is None
+                child
+                for child in node.children
+                if child.attribute == "data"
+                and child.alias is None
                 and child.maximum != 0
                 and child.rm_type in {"ITEM_TREE", "ITEM_LIST", "ITEM_TABLE"}
             ]
@@ -429,6 +491,9 @@ class SimplifiedCompositionCodec:
         return result
 
     def _defaults(self, result, ctx, default_time):
+        from .context import extended_context, terminology_default
+
+        context_keys, defaults = extended_context(ctx)
         allowed = {
             "language",
             "territory",
@@ -470,8 +535,10 @@ class SimplifiedCompositionCodec:
                 if index > MAX_INDEX:
                     raise SimplifiedFormatError("ctx/" + key, "Index exceeds limit")
                 participation.setdefault(index, {})["|" + m.group(1)] = value
-            elif key not in allowed:
+            elif key not in allowed and key not in context_keys:
                 raise SimplifiedFormatError("ctx/" + key, "Unsupported context field")
+        for index, identifiers in defaults["identifiers"].items():
+            participation.setdefault(index, {})["_identifier"] = identifiers
 
         def leaf(rm, value, attr=""):
             return decode_leaf(
@@ -495,7 +562,7 @@ class SimplifiedCompositionCodec:
         if "composer_id" in ctx:
             party["|id"] = ctx["composer_id"]
         if ctx.get("composer_self") is True:
-            party = {"|self": True}
+            party["|self"] = True
         if "composer" in ctx:
             if party:
                 raise SimplifiedFormatError(
@@ -546,10 +613,10 @@ class SimplifiedCompositionCodec:
         ):
             context = result.setdefault("context", {"_type": "EVENT_CONTEXT"})
             context.setdefault("start_time", deepcopy(timestamp))
-            setting = str(ctx.get("setting", "238"))
-            if setting not in OPENEHR_GROUPS["setting"]:
-                raise SimplifiedFormatError("ctx/setting", "Unknown setting code")
-            context.setdefault("setting", coded(setting, OPENEHR_TERMS[setting]))
+            setting = terminology_default(
+                "setting", ctx.get("setting", "238"), "ctx/setting"
+            )
+            context.setdefault("setting", setting)
             if parts:
                 context.setdefault("participations", deepcopy(parts))
             if "location" in ctx:
@@ -571,13 +638,89 @@ class SimplifiedCompositionCodec:
                     ),
                 )
 
-        def visit(obj):
+        from kehrnel.engine.domains.openehr.event_offsets import (
+            minimum_offset,
+            add_offset,
+        )
+        from .template import NS
+
+        event_defaults = {}
+
+        def collect(node, value):
+            if not isinstance(value, dict):
+                return
+            if node.rm_type in EVENTS:
+                try:
+                    minimum = minimum_offset(node, NS)
+                except ValueError as exc:
+                    raise SimplifiedFormatError(
+                        node.node_id, str(exc), "OPENEHR_TEMPLATE_VALIDATION_FAILED"
+                    ) from exc
+                if minimum:
+                    event_defaults.setdefault(id(value), set()).add(minimum)
+            for child in node.children:
+                items = value.get(child.attribute)
+                if items is None:
+                    continue
+                items = items if isinstance(items, list) else [items]
+                peers = [
+                    c
+                    for c in node.children
+                    if c.attribute == child.attribute
+                    and (c.archetype_id or c.node_id)
+                    == (child.archetype_id or child.node_id)
+                ]
+                for item in items:
+                    if child.rm_type in LOCATABLE and child.node_id:
+                        if not isinstance(item, dict) or item.get(
+                            "archetype_node_id"
+                        ) != (child.archetype_id or child.node_id):
+                            continue
+                        if (
+                            len(peers) > 1
+                            and item.get("name", {}).get("value") != child.name
+                        ):
+                            continue
+                    collect(child, item)
+
+        collect(self.template.root, result)
+
+        def visit(obj, history_time=None):
             if isinstance(obj, list):
                 for x in obj:
-                    visit(x)
+                    visit(x, history_time)
             elif isinstance(obj, dict):
                 rm = obj.get("_type")
+                if rm == "HISTORY":
+                    times = [
+                        e.get("time", {}).get("value")
+                        for e in obj.get("events", [])
+                        if e.get("time", {}).get("value")
+                    ]
+                    default = (
+                        ctx.get("history_origin")
+                        or ctx.get("time")
+                        or (
+                            min(
+                                times,
+                                key=lambda t: (
+                                    isoparse(t).replace(tzinfo=timezone.utc)
+                                    if isoparse(t).tzinfo is None
+                                    else isoparse(t)
+                                ),
+                            )
+                            if times
+                            else timestamp["value"]
+                        )
+                    )
+                    obj.setdefault(
+                        "origin", leaf("DV_DATE_TIME", default, "history_origin")
+                    )
+                    history_time = obj["origin"]
                 if rm in ENTRIES:
+                    for key in ("workflow_id", "provider"):
+                        if key in defaults:
+                            obj.setdefault(key, deepcopy(defaults[key]))
                     obj.setdefault("language", deepcopy(result["language"]))
                     obj.setdefault(
                         "encoding", code_phrase("UTF-8", "IANA_character-sets")
@@ -585,12 +728,38 @@ class SimplifiedCompositionCodec:
                     obj.setdefault("subject", {"_type": "PARTY_SELF"})
                     if parts:
                         obj.setdefault("other_participations", deepcopy(parts))
+                if rm in LOCATABLE and "links" in defaults:
+                    obj.setdefault("links", deepcopy(defaults["links"]))
+                if rm == "ACTION" and "current_state" in defaults:
+                    obj.setdefault(
+                        "ism_transition", {"_type": "ISM_TRANSITION"}
+                    ).setdefault("current_state", deepcopy(defaults["current_state"]))
                 if rm in {"POINT_EVENT", "INTERVAL_EVENT", "ACTION"}:
                     value = (
                         leaf("DV_DATE_TIME", ctx["action_time"], "action_time")
                         if rm == "ACTION" and "action_time" in ctx
+                        else history_time
+                        if history_time is not None and rm in EVENTS
                         else timestamp
                     )
+                    if "time" not in obj and rm in EVENTS:
+                        minima = event_defaults.get(id(obj), set())
+                        if len(minima) > 1:
+                            raise SimplifiedFormatError(
+                                "time",
+                                "Ambiguous event offset; supply an explicit time",
+                            )
+                        if minima:
+                            try:
+                                value = dv(
+                                    "DV_DATE_TIME",
+                                    add_offset(value["value"], next(iter(minima))),
+                                )
+                            except (ValueError, OverflowError) as exc:
+                                raise SimplifiedFormatError(
+                                    "time",
+                                    "Cannot derive event time from the declared offset",
+                                ) from exc
                     obj.setdefault("time", deepcopy(value))
                 if rm == "INSTRUCTION" and "instruction_narrative" in ctx:
                     obj.setdefault(
@@ -608,28 +777,7 @@ class SimplifiedCompositionCodec:
                             },
                         )
                 for value in list(obj.values()):
-                    visit(value)
-                if rm == "HISTORY":
-                    times = [
-                        e.get("time", {}).get("value")
-                        for e in obj.get("events", [])
-                        if e.get("time", {}).get("value")
-                    ]
-                    default = ctx.get("history_origin") or (
-                        min(
-                            times,
-                            key=lambda t: (
-                                isoparse(t).replace(tzinfo=timezone.utc)
-                                if isoparse(t).tzinfo is None
-                                else isoparse(t)
-                            ),
-                        )
-                        if times
-                        else timestamp["value"]
-                    )
-                    obj.setdefault(
-                        "origin", leaf("DV_DATE_TIME", default, "history_origin")
-                    )
+                    visit(value, history_time)
 
         visit(result)
 
@@ -690,7 +838,11 @@ class SimplifiedCompositionCodec:
                 == (child.archetype_id or child.node_id)
             ]
             for index, entry in enumerate(entries):
-                if child.rm_type in LOCATABLE and child.node_id and isinstance(entry, dict):
+                if (
+                    child.rm_type in LOCATABLE
+                    and child.node_id
+                    and isinstance(entry, dict)
+                ):
                     if entry.get("archetype_node_id") != (
                         child.archetype_id or child.node_id
                     ):
@@ -721,6 +873,13 @@ class SimplifiedCompositionCodec:
         from kehrnel.engine.domains.openehr.templates.validator import kehrnelValidator
 
         self._check_canonical_shapes(self.template.root, canonical, "/")
+        from kehrnel.engine.domains.openehr.rm_contract import invariant_issues
+
+        issue = next(invariant_issues(canonical), None)
+        if issue:
+            raise SimplifiedFormatError(
+                issue["path"], issue["message"], "OPENEHR_RM_VALIDATION_FAILED"
+            )
         parser = TemplateParser.__new__(TemplateParser)
         parser.opt_path = None
         parser.tree = ET.ElementTree(ET.fromstring(self.template.xml))
@@ -771,17 +930,28 @@ class SimplifiedCompositionCodec:
     def _encode_node(self, node, value, path):
         if node.leaf:
             if node.rm_type == "ELEMENT":
-                if (
-                    set(value) - {"_type", "name", "archetype_node_id", "value"}
-                    or "value" not in value
-                    or value.get("name") != locatable_name(node)
-                ):
+                from .structures import ELEMENT_METADATA, encode_element_metadata
+
+                known_meta = {item[0] for item in ELEMENT_METADATA.values()}
+                if set(value) - {
+                    "_type",
+                    "name",
+                    "archetype_node_id",
+                    "value",
+                } - known_meta or value.get("name") != locatable_name(node):
                     raise SimplifiedFormatError(
                         path,
                         "ELEMENT metadata requires canonical representation",
                         "OPENEHR_SIMPLIFIED_UNSUPPORTED",
                     )
-                return encode_leaf(node, value["value"], path)
+                output = (
+                    encode_leaf(node, value["value"], path) if "value" in value else {}
+                )
+                extra = encode_element_metadata(value, path)
+                if extra:
+                    output = output if isinstance(output, dict) else {"": output}
+                    output.update(extra)
+                return output
             return encode_leaf(node, value, path)
         output = {}
         known = set(self._base(node))

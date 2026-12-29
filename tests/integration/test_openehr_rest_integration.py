@@ -460,9 +460,10 @@ async def test_simplified_placeholder_events_and_party_identifier_roundtrip(api,
     assert created.status_code == 201, created.text
     canonical = created.json()
     assert canonical["context"]["start_time"]["value"] == "2026-12-23T00:00:00+05:30"
-    assert canonical["context"]["health_care_facility"]["identifiers"] == [{
-        "_type": "DV_IDENTIFIER", "id": "ORG-12345", "issuer": "regional-registry", "type": "regional-code",
-    }]
+    assert canonical["context"]["health_care_facility"]["external_ref"] == {
+        "_type": "PARTY_REF", "id": {"_type": "GENERIC_ID", "value": "ORG-12345", "scheme": "regional-code"},
+        "namespace": "regional-registry", "type": "PARTY",
+    }
     event = canonical["content"][0]["items"][0]["data"]["events"][0]
     assert event["time"]["value"] == "2026-12-21T18:04:44.123456+05:30"
     assert event["data"]["_type"] == "ITEM_TREE"
