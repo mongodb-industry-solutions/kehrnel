@@ -85,3 +85,47 @@ Report three separate outcomes: the packaged profile passed, the integration's
 template/request corpus passed, and any remaining unsupported or untested forms.
 Do not replace those outcomes with an unqualified statement that all STRUCTURED
 compositions are supported.
+
+## Published specification and empty-input policy
+
+FLAT and STRUCTURED are documented in the openEHR
+[Simplified Formats specification, ITS-REST 1.1.0](https://specifications.openehr.org/releases/ITS-REST/Release-1.1.0/simplified_formats.html),
+which is marked STABLE. The document acknowledges its origin in Better/Marand
+Web Templates and subsequent EHRbase documentation. These formats must not be
+described as undocumented or merely proprietary.
+
+Section 4.4.2 says empty objects SHOULD be omitted; section 4.8 calls for datatype,
+cardinality, terminology and template-path validation. Section 5.35 represents
+DV_COUNT with an integer mapped to RM `magnitude`. It does not prescribe accepting
+an empty generic `|value` string as an integer or specify every form placeholder.
+
+Kehrnel's additional form compatibility policy is explicit:
+
+- For the 15 native data-value types, a missing value, null, empty object/list or
+  exact empty string placeholder may omit an optional leaf. Generic empty
+  `|value` placeholders are recognized even where that is not a populated value
+  representation for the datatype. A populated count still uses an integer
+  scalar or the supported `|magnitude` alias; this does not add populated `|value`
+  as a count alias.
+- Empty quantities, coded values, ordinals, identifiers, parsable values and
+  proportions may retain their recognized unit/terminology/format metadata while
+  the clinical value is empty. Partially populated compound values are rejected.
+- Zero and false remain real values. Whitespace, numeric strings, unknown leaf
+  attributes and duplicate aliases are not normalized away. Explicit canonical
+  `|raw` remains subject to RM and OPT validation.
+- An empty placeholder cannot satisfy a required template occurrence. Missing
+  optional input is not converted into an invented value or a clinical null
+  flavour. Explicit clinical null flavours have separate RM semantics.
+
+The executable matrix covers ten empty-input states for each native datatype,
+in STRUCTURED and FLAT where the representation applies (legacy unprefixed
+attributes apply only to STRUCTURED). It verifies exact preservation of a
+populated sibling and immutable input, then RM/OPT validation and reconstruction.
+REST tests additionally cover create/read and atomic required-field rejection.
+
+This is not evidence that every mapping in ITS-REST 1.1.0 is implemented. Examples
+still outside the current simplified profile include count accuracy and normal
+reference-range attributes, generic DV_INTERVAL, and native forms of the three
+raw-only types listed above. The report distinguishes specification requirements,
+declared compatibility behavior and unsupported mappings. Full API or canonical
+schema tests alone cannot establish universal simplified-form interoperability.

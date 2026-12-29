@@ -290,8 +290,8 @@ class SimplifiedCompositionCodec:
         return result
 
     def _decode_node(self, node, value, path):
-        if _empty(value):
-            return None
+        # Check typed leaves before generic container emptiness: an unknown
+        # attribute containing null is still an unknown attribute.
         if node.leaf:
             if empty_leaf(node, value, path):
                 if node.minimum > 0:
@@ -306,6 +306,8 @@ class SimplifiedCompositionCodec:
                 if node.rm_type == "ELEMENT"
                 else leaf
             )
+        if _empty(value):
+            return None
         if not isinstance(value, dict):
             raise SimplifiedFormatError(path, "Expected an object")
         if "|raw" in value:
