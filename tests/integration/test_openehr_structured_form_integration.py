@@ -139,3 +139,70 @@ async def test_matrix_through_public_rest_and_storage(api, case):
     assert (await http.delete(endpoint + '/' + expected['uid']['value'])).status_code == 204
     assert (await http.get(endpoint + '/' + uid.split('::')[0])).status_code == 204
     assert (await http.get(endpoint + '/' + uid)).json() == document
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('format', ['STRUCTURED', 'FLAT'])
+@pytest.mark.parametrize('case', [c for c in datatype_cases() if c['mode'] == 'native'], ids=lambda c: c['id'])
+async def test_empty_value_matrix_through_rest_write_and_read(api, case, format):
+    from kehrnel.engine.domains.openehr.testing.empty_values import empty_value_payload
+    from kehrnel.engine.domains.openehr.simplified.codec import structured_to_flat
+
+    http, db, ehr = api
+    xml = datatype_template()
+    codec = SimplifiedCompositionCodec.from_opt(xml)
+    registered = await http.post('/openehr/v1/definition/template/adl1.4', content=xml,
+                                 headers={'Content-Type': 'application/xml'})
+    assert registered.status_code == 201, registered.text
+    # Keep a populated sibling and exercise both generic blank and typed metadata
+    # placeholders in separate persisted requests.
+    endpoint = f'/openehr/v1/ehr/{ehr}/composition'
+    params = {'format': format, 'templateId': 'Structured.contract'}
+    for state in ('empty-value', 'empty-native'):
+        payload, expected = empty_value_payload({'case': case, 'state': state})
+        wire = structured_to_flat(payload, codec.template) if format == 'FLAT' else payload
+        saved = await http.post(endpoint, params=params, json=wire,
+                                headers={'Prefer': 'return=representation'})
+        assert saved.status_code == 201, saved.text
+        canonical = saved.json()
+        expected['uid'] = canonical['uid']
+        assert canonical == expected
+        uid = canonical['uid']['value']
+        assert (await http.get(endpoint + '/' + uid)).json() == canonical
+        represented = await http.get(endpoint + '/' + uid, params={'format': format})
+        assert represented.status_code == 200, represented.text
+        assert codec.decode(represented.json(), format=format) == canonical
+    assert await db.compositions.count_documents({}) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('format', ['STRUCTURED', 'FLAT'])
+async def test_required_empty_count_rejection_is_atomic(api, format):
+    from xml.etree import ElementTree as ET
+    from kehrnel.engine.domains.openehr.simplified.template import NS
+    from kehrnel.engine.domains.openehr.simplified.codec import structured_to_flat
+
+    http, db, ehr = api
+    case = next(c for c in datatype_cases() if c['rmType'] == 'DV_COUNT')
+    root = ET.fromstring(datatype_template())
+    element = next(n for n in root.iter() if n.findtext('o:rm_type_name', '', NS) == 'ELEMENT'
+                   and n.findtext('o:node_id', '', NS) == case['nodeId'])
+    element.find('o:occurrences/o:lower', NS).text = '1'
+    xml = ET.tostring(root, encoding='unicode')
+    codec = SimplifiedCompositionCodec.from_opt(xml)
+    registered = await http.post('/openehr/v1/definition/template/adl1.4', content=xml,
+                                 headers={'Content-Type': 'application/xml'})
+    assert registered.status_code == 201
+    endpoint = f'/openehr/v1/ehr/{ehr}/composition'
+    params = {'format': format, 'templateId': 'Structured.contract'}
+    baseline = await db.contributions.count_documents({})
+    from kehrnel.engine.domains.openehr.testing.empty_values import empty_value_payload
+    for blank in ('', None):
+        payload, _ = empty_value_payload({'case': case, 'state': 'empty-value'})
+        payload['structured_contract']['values'][0][case['alias']] = [{'|value': blank}]
+        wire = structured_to_flat(payload, codec.template) if format == 'FLAT' else payload
+        rejected = await http.post(endpoint, params=params, json=wire)
+        assert rejected.status_code == 422, rejected.text
+        assert rejected.json()['detail']['code'] == 'OPENEHR_TEMPLATE_VALIDATION_FAILED'
+    assert await db.compositions.count_documents({}) == 0
+    assert await db.contributions.count_documents({}) == baseline

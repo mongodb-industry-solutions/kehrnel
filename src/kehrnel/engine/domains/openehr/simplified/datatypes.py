@@ -257,32 +257,66 @@ def decode_leaf(node, value, path):
     )
 
 
+# Blank form input is normalized before RM construction. This is a declared
+# compatibility policy, not permission to store an empty numeric RM value.
+EMPTY_FORM_TYPES = {
+    "DV_TEXT", "DV_CODED_TEXT", "DV_BOOLEAN", "DV_COUNT", "DV_QUANTITY",
+    "DV_PROPORTION", "DV_ORDINAL", "DV_IDENTIFIER", "DV_DATE", "DV_DATE_TIME",
+    "DV_TIME", "DV_DURATION", "DV_URI", "DV_EHR_URI", "DV_PARSABLE",
+}
+
+
+def _blank(value):
+    return value is None or (isinstance(value, str) and value == "")
+
+
 def empty_leaf(node, value, path=""):
-    """Recognize Better form placeholders without treating zero/false as empty."""
-    if not isinstance(value, dict):
-        return False
+    """Omit empty optional form values; retain zero, false and authored content.
+
+    Only recognized value attributes may describe a placeholder. Unknown keys,
+    conflicting aliases, partial values and canonical |raw still need validation.
+    Whitespace and the strings "0"/"false" are not blank.
+    """
+    if value is None:
+        return True
     _, choices, value = _choice_value(node, value, path)
-    if not isinstance(value, dict):
-        return False
-    p = properties(value, path)
     types = set(choices)
+    if value is None:
+        return True
+    if not isinstance(value, dict):
+        return bool(types & EMPTY_FORM_TYPES) and _blank(value)
+    p = properties(value, path)
+    if not p:
+        return True
+    if "raw" in p:
+        return False
+    # Some forms use a generic |value placeholder regardless of the selected RM
+    # datatype. Only its empty form is accepted for types without a value alias.
+    if types & EMPTY_FORM_TYPES and set(p) <= {"", "value"}:
+        return all(_blank(v) for v in p.values())
     if types & {"DV_DURATION", "DURATION"} and set(p) <= DURATION_COMPONENTS:
-        return all(v is None for v in p.values())
-    if (
-        "DV_QUANTITY" in types
-        and p.get("magnitude") is None
-        and set(p) <= {"magnitude", "unit", "precision"}
-    ):
+        return all(_blank(v) for v in p.values())
+    if "DV_COUNT" in types and set(p) <= {"", "magnitude"}:
+        return all(_blank(v) for v in p.values())
+    if ("DV_QUANTITY" in types and _blank(p.get("magnitude"))
+            and set(p) <= {"magnitude", "unit", "precision"}):
         return True
-    if (
-        types & {"DV_CODED_TEXT", "CODE_PHRASE", "DV_ORDINAL"}
-        and not any(
-            p.get(k) is not None and p.get(k) != ""
-            for k in ("code", "value", "ordinal")
-        )
-        and set(p) <= {"code", "value", "ordinal", "terminology"}
-    ):
+    if (types & {"DV_CODED_TEXT", "CODE_PHRASE", "DV_ORDINAL"}
+            and all(_blank(p.get(k)) for k in ("code", "value", "ordinal"))
+            and set(p) <= {"code", "value", "ordinal", "terminology"}):
         return True
+    if ("DV_PROPORTION" in types
+            and all(_blank(p.get(k)) for k in ("numerator", "denominator"))
+            and set(p) <= {"numerator", "denominator", "type", "precision"}):
+        return True
+    if ("DV_IDENTIFIER" in types and _blank(p.get("id", p.get("")))
+            and set(p) <= {"", "id", "issuer", "assigner", "type"}):
+        return True
+    if ("DV_PARSABLE" in types and _blank(p.get("value", p.get("")))
+            and set(p) <= {"", "value", "formalism"}):
+        return True
+    if "DV_TEXT" in types and set(p) == {"other"}:
+        return _blank(p["other"])
     return False
 
 
@@ -294,7 +328,7 @@ def _duration_components(p, path):
     _check_keys(p, DURATION_COMPONENTS, path)
     parts = {}
     for component, value in p.items():
-        if value is None:
+        if _blank(value):
             continue
         value = _number(value, path + "/" + component, integral=component != "second")
         if value < 0:

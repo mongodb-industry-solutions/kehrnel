@@ -79,6 +79,7 @@ jobs:
           tests/unit/test_openehr_simplified_rm_contract.py
           tests/unit/test_openehr_simplified_form_compatibility.py
           tests/unit/test_openehr_empty_events.py
+          tests/unit/test_openehr_empty_values.py
           tests/unit/test_openehr_simplified_template_defaults.py
           tests/unit/test_openehr_structured_conformance.py
           tests/unit/test_openehr_template_generation_validation.py

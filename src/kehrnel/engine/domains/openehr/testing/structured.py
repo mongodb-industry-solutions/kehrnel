@@ -126,6 +126,8 @@ def run_structured():
         except Exception as exc:
             row.update(status="failed", error=type(exc).__name__, message=str(exc))
         results.append(row)
+    from .empty_values import run_empty_values
+    results.extend(run_empty_values())
     import kehrnel
     resources = ["catalog.json", "canonical-envelope.json", "datatypes.opt", "structures.json"]
     resources.extend(case["template"] for case in structure_cases())
@@ -135,7 +137,7 @@ def run_structured():
         "fixtureDigests": {name: hashlib.sha256(data_root().joinpath("structured", name).read_bytes()).hexdigest()
                            for name in resources},
         "profile": load_json("structured/catalog.json")["profile"],
-        "scope": ["STRUCTURED decoding", "independent canonical oracle", "RM and OPT validation", "lossless readback", "unknown-attribute rejection"],
+        "scope": ["STRUCTURED decoding", "independent canonical oracle", "RM and OPT validation", "lossless readback", "unknown-attribute rejection", "native datatype empty-value matrix in STRUCTURED and FLAT"],
         "notRun": ["REST persistence", "live vendor interoperability", "all combinations of OPT constraints"],
         "knownLimits": ["Generic DV_INTERVAL values in ELEMENT.value are not accepted by the current REST data-value contract",
                         "Native vendor attributes for raw-only types are not supported"],
