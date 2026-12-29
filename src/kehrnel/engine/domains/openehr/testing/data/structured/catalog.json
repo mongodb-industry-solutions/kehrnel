@@ -2,8 +2,15 @@
   "format": "openehr-structured-conformance/v1",
   "profile": {
     "template": "OPT 1.4",
-    "rm": "1.0.4",
-    "dialect": "Kehrnel template-derived STRUCTURED"
+    "rm": "1.0.4 / 1.1.0",
+    "compatibleRmVersions": [
+      "1.0.4",
+      "1.1.0"
+    ],
+    "simplifiedSpecification": "ITS-REST 1.1.0",
+    "dialect": "Template-derived STRUCTURED and FLAT with declared empty-form compatibility",
+    "canonicalJsonSchema": "RM 1.1.0",
+    "rmVersionMetadata": "Preserved; OPT conversion default remains 1.0.4"
   },
   "cases": [
     {
@@ -263,22 +270,9 @@
       "rmType": "DV_MULTIMEDIA",
       "alias": "dv_multimedia",
       "input": {
-        "|raw": {
-          "_type": "DV_MULTIMEDIA",
-          "uri": {
-            "_type": "DV_URI",
-            "value": "https://example.invalid/image.png"
-          },
-          "media_type": {
-            "_type": "CODE_PHRASE",
-            "code_string": "image/png",
-            "terminology_id": {
-              "_type": "TERMINOLOGY_ID",
-              "value": "IANA_media-types"
-            }
-          },
-          "size": 0
-        }
+        "": "https://example.invalid/image.png",
+        "|mediatype": "image/png",
+        "|size": 0
       },
       "canonical": {
         "_type": "DV_MULTIMEDIA",
@@ -296,7 +290,7 @@
         },
         "size": 0
       },
-      "mode": "raw-only",
+      "mode": "native",
       "nodeId": "at0016"
     },
     {
@@ -380,6 +374,117 @@
       },
       "mode": "raw-only",
       "nodeId": "at0018"
+    },
+    {
+      "id": "dv_interval",
+      "rmType": "DV_INTERVAL",
+      "constraintType": "DV_INTERVAL<DV_COUNT>",
+      "alias": "dv_interval",
+      "input": {
+        "lower": [
+          1
+        ],
+        "upper": [
+          5
+        ]
+      },
+      "canonical": {
+        "_type": "DV_INTERVAL",
+        "lower": {
+          "_type": "DV_COUNT",
+          "magnitude": 1
+        },
+        "upper": {
+          "_type": "DV_COUNT",
+          "magnitude": 5
+        },
+        "lower_unbounded": false,
+        "upper_unbounded": false,
+        "lower_included": true,
+        "upper_included": true
+      },
+      "mode": "native",
+      "nodeId": "at0019"
+    },
+    {
+      "id": "dv_paragraph",
+      "rmType": "DV_PARAGRAPH",
+      "constraintType": "DV_PARAGRAPH",
+      "alias": "dv_paragraph",
+      "input": {
+        "|raw": {
+          "_type": "DV_PARAGRAPH",
+          "items": [
+            {
+              "_type": "DV_TEXT",
+              "value": "Paragraph text"
+            }
+          ]
+        }
+      },
+      "canonical": {
+        "_type": "DV_PARAGRAPH",
+        "items": [
+          {
+            "_type": "DV_TEXT",
+            "value": "Paragraph text"
+          }
+        ]
+      },
+      "mode": "raw-only",
+      "nodeId": "at0020"
+    },
+    {
+      "id": "dv_periodic_time_specification",
+      "rmType": "DV_PERIODIC_TIME_SPECIFICATION",
+      "constraintType": "DV_PERIODIC_TIME_SPECIFICATION",
+      "alias": "dv_periodic_time_specification",
+      "input": {
+        "|raw": {
+          "_type": "DV_PERIODIC_TIME_SPECIFICATION",
+          "value": {
+            "_type": "DV_PARSABLE",
+            "value": "R/P1D",
+            "formalism": "HL7:PIVL"
+          }
+        }
+      },
+      "canonical": {
+        "_type": "DV_PERIODIC_TIME_SPECIFICATION",
+        "value": {
+          "_type": "DV_PARSABLE",
+          "value": "R/P1D",
+          "formalism": "HL7:PIVL"
+        }
+      },
+      "mode": "raw-only",
+      "nodeId": "at0021"
+    },
+    {
+      "id": "dv_general_time_specification",
+      "rmType": "DV_GENERAL_TIME_SPECIFICATION",
+      "constraintType": "DV_GENERAL_TIME_SPECIFICATION",
+      "alias": "dv_general_time_specification",
+      "input": {
+        "|raw": {
+          "_type": "DV_GENERAL_TIME_SPECIFICATION",
+          "value": {
+            "_type": "DV_PARSABLE",
+            "value": "R/P1D",
+            "formalism": "HL7:GTS"
+          }
+        }
+      },
+      "canonical": {
+        "_type": "DV_GENERAL_TIME_SPECIFICATION",
+        "value": {
+          "_type": "DV_PARSABLE",
+          "value": "R/P1D",
+          "formalism": "HL7:GTS"
+        }
+      },
+      "mode": "raw-only",
+      "nodeId": "at0022"
     }
   ]
 }

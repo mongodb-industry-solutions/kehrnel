@@ -9,7 +9,7 @@ from tests.unit.test_openehr_simplified_form_compatibility import form_opt
 from tests.unit.test_openehr_simplified_formats import structured
 from kehrnel.engine.domains.openehr.testing import data_root
 from kehrnel.engine.domains.openehr.testing.structured import (
-    datatype_cases, datatype_template, datatype_payload, datatype_expected, structure_cases,
+    datatype_cases, datatype_template, datatype_payload, datatype_expected, structure_cases, extension_cases,
 )
 
 
@@ -103,21 +103,25 @@ def conformance_cases():
     for case in datatype_cases():
         yield {'id': case['id'], 'xml': datatype_template(),
                'payload': datatype_payload(case), 'canonical': datatype_expected(case)}
-    for case in structure_cases():
+    for case in structure_cases() + extension_cases():
         yield {**case, 'xml': data_root().joinpath('structured', case['template']).read_text()}
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('case', list(conformance_cases()), ids=lambda c: c['id'])
-async def test_matrix_through_public_rest_and_storage(api, case):
+@pytest.mark.parametrize('format', ['STRUCTURED', 'FLAT', 'CANONICAL'])
+async def test_matrix_through_public_rest_and_storage(api, case, format):
     http, db, ehr = api
     registered = await http.post('/openehr/v1/definition/template/adl1.4', content=case['xml'],
                                  headers={'Content-Type': 'application/xml'})
     assert registered.status_code == 201, registered.text
     template_id = case['canonical']['archetype_details']['template_id']['value']
     endpoint = f'/openehr/v1/ehr/{ehr}/composition'
-    params = {'format': 'STRUCTURED', 'templateId': template_id}
-    saved = await http.post(endpoint, params=params, json=case['payload'],
+    from kehrnel.engine.domains.openehr.simplified.codec import structured_to_flat
+    codec = SimplifiedCompositionCodec.from_opt(case['xml'])
+    params = {'format': format, 'templateId': template_id}
+    request_payload = case['canonical'] if format == 'CANONICAL' else structured_to_flat(case['payload'], codec.template) if format == 'FLAT' else case['payload']
+    saved = await http.post(endpoint, params=params, json=request_payload,
                             headers={'Prefer': 'return=representation'})
     assert saved.status_code == 201, saved.text
     document = saved.json()
@@ -129,7 +133,7 @@ async def test_matrix_through_public_rest_and_storage(api, case):
     wire = await http.get(endpoint + '/' + uid, params={'format': 'STRUCTURED'})
     assert wire.status_code == 200, wire.text
     assert SimplifiedCompositionCodec.from_opt(case['xml']).decode(wire.json()) == expected
-    updated = await http.put(endpoint + '/' + uid, params=params, json=case['payload'],
+    updated = await http.put(endpoint + '/' + uid, params=params, json=request_payload,
                              headers={'If-Match': saved.headers['etag'], 'Prefer': 'return=representation'})
     assert updated.status_code == 200, updated.text
     expected['uid'] = updated.json()['uid']
@@ -206,3 +210,40 @@ async def test_required_empty_count_rejection_is_atomic(api, format):
         assert rejected.json()['detail']['code'] == 'OPENEHR_TEMPLATE_VALIDATION_FAILED'
     assert await db.compositions.count_documents({}) == 0
     assert await db.contributions.count_documents({}) == baseline
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('format', ['STRUCTURED', 'FLAT', 'CANONICAL'])
+async def test_shared_value_rejection_is_atomic_for_create_and_update(api, format):
+    from kehrnel.engine.domains.openehr.simplified.codec import structured_to_flat
+    http, db, ehr = api
+    xml = datatype_template()
+    codec = SimplifiedCompositionCodec.from_opt(xml)
+    case = next(c for c in datatype_cases() if c['rmType'] == 'DV_COUNT')
+    uploaded = await http.post('/openehr/v1/definition/template/adl1.4', content=xml,
+                               headers={'Content-Type': 'application/xml'})
+    assert uploaded.status_code == 201
+    endpoint = f'/openehr/v1/ehr/{ehr}/composition'
+    params = {'format': format, 'templateId': 'Structured.contract'}
+    good = datatype_expected(case) if format == 'CANONICAL' else datatype_payload(case)
+    if format == 'FLAT':good = structured_to_flat(good, codec.template)
+    saved = await http.post(endpoint, params=params, json=good, headers={'Prefer':'return=representation'})
+    assert saved.status_code == 201, saved.text
+    uid = saved.json()['uid']['value']
+    before = {name: await db[name].count_documents({}) for name in ('compositions','contributions','compositions_rps','compositions_search')}
+    for field, value in [('accuracy',101),('normal_status','not-a-status'),('magnitude_status','invalid-status'),('unexpected_attribute','must-not-disappear')]:
+        if format == 'CANONICAL':
+            invalid = datatype_expected(case)
+            leaf = invalid['content'][0]['data']['items'][0]['value']
+            leaf[field] = ({'_type':'CODE_PHRASE','code_string':value,'terminology_id':{'value':'openehr'}} if field == 'normal_status' else value)
+            if field == 'accuracy':leaf['accuracy_is_percent'] = True
+        else:
+            fields = {**case['input'], '|' + field:value}
+            if field == 'accuracy':fields['|accuracy_is_percent'] = True
+            invalid = datatype_payload(case, fields)
+            if format == 'FLAT':invalid = structured_to_flat(invalid, codec.template)
+        created = await http.post(endpoint, params=params, json=invalid)
+        updated = await http.put(endpoint + '/' + uid, params=params, json=invalid, headers={'If-Match':saved.headers['etag']})
+        assert created.status_code == updated.status_code == 422, (created.text, updated.text)
+        assert {name: await db[name].count_documents({}) for name in before} == before
+        assert (await http.get(endpoint + '/' + uid)).json() == saved.json()

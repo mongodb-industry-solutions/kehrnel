@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import re
+import regex
 from xml.etree import ElementTree as ET
 
 from kehrnel.engine.domains.openehr.templates.semantic_catalog import (
@@ -46,7 +47,7 @@ def alias(name: str) -> str:
         re.sub(
             r"_+",
             "_",
-            "".join(c if c.isalpha() or c in "0123456789_.-" else "_" for c in name),
+            regex.sub(r"[^\p{Alphabetic}0-9_.-]", "_", name),
         )
         .strip("_")
         .lower()
@@ -107,11 +108,17 @@ class Node:
     def leaf(self):
         return (
             self.rm_type == "ELEMENT"
-            or self.rm_type.startswith("DV_")
+            or self.rm_type.startswith(("DV_", "REFERENCE_RANGE"))
             or self.rm_type
             in PRIMITIVES
             | {
                 "CODE_PHRASE",
+                "TERM_MAPPING",
+                "FEEDER_AUDIT",
+                "FEEDER_AUDIT_DETAILS",
+                "INSTRUCTION_DETAILS",
+                "PARTY_SELF",
+                "PARTY_RELATED",
                 "PARTY_PROXY",
                 "PARTY_IDENTIFIED",
                 "OBJECT_REF",
@@ -189,7 +196,8 @@ def _compile(xml, attribute, multiple, inherited_terms, siblings):
         return n
     for a in xml.findall("o:attributes", NS):
         attr = text(a, "o:rm_attribute_name")
-        if attr == "name":
+        if attr == "name" or (rm in EVENTS and attr == "offset"):
+            # EVENT.offset is derived from HISTORY.origin and EVENT.time.
             continue
         children = [
             c
@@ -257,9 +265,13 @@ def _add_rm_children(n):
                 )
             )
 
-    if n.rm_type in LOCATABLE:
+    # Hidden wrappers do not own published wire paths. Their synthetic metadata
+    # must not steal the visible parent's _uid/_link/_feeder_audit aliases.
+    # Canonical-only metadata on a hidden wrapper is retained through |raw.
+    if n.rm_type in LOCATABLE and n.alias is not None:
         add("uid", "UID", "_uid")
         add("links", "LINK", "_link", True)
+        add("feeder_audit", "FEEDER_AUDIT", "_feeder_audit")
     if n.rm_type == "COMPOSITION":
         for attr, rm in [
             ("language", "CODE_PHRASE"),
@@ -278,6 +290,12 @@ def _add_rm_children(n):
             ("workflow_id", "OBJECT_REF", "_work_flow_id", False),
         ]:
             add(attr, rm, wire, multi)
+    if n.rm_type in ENTRIES - {"ADMIN_ENTRY"}:
+        add("guideline_id", "OBJECT_REF", "_guideline_id")
+    if n.rm_type == "ACTION":
+        add("instruction_details", "INSTRUCTION_DETAILS", "_instruction_details")
+    if n.rm_type == "ISM_TRANSITION":
+        add("reason", "DV_TEXT", "_reason", True)
     if n.rm_type == "HISTORY":
         add("origin", "DV_DATE_TIME", "history_origin")
     if n.rm_type in EVENTS | {"ACTION"}:
@@ -303,7 +321,8 @@ def _add_rm_children(n):
             add(attr, rm, wire, multi)
     if n.rm_type == "INSTRUCTION":
         add("narrative", "DV_TEXT")
-        add("expiry_time", "DV_DATE_TIME")
+        add("expiry_time", "DV_DATE_TIME", "_expiry_time")
+        add("wf_definition", "DV_PARSABLE", "_wf_definition")
     if n.rm_type == "ACTIVITY":
         add("timing", "DV_PARSABLE")
         add("action_archetype_id", "STRING")

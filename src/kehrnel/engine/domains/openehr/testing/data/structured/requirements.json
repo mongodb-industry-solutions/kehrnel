@@ -1,0 +1,1107 @@
+{
+  "format": "openehr-json-requirements/v1",
+  "source": "https://specifications.openehr.org/releases/ITS-REST/Release-1.1.0/simplified_formats.html",
+  "canonicalSource": "https://github.com/openEHR/specifications-ITS-JSON/tree/14387ce9191f228d768b6bade3308b79aaf87471",
+  "requirements": [
+    {
+      "section": "5.1",
+      "title": "COMPOSITION",
+      "anchor": "_composition",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/language",
+        "/territory",
+        "/category",
+        "/composer",
+        "/context",
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.2",
+      "title": "ADMIN_ENTRY",
+      "anchor": "_admin_entry",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/language",
+        "/territory",
+        "/subject",
+        "/_work_flow_id",
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.3",
+      "title": "INSTRUCTION",
+      "anchor": "_instruction",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/language",
+        "/territory",
+        "/narrative",
+        "/_expiry_time",
+        "/_wf_definition",
+        "/subject",
+        "/_guideline_id",
+        "/_work_flow_id",
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.4",
+      "title": "ACTION",
+      "anchor": "_action",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/language",
+        "/territory",
+        "/time",
+        "/ism_transition",
+        "/_instruction_details",
+        "/subject",
+        "/_guideline_id",
+        "/_work_flow_id",
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.5",
+      "title": "EVALUATION",
+      "anchor": "_evaluation",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/language",
+        "/territory",
+        "/subject",
+        "/_guideline_id",
+        "/_work_flow_id",
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.6",
+      "title": "OBSERVATION",
+      "anchor": "_observation",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/language",
+        "/territory",
+        "/history_origin",
+        "/subject",
+        "/_guideline_id",
+        "/_work_flow_id",
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.7",
+      "title": "ELEMENT",
+      "anchor": "_element",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/_null_flavour",
+        "/_null_reason",
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.8",
+      "title": "CLUSTER",
+      "anchor": "_cluster",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/_link:i",
+        "/_feeder_audit",
+        "/_uid"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.9",
+      "title": "LINK",
+      "anchor": "LINK",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|type",
+        "|meaning",
+        "|target"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.10",
+      "title": "FEEDER_AUDIT",
+      "anchor": "FEEDER_AUDIT",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/originating_system_item_id:i",
+        "/feeder_system_item_id:i",
+        "/original_content",
+        "/original_content_multimedia",
+        "/originating_system_audit",
+        "/feeder_system_audit"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.11",
+      "title": "FEEDER_AUDIT_DETAILS",
+      "anchor": "_feeder_audit_details",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|system_id",
+        "|version_id",
+        "|time",
+        "/subject",
+        "/provider",
+        "/location"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.12",
+      "title": "ACTIVITY",
+      "anchor": "_activity",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/timing",
+        "/action_archetype_id"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.13",
+      "title": "ISM_TRANSITION",
+      "anchor": "ISM_TRANSITION",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/current_state",
+        "/transition",
+        "/careflow_step",
+        "/_reason:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.14",
+      "title": "INSTRUCTION_DETAILS",
+      "anchor": "INSTRUCTION_DETAILS",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|path",
+        "|composition_uid",
+        "|activity_id"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.15",
+      "title": "EVENT_CONTEXT",
+      "anchor": "EVENT_CONTEXT",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/start_time",
+        "/setting",
+        "/_end_time",
+        "/_location",
+        "/_health_care_facility",
+        "/_participation:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.16",
+      "title": "PARTICIPATION",
+      "anchor": "PARTICIPATION",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|function",
+        "|mode",
+        "|name",
+        "|id",
+        "|id_scheme",
+        "|id_namespace",
+        "|identifiers_id:i",
+        "|identifiers_issuer:i",
+        "|identifiers_assigner:i",
+        "|identifiers_type:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_simplified_rm_contract.py",
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "5.16.1",
+      "title": "PARTY_RELATED performer",
+      "anchor": "participation_party_related",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/relationship"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_simplified_rm_contract.py",
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "5.17",
+      "title": "OBJECT_REF",
+      "anchor": "OBJECT_REF",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|type",
+        "|id",
+        "|scheme",
+        "|namespace"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.18",
+      "title": "INTERVAL_EVENT",
+      "anchor": "_interval_event",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/width",
+        "/math_function",
+        "|sample_count"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.19",
+      "title": "POINT_EVENT",
+      "anchor": "_point_event",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/time"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_structure_metadata.py"
+      ]
+    },
+    {
+      "section": "5.20",
+      "title": "PARTY_PROXY",
+      "anchor": "PARTY_PROXY",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_simplified_rm_contract.py",
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "5.21",
+      "title": "PARTY_SELF",
+      "anchor": "PARTY_SELF",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|id",
+        "|id_scheme",
+        "|id_namespace"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_simplified_rm_contract.py",
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "5.22",
+      "title": "PARTY_IDENTIFIED",
+      "anchor": "PARTY_IDENTIFIED",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|name",
+        "|id",
+        "|id_scheme",
+        "|id_namespace",
+        "/_identifier:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_simplified_rm_contract.py",
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "5.23",
+      "title": "PARTY_RELATED",
+      "anchor": "PARTY_RELATED",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|name",
+        "|id",
+        "|id_scheme",
+        "|id_namespace",
+        "/_identifier:i",
+        "/_relationship"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_simplified_rm_contract.py",
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "5.24",
+      "title": "DV_TEXT",
+      "anchor": "DV_TEXT",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|value",
+        "|formatting",
+        "/_language",
+        "/_encoding",
+        "/_mapping:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.25",
+      "title": "CODE_PHRASE",
+      "anchor": "CODE_PHRASE",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|code",
+        "|terminology",
+        "|preferred_term"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.26",
+      "title": "TERM_MAPPING",
+      "anchor": "TERM_MAPPING",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|match",
+        "/target",
+        "/purpose"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.27",
+      "title": "DV_CODED_TEXT",
+      "anchor": "DV_CODED_TEXT",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|code",
+        "|value",
+        "|terminology",
+        "|preferred_term",
+        "|other",
+        "|formatting",
+        "/_language",
+        "/_encoding",
+        "/_mapping:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.27.1",
+      "title": "When a DV_CODED_TEXT becomes a DV_TEXT",
+      "anchor": "_when_a_dv_coded_text_becomes_a_dv_text",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.28",
+      "title": "DV_ORDINAL",
+      "anchor": "DV_ORDINAL",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|code",
+        "|value",
+        "|ordinal",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.29",
+      "title": "DV_BOOLEAN",
+      "anchor": "DV_BOOLEAN",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        ""
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.30",
+      "title": "DV_URI",
+      "anchor": "_dv_uri",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        ""
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.31",
+      "title": "DV_EHR_URI",
+      "anchor": "_dv_ehr_uri",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        ""
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.32",
+      "title": "DV_IDENTIFIER",
+      "anchor": "DV_IDENTIFIER",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|id",
+        "|issuer",
+        "|assigner",
+        "|type"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.33",
+      "title": "DV_QUANTITY",
+      "anchor": "_dv_quantity",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|magnitude",
+        "|unit",
+        "|magnitude_status",
+        "|normal_status",
+        "|accuracy",
+        "|accuracy_is_percent",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.34",
+      "title": "DV_PROPORTION",
+      "anchor": "_dv_proportion",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|numerator",
+        "|denominator",
+        "|type",
+        "|precision",
+        "",
+        "|magnitude_status",
+        "|accuracy",
+        "|accuracy_is_percent",
+        "|normal_status",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.35",
+      "title": "DV_COUNT",
+      "anchor": "_dv_count",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "",
+        "|magnitude_status",
+        "|normal_status",
+        "|accuracy",
+        "|accuracy_is_percent",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.36",
+      "title": "DV_DATE",
+      "anchor": "_dv_date",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "",
+        "/_accuracy",
+        "|magnitude_status",
+        "|normal_status",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.37",
+      "title": "DV_DATE_TIME",
+      "anchor": "DV_DATE_TIME",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "",
+        "/_accuracy",
+        "|magnitude_status",
+        "|normal_status",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.38",
+      "title": "DV_TIME",
+      "anchor": "_dv_time",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "",
+        "/_accuracy",
+        "|magnitude_status",
+        "|normal_status",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.39",
+      "title": "DV_DURATION",
+      "anchor": "DV_DURATION",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "",
+        "|accuracy",
+        "|accuracy_is_percent",
+        "|magnitude_status",
+        "|normal_status",
+        "/_normal_range",
+        "/_other_reference_ranges:i"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.40",
+      "title": "REFERENCE_RANGE",
+      "anchor": "REFERENCE_RANGE",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/lower",
+        "/upper",
+        "|lower_unbounded",
+        "|upper_unbounded",
+        "|lower_included",
+        "|upper_included",
+        "\\meaning"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.41",
+      "title": "DV_PARSABLE",
+      "anchor": "DV_PARSABLE",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "|value",
+        "|formalism",
+        "/_charset",
+        "/_language"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.42",
+      "title": "DV_MULTIMEDIA",
+      "anchor": "DV_MULTIMEDIA",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "",
+        "|mediatype",
+        "|size",
+        "|alternatetext",
+        "|compression_algorithm",
+        "|integrity_check_algorithm",
+        "|integrity_check",
+        "|data",
+        "/_thumbnail",
+        "/_charset",
+        "/_language"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "5.43",
+      "title": "DV_INTERVAL",
+      "anchor": "DV_INTERVAL",
+      "kind": "published-rm-mapping",
+      "coverage": "regression-tested",
+      "mappedAttributes": [
+        "/lower",
+        "/upper",
+        "|lower_unbounded",
+        "|upper_unbounded",
+        "|lower_included",
+        "|upper_included"
+      ],
+      "tests": [
+        "tests/unit/test_openehr_structured_conformance.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/unit/test_openehr_simplified_paths.py"
+      ]
+    },
+    {
+      "section": "6.1",
+      "title": "Composer",
+      "anchor": "_composer",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.2",
+      "title": "ID Namespace and Scheme",
+      "anchor": "_id_namespace_and_scheme",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.3",
+      "title": "Language and Territory",
+      "anchor": "_language_and_territory",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.4",
+      "title": "Workflow ID",
+      "anchor": "_workflow_id",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.5",
+      "title": "Participation",
+      "anchor": "_participation",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.6",
+      "title": "health_care_facility",
+      "anchor": "_health_care_facility",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.7",
+      "title": "time",
+      "anchor": "_time",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_event_offsets.py"
+      ]
+    },
+    {
+      "section": "6.8",
+      "title": "end_time",
+      "anchor": "_end_time",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.9",
+      "title": "history_origin",
+      "anchor": "_history_origin",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py",
+        "tests/unit/test_openehr_event_offsets.py"
+      ]
+    },
+    {
+      "section": "6.10",
+      "title": "action_time",
+      "anchor": "_action_time",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.11",
+      "title": "activity_timing",
+      "anchor": "_activity_timing",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.12",
+      "title": "provider",
+      "anchor": "_provider",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.13",
+      "title": "action_ism_transition_current_state",
+      "anchor": "_action_ism_transition_current_state",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.14",
+      "title": "instruction_narrative",
+      "anchor": "_instruction_narrative",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.15",
+      "title": "location",
+      "anchor": "_location",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.16",
+      "title": "setting",
+      "anchor": "_setting",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "6.17",
+      "title": "link",
+      "anchor": "_link",
+      "kind": "published-context-default",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_context_contract.py"
+      ]
+    },
+    {
+      "section": "4.2-4.4",
+      "title": "Paths, alternatives, Unicode names, repetition and value representations",
+      "kind": "published-wire-rules",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_simplified_paths.py",
+        "tests/unit/test_openehr_simplified_formats.py"
+      ]
+    },
+    {
+      "section": "4.8",
+      "title": "Shared RM shape, OPT constraints, cardinality and terminology constraints",
+      "kind": "published-validation",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_json_conformance.py",
+        "tests/unit/test_openehr_opt_constraints.py",
+        "tests/unit/test_openehr_spec_mappings.py",
+        "tests/integration/test_openehr_json_conformance_integration.py"
+      ]
+    },
+    {
+      "section": "compatibility.empty",
+      "title": "Empty optional form placeholders preserve zero/false and populated siblings",
+      "kind": "documented-compatibility-policy",
+      "coverage": "regression-tested",
+      "tests": [
+        "tests/unit/test_openehr_empty_values.py",
+        "tests/unit/test_openehr_empty_events.py",
+        "tests/integration/test_openehr_structured_form_integration.py"
+      ]
+    },
+    {
+      "section": "persistence",
+      "title": "Create, canonical/STRUCTURED read, versioned update, delete and historical reads",
+      "kind": "http-and-mongo-contract",
+      "coverage": "separate-required-gate",
+      "tests": [
+        "tests/integration/test_openehr_structured_form_integration.py"
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "entry-territory",
+      "reason": "Simplified tables 5.2–5.6 list ENTRY.territory, which is absent from the Reference Model. Territory is supported on COMPOSITION; entries use language and encoding. Unknown entry territory is rejected instead of discarded."
+    },
+    {
+      "id": "workflow-namespace",
+      "reason": "Section 6.4 namespace default is interpreted with section 6.2 id_namespace; explicit workflow namespace takes precedence."
+    },
+    {
+      "id": "empty-count-alias",
+      "reason": "Blank generic |value is a form compatibility placeholder, not a populated DV_COUNT representation. Populated counts remain integers."
+    },
+    {
+      "id": "upstream-schema-adapters",
+      "reason": "Pinned upstream REST and JSON documents have omissions. Explicit adapters cover DV_TIME, typed intervals, remaining concrete DATA_VALUE descendants, ARCHETYPED type and PARTY_REF OBJECT_ID. See specification/NOTICE.md."
+    }
+  ],
+  "notClaimed": [
+    "Formal openEHR certification",
+    "XML composition serialization",
+    "Arbitrary proprietary Web Template extensions",
+    "External terminology-service membership decisions",
+    "Exhaustive combinations of every possible OPT and client-generated form",
+    "Web Template authoring or metadata-service API certification"
+  ],
+  "nativeMappingBoundary": "DV_SCALE, DV_STATE, DV_PARAGRAPH, DV_PERIODIC_TIME_SPECIFICATION and DV_GENERAL_TIME_SPECIFICATION have no native mapping in sections 5.1–5.43; they use validated canonical |raw."
+}

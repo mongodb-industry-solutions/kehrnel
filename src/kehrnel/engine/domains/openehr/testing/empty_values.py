@@ -9,7 +9,7 @@ VALUE_ATTRIBUTES = {
     "DV_DATE": ("value",), "DV_DATE_TIME": ("value",), "DV_TIME": ("value",),
     "DV_DURATION": ("day", "hour", "second"), "DV_URI": ("value",), "DV_EHR_URI": ("value",),
     "DV_IDENTIFIER": ("id",), "DV_CODED_TEXT": ("code", "value"),
-    "DV_ORDINAL": ("code", "value", "ordinal"), "DV_PARSABLE": ("value",),
+    "DV_ORDINAL": ("code", "value", "ordinal"), "DV_PARSABLE": ("value",), "DV_MULTIMEDIA": ("",), "DV_INTERVAL": (),
 }
 
 
@@ -37,12 +37,14 @@ def empty_value_payload(row):
         for key in VALUE_ATTRIBUTES[case["rmType"]]:
             value.pop(key, None)
             value["|" + key] = "" if state == "empty-native" else None
+        if case["rmType"] == "DV_INTERVAL":
+            value = {"lower": ["" if state == "empty-native" else None], "upper": ["" if state == "empty-native" else None]}
         values = [value]
     else:
         values = {"empty-list": [], "null": [None], "empty-object": [{}],
                   "empty-scalar": [""], "empty-value": [{"|value": ""}],
                   "plain-empty-value": [{"value": ""}],
-                  "choice-empty": [{case["rmType"].removeprefix("DV_").lower() + "_value": [{"|value": ""}]}]}[state]
+                  "choice-empty": [{case.get("constraintType", case["rmType"]).replace("DV_", "").lower().replace("<", "_of_").replace(">", "") + "_value": [{"|value": ""}]}]}[state]
     fields[case["alias"]] = values
     return payload, datatype_expected(sibling)
 
