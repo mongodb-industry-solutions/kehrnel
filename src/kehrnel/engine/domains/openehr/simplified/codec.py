@@ -342,6 +342,11 @@ class SimplifiedCompositionCodec:
                 )
             result = deepcopy(value["|raw"])
             expected = self._base(node)
+            if node.rm_type == "EVENT" and result.get("_type") in {
+                "POINT_EVENT",
+                "INTERVAL_EVENT",
+            }:
+                expected["_type"] = result["_type"]
             if result.get("_type") != expected["_type"] or (
                 node.node_id
                 and result.get("archetype_node_id") != expected.get("archetype_node_id")
@@ -450,6 +455,12 @@ class SimplifiedCompositionCodec:
                 )
             else:
                 result[child.attribute] = decoded[0]
+        if node.rm_type == "EVENT" and any(
+            key in result for key in ("width", "math_function", "sample_count")
+        ):
+            # EVENT is abstract. Authored interval metadata selects its concrete
+            # subtype; merely exposing optional wire fields does not.
+            result["_type"] = "INTERVAL_EVENT"
         # Event.data is mandatory in the RM even when every optional form value
         # is empty. Keep a supplied event/time and the OPT's actual data node;
         # never invent an ELEMENT value or choose between polymorphic structures.
@@ -471,7 +482,10 @@ class SimplifiedCompositionCodec:
         if rm == "EVENT":
             rm = (
                 "INTERVAL_EVENT"
-                if any(c.attribute == "width" for c in node.children)
+                if any(
+                    c.attribute == "width" and not c.synthetic and c.maximum != 0
+                    for c in node.children
+                )
                 else "POINT_EVENT"
             )
         result = {"_type": rm}
@@ -1019,6 +1033,19 @@ class SimplifiedCompositionCodec:
             if isinstance(value[attr], list) and len(indices) != len(value[attr]):
                 return {"|raw": deepcopy(value)}
         base = self._base(node)
+        if node.rm_type == "EVENT":
+            encoded_type = base["_type"]
+            if any(
+                child.attribute in {"width", "math_function", "sample_count"}
+                and child.alias in output
+                for child in node.children
+            ):
+                encoded_type = "INTERVAL_EVENT"
+            # A stored legacy event can disagree with its interval metadata.
+            # Preserve it as raw JSON rather than silently changing its subtype.
+            if value.get("_type") != encoded_type:
+                return {"|raw": deepcopy(value)}
+            base["_type"] = encoded_type
         if any(value.get(k) != v for k, v in base.items()):
             return {"|raw": deepcopy(value)}
         return output

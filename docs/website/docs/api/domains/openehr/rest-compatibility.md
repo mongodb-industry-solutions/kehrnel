@@ -4,6 +4,13 @@ sidebar_position: 6
 
 # openEHR REST integration
 
+The 0.3.5 candidate corrects interval-event metadata under abstract `EVENT` OPT
+constraints and validates the derived `DV_PROPORTION.is_integral` function without
+requiring it in canonical JSON. Both behaviors have independent canonical and
+simplified regression cases in the installed-wheel ingestion gate. Existing stored
+reads retain the 0.3.4 behavior: admission validation runs on writes, not on GET.
+Broader vendor-corpus differences remain tracked in `docs/testing/openehr-ingestion-acceptance.md` in the repository.
+
 Kehrnel exposes openEHR resource URLs under `/openehr/v1`, alongside the existing
 `/api/domains/openehr` and `/v1/api/domains/openehr` APIs. Applications can configure
 one base URL and use the standard relative resource paths, including

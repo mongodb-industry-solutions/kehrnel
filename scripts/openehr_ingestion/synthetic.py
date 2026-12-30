@@ -73,6 +73,63 @@ def cases(*, include_empty=True):
         if "template_id" in payload.get("ctx", {}):
             payload["ctx"]["template_id"] = new_id
         yield Case("shape/" + row["id"], new_id, shape_opt, payload, expected=expected)
+        if row["id"].startswith("abstract-event-"):
+            from kehrnel.engine.domains.openehr.simplified.codec import (
+                structured_to_flat,
+            )
+            from kehrnel.engine.domains.openehr.simplified.template import (
+                SimplifiedTemplate,
+            )
+
+            yield Case(
+                "shape-flat/" + row["id"],
+                new_id,
+                shape_opt,
+                structured_to_flat(payload, SimplifiedTemplate.compile(shape_opt.decode())),
+                format="FLAT",
+                expected=expected,
+            )
+            yield Case(
+                "shape-canonical/" + row["id"],
+                new_id,
+                shape_opt,
+                deepcopy(expected),
+                format="CANONICAL",
+                expected=expected,
+            )
+    from kehrnel.engine.domains.openehr.testing.derived_values import proportion_fixture
+
+    for integral in (True, False):
+        row, derived_opt = proportion_fixture(integral)
+        old_id = template_id(derived_opt)
+        new_id = old_id + ".derived-" + str(integral).lower()
+        # XML is serialized with namespace prefixes, so change its ID via XML.
+        from xml.etree import ElementTree as ET
+
+        tree = ET.fromstring(derived_opt)
+        tree.find(
+            "{http://schemas.openehr.org/v1}template_id/{http://schemas.openehr.org/v1}value"
+        ).text = new_id
+        derived_opt = ET.tostring(tree, encoding="utf-8")
+        for matching in (True, False):
+            numerator = 25 if integral == matching else 25.5
+            row["input"]["|numerator"] = row["canonical"]["numerator"] = numerator
+            expected = datatype_expected(row)
+            expected["archetype_details"]["template_id"]["value"] = new_id
+            for format in ("CANONICAL", "STRUCTURED"):
+                yield Case(
+                    f"derived-proportion/{integral}/{matching}/{format}",
+                    new_id,
+                    derived_opt,
+                    deepcopy(expected)
+                    if format == "CANONICAL"
+                    else datatype_payload(row),
+                    format=format,
+                    expected=expected if matching else None,
+                    expected_error=None
+                    if matching
+                    else {"status": 422, "code": "OPENEHR_TEMPLATE_VALIDATION_FAILED"},
+                )
     if include_empty:
         from kehrnel.engine.domains.openehr.testing.empty_values import (
             empty_value_cases,

@@ -91,6 +91,8 @@ jobs:
           tests/unit/test_openehr_structure_metadata.py
           tests/unit/test_openehr_simplified_paths.py
           tests/unit/test_openehr_event_offsets.py
+          tests/unit/test_openehr_abstract_events.py
+          tests/unit/test_openehr_derived_proportion.py
           tests/unit/test_openehr_template_generation_validation.py
           tests/unit/openehr_analytics/test_generation.py
           tests/unit/test_rps_generation_plan_size.py

@@ -298,6 +298,34 @@ class kehrnelValidator:
                     issues.append(ValidationIssue(attr_path, "Cannot evaluate event offset from history origin and event time", Severity.ERROR, "VAL_TEMPORAL_OFFSET"))
                     continue
 
+            if (
+                attr_name == "is_integral"
+                and isinstance(data, dict)
+                and data.get("_type") == "DV_PROPORTION"
+            ):
+                # RM 1.0.4 data_types 6.2.9 defines this as a function of the
+                # numerator/denominator, not a serialized field. Apply the OPT
+                # boolean constraint to its value without changing the input.
+                numbers = (data.get("numerator"), data.get("denominator"))
+                try:
+                    valid = all(
+                        isinstance(n, (int, float))
+                        and not isinstance(n, bool)
+                        and math.isfinite(n)
+                        for n in numbers
+                    )
+                    attr_data = all(int(n) == n for n in numbers) if valid else None
+                except (OverflowError, ValueError):
+                    attr_data = None
+                if attr_data is None:
+                    issues.append(ValidationIssue(
+                        attr_path,
+                        "Cannot evaluate proportion is_integral from finite numerator and denominator",
+                        Severity.ERROR,
+                        "VAL_DERIVED",
+                    ))
+                    continue
+
             # Check existence constraints
             existence = attr.find("opt:existence", self.tpl.NS)
             if existence is not None:

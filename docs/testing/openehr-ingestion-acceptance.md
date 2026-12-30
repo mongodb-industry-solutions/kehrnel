@@ -14,9 +14,10 @@ job. Both commands exit nonzero for a failed case or failed server startup; miss
 MongoDB does not cause a skip. Branch protection must require this check if it is
 to block merges as well as distribution publication.
 
-- 285 HTTP scenarios: all 22 independently specified data-value cases in
+- 299 HTTP scenarios: all 22 independently specified data-value cases in
   STRUCTURED and canonical form, malformed canonical values, unexpected
-  attributes, entry/item/event shapes, and the native datatype blank-field matrix.
+  attributes, entry/item/event shapes (including concrete event types under an abstract
+  EVENT constraint), derived proportion constraints, and the native datatype blank-field matrix.
 - Positive cases compare against separately authored canonical values, read all
   three JSON formats, run a small EHR query, update, reject a stale ETag, read
   history, delete, and confirm the earlier version remains readable.
@@ -124,11 +125,19 @@ Failures exit nonzero and require review against the published RM, the specific
 OPT and the Simplified Formats specification. Vendor acceptance alone does not
 prove validity. EHRbase's documented `format` negotiation is used explicitly.
 
-Initial public-corpus findings include abstract `EVENT` interval metadata paths,
-optional context paths, proportional-value constraints and generated evaluation
-metadata. These require targeted neutral reproductions and standards review before
-relaxing any validation. A successful template upload or synthetic matrix must
-not be described as covering these unresolved cases.
+The public-corpus audit found and reproduced two defects now covered by neutral
+regressions: interval metadata under an abstract `EVENT` constraint, and OPT
+constraints on `DV_PROPORTION.is_integral`. The latter is a calculated RM function,
+not a required JSON property ([RM 1.0.4 data types, section 6.2.9](https://specifications.openehr.org/releases/RM/Release-1.0.4/data_types.html#_dv_proportion_class)).
+The evaluator checks its boolean value without adding it to stored data.
+
+Other audit differences remain under review, including optional context paths and
+generated evaluation metadata. Some reference examples use a terminology that
+conflicts with their own OPT; reference acceptance does not justify relaxing the
+constraint. Exact comparison also reports omitted, inferable type discriminators
+separately from clinical meaning when diagnosing results. The report's failures
+are retained; a successful template upload or synthetic matrix does not certify
+these unresolved cases.
 
 The existing requirement map pins the
 [Simplified Formats specification](https://specifications.openehr.org/releases/ITS-REST/Release-1.1.0/simplified_formats.html)
