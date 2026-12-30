@@ -25,9 +25,9 @@ def run(wheel, mongo, work):
     try:
         server = Server(package, mongo, database, work / "state", work / "server.log")
         selected = list(cases())
-        if len(selected) < 285:
+        if len(selected) < 299:
             raise AssertionError(
-                "Release corpus is incomplete: expected at least 285 scenarios"
+                "Release corpus is incomplete: expected at least 299 scenarios"
             )
         target = Target(server.base)
         try:

@@ -300,7 +300,7 @@ def _add_rm_children(n):
         add("origin", "DV_DATE_TIME", "history_origin")
     if n.rm_type in EVENTS | {"ACTION"}:
         add("time", "DV_DATE_TIME")
-    if n.rm_type == "INTERVAL_EVENT":
+    if n.rm_type in {"EVENT", "INTERVAL_EVENT"}:
         add("width", "DV_DURATION")
         add("math_function", "DV_CODED_TEXT")
         add("sample_count", "INTEGER", "|sample_count")
