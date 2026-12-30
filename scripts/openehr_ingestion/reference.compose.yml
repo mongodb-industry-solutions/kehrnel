@@ -1,0 +1,31 @@
+services:
+  ehrdb:
+    image: ehrbase/ehrbase-v2-postgres@sha256:abe14e8f9ba33cabc9946c6c17c5aa95b64b35387f266cd20a894149203196d7
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-test-only
+      EHRBASE_USER_ADMIN: ehrbase
+      EHRBASE_PASSWORD_ADMIN: local-test-only
+      EHRBASE_USER: ehrbase_restricted
+      EHRBASE_PASSWORD: local-test-only
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  ehrbase:
+    image: ehrbase/ehrbase@sha256:d2c1452b3456a3f3c8bb99db5b6b2c203388246a9b6667376033b9ed365ca732
+    depends_on:
+      ehrdb:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://ehrdb:5432/ehrbase
+      DB_USER_ADMIN: ehrbase
+      DB_PASS_ADMIN: local-test-only
+      DB_USER: ehrbase_restricted
+      DB_PASS: local-test-only
+      SECURITY_AUTHTYPE: NONE
+      SERVER_NODENAME: reference.test
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE: health,info
+    ports:
+      - "127.0.0.1:28381:8080"
