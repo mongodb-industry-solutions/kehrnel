@@ -6,6 +6,7 @@ on:
     paths:
       - "src/kehrnel/**"
       - "tests/**"
+      - "scripts/openehr_ingestion/**"
       - "examples/sdk/**"
       - "pyproject.toml"
       - ".github/workflows/openehr-release.yml"
@@ -42,6 +43,7 @@ jobs:
           KEHRNEL_SKIP_DOTENV: "true"
         run: >-
           python -m pytest
+          tests/unit/test_ingestion_release_harness.py
           tests/unit/test_openehr_rest.py
           tests/integration/test_openehr_rest_integration.py
           tests/integration/test_openehr_structured_form_integration.py
@@ -89,6 +91,8 @@ jobs:
           tests/unit/test_openehr_structure_metadata.py
           tests/unit/test_openehr_simplified_paths.py
           tests/unit/test_openehr_event_offsets.py
+          tests/unit/test_openehr_abstract_events.py
+          tests/unit/test_openehr_derived_proportion.py
           tests/unit/test_openehr_template_generation_validation.py
           tests/unit/openehr_analytics/test_generation.py
           tests/unit/test_rps_generation_plan_size.py

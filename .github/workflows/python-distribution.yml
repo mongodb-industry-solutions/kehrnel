@@ -2,7 +2,7 @@ name: Python distribution
 
 on:
   pull_request:
-    paths: ['src/**', 'tests/**', 'pyproject.toml', 'scripts/test_installed_distribution.py', '.github/workflows/python-distribution.yml']
+    paths: ['src/**', 'tests/**', 'pyproject.toml', 'scripts/test_installed_distribution.py', 'scripts/openehr_ingestion/**', '.github/workflows/python-distribution.yml']
   workflow_dispatch:
   release:
     types: [published]
@@ -68,6 +68,35 @@ jobs:
           AQL_TEST_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=analytics-test
           OPENEHR_REST_TEST_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=analytics-test
         run: python scripts/test_installed_distribution.py
+      - uses: astral-sh/setup-uv@v6
+      - name: Gate installed STRUCTURED ingestion and real version upgrades
+        env:
+          KEHRNEL_SKIP_DOTENV: "true"
+        run: |
+          python - <<'PYCODE'
+          from urllib.request import urlopen
+          from pathlib import Path
+          import hashlib, os
+          target = Path(os.environ['RUNNER_TEMP']) / 'kehrnel_core-0.3.2-py3-none-any.whl'
+          body = urlopen('https://github.com/mongodb-industry-solutions/kehrnel/releases/download/v0.3.2/kehrnel_core-0.3.2-py3-none-any.whl', timeout=60).read(32 * 1024 * 1024)
+          assert hashlib.sha256(body).hexdigest() == 'b835a7ef5ae0be3ada5b812ef13f0cd04c6d1b46965819e550a3798ed2509af6', 'Old release digest mismatch'
+          target.write_bytes(body)
+          PYCODE
+          python -m scripts.openehr_ingestion.gate \
+            --wheel dist/*.whl \
+            --mongo 'mongodb://127.0.0.1:27017/?replicaSet=analytics-test' \
+            --work "$RUNNER_TEMP/ingestion-http" --report ingestion-http.json
+          python -m scripts.openehr_ingestion.upgrade \
+            --old-wheel "$RUNNER_TEMP/kehrnel_core-0.3.2-py3-none-any.whl" \
+            --candidate-wheel dist/*.whl \
+            --mongo 'mongodb://127.0.0.1:27017/?replicaSet=analytics-test' \
+            --work "$RUNNER_TEMP/ingestion-upgrade" --report ingestion-upgrade.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installed-ingestion-acceptance
+          path: ingestion-*.json
+          if-no-files-found: warn
       - name: Record checksums
         run: |
           cd dist
