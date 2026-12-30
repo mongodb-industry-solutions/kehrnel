@@ -92,3 +92,65 @@ async def test_prior_release_versions_read_in_all_formats_without_mutation(api, 
             headers={"Content-Type": media, "openehr-template-id": codec.template.template_id})
         assert rejected.status_code == 422, rejected.text
     assert await snapshot(db) == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("with_metadata", [False, True])
+async def test_real_unflattened_reads_preserve_legacy_identifier(api, with_metadata, monkeypatch):
+    from kehrnel.api.domains.openehr.composition.routes import get_flattener, get_unflattener, router
+    from kehrnel.engine.strategies.openehr.rps_dual.ingest.unflattener import CompositionUnflattener
+
+    http, db, ehr = api
+    app = http._transport.app
+    app.include_router(router, prefix="/api/domains/openehr")
+    flattener = app.dependency_overrides[get_flattener]()
+    unflattener = CompositionUnflattener.from_flattener(flattener)
+    app.dependency_overrides[get_unflattener] = lambda: unflattener
+    codec = SimplifiedCompositionCodec.from_opt(datatype_template())
+    await db.templates.insert_one({"_id": codec.template.template_id,
+        "template_format": "adl1.4", "content": datatype_template()})
+    source = datatype_expected(identifier_case())
+    created = await http.post(f"/openehr/v1/ehr/{ehr}/composition", json=source,
+        headers={"Prefer": "return=representation"})
+    assert created.status_code == 201, created.text
+    uid = created.json()["uid"]["value"]
+    # Keep the canonical record valid so an accidental canonical fallback cannot
+    # satisfy the assertion: this route must reconstruct the persisted RPS data.
+    legacy = deepcopy(created.json())
+    legacy["content"][0]["data"]["items"][0]["value"]["id"] = ""
+    flattened, _ = flattener.transform_composition(
+        {"_id": uid, "ehr_id": ehr, "canonicalJSON": legacy})
+    await db.compositions_rps.replace_one({"_id": uid}, flattened)
+    if with_metadata:
+        await db.compositions.update_one({"_id": uid}, {"$set": {
+            "source_metadata": {"template_source_digest": codec.template.source_digest,
+                "context": {"tags": [{"tag": "origin", "value": "prior-release"}]}}}})
+    before = await snapshot(db)
+    def reject_validation(*args, **kwargs):
+        raise AssertionError("Stored reads must not run admission validation")
+    monkeypatch.setattr(SimplifiedCompositionCodec, "validate", reject_validation)
+    direct = await http.get(f"/openehr/v1/ehr/{ehr}/composition/{uid}")
+    assert direct.status_code == 200, direct.text
+    assert direct.json()["content"][0]["data"]["items"][0]["value"]["id"] != ""
+    for identifier in (uid, uid.split("::")[0]):
+        root = f"/api/domains/openehr/ehr/{ehr}/composition-unflatten/{identifier}"
+        canonical = await http.get(root, headers={"Accept": "application/json"})
+        assert canonical.status_code == 200, canonical.text
+        assert canonical.json() == legacy
+        for media in (STRUCTURED, FLAT):
+            read = await http.get(root, headers={"Accept": media})
+            assert read.status_code == 200, read.text
+            for key in ("etag", "last-modified", "location", "vary"):
+                assert read.headers[key] == canonical.headers[key]
+            if media == STRUCTURED:
+                value = read.json()["structured_contract"]["values"][0]["dv_identifier"][0]
+                assert value == {"": "", "|issuer": "example-registry",
+                    "|assigner": "example-service", "|type": "local-id"}
+                if with_metadata:
+                    assert read.json()["ctx"]["tags"][0]["value"] == "prior-release"
+            else:
+                assert read.json()["structured_contract/values/dv_identifier"] == ""
+                assert read.json()["structured_contract/values/dv_identifier|issuer"] == "example-registry"
+                if with_metadata:
+                    assert read.json()["ctx/tags"][0]["value"] == "prior-release"
+    assert await snapshot(db) == before
