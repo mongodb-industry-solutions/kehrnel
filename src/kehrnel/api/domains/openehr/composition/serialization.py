@@ -203,8 +203,8 @@ async def validate_composition_model(model, db, *, codec=None):
         raise HTTPException(422, exc.as_dict()) from exc
 
 
-async def prepare_representation(db, canonical, format, metadata=None):
-    """Preflight serialization before committing, avoiding a failed response after a write."""
+async def prepare_representation(db, canonical, format, metadata=None, *, validate=True):
+    """Resolve the OPT; preflight writes, but serialize stored reads only once."""
     if format == "CANONICAL":
         return None
     template_id = (
@@ -222,15 +222,16 @@ async def prepare_representation(db, canonical, format, metadata=None):
             409,
             "The registered OPT differs from the one used to normalize this version",
         )
-    render_representation(codec, canonical, format, metadata)
+    if validate:
+        render_representation(codec, canonical, format, metadata)
     return codec
 
 
-def render_representation(codec, canonical, format, metadata=None):
+def render_representation(codec, canonical, format, metadata=None, *, validate=True):
     if codec is None:
         return canonical
     try:
-        return codec.encode(canonical, format=format, metadata=metadata)
+        return codec.encode(canonical, format=format, metadata=metadata, validate=validate)
     except SimplifiedFormatError as exc:
         raise HTTPException(422, exc.as_dict()) from exc
 

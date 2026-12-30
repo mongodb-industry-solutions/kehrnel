@@ -76,6 +76,26 @@ VERSION/revision-history/contribution endpoints keep their existing audit-resour
 representations; the simplified media types describe COMPOSITION resources only.
 This does not add Better's proprietary top-level `/composition?ehrId=...` route.
 
+## Validation on writes and compatibility of stored reads
+
+Full RM and OPT validation is a write-time admission check. POST, PUT,
+contributions, bulk writes and ingestion retain those checks. An empty
+`DV_IDENTIFIER.id` is invalid on a new canonical write; optional empty form
+placeholders may be omitted during simplified input normalization.
+
+GET serializes an existing version without rerunning RM invariants or current OPT
+value/occurrence constraints. This preserves access to records admitted by older
+releases, including stored empty identifiers. Serialization preserves their values;
+it does not silently repair, omit or rewrite them. GET performs one encoding pass,
+with no validation preflight. Canonical retrieval is unchanged.
+
+The selected environment/EHR/version, registered template identity and recorded
+OPT digest still apply. Resource limits and lossless representation checks remain;
+an unavailable or incompatible template is not permission to reinterpret the data.
+This is not a promise that every malformed canonical structure has a simplified
+mapping. Data-quality auditing and any explicit correction run separately from reads.
+Direct codec/CLI conversion and write-response preflight stay strict by default.
+
 ## OPT identity and metadata
 
 Field aliases are template-specific: local terms, fixed names, datatype choices,
