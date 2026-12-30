@@ -14,6 +14,8 @@ TESTS = [
     "tests/unit/test_openehr_simplified_form_compatibility.py",
     "tests/unit/test_openehr_simplified_template_defaults.py",
     "tests/unit/test_openehr_structured_conformance.py",
+    "tests/unit/test_openehr_stored_reads.py",
+    "tests/integration/test_openehr_stored_reads_integration.py",
     "tests/unit/test_openehr_spec_mappings.py",
     "tests/unit/test_openehr_context_contract.py",
     "tests/unit/test_openehr_structure_metadata.py",
