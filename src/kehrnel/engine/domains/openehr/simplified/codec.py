@@ -856,7 +856,7 @@ class SimplifiedCompositionCodec:
                     child, entry, f"{path}/{child.attribute}:{index}"
                 )
 
-    def validate(self, canonical):
+    def _check_composition_identity(self, canonical):
         if not isinstance(canonical, dict) or canonical.get("_type") != "COMPOSITION":
             raise SimplifiedFormatError("/", "Expected a canonical COMPOSITION")
         details = canonical.get("archetype_details")
@@ -869,6 +869,9 @@ class SimplifiedCompositionCodec:
                 "/archetype_details/template_id",
                 "Canonical composition belongs to another template",
             )
+
+    def validate(self, canonical):
+        self._check_composition_identity(canonical)
         from kehrnel.engine.domains.openehr.templates.parser import TemplateParser
         from kehrnel.engine.domains.openehr.templates.validator import kehrnelValidator
 
@@ -895,8 +898,16 @@ class SimplifiedCompositionCodec:
                 issue.path, issue.message, "OPENEHR_TEMPLATE_VALIDATION_FAILED"
             )
 
-    def encode(self, canonical, *, format="STRUCTURED", metadata=None):
+    def encode(self, canonical, *, format="STRUCTURED", metadata=None, validate=True):
+        """Serialize a composition without changing its stored clinical values.
+
+        Direct conversion and write-response preflight validate by default.
+        Retrieval may set validate=False: reading an existing version must not
+        retroactively enforce current RM/OPT admission rules. Resource limits,
+        template identity/provenance and lossless mapping checks still apply.
+        """
         _check_size(canonical)
+        self._check_composition_identity(canonical)
         if (
             metadata
             and metadata.get("template_source_digest")
@@ -906,7 +917,8 @@ class SimplifiedCompositionCodec:
                 "/source_metadata/template_source_digest",
                 "OPT differs from the one used to normalize this version",
             )
-        self.validate(canonical)
+        if validate:
+            self.validate(canonical)
         result = {
             self.template.root.alias: self._encode_node(
                 self.template.root, canonical, self.template.root.alias

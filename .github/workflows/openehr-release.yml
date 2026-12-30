@@ -49,6 +49,8 @@ jobs:
           tests/integration/test_openehr_json_conformance_integration.py
           tests/integration/test_openehr_reference_roundtrip.py
           tests/unit/test_openehr_json_conformance.py
+          tests/unit/test_openehr_stored_reads.py
+          tests/integration/test_openehr_stored_reads_integration.py
           tests/unit/test_openehr_opt_constraints.py
           tests/unit/test_openehr_template_generation_validation.py
           tests/unit/test_composition_delete_route.py

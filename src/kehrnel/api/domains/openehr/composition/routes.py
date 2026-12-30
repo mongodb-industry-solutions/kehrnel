@@ -317,8 +317,13 @@ async def get_composition_by_id(
     json_data = json.loads(json.dumps(composition.data, default=json_serializer))
 
     response_format = output_format(request.headers.get("accept"), format)
-    response_codec = await prepare_representation(db, json_data, response_format, composition.source_metadata)
-    json_data = render_representation(response_codec, json_data, response_format, composition.source_metadata)
+    # Stored versions remain readable under stricter write-time RM/OPT rules.
+    response_codec = await prepare_representation(
+        db, json_data, response_format, composition.source_metadata, validate=False
+    )
+    json_data = render_representation(
+        response_codec, json_data, response_format, composition.source_metadata, validate=False
+    )
     return JSONResponse(
         content=json_data,
         media_type=MEDIA_TYPES[response_format],
@@ -399,8 +404,13 @@ async def get_composition_by_id_unflattened(
     json_data = json.loads(json.dumps(composition.data, default=json_serializer))
 
     response_format = output_format(request.headers.get("accept"), format)
-    response_codec = await prepare_representation(db, json_data, response_format, composition.source_metadata)
-    json_data = render_representation(response_codec, json_data, response_format, composition.source_metadata)
+    # Stored versions remain readable under stricter write-time RM/OPT rules.
+    response_codec = await prepare_representation(
+        db, json_data, response_format, composition.source_metadata, validate=False
+    )
+    json_data = render_representation(
+        response_codec, json_data, response_format, composition.source_metadata, validate=False
+    )
     return JSONResponse(
         content=json_data,
         media_type=MEDIA_TYPES[response_format],
